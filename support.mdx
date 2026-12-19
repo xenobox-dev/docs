@@ -2,7 +2,7 @@
 title: "지원"
 description: "이메일, 사용량 페이지 또는 GitHub 잡 로그로 문의할 수 있어요"
 icon: "life-ring"
-sidebarTitle: "환불과 지원"
+sidebarTitle: "청구와 지원"
 ---
 
 XenoBox 팀에 연락하는 방법이에요.
@@ -12,7 +12,7 @@ XenoBox 팀에 연락하는 방법이에요.
     실패한 워크플로 실행 URL을 메일에 넣어 주세요
   </Card>
   <Card title="잡이 XenoBox 측에서 실패" icon="rotate-left" href="#refund">
-    help@xenobox.dev 로 잡 링크와 환불 요청
+    help@xenobox.dev 로 잡 링크와 청구 오류 요청
   </Card>
   <Card title="이메일" icon="envelope" href="#mail">
     help@xenobox.dev
@@ -32,13 +32,13 @@ XenoBox 팀에 연락하는 방법이에요.
 
 ## 잡이 XenoBox 측에서 실패한 경우
 
-러너·시간 제한·연결 문제처럼 앱 코드와 무관한 실패나 잘못된 청구는 GitHub 사용자 이름, 저장소, 워크플로 실행 링크, 설명을 [help@xenobox.dev](mailto:help@xenobox.dev)로 보내세요. 컴파일 오류나 실패한 테스트는 환불 대상이 아니에요. [실패 원인](/mac-runner#test-diagnostics)을 참고하세요.
+러너·시간 제한·연결 문제처럼 앱 코드와 무관한 실패나 잘못된 청구는 GitHub 사용자 이름, 저장소, 워크플로 실행 링크, 설명을 [help@xenobox.dev](mailto:help@xenobox.dev)로 보내세요. 회사의 문제로 실패한 잡은 청구하지 않고, 이미 청구했다면 빼 드려요. 컴파일 오류나 실패한 테스트가 원인인 잡은 청구 조정 대상이 아니에요. [실패 원인](/mac-runner#test-diagnostics)을 참고하세요.
 
 <span id="mail" />
 
 ## 이메일
 
-[help@xenobox.dev](mailto:help@xenobox.dev). 미사용 충전액 환불·계정 삭제는 GitHub 사용자 이름을 적어 보내세요. [환불 정책](/about/refund-policy).
+[help@xenobox.dev](mailto:help@xenobox.dev). 청구 오류·계정 삭제는 GitHub 사용자 이름을 적어 보내세요. 카드와 인보이스는 Polar 고객 포털에서 관리해요. [환불 정책](/about/refund-policy).
 
 <span id="errors" />
 
@@ -46,10 +46,10 @@ XenoBox 팀에 연락하는 방법이에요.
 
 | 증상 | 의미 | 확인 |
 |---|---|---|
-| 잡이 대기만 함 | 앱 미설치 또는 잔액 $0 | Repository access, [사용량](https://xenobox.dev/usage) 충전 |
+| 잡이 대기만 함 | 앱 미설치, 결제 실패, 월 지출 한도 도달 | Repository access, [요금](https://xenobox.dev/usage) 화면의 카드와 지출 한도 |
 | `runs-on` 오타 | XenoBox가 잡을 받지 않음 | `xenobox-macos-latest` [라벨](/mac-runner#labels) |
 | 최대 시간 초과 | 잡당 최대 360분 | `timeout-minutes` 1–360 |
-| 잔액 부족 | 시작 전 종료 | $5부터 충전 |
+| 결제 실패 | 새 잡이 시작되지 않음 | Polar 고객 포털에서 카드 변경 |
 
 <span id="status" />
 

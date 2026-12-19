@@ -11,7 +11,7 @@ icon: "book-open"
 my-org - https://docs.xenobox.dev/runner-setup
 ```
 
-또는 [빠른 시작](/quickstart)을 따라 GitHub 앱을 설치하고 `runs-on: xenobox-macos-latest`로 macOS 잡을 돌려 보세요. iOS 빌드와 테스트는 초 단위로 청구하며 분당 $0.025예요. $5 이상 충전해요.
+또는 [빠른 시작](/quickstart)을 따라 GitHub 앱을 설치하고 `runs-on: xenobox-macos-latest`로 macOS 잡을 돌려 보세요. iOS 빌드와 테스트는 초 단위로 분당 $0.03 후불이에요. GitHub 조직마다 매달 200분이 무료예요.
 </Note>
 
 ## 실행하기
@@ -32,11 +32,11 @@ jobs:
       - run: xcodebuild -scheme App -destination 'platform=iOS Simulator,name=iPhone 16' build
 ```
 
-잡이 끝나면 GitHub Actions 탭에서 로그를 보면 `** BUILD SUCCEEDED **`와 빌드 시간을 확인할 수 있어요. 사용한 Mac 시간은 초 단위로 분당 $0.025예요.
+잡이 끝나면 GitHub Actions 탭에서 로그를 보면 `** BUILD SUCCEEDED **`와 빌드 시간을 확인할 수 있어요. 사용한 Mac 시간은 초 단위로 분당 $0.03이에요.
 
 ## 비용
 
-iOS 빌드와 테스트 시간은 초 단위로 청구하며 분당 $0.025예요. 대기 중에는 청구하지 않아요. [요금](/reference/pricing)을 참고하세요.
+iOS 빌드와 테스트 시간은 초 단위로 분당 $0.03 후불이에요. 대기 중에는 청구하지 않아요. [요금](/reference/pricing)을 참고하세요.
 
 ## 다른 방법
 

@@ -1,6 +1,6 @@
 ---
 title: "빠른 시작"
-description: "macOS GitHub Actions 잡을 XenoBox Mac에서 돌려요. GitHub 조직에 xenobox.dev 앱을 설치하고 runs-on을 바꾸고 실행해요. 개인 저장소도 무료 GitHub 조직을 만들면 그대로 쓸 수 있어요"
+description: "macOS GitHub Actions 잡을 XenoBox Mac에서 돌려요. GitHub 조직에 xenobox.dev 앱을 설치하고 runs-on을 바꾸고 실행해요. 조직마다 매달 200분 무료, 그 뒤로는 분당 $0.03 후불이에요"
 icon: "rocket"
 sidebarTitle: "빠른 시작"
 ---
@@ -17,10 +17,10 @@ sidebarTitle: "빠른 시작"
 
 개인 저장소도 무료 GitHub 조직을 만들어 그 조직으로 저장소를 옮기고 앱을 설치하면 됩니다. 무료 조직은 [github.com/organizations/plan](https://github.com/organizations/plan)에서 Free 플랜으로 만들고, 개인 저장소는 Settings > General > Transfer ownership에서 새 조직으로 옮겨요.
 
-[사용량 페이지](https://xenobox.dev/usage)에서 잔액을 $5부터 충전하세요. 국내 카드나 간편 결제(Toss Payments)로 원화 결제하고, 수수료와 구독은 없어요. 쓰지 않은 충전액은 환불받을 수 있어요([환불 정책](/about/refund-policy), [결제 전에 확인할 것](/reference/before-you-pay), [요금](/reference/pricing)). 잔액이 $0이면 잡은 시작하지 않고 대기열에서 기다려요. 각 앱이 요청하는 권한은 [GitHub 앱 권한](/mac-runner/github-app)에 있어요.
+카드 등록 없이도 GitHub 조직마다 매달 주는 무료 200분으로 바로 잡을 돌릴 수 있어요. 무료 200분을 넘으면 [요금 화면](https://xenobox.dev/usage)에서 [Polar](https://polar.sh)에 카드를 등록하세요. 그 달에 쓴 시간만큼 다음 달에 분당 $0.03으로 청구해요. 결제 내역, 인보이스, 카드 변경은 Polar 고객 포털에서 하고, 조직 관리자는 월 지출 한도와 비용 임계치 알림을 정할 수 있어요([환불 정책](/about/refund-policy), [결제 전에 확인할 것](/reference/before-you-pay), [요금](/reference/pricing)). 각 앱이 요청하는 권한은 [GitHub 앱 권한](/mac-runner/github-app)에 있어요.
 
 <Note>
-  개인 저장소도 조직 저장소와 똑같이 xenobox.dev 앱으로 돌려요. 무료 GitHub 조직을 만들어 그 조직으로 저장소를 옮긴 뒤 앱을 설치하면 돼요. 잔액은 사람마다 하나로 합쳐 쓰고, 처음 설치한 조직은 앱을 설치한 사람의 잔액을 같이 써요. [개인 저장소와 조직](/mac-runner#accounts)을 참고하세요.
+  개인 저장소도 조직 저장소와 똑같이 xenobox.dev 앱으로 돌려요. 무료 GitHub 조직을 만들어 그 조직으로 저장소를 옮긴 뒤 앱을 설치하면 돼요. 무료 200분과 사용량, 청구는 그 조직마다 따로 관리해요. [개인 저장소와 조직](/mac-runner#accounts)을 참고하세요.
 </Note>
 
 <Accordion title="xenobox.dev에 조직이 안 보이나요?">
@@ -81,17 +81,17 @@ jobs:
 
 바꾼 내용을 push하거나 PR로 여세요. macOS 잡이 XenoBox Mac에서 시작하고 로그는 지금처럼 GitHub에 남아요. 잡 로그 첫 줄들에 그 잡이 받은 Mac이 나와요.
 
-잡마다 잔액에서 분당 $0.025, 초 단위로 청구돼요. 최소 충전 $5는 200분이에요. [사용량 페이지](https://xenobox.dev/usage)에서 잔액, 이번 달 사용량, 잡별 내역을 볼 수 있어요. 하루 한도와 저장소 월 한도는 없어요. [요금](/reference/pricing#examples)을 참고하세요.
+잡마다 분당 $0.03, 초 단위로 청구돼요. 조직마다 매달 200분이 무료라 10분짜리 잡 20번까지는 청구 없이 돌아요. [요금 화면](https://xenobox.dev/usage)에서 이번 달 사용량, 남은 무료 분, 잡별 내역, 지출 한도를 볼 수 있어요. 하루 한도와 저장소 월 한도는 없어요. [요금](/reference/pricing#examples)을 참고하세요.
 
 <Accordion title="잡이 대기 상태로 남아요">
-  그 저장소에 XenoBox 앱이 설치되지 않았거나 잔액이 $0이에요. 앱 설치에 저장소를 추가하거나 [사용량 페이지](https://xenobox.dev/usage)에서 충전하면 몇 초 안에 시작해요. GitHub는 24시간 동안 대기한 잡을 취소해요.
+  그 저장소에 XenoBox 앱이 설치되지 않았거나, 결제가 실패했거나, 정해 둔 월 지출 한도에 닿았어요. 앱 설치에 저장소를 추가하거나 [요금 화면](https://xenobox.dev/usage)에서 카드, 지출 한도를 확인하면 몇 초 안에 시작해요. GitHub는 24시간 동안 대기한 잡을 취소해요.
 </Accordion>
 
 </Step>
 <Step title="캐시는 단계 추가 없이">
 <span id="cache" />
 
-잡마다 새 macOS VM에서 시작하고, 첫 단계 전에 저장소 디스크(체크아웃, 의존성, `DerivedData`)를 되돌려 받아요. `actions/cache`는 XenoBox 캐시 서버에 저장하고, 운영 맥은 macOS 27.2.1이고 기본 Xcode는 27.2예요. Xcode 27.1, 26.6, 26.5, 26.4.1도 있어요. Xcode 26.6 이상의 `xcodebuild`에서는 Xcode 컴파일 캐시가 켜져요. 어느 것도 단계를 추가할 필요가 없고, 캐시 25GB와 저장소 디스크 25GB를 써요. 조직 저장소는 그 조직 몫이에요.
+잡마다 새 macOS VM에서 시작하고, 첫 단계 전에 저장소 디스크(체크아웃, 의존성, `DerivedData`)를 되돌려 받아요. `actions/cache`는 XenoBox 캐시 서버에 저장하고, 운영 맥은 macOS 27.2.1이고 기본 Xcode는 27.2예요. Xcode 27.1, 26.6, 26.5, 26.4.1도 있어요. Xcode 26.6 이상의 `xcodebuild`에서는 Xcode 컴파일 캐시가 켜져요. 어느 것도 단계를 추가할 필요가 없고, 캐시 25GB와 스티키 디스크 10GB를 써요. 조직 저장소는 그 조직 몫이고 무료예요.
 
 [캐시](/mac-runner#cache)를 참고하세요. Git LFS, 서브모듈, `fetch-depth` 는 [여기](/mac-runner#lfs)에 있어요.
 </Step>
