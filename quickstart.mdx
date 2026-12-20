@@ -91,7 +91,7 @@ jobs:
 <Step title="캐시는 단계 추가 없이">
 <span id="cache" />
 
-잡마다 새 macOS VM에서 시작하고, 첫 단계 전에 저장소 디스크(체크아웃, 의존성, `DerivedData`)를 되돌려 받아요. `actions/cache`는 XenoBox 캐시 서버에 저장하고, 운영 맥은 macOS 27.2.1이고 기본 Xcode는 27.2예요. Xcode 27.1, 26.6, 26.5, 26.4.1도 있어요. Xcode 26.6 이상의 `xcodebuild`에서는 Xcode 컴파일 캐시가 켜져요. 어느 것도 단계를 추가할 필요가 없고, 캐시 25GB와 스티키 디스크 10GB를 써요. 조직 저장소는 그 조직 몫이고 무료예요.
+잡마다 새 macOS VM에서 시작하고, 첫 단계 전에 저장소 디스크(체크아웃, 의존성, `DerivedData`)를 되돌려 받아요. `actions/cache`는 XenoBox 캐시 서버에 저장하고, 운영 맥은 macOS 27.2.1이고 기본 Xcode는 27.2예요. Xcode 27.1, 26.6, 26.5, 26.4.1도 있어요. Xcode 26.6 이상의 `xcodebuild`에서는 Xcode 컴파일 캐시가 켜져요. 어느 것도 단계를 추가할 필요가 없고, 캐시 25GB와 스티키 디스크 10GB가 조직마다 무료예요. 카드를 등록한 조직은 스티키 디스크 10GB를 넘는 양에 GB당 월 $0.50을 일할 청구해요.
 
 [캐시](/mac-runner#cache)를 참고하세요. Git LFS, 서브모듈, `fetch-depth` 는 [여기](/mac-runner#lfs)에 있어요.
 </Step>

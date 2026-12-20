@@ -155,7 +155,7 @@
     }
   },
   "markdown": {
-    "instructions": "저장소가 있는 GitHub 조직에 xenobox.dev 앱(slug xenobox-dev, https://github.com/apps/xenobox-dev/installations/new)을 설치해요. 개인 저장소는 무료 GitHub 조직을 만들어 그 조직으로 저장소를 옮긴 뒤 설치해요. macOS 잡의 runs-on은 xenobox-macos-latest 하나예요. 요금은 조직마다 분당 $0.03 초 단위 후불이고, 매달 200분 빌드와 캐시 25GB, 스티키 디스크 10GB가 무료예요."
+    "instructions": "저장소가 있는 GitHub 조직에 xenobox.dev 앱(slug xenobox-dev, https://github.com/apps/xenobox-dev/installations/new)을 설치해요. 개인 저장소는 무료 GitHub 조직을 만들어 그 조직으로 저장소를 옮긴 뒤 설치해요. macOS 잡의 runs-on은 xenobox-macos-latest 하나예요. 요금은 조직마다 분당 $0.03 초 단위 후불이고, 매달 200분 빌드와 캐시 25GB, 스티키 디스크 10GB가 무료이고, 카드를 등록한 조직의 스티키 디스크 10GB 초과분은 GB당 월 $0.50 일할 청구예요."
   },
   "search": {
     "prompt": "XenoBox 문서 검색"

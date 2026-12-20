@@ -24,14 +24,14 @@ Answer the user in the language they write in. Show every command before you run
 Do not say setup is complete until all three hold. If one is missing, say which one.
 
 1. The xenobox.dev GitHub App (slug `xenobox-dev`) can access the target repository.
-2. The user confirmed at https://xenobox.dev/usage that their plan or credit status lets jobs start.
+2. The user confirmed at https://xenobox.dev/usage that the organization can start jobs (free minutes left this month, or a card registered with Polar, and no spending cap or failed payment blocking jobs).
 3. A migration pull request is open, or every macOS job in the repository already uses `xenobox-macos-latest`.
 
 If the app installation is waiting for an organization owner's approval, setup is not complete. Say so, and do not call it complete until an owner approves.
 
 ## Rules
 
-- Payments, GitHub approvals and merges belong to the user. Never pay, top up, approve an app or merge for them. Give the link once and wait for them.
+- Payments, GitHub approvals and merges belong to the user. Never pay, register a card, approve an app or merge for them. Give the link once and wait for them.
 - Never ask for a token, API key, password or one-time code in the chat, and never commit one.
 - Never push to or merge into the default branch. All changes go through one pull request that the user reviews.
 - Never open a pull request before the user approves the preview in Step 7.
@@ -123,9 +123,9 @@ Unless the check returned `all`, do not continue until the user explicitly confi
 
 If an open pull request from an earlier run carries the "Do not merge until an organization owner approves" line and the app is now installed, remove that line from its body (`gh pr view PR_NUMBER --repo OWNER/REPO --json body`, edit the body in a file, then `gh pr edit PR_NUMBER --repo OWNER/REPO --body-file PR_BODY_FILE`), and tell the user the pull request can be merged after review.
 
-### Step 5: Check the plan or credit
+### Step 5: Check that jobs can start
 
-Ask the user to open https://xenobox.dev/usage and confirm that their plan or credit status lets jobs start. You cannot see this page. Do not continue to the pull request until they confirm, because jobs that cannot start wait in the queue, including the pull request's own macOS checks. Prices and plan details are at https://docs.xenobox.dev/reference/pricing.
+Ask the user to open https://xenobox.dev/usage and confirm that the organization can start jobs: free minutes left this month (200 by default), or a card registered with Polar, and no spending cap or failed payment blocking jobs. You cannot see this page. Do not continue to the pull request until they confirm, because jobs that cannot start wait in the queue, including the pull request's own macOS checks. Prices and free usage are at https://docs.xenobox.dev/reference/pricing.
 
 ### Step 6: Discover workflows
 
@@ -182,7 +182,7 @@ Show, per workflow file:
 - whether the job runs on this pull request or first runs after merge
 - any required check whose name will change
 - everything not migrated, with its reason
-- one line: "Jobs are billed from your XenoBox plan or credit; see https://xenobox.dev/usage and https://docs.xenobox.dev/reference/pricing."
+- one line: "Jobs are billed per GitHub organization at $0.03 per minute by the second, postpaid through Polar, after 200 free minutes a month; see https://xenobox.dev/usage and https://docs.xenobox.dev/reference/pricing."
 
 Edit rules:
 
@@ -297,7 +297,7 @@ Moves the macOS jobs of this repository to XenoBox Mac runners. Only `runs-on` v
 - Xcode compilation cache for `xcodebuild` on Xcode 26.6 and later
 
 ## Billing
-Jobs are billed from the XenoBox plan or credit of the account that installed the app. See https://xenobox.dev/usage and https://docs.xenobox.dev/reference/pricing.
+Jobs are billed to the GitHub organization that owns the repository: 200 free minutes a month without a card, then $0.03 per minute by the second, postpaid through Polar. Actions cache (25GB) is free; sticky disk is free up to 10GB, and with a card on file usage above 10GB is billed at $0.50 per GB-month, prorated. See https://xenobox.dev/usage and https://docs.xenobox.dev/reference/pricing.
 ```
 
 Give the user the pull request link.
@@ -316,7 +316,7 @@ Then ask the user whether they want help after merge. If yes, after they merge, 
 gh run list --repo OWNER/REPO --branch DEFAULT_BRANCH --limit 5 --json status,conclusion,name,createdAt
 ```
 
-Look at runs created after the merge. If a macOS job stays `queued` for more than 2 minutes, it is one of three things: the repository is not in the app's repository access, an owner has not approved the installation request, or the plan or credit at https://xenobox.dev/usage does not let jobs start. GitHub cancels jobs queued for 24 hours.
+Look at runs created after the merge. If a macOS job stays `queued` for more than 2 minutes, it is one of three things: the repository is not in the app's repository access, an owner has not approved the installation request, or https://xenobox.dev/usage shows the organization cannot start jobs (free minutes used up with no card, a spending cap reached, or a failed payment). GitHub cancels jobs queued for 24 hours.
 
 ## Errors
 
@@ -331,7 +331,7 @@ Look at runs created after the merge. If a macOS job stays `queued` for more tha
 | Installation pending owner approval | Continue with preview and approval, put the do-not-merge line at the top of the pull request body, and say setup is not complete until an owner approves |
 | Organization restricts third-party apps | An owner approves xenobox.dev under Settings > Third-party access, then reload |
 | SAML SSO not authorized | The user signs in to the organization's SSO, or runs `gh auth refresh -h github.com` and authorizes the token for the organization |
-| Jobs queued because the plan or credit does not let jobs start | The user checks https://xenobox.dev/usage; you never pay for them |
+| Jobs queued because free minutes are used up with no card, a spending cap is reached, or a payment failed | The user checks https://xenobox.dev/usage; you never pay for them |
 | Intel macOS label (`-intel`, `-large`) | Not migrated; explain that XenoBox Macs are Apple silicon |
 | Older macOS label (`macos-15`, `macos-14`) | Not migrated; suggest `macos-26` first |
 | Matrix label in a required check or outside the matrix block | Not migrated; name the check or lines for manual review |
