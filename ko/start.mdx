@@ -222,7 +222,7 @@ xenobox why
 | `xenobox disks list`, `xenobox disks delete` | 10GB 무료 한도 대비 스티키 디스크 |
 | `xenobox cache list`, `xenobox cache delete` | 조직당 25GB 무료 한도 대비 Actions 캐시 |
 | `xenobox usage` | 기간별 사용량 CSV |
-| `xenobox sandbox` | 에이전트가 명령을 실행할 수 있게 열어 두는 XenoBox Mac |
+| `xenobox sandbox init`, `warmup`, `run`, `status`, `stop` | 에이전트가 명령을 실행할 수 있게 열어 두는 XenoBox Mac. `init` 은 `.github/workflows/xenobox-sandbox.yml` 을 쓰고, `warmup` 은 하나를 띄워 `tbx_` id 를 출력하고, `run` 은 이 폴더를 보내 명령 하나를 실행하고, `stop` 은 끝내요 |
 
 ## 문제 해결
 
