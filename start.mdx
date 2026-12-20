@@ -125,7 +125,7 @@ If an open pull request from an earlier run carries the "Do not merge until an o
 
 ### Step 5: Check that jobs can start
 
-Ask the user to open https://xenobox.dev/usage and confirm that the organization can start jobs: a payment card registered with Polar (a $0 check, nothing is charged right away; it unlocks 200 free minutes a month) or a custom free allowance set by XenoBox, and no spending cap or failed payment blocking jobs. Without either, jobs do not start. You cannot see this page. Do not continue to the pull request until they confirm, because jobs that cannot start wait in the queue, including the pull request's own macOS checks. Prices and free usage are at https://docs.xenobox.dev/reference/pricing.
+Ask the user to open https://xenobox.dev/usage and confirm that the organization can start jobs: a payment card registered with Polar (a $0 check, nothing is charged right away; it unlocks a one-time 200-minute free trial with one job at a time and a $0 spending cap) or a custom free allowance set by XenoBox, and no spending cap or failed payment blocking jobs. Without either, jobs do not start. You cannot see this page. Do not continue to the pull request until they confirm, because jobs that cannot start wait in the queue, including the pull request's own macOS checks. Prices and free usage are at https://docs.xenobox.dev/reference/pricing.
 
 ### Step 6: Discover workflows
 
@@ -182,7 +182,7 @@ Show, per workflow file:
 - whether the job runs on this pull request or first runs after merge
 - any required check whose name will change
 - everything not migrated, with its reason
-- one line: "Jobs are billed per GitHub organization at $0.03 per minute by the second, postpaid through Polar, after 200 free minutes a month for organizations with a registered card; see https://xenobox.dev/usage and https://docs.xenobox.dev/reference/pricing."
+- one line: "Jobs are billed per GitHub organization at $0.03 per minute by the second, postpaid through Polar, after a one-time 200-minute free trial for organizations with a registered card (upgrade to paid for concurrent jobs); see https://xenobox.dev/usage and https://docs.xenobox.dev/reference/pricing."
 
 Edit rules:
 
@@ -297,7 +297,7 @@ Moves the macOS jobs of this repository to XenoBox Mac runners. Only `runs-on` v
 - Xcode compilation cache for `xcodebuild` on Xcode 26.6 and later
 
 ## Billing
-Jobs are billed to the GitHub organization that owns the repository: once a payment card is registered with Polar ($0 check, nothing charged right away) it gets 200 free minutes a month (worth $6), then $0.03 per minute by the second, postpaid. It also gets 25GB of Actions cache free and 10GB of sticky disk free; sticky disk above 10GB is billed at $0.50 per GB-month, prorated, and entries unused for 7 days are deleted. See https://xenobox.dev/usage and https://docs.xenobox.dev/reference/pricing.
+Jobs are billed to the GitHub organization that owns the repository: once a payment card is registered with Polar ($0 check, nothing charged right away) it gets a one-time 200-minute free trial (worth $6; one job at a time, spending cap locked at $0, so nothing is charged and jobs stop when it runs out). The organization can upgrade to paid at any time, even during the trial: concurrency limits lift at once, any remaining trial minutes are forfeited, and billing starts at $0.03 per minute by the second, postpaid. If it does not upgrade within 24 hours after the trial runs out, its Actions cache and sticky disks are deleted. It also gets 25GB of Actions cache free and 10GB of sticky disk free; sticky disk above 10GB is billed at $0.50 per GB-month, prorated, and paid sticky disks are kept until the user deletes them. See https://xenobox.dev/usage and https://docs.xenobox.dev/reference/pricing.
 ```
 
 Give the user the pull request link.
@@ -327,8 +327,10 @@ The migration above needs only `gh` and a browser. If the user already has the `
 | `xenobox login`, `xenobox logout`, `xenobox org list`, `xenobox org use` | Sign in with GitHub and pick the organization |
 | `xenobox migrate` | Run the same workflow migration as this procedure |
 | `xenobox jobs`, `xenobox logs`, `xenobox why`, `xenobox status`, `xenobox doctor` | List jobs, read a job's log, explain why a job is queued, check setup |
-| `xenobox billing status`, `xenobox billing card`, `xenobox billing portal`, `xenobox billing spend-limit <usd\|off>` | See whether a card is registered, open card registration or the Polar portal, set or clear the spending cap |
-| `xenobox usage` | This month's minutes, free minutes left, sticky disk and cache use |
+| `xenobox billing status` | Billing mode (trial or paid), trial minutes left, concurrency limit (1 job or unlimited), spending cap, and when storage is deleted if the trial ended without an upgrade |
+| `xenobox billing upgrade [--limit <usd\|unlimited>]` | Upgrade to paid now: lifts the one-job limit, forfeits remaining trial minutes, starts per-second billing. `--limit` sets the spending cap (not 0) |
+| `xenobox billing card`, `xenobox billing portal`, `xenobox billing spend-limit <usd\|off>` | Open card registration or the Polar portal, set or clear the spending cap |
+| `xenobox usage` | This month's minutes, trial minutes left, sticky disk and cache use |
 | `xenobox disks list`, `xenobox disks delete` | List or delete sticky disks |
 | `xenobox cache list`, `xenobox cache delete` | List or delete Actions cache entries |
 | `xenobox testbox init`, `warmup`, `run`, `status`, `stop` | Run tests on a warm XenoBox Mac |
