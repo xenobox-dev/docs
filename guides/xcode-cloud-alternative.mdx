@@ -1,14 +1,14 @@
 ---
-title: "iOS 빌드를 위한 Xcode Cloud 대안"
-description: "Xcode Cloud 사용 시간이 끝났거나 빌드가 대기 중일 때 GitHub Actions의 XenoBox Mac 러너로 iOS 빌드, 테스트, 시뮬레이터 스크린샷을 실행하세요."
+title: "An Xcode Cloud alternative for iOS builds"
+description: "When Xcode Cloud compute runs out or builds queue, run iOS builds, tests, and Simulator screenshots on XenoBox Mac runners in GitHub Actions."
 icon: "book-open"
 ---
 
-Xcode Cloud는 Xcode와 App Store Connect에 통합되어 있어요. 컴퓨팅 시간을 모두 썼거나 빌드가 대기 중이면 `runs-on: xenobox-macos-latest` 워크플로로 Mac에서 Xcode 잡을 실행할 수 있어요.
+Xcode Cloud is integrated with Xcode and App Store Connect. When you have used all compute time or builds are queued, you can run Xcode jobs on Mac with a `runs-on: xenobox-macos-latest` workflow.
 
-## 프로젝트에서 빌드 실행하기
+## Run builds from your project
 
-[빠른 시작](/quickstart)으로 GitHub 앱을 설치한 뒤 push하세요.
+Install the GitHub app via [Quickstart](/quickstart), then push.
 
 ```yaml title=".github/workflows/ios.yml"
 name: iOS
@@ -21,16 +21,16 @@ jobs:
       - run: xcodebuild -scheme App -destination 'platform=iOS Simulator,name=iPhone 16' build
 ```
 
-테스트와 스크린샷은 [XCTest](/guides/xctest-without-a-mac)와 [시뮬레이터 스크린샷](/guides/agent-simulator-screenshots) 워크플로를 참고하세요.
+For tests and screenshots, see [XCTest](/guides/xctest-without-a-mac) and [Simulator screenshots](/guides/agent-simulator-screenshots) workflows.
 
-## 에이전트가 실행하도록 하기
+## Let an agent run them
 
-코딩 에이전트는 PR을 열거나 `gh workflow run`으로 잡을 돌릴 수 있어요. IPA는 Mac 잡의 아카이브 스크립트와 `actions/upload-artifact`로 받으세요. TestFlight는 조직 저장소에서 [Apple 서명](/apple-signing)의 `command: ship` 워크플로를 쓰세요. [Linux에서 iOS 앱 출시하기](/guides/ship-ios-from-linux)를 참고하세요.
+A coding agent can open a PR or run jobs with `gh workflow run`. Get IPAs from an archive script on a Mac job plus `actions/upload-artifact`. For TestFlight in an organization repo, use the `command: ship` workflow from [Apple signing](/apple-signing). See [Ship an iOS app from Linux](/guides/ship-ios-from-linux).
 
-## 요금 모델 비교
+## Compare billing models
 
-XenoBox Mac 러너는 선불이며 iOS 잡은 초 단위로 분당 $0.025예요. 대기 중에는 청구하지 않아요. [요금](/reference/pricing)을 참고하세요.
+XenoBox Mac runners use Polar postpaid usage-based billing; iOS jobs are $0.03 per minute by the second. A GitHub organization with a registered card gets a one-time 200-minute free trial, and you are not billed while waiting. See [Pricing](/reference/pricing).
 
-관련: [Mac 러너](/mac-runner#cache), [실패 원인](/mac-runner#test-diagnostics).
+Related: [Mac runner](/mac-runner#cache), [Why jobs fail](/mac-runner#test-diagnostics).
 
-[XenoBox 설정하기](https://xenobox.dev/?ref=docs-xcode-cloud-alternative).
+[Set up XenoBox](https://xenobox.dev/?ref=docs-xcode-cloud-alternative).

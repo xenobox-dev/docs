@@ -1,30 +1,30 @@
 ---
-title: "Mac 없이 Capacitor iOS 앱 빌드하기"
-description: "GitHub Actions의 XenoBox Mac 러너에서 Windows 또는 Linux에서 Capacitor iOS 앱을 빌드하고 테스트할 수 있어요."
+title: "Build a Capacitor iOS app without a Mac"
+description: "Build and test Capacitor iOS apps from Windows or Linux on XenoBox Mac runners in GitHub Actions."
 icon: "book-open"
 ---
 
 <Note>
-**지금 사용해 보기:** Claude Code, Codex 또는 Cursor에 저장소 주소(`owner/repo`)와 이 주소를 붙여 넣으세요.
+**Try it now:** Paste your repo (`owner/repo`) and this URL into Claude Code, Codex, or Cursor.
 
 ```text
 owner/repo - https://docs.xenobox.dev/runner-setup
 ```
 
-XenoBox는 선불 방식이에요. iOS 빌드와 테스트는 초 단위로 청구하며 분당 $0.025예요. $5 이상 충전해요. [빠른 시작](/quickstart)을 참고하세요.
+XenoBox is Polar postpaid usage. iOS build and test is $0.03 per minute, billed by the second. A GitHub org with a registered card gets a one-time 200-minute free trial. See [Quickstart](/quickstart).
 </Note>
 
-Capacitor의 iOS 앱은 macOS에서 실행되는 Apple Xcode 도구 체인을 사용해요. Windows나 Linux에서 개발하고 `runs-on: xenobox-macos-latest` 워크플로로 실제 Mac에서 iOS 앱을 빌드하고 테스트하고 스크린샷을 찍을 수 있어요.
+Capacitor iOS apps use Apple Xcode tooling that runs on macOS. Develop on Windows or Linux and use a `runs-on: xenobox-macos-latest` workflow to build, test, and screenshot the iOS app on a real Mac.
 
-예제 프로젝트: [xenobox-dev/box-examples](https://github.com/xenobox-dev/box-examples/tree/main/capacitor)는 같은 방식으로 빌드·테스트·스크린샷이 가능한 기본 Capacitor 앱이에요.
+Example project: [xenobox-dev/box-examples](https://github.com/xenobox-dev/box-examples/tree/main/capacitor) is a minimal Capacitor app that can build, test, and capture screenshots the same way.
 
-## 시작하기 전에
+## Before you start
 
-`capacitor.config.ts`, `.js` 또는 `.json` 파일이 있는 Capacitor 프로젝트를 준비하고 `@capacitor/cli`가 프로젝트 의존성에 포함되어 있는지 확인하세요. 저장소에 `ios/`가 없으면 워크플로에서 `npx cap add ios`로 만들 수 있어요. 저장소에 [xenobox.dev 앱](https://github.com/apps/xenobox-dev/installations/new)(GitHub 화면 이름은 xenobox.dev)을 설치하세요. 개인 저장소도 무료 GitHub 조직을 만들어 그 조직으로 저장소를 옮긴 뒤 앱을 설치하면 됩니다. 잔액이 $0이면 잡은 대기열에서 기다리니 먼저 [사용량](https://xenobox.dev/usage)에서 충전하세요.
+Have a Capacitor project with `capacitor.config.ts`, `.js`, or `.json`, and make sure `@capacitor/cli` is in project dependencies. If the repo has no `ios/`, the workflow can create it with `npx cap add ios`. Install the [xenobox.dev app](https://github.com/apps/xenobox-dev/installations/new) on the repo (shown as xenobox.dev on GitHub). For a personal repo, create a free GitHub org, transfer the repo, and install the app. Register a payment card with Polar on the [usage page](https://xenobox.dev/usage) first ($0 verification, nothing charged right away) to get a one-time 200-minute free trial per org.
 
-## 빌드하고 테스트하기
+## Build and test
 
-저장소 루트에 다음 워크플로를 두고 push하세요.
+Put the workflow below at the repo root and push.
 
 ```yaml title=".github/workflows/capacitor-ios.yml"
 name: Capacitor iOS
@@ -43,12 +43,12 @@ jobs:
           xcodebuild -workspace ios/App/App.xcworkspace -scheme App -destination 'platform=iOS Simulator,name=iPhone 16' build test
 ```
 
-시뮬레이터 스크린샷을 찍으려면 빌드 뒤 `xcrun simctl io booted screenshot app.png` 단계를 추가하고 [upload-artifact](https://github.com/actions/upload-artifact)로 올리세요. 로그와 아티팩트는 GitHub Actions 탭에서 확인할 수 있어요. [프레임워크](/guides/frameworks)와 [Mac 러너](/mac-runner)를 참고하세요.
+To capture simulator screenshots, add `xcrun simctl io booted screenshot app.png` after the build and upload with [upload-artifact](https://github.com/actions/upload-artifact). Check logs and artifacts on the GitHub Actions tab. See [Frameworks](/guides/frameworks) and [Mac runner](/mac-runner).
 
-## 문제 해결
+## Troubleshooting
 
-`@capacitor/cli`가 의존성에 있는지 확인하세요. `ios/`를 올리지 않았다면 로그의 `npx cap add ios` 줄부터 보세요. 네이티브 빌드 단계를 직접 구성했다면 워크플로 `run`에 `bash scripts/ci-ios.sh`처럼 저장소 스크립트를 호출하세요. [캐시](/mac-runner#cache)를 참고하세요. 패키지 설치, 동기화 또는 Xcode 빌드 오류는 잡 로그에서 확인하세요.
+Confirm `@capacitor/cli` is in dependencies. If you did not commit `ios/`, start from the `npx cap add ios` line in the log. If you wired native build steps yourself, call a repo script from the workflow `run`, e.g. `bash scripts/ci-ios.sh`. See [Cache](/mac-runner#cache). Package install, sync, or Xcode build errors show in the job log.
 
-관련 문서: [프레임워크 빌드](/guides/frameworks), [Windows에서 iOS 앱 빌드하기](/guides/build-ios-app-on-windows), [Windows에서 Xcode 사용하기](/guides/xcode-on-windows), [빌드](/mac-runner#migrate).
+Related: [Framework builds](/guides/frameworks), [Build an iOS app on Windows](/guides/build-ios-app-on-windows), [Use Xcode on Windows](/guides/xcode-on-windows), [Build](/mac-runner#migrate).
 
-[XenoBox 설정하기](https://xenobox.dev/?ref=docs-capacitor-ios-without-mac).
+[Set up XenoBox](https://xenobox.dev/?ref=docs-capacitor-ios-without-mac).

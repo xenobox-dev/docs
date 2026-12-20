@@ -1,16 +1,16 @@
 ---
-title: "iOS 빌드용 Codemagic 및 Bitrise 대안"
-description: "Linux, Windows 또는 에이전트에서 iOS 빌드가 필요할 때 GitHub Actions와 XenoBox Mac 러너로 호스팅 CI를 대신할 수 있어요."
+title: "Alternatives to Codemagic and Bitrise for iOS builds"
+description: "When you need iOS builds from Linux, Windows, or an agent, GitHub Actions with XenoBox Mac runners can replace hosted CI."
 icon: "book-open"
 ---
 
-Codemagic과 Bitrise는 모바일 프로젝트용 호스팅 CI를 제공해요. Linux 또는 Windows에서 개발하면서 iOS를 빠르게 확인하려면 GitHub에 워크플로를 두고 `runs-on: xenobox-macos-latest`로 Mac에서 빌드, 테스트, 스크린샷 단계를 실행할 수 있어요.
+Codemagic and Bitrise offer hosted CI for mobile projects. If you develop on Linux or Windows and want fast iOS feedback, put workflows on GitHub and run build, test, and screenshot steps on Mac with `runs-on: xenobox-macos-latest`.
 
-이 페이지는 기능 비교가 아니라 워크플로 옵션을 소개해요. 릴리스 파이프라인을 정하기 전에 각 제공업체 요금과 프로젝트 요구사항을 확인하세요.
+This page describes workflow options, not a feature comparison. Check each vendor's pricing and your project requirements before you commit to a release pipeline.
 
-## Linux에서 iOS 빌드하기
+## Build iOS from Linux
 
-[빠른 시작](/quickstart)으로 GitHub 앱을 설치하고 저장소에 워크플로를 push하세요.
+Install the GitHub app via [Quickstart](/quickstart) and push a workflow to the repo.
 
 ```yaml title=".github/workflows/ios.yml"
 name: iOS
@@ -37,18 +37,18 @@ jobs:
       - run: xcodebuild -scheme App -destination 'platform=iOS Simulator,name=iPhone 16' test
 ```
 
-Windows에서도 같은 YAML을 쓰면 돼요. 로그와 아티팩트는 GitHub 잡 화면에 남아요.
+The same YAML works from Windows too. Logs and artifacts stay on the GitHub job page.
 
-## 에이전트가 빌드하고 결과를 가져오게 하기
+## Let the agent build and fetch results
 
-코딩 에이전트는 `gh workflow run`으로 잡을 시작하거나 PR을 열어 워크플로를 돌릴 수 있어요. 실패하면 로그를 읽고 코드를 수정한 뒤 다시 push하세요.
+A coding agent can start jobs with `gh workflow run` or open a PR to run workflows. If something fails, read the log, fix the code, and push again.
 
-IPA는 Mac 잡에서 아카이브 스크립트를 실행하고 `actions/upload-artifact`로 올리면 돼요. TestFlight에 올리려면 조직 저장소에서 [Apple 서명](/apple-signing)의 `xenobox-dev/box-build@v1` `command: ship` 워크플로를 참고하세요. [Linux에서 iOS 앱 출시하기](/guides/ship-ios-from-linux)를 참고하세요.
+For an IPA, run an archive script on the Mac job and upload with `actions/upload-artifact`. For TestFlight, see the `xenobox-dev/box-build@v1` `command: ship` workflow in [Apple signing](/apple-signing) on an org repo. See [Ship an iOS app from Linux](/guides/ship-ios-from-linux).
 
-## 비용과 동시 실행 확인하기
+## Check cost and concurrency
 
-XenoBox는 구독 없이 선불이에요. iOS 잡은 초 단위로 분당 $0.025예요. [요금](/reference/pricing)을 참고하세요.
+XenoBox has no subscription; usage is Polar postpaid. iOS jobs are $0.03 per minute, billed by the second. A GitHub org with a registered card gets a one-time 200-minute free trial. See [Pricing](/reference/pricing).
 
-관련 문서: [Linux에서 iOS 빌드하기](/guides/build-ios-from-linux), [Mac 러너](/mac-runner#cache), [요금](/reference/pricing).
+Related: [Build iOS from Linux](/guides/build-ios-from-linux), [Mac runner](/mac-runner#cache), [Pricing](/reference/pricing).
 
-[XenoBox 설정하기](https://xenobox.dev/?ref=docs-codemagic-bitrise-alternative).
+[Set up XenoBox](https://xenobox.dev/?ref=docs-codemagic-bitrise-alternative).

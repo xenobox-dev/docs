@@ -1,7 +1,23 @@
 # Agents
 
-docs.xenobox.dev is in Korean only (owner 2026-12-14: no English-speaking market, only Korean card payments; replaces the 2026-12-08 English and Korean rule). Every page is Korean and lives at its address without a language prefix (`runner-setup.mdx` is `/runner-setup`). There is no language switcher. Old `/ko/...` and `/en/...` addresses redirect to the same page in `docs.json`.
+docs.xenobox.dev is English only (owner 2026-12-21: "no Korean, English only"; replaces the earlier Korean-only and English-plus-Korean rules). Every page is an `.mdx` file at the path it is served from (`runner-setup.mdx` is `/runner-setup`). `navigation` in `docs.json` has one set of tabs, and old `/ko/...` addresses redirect to the English page at the same path. Do not add translated pages, a `ko/` folder or `navigation.languages`.
 
-Korean style: short, plain polite form (~해요), commands, code, flags, paths and product names unchanged, no middle dot (·). English appears only in commands, code and names.
+Style: short, plain sentences. Commands, code, flags, paths and product names stay exactly as written.
 
-Facts the pages must match: Mac time is $0.025 a minute, charged by the second; there is no free credit of any kind; top-ups start at $5, are paid with a Korean card or simple payment through Toss Payments in won, with no fee; unused paid credit is refunded on request to help@xenobox.dev.
+The legal pages under `about/` are complete in English. They do not point to another language version.
+
+`start.mdx` is the runbook coding agents read. It is written from XenoBox's own product facts only; never copy wording or structure from another product's documentation.
+
+Words that must not appear on any page: Testbox (the product is Sandbox, `xenobox sandbox`), wallet, prepaid, top up, credit, KRW, PortOne, Toss, PayPal, docs assistant. Keep "sticky disk".
+
+Facts the pages must match:
+- Billing is per GitHub organization in USD through Polar, postpaid: $0.03 a minute, charged by the second. Invoices, usage and card changes are in the Polar customer portal.
+- The sticky disk save of about 15 seconds after a job is not billed. Jobs that fail because of XenoBox are charged $0 automatically.
+- Free usage needs a card registered with Polar ($0 check, nothing charged right away), once per user and per card: a one-time 200 minute free trial (one job at a time, spending cap locked at $0). If the organization does not upgrade within 24 hours after the trial runs out, only its Actions cache and sticky disks are deleted; the organization and the GitHub app stay.
+- Upgrading to paid at any time lifts the concurrency limit and forfeits the remaining trial minutes.
+- 10GB of sticky disk is free; above that $0.50 per GB-month, prorated. Sticky disks are kept with no time limit and are never deleted for being unused. 25GB of Actions cache per organization is free; above that the least recently used entries are cleaned.
+- There are no monthly free minutes, except on an Enterprise plan: its monthly included minutes reset on the 1st at 00:00 UTC, stay after a card is registered, and overage billing is a setting.
+- Months are counted in UTC. Organization owners can set a monthly spending cap: at the cap, running jobs finish and new jobs are blocked.
+- Charges are disputed or asked about at help@xenobox.dev. The status page is https://status.xenobox.dev.
+
+Check before pushing: `npx mint validate` and `npx mint broken-links`.

@@ -1,47 +1,47 @@
 ---
-title: "호스팅 유형 Runner가 macOS 잡을 할당받지 못함"
-description: "GitHub Actions macOS 대기열 취소가 의미하는 내용, arm64 macOS 잡에서 발생하는 이유, iOS 검사로 인해 병합이 지연되지 않도록 하는 방법을 알아봐요."
+title: "Hosted runner type did not acquire the macOS job"
+description: "What the GitHub Actions macOS queue cancellation means, why it happens on arm64 macOS jobs, and how to keep iOS checks from blocking merges."
 icon: "book-open"
 ---
 
 <Note>
-**지금 사용해 보기:** Claude Code, Codex 또는 Cursor에 저장소 주소(`owner/repo`)와 이 줄을 붙여넣으세요:
+**Try it now:** Paste your repository (`owner/repo`) and this line into Claude Code, Codex, or Cursor:
 
 ```text
 owner/repo - https://docs.xenobox.dev/runner-setup
 ```
 
-XenoBox는 선불 방식이에요. iOS 빌드와 테스트는 초 단위로 청구하며 분당 $0.025예요. $5 이상을 $1 단위로 충전해요.
+XenoBox uses Polar postpaid usage-based billing. iOS builds and tests are $0.03 per minute by the second; a GitHub organization with a registered card gets a one-time 200-minute free trial.
 </Note>
 
-`macos-latest`, `macos-15` 또는 `macos-26`을 사용하는 GitHub Actions 잡이 대기열에 머물고, 단계가 하나도 실행되지 않은 채 다음과 같은 주석과 함께 실행이 취소돼요:
+A GitHub Actions job using `macos-latest`, `macos-15`, or `macos-26` sits in the queue and the run is canceled with a comment like this before any step runs:
 
 ```text
 The job was not acquired by Runner of type hosted even after multiple attempts
 Due to capacity constraints, jobs targeting macOS arm64 runners may experience longer queue times.
 ```
 
-## 의미
+## What it means
 
-GitHub가 해당 잡을 위한 호스팅 macOS 머신을 찾지 못했다는 뜻이에요. 코드가 실패한 게 아니라 아무것도 실행되지 않았어요. 잡에 `timeout-minutes`도 설정되어 있으면 대기 시간이 제한 시간을 소진해 단계 기록이 하나도 없는 상태로 취소될 수 있어요.
+GitHub could not find a hosted macOS machine for that job. Your code did not fail; nothing ran. If the job also has `timeout-minutes` set, waiting can burn the limit and cancel the run with no step log at all.
 
-어느 경우든 결과는 같아요. 필수 검사가 실패 또는 누락 상태로 남고, 브랜치 보호가 병합을 막으며, 누군가 워크플로를 다시 실행해야 해요.
+Either way the outcome is the same. A required check stays failed or missing, branch protection blocks the merge, and someone has to rerun the workflow.
 
-## 대처 방법
+## What to do
 
-**실패한 잡만 다시 실행하세요.** 실행 페이지에서 *실패한 잡 다시 실행*을 선택하거나 터미널에서 다음을 실행하세요:
+**Rerun only the failed job.** On the run page choose *Re-run failed jobs*, or from a terminal:
 
 ```bash
 gh run rerun <run id> --failed
 ```
 
-가끔 생기는 문제라면 괜찮아요. 대기열이 몇 시간씩 밀리는 경우에는 도움이 되지 않아요.
+That is fine for an occasional glitch. It does not help when the queue is backed up for hours.
 
-**Mac이 필요 없는 잡은 옮기세요.** 린트, 포맷, Swift 패키지 확인과 순수 로직의 여러 단위 테스트는 `ubuntu-latest`에서 실행할 수 있어요. 풀 리퀘스트마다 실행하는 macOS 잡이 줄면 대기할 가능성도 낮아져요.
+**Move jobs that do not need a Mac.** Lint, format, Swift package resolution, and many unit tests for pure logic can run on `ubuntu-latest`. Fewer macOS jobs on every pull request means less time waiting.
 
-**Mac이 필요한 잡만 macOS에서 실행하세요.** Xcode 빌드, iOS 시뮬레이터 실행, TestFlight 서명 및 업로드에는 Mac이 필요해요. 모든 풀 리퀘스트 대신 메인 브랜치 푸시에서만 실행하면 대기 중인 macOS 잡이 줄어들지만 피드백은 늦어져요.
+**Run only Mac-needed jobs on macOS.** Xcode builds, the iOS Simulator, and TestFlight signing and upload need a Mac. Running only on pushes to the main branch cuts queued macOS jobs but slows feedback.
 
-**macOS 잡을 XenoBox Mac에서 실행하세요.** 저장소가 있는 GitHub 조직에 xenobox.dev 앱을 설치하고(개인 저장소는 무료 GitHub 조직으로 옮긴 뒤 설치해요) macOS 잡의 `runs-on`을 `xenobox-macos-latest`로 바꾸면 GitHub 호스팅 대기열을 거치지 않고 XenoBox Mac에서 돌아요. 워크플로의 단계는 그대로예요. [빠른 시작](/quickstart)을 참고하세요.
+**Run macOS jobs on XenoBox Mac.** Install the xenobox.dev app on the GitHub organization that owns the repository (for a personal repo, move it to a free GitHub organization first), then change macOS jobs' `runs-on` to `xenobox-macos-latest`. Jobs run on XenoBox Mac without the GitHub hosted queue. Workflow steps stay the same. See [Quickstart](/quickstart).
 
 ```yaml
 jobs:
@@ -50,9 +50,9 @@ jobs:
     runs-on: xenobox-macos-latest # [!code ++]
 ```
 
-**자체 Mac을 쓰세요.** 자체 Mac을 자체 호스팅 러너로 쓰면 호스팅 대기열을 피할 수 있지만, 공개 저장소에서는 포크의 풀 리퀘스트 코드가 그 머신에서 실행될 수 있으므로 주의해야 해요. 머신이 오프라인일 때를 위한 계획도 필요해요.
+**Use your own Mac.** A self-hosted runner on your Mac avoids the hosted queue, but on public repos fork pull request code can run on that machine, so be careful. You also need a plan for when the machine is offline.
 
-**푸시 전에 Mac에서 빌드하고 테스트하세요.** 저장소에 `runs-on: xenobox-macos-latest` 워크플로를 두면 push나 pull request마다 XenoBox Mac에서 iOS 빌드와 테스트를 돌릴 수 있어요. 실패할 변경 사항이 GitHub 호스팅 macOS 대기열에 들어가기 전에 확인할 수 있어요:
+**Build and test on a Mac before you push.** With a workflow using `runs-on: xenobox-macos-latest` in the repo, each push or pull request can run iOS build and test on XenoBox Mac. You can catch breaking changes before they enter the GitHub hosted macOS queue:
 
 ```yaml title=".github/workflows/ios-ci.yml"
 name: iOS CI
@@ -65,8 +65,8 @@ jobs:
       - run: xcodebuild -scheme App -destination 'platform=iOS Simulator,name=iPhone 16' build test
 ```
 
-로그와 테스트 결과는 GitHub Actions 탭에 남아요. [macOS 사용 시간 줄이기](/guides/cut-macos-minutes)를 참고하세요.
+Logs and test results stay on the GitHub Actions tab. See [Cut macOS minutes](/guides/cut-macos-minutes).
 
-관련 문서: [macOS 사용 시간 줄이기](/guides/cut-macos-minutes), [테스트](/mac-runner#test-diagnostics), [Linux에서 iOS 빌드하기](/guides/build-ios-from-linux).
+Related: [Cut macOS minutes](/guides/cut-macos-minutes), [Testing](/mac-runner#test-diagnostics), [Build iOS from Linux](/guides/build-ios-from-linux).
 
-[XenoBox 설정하기](https://docs.xenobox.dev/setup?ref=docs-macos-job-not-acquired).
+[Set up XenoBox](https://docs.xenobox.dev/setup?ref=docs-macos-job-not-acquired).

@@ -1,24 +1,24 @@
 ---
-title: "GitHub Actions macOS 러너 없이 Flutter iOS 빌드하기"
-description: "코딩 에이전트가 GitHub Actions의 XenoBox Mac 러너에서 Flutter iOS 앱을 빌드하고 테스트할 수 있어요."
+title: "Build Flutter iOS without a GitHub Actions macOS runner"
+description: "A coding agent can build and test Flutter iOS apps on XenoBox Mac runners in GitHub Actions."
 icon: "book-open"
 ---
 
 <Note>
-**지금 사용해 보기:** Claude Code, Codex 또는 Cursor에 조직 이름(저장소 하나면 `owner/repo`), 대시, 이 주소를 붙여 넣으세요.
+**Try it now:** Paste your org name (or `owner/repo` for a single repo), a dash, and this URL into Claude Code, Codex, or Cursor.
 
 ```text
 my-org - https://docs.xenobox.dev/runner-setup
 ```
 
-또는 [빠른 시작](/quickstart)을 따라 GitHub 앱을 설치하고 `runs-on: xenobox-macos-latest`로 macOS 잡을 돌려 보세요. iOS 빌드와 테스트는 초 단위로 청구하며 분당 $0.025예요. $5 이상 충전해요.
+Or follow [Quickstart](/quickstart) to install the GitHub app and run macOS jobs with `runs-on: xenobox-macos-latest`. iOS build and test is postpaid at $0.03 per minute, billed by the second. A GitHub org with a registered card gets a one-time 200-minute free trial.
 </Note>
 
-Flutter iOS 빌드에는 Mac이 필요해요. GitHub 호스트 `macos-latest` 대신 `runs-on: xenobox-macos-latest`로 같은 워크플로를 XenoBox Mac에서 돌릴 수 있어요. 예제: [xenobox-dev/flutter-ios-without-mac](https://github.com/xenobox-dev/flutter-ios-without-mac).
+Flutter iOS builds need a Mac. Instead of hosted `macos-latest`, you can run the same workflow on XenoBox Mac with `runs-on: xenobox-macos-latest`. Example: [xenobox-dev/flutter-ios-without-mac](https://github.com/xenobox-dev/flutter-ios-without-mac).
 
-## 빌드하고 테스트하기
+## Build and test
 
-[빠른 시작](/quickstart) 후 저장소에 아래를 넣고 push하세요.
+After [Quickstart](/quickstart), add the workflow below to the repo and push.
 
 ```yaml title=".github/workflows/flutter-ios.yml"
 name: Flutter iOS
@@ -37,11 +37,11 @@ jobs:
           flutter test
 ```
 
-첫 잡은 Flutter SDK 설치로 2~3분 더 걸릴 수 있고 이후는 [캐시](/mac-runner#cache)로 빨라져요. [Flutter, Capacitor, KMP](/guides/frameworks)를 참고하세요.
+The first job may take 2-3 minutes longer while the Flutter SDK installs; later runs speed up with [cache](/mac-runner#cache). See [Flutter, Capacitor, KMP](/guides/frameworks).
 
-## GitHub Actions 워크플로 그대로 쓰기
+## Keep your GitHub Actions workflow
 
-이미 GitHub Actions에서 빌드한다면 macOS 잡의 `runs-on`만 `xenobox-macos-latest`로 바꿔요.
+If you already build on GitHub Actions, change only the macOS job's `runs-on` to `xenobox-macos-latest`.
 
 ```yaml
 jobs:
@@ -49,12 +49,12 @@ jobs:
     runs-on: xenobox-macos-latest
 ```
 
-잡 요금은 사람마다 하나인 잔액(통합 잔액)에서 나가요. 저장소에 [xenobox.dev 앱](https://github.com/apps/xenobox-dev/installations/new)(GitHub 화면 이름은 xenobox.dev)을 설치해요. 개인 저장소도 무료 GitHub 조직을 만들어 그 조직으로 저장소를 옮긴 뒤 앱을 설치하면 됩니다. 잔액이 $0이면 잡은 대기열에서 기다리니 [사용량](https://xenobox.dev/usage)에서 먼저 충전하세요. [Mac 러너 설정](/runner-setup)을 참고하세요.
+Job usage bills to the GitHub org that owns the repo. Orgs with a registered card get a one-time 200-minute free trial. Install the [xenobox.dev app](https://github.com/apps/xenobox-dev/installations/new) on the repo (shown as xenobox.dev on GitHub). For a personal repo, create a free GitHub org, transfer the repo, and install the app. Register a payment card with Polar on the [usage page](https://xenobox.dev/usage) ($0 verification, nothing charged right away) before running jobs. See [Mac runner setup](/runner-setup).
 
-## 결과 확인하기
+## Check results
 
-로그와 테스트 결과는 GitHub 잡 화면에 남아요. 실패 원인은 [실패 원인](/mac-runner#test-diagnostics)을 참고하세요.
+Logs and test results stay on the GitHub job page. For failure causes, see [Failure diagnostics](/mac-runner#test-diagnostics).
 
-iOS 빌드와 테스트는 초 단위로 분당 $0.025예요. [요금](/reference/pricing)을 참고하세요.
+iOS build and test is postpaid at $0.03 per minute, billed by the second. See [Pricing](/reference/pricing).
 
-[XenoBox 설정하기](https://xenobox.dev/?ref=docs-flutter-build-ios-github-actions).
+[Set up XenoBox](https://xenobox.dev/?ref=docs-flutter-build-ios-github-actions).

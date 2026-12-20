@@ -1,46 +1,46 @@
 ---
-title: "GitHub Actions macos-latest 1분 만에 옮겨 비용 60% 줄이기"
-description: "iOS, Flutter, React Native 워크플로의 runs-on: macos-latest 한 줄을 xenobox-macos-latest로 바꾸면 분당 $0.062가 분당 $0.025, 초 단위 청구가 돼요. GitHub 공식 요금표 기준 비교와 옮기는 순서예요."
+title: "Move off GitHub Actions macos-latest in one minute and cut cost ~60%"
+description: "Change one line from runs-on: macos-latest to xenobox-macos-latest on iOS, Flutter, and React Native workflows for $0.062/min down to $0.03/min, billed by the second. Comparison from GitHub's official pricing and migration steps."
 icon: "piggy-bank"
-sidebarTitle: "macos-latest 비용 60% 줄이기"
+sidebarTitle: "Cut macos-latest cost ~60%"
 ---
 
-GitHub Actions의 macOS 잡에서 바꾸는 건 `runs-on` 한 줄이에요. 앱 설치, 충전, 한 줄 수정이면 다음 push부터 XenoBox Mac에서 돌아요.
+On GitHub Actions macOS jobs you change one line: `runs-on`. Install the app and edit that line; the next push runs on XenoBox Mac. Each GitHub org with a registered payment card ($0 verification, nothing charged right away) gets a 200-minute free trial so you can start immediately.
 
-## 요금 비교
+## Price comparison
 
-GitHub 공식 요금표([Actions runner pricing](https://docs.github.com/en/billing/reference/actions-runner-pricing), 2026-12-16 확인)와 XenoBox [요금](/reference/pricing)이에요.
+Official GitHub pricing ([Actions runner pricing](https://docs.github.com/en/billing/reference/actions-runner-pricing), checked 2026-12-16) and XenoBox [Pricing](/reference/pricing).
 
-| 러너 | 분당 요금 | 청구 단위 | XenoBox 대비 |
+| Runner | Per-minute rate | Billing unit | vs XenoBox |
 |---|---|---|---|
-| GitHub macOS 3코어 또는 4코어 (`macos-latest`) | $0.062 | 분 단위, 남은 초는 1분으로 올림 | XenoBox가 약 60% 싸요 |
-| GitHub macOS 12코어 (`macos_l`) | $0.077 | 분 단위, 올림 | XenoBox가 약 68% 싸요 |
-| GitHub macOS 5코어 M2 Pro (`macos_xl`) | $0.102 | 분 단위, 올림 | XenoBox가 약 75% 싸요 |
-| XenoBox `xenobox-macos-latest` | $0.025 | 초 단위 | 기준 |
+| GitHub macOS 3-core or 4-core (`macos-latest`) | $0.062 | Per minute, partial minutes rounded up | XenoBox is ~52% cheaper |
+| GitHub macOS 12-core (`macos_l`) | $0.077 | Per minute, rounded up | XenoBox is ~61% cheaper |
+| GitHub macOS 5-core M2 Pro (`macos_xl`) | $0.102 | Per minute, rounded up | XenoBox is ~71% cheaper |
+| XenoBox `xenobox-macos-latest` | $0.03 | Per second, postpaid | Baseline |
 
-계산: $0.025 ÷ $0.062 = 0.403이라 단가가 약 60% 낮아요. GitHub는 잡마다 분 단위로 올려 청구하고 XenoBox는 실행된 초만 청구해서, 짧은 잡이 많을수록 차이가 커져요. 예를 들어 70초 잡은 GitHub `macos-latest`에서 2분 $0.124, XenoBox에서 70초 약 $0.029예요.
+Math: $0.03 ÷ $0.062 = 0.484, so the unit rate is ~52% lower. GitHub bills each job in whole minutes; XenoBox bills only the seconds that run, so the gap grows when you have many short jobs. Example: a 70-second job is 2 minutes ($0.124) on GitHub `macos-latest` and 70 seconds ($0.035) on XenoBox.
 
-| 한 달 macOS 실행 시간 | GitHub `macos-latest` | XenoBox |
+| macOS minutes per month | GitHub `macos-latest` | XenoBox |
 |---|---|---|
-| 1,000분 | $62 | $25 |
-| 5,000분 | $310 | $125 |
-| 10,000분 | $620 | $250 |
+| 1,000 min | $62 | $30 |
+| 5,000 min | $310 | $150 |
+| 10,000 min | $620 | $300 |
 
-GitHub 계정 플랜에 포함된 무료 사용분과 올림 차이는 이 표에 넣지 않았어요. XenoBox에는 무료 크레딧이 없고, $5부터 선불 충전해요.
+This table does not include free allowances on your GitHub plan or rounding effects. XenoBox gives each GitHub org with a registered card a one-time 200-minute free trial; after you switch to paid, Polar bills the next month for what you used. Amounts above are estimates after paid usage.
 
-## 옮기는 순서
+## Migration steps
 
 <Steps>
-  <Step title="앱 설치">
-  저장소에 [xenobox.dev 앱](https://github.com/apps/xenobox-dev/installations/new)을 설치하고 저장소를 고르세요. 조직 오너만 설치할 수 있어요. 개인 저장소는 무료 GitHub 조직으로 옮긴 뒤 그 조직에 설치해요.
+  <Step title="Install the app">
+  Install the [xenobox.dev app](https://github.com/apps/xenobox-dev/installations/new) on the repo and select repositories. Only an org owner can install. For personal repos, move to a free GitHub org and install there.
 
-  어느 쪽을 고를지는 [개인 저장소와 조직 1분 시작](/guides/personal-vs-org-start)에 있어요.
+  See [Personal repo vs org in one minute](/guides/personal-vs-org-start) to choose.
   </Step>
-  <Step title="충전">
-  [xenobox.dev/usage](https://xenobox.dev/usage)에서 국내 카드나 간편 결제(Toss Payments)로 $5부터 충전해요. 충전 수수료는 없어요. 잔액이 $0이면 잡은 시작하지 않고 대기열에서 기다리고, 대기 시간은 청구하지 않아요.
+  <Step title="Start with the 200-minute free trial">
+  Register a payment card with [Polar](https://polar.sh) on the [usage page](https://xenobox.dev/usage) ($0 verification, nothing charged right away) and run jobs on the 200-minute free trial. Usage for the month bills the next month. Org admins can set a monthly spending cap and cost-threshold email alerts. Waiting time is not billed.
   </Step>
-  <Step title="runs-on 한 줄 바꾸기">
-  macOS 잡의 `runs-on`만 바꾸고 나머지 단계는 그대로 둬요.
+  <Step title="Change one runs-on line">
+  Change only `runs-on` on macOS jobs; leave other steps as they are.
 
   ```diff
    jobs:
@@ -51,16 +51,16 @@ GitHub 계정 플랜에 포함된 무료 사용분과 올림 차이는 이 표�
          - uses: actions/checkout@v4
   ```
 
-  `actions/checkout`, `actions/cache`, `upload-artifact`는 그대로 동작해요. Linux와 Windows 잡은 원래 러너에 둬요.
+  `actions/checkout`, `actions/cache`, and `upload-artifact` keep working. Leave Linux and Windows jobs on their original runners.
   </Step>
-  <Step title="push하고 확인">
-  push하거나 PR을 열면 macOS 잡이 XenoBox Mac에서 시작해요. 잡 로그 첫 줄들에 받은 기계가 나오고, [xenobox.dev](https://xenobox.dev) 계정 화면에서 잡마다 든 금액을 볼 수 있어요.
+  <Step title="Push and verify">
+  Push or open a PR and the macOS job starts on XenoBox Mac. The first lines of the job log show the machine received, and the [xenobox.dev](https://xenobox.dev) usage page shows this month's usage and per-job charges.
   </Step>
 </Steps>
 
-저장소가 많으면 Claude Code, Codex 또는 Cursor에 `my-org - https://docs.xenobox.dev/runner-setup`를 붙여 넣으세요. 에이전트가 저장소마다 `runs-on`만 바꾸는 PR을 하나씩 열어요. 자세한 단계는 [에이전트 러너 설정](/runner-setup)에 있어요.
+For many repos, paste `my-org - https://docs.xenobox.dev/runner-setup` into Claude Code, Codex, or Cursor. The agent can open one PR per repo that only changes `runs-on`. Details are in [Agent runner setup](/runner-setup).
 
-## 프레임워크별 예시
+## Examples by framework
 
 ### Flutter
 
@@ -104,22 +104,22 @@ jobs:
       - run: xcodebuild test -scheme App -destination 'platform=iOS Simulator,name=iPhone 16'
 ```
 
-`App`, `App.xcworkspace`는 내 프로젝트 이름으로 바꾸세요. 프레임워크별 더 긴 안내는 [Flutter iOS 빌드](/guides/flutter-build-ios-github-actions)와 [React Native iOS 빌드](/guides/react-native-ios-github-actions)에 있어요.
+Replace `App` and `App.xcworkspace` with your project names. Longer framework guides: [Flutter iOS build](/guides/flutter-build-ios-github-actions) and [React Native iOS build](/guides/react-native-ios-github-actions).
 
-## 옮기기 전에 확인할 것
+## Check before you migrate
 
-| 항목 | XenoBox Mac |
+| Item | XenoBox Mac |
 |---|---|
-| 기계 | Apple silicon. Intel 라벨(`macos-*-intel`, `macos-*-large`)은 옮기지 않아요 |
-| macOS와 Xcode | macOS 27.2.1, 기본 Xcode 27.2(Xcode 27.1, 26.6, 26.5, 26.4.1도 있음). `macos-15`, `macos-14`에 고정한 잡은 먼저 `macos-26`에서 확인하세요 |
-| iOS 시뮬레이터 | 사용할 수 있어요 |
-| Apple 서명 | 조직이 App Store Connect API 키(.p8)를 한 번 올리면 시크릿 없이 서명하고 TestFlight로 올려요. [Apple 서명과 TestFlight](/apple-signing)를 참고하세요 |
-| 캐시와 저장소 디스크 | 설정 없이 붙어요. 캐시 25GB, 저장소 디스크 25GB, 추가 요금 없음 |
-| 잡 하나 최대 실행 시간 | 6시간(360분) |
-| 실패한 잡 | 내 코드가 실패하면 실행된 초만, XenoBox 문제로 끝나면 청구 없음. [요금의 실패, 취소, 시간 제한](/reference/pricing#outcomes) |
+| Machine | Apple silicon. Do not migrate Intel labels (`macos-*-intel`, `macos-*-large`) |
+| macOS and Xcode | macOS 27.2.1, default Xcode 27.2 (also Xcode 27.1, 26.6, 26.5, 26.4.1). Jobs pinned to `macos-15` or `macos-14` should be verified on `macos-26` first |
+| iOS Simulator | Available |
+| Apple signing | After the org uploads an App Store Connect API key (.p8) once, sign and ship to TestFlight without secrets. See [Apple signing and TestFlight](/apple-signing) |
+| Cache and sticky disk | Attached with no extra setup. Orgs with a registered card get 25GB Actions cache and 10GB sticky disk free. Sticky disk overage is $0.50 per GB-month |
+| Max job runtime | 6 hours (360 minutes) |
+| Failed jobs | Your code fails: billed for seconds run. XenoBox fault: no charge. [Failures, cancel, timeout](/reference/pricing#outcomes) |
 
-자세한 호환 표는 [Mac 러너](/mac-runner#migrate)에 있어요. 결제 전 확인은 [결제 전에 확인할 것](/reference/before-you-pay), 환불은 [환불 정책](/about/refund-policy)에 있어요.
+Full compatibility table: [Mac runner](/mac-runner#migrate). Before paying: [Before you pay](/reference/before-you-pay). Refunds: [Refund policy](/about/refund-policy).
 
-[XenoBox 시작하기](https://xenobox.dev/?ref=docs-github-actions-macos-cost-cut)
+[Get started with XenoBox](https://xenobox.dev/?ref=docs-github-actions-macos-cost-cut)
 
-Apple, Mac, macOS, iPhone, Xcode는 미국 및 기타 국가와 지역에 등록된 Apple Inc.의 상표예요. XenoBox는 독립 서비스이며 Apple Inc. 또는 GitHub, Inc.와 제휴하거나 후원 또는 보증 관계에 있지 않아요.
+Apple, Mac, macOS, iPhone, and Xcode are trademarks of Apple Inc., registered in the U.S. and other countries and regions. XenoBox is an independent service and is not affiliated with, sponsored by, or endorsed by Apple Inc. or GitHub, Inc.

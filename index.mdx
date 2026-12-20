@@ -1,42 +1,42 @@
 ---
-title: "XenoBox 문서"
-description: "GitHub Actions용 Mac 러너예요. GitHub 조직에 xenobox.dev 앱을 설치하고 runs-on을 바꾸면 macOS 잡이 XenoBox Mac에서 분당 $0.025, 초 단위로 돌아요. 개인 저장소도 무료 GitHub 조직을 만들면 그대로 쓸 수 있어요"
+title: "XenoBox docs"
+description: "Mac runners for GitHub Actions. Install the xenobox.dev app on your GitHub organization, change runs-on, and macOS jobs run on XenoBox Mac at $0.03 per minute, billed by the second. Organizations that register a card get a one-time 200-minute free trial"
 icon: "house"
-sidebarTitle: "소개"
+sidebarTitle: "Intro"
 ---
 
-XenoBox는 GitHub Actions 워크플로의 macOS 잡을 Mac에서 돌려요. GitHub 조직에 xenobox.dev 앱(GitHub 화면 이름은 xenobox.dev)을 설치하고 macOS 잡의 `runs-on` 한 줄을 바꾸면, 다음 실행부터 XenoBox Mac에서 시작해요. 워크플로의 단계는 그대로예요. 개인 저장소도 무료 GitHub 조직을 만들어 그 조직으로 저장소를 옮긴 뒤 앱을 설치하면 됩니다.
+XenoBox runs macOS jobs from your GitHub Actions workflows on Mac. Install the xenobox.dev app on a GitHub organization (the name in GitHub Settings > GitHub Apps is xenobox.dev), change one line in `runs-on` for macOS jobs, and the next run starts on XenoBox Mac. Your workflow steps stay the same. For a personal account repo, create a free GitHub organization, move the repo there, and install the app.
 
 <span id="start" />
 
 <CardGroup cols={2}>
-  <Card title="빠른 시작" icon="rocket" href="/quickstart">
-    앱 설치, runs-on 바꾸기, 실행. 5분쯤 걸려요
+  <Card title="Quickstart" icon="rocket" href="/quickstart">
+    Install the app, change runs-on, run. About 5 minutes
   </Card>
-  <Card title="Mac 러너" icon="github" href="/mac-runner">
-    라벨, 캐시, 요금, 잔액이 0일 때
+  <Card title="Mac runner" icon="github" href="/mac-runner">
+    Labels, cache, pricing, payment and spending limits
   </Card>
-  <Card title="에이전트로 옮기기" icon="robot" href="/runner-setup">
-    코딩 에이전트가 저장소마다 PR을 하나씩 열어 줘요
+  <Card title="Migrate with an agent" icon="robot" href="/runner-setup">
+    A coding agent opens one PR per repo for you
   </Card>
-  <Card title="요금" icon="circle-dollar" href="/reference/pricing">
-    분당 $0.025, 초 단위 청구, 선불
+  <Card title="Pricing" icon="circle-dollar" href="/reference/pricing">
+    $0.03 per minute, postpaid by the second, organizations with a registered card get a one-time 200-minute free trial
   </Card>
 </CardGroup>
 
 <span id="how" />
 
-## 이렇게 돌아가요
+## How it works
 
 <Steps>
-  <Step title="GitHub 앱 설치">
-    [xenobox.dev](https://xenobox.dev)에 GitHub로 로그인하고 [xenobox.dev 앱](https://github.com/apps/xenobox-dev/installations/new)을 설치하세요(GitHub Settings > GitHub Apps 목록의 이름은 xenobox.dev). 개인 저장소도 무료 GitHub 조직을 만들어 그 조직에 저장소를 두고 앱을 설치하면 됩니다. 잔액이 $0이면 잡은 대기열에서 기다리니 먼저 충전하세요
+  <Step title="Install the GitHub app">
+    Sign in to [xenobox.dev](https://xenobox.dev) with GitHub and install the [xenobox.dev app](https://github.com/apps/xenobox-dev/installations/new) (in GitHub Settings > GitHub Apps the name is xenobox.dev). Personal repos work too if you create a free GitHub organization, put the repo there, and install the app. On the billing screen, register a payment card ($0 check, nothing charged right away) and you can run on the 200-minute free trial right away
   </Step>
-  <Step title="runs-on 바꾸기">
-    macOS 잡의 `runs-on`을 `xenobox-macos-latest`로 바꾸세요. Linux와 Windows 잡은 그대로 둬요
+  <Step title="Change runs-on">
+    Set `runs-on` to `xenobox-macos-latest` on macOS jobs. Leave Linux and Windows jobs as they are
   </Step>
-  <Step title="실행">
-    push하세요. 잡이 XenoBox Mac에서 시작하고 로그는 지금처럼 GitHub에 남아요
+  <Step title="Run">
+    Push. The job starts on XenoBox Mac and logs stay in GitHub as usual
   </Step>
 </Steps>
 
@@ -49,17 +49,19 @@ jobs:
 
 <span id="price" />
 
-## 요금
+## Pricing
 
-- 잡 1분에 $0.025, 실행한 초만큼 청구하고 1분 최소 요금은 없어요. 잔액은 센트 단위로 보관하고, 1센트 미만은 버리지 않고 같은 잔액의 다음 잡으로 넘겨요
-- 선불이에요. $5부터 충전하고 구독, 수수료, 무료 크레딧은 없어요
-- 잡 요금은 잔액 하나에서 나가요. 같은 사람이 여러 조직에서 쓴 잡도 사람마다 하나인 통합 잔액으로 합쳐 써요. 우리 쪽 문제로 실패한 잡은 청구하지 않아요
-- 캐시와 저장소 디스크는 설정이 필요 없고 각각 25GB예요. 조직 저장소는 그 조직 몫이에요
+- $0.03 per job minute, billed postpaid for the seconds you run. There is no minimum one-minute charge
+- Each GitHub organization that finishes payment card registration ($0 check, nothing charged right away) gets a one-time 200 minutes ($6 worth) of builds free. Organizations without a registered card do not start jobs
+- During the free trial only one job runs at a time and the spending cap is locked at $0. After you switch to paid, concurrency limits lift at once, any remaining trial minutes go away, and you are billed postpaid in the next month via Polar for the time used that month. If you do not switch within 24 hours after the trial runs out, cache and sticky disk are deleted. Cards are registered with Polar; payment history, invoices, and card changes are in the Polar customer portal
+- Organization admins can set a monthly spending cap so billing does not run past it, and get email alerts when usage hits a threshold they set
+- 25GB Actions cache and 10GB sticky disk are free per organization with a registered card. Sticky disk usage above 10GB is billed at $0.50 per GB-month prorated, and paid org sticky disks have no retention limit and are not deleted for being unused
+- We do not bill jobs that fail because of a problem on our side
 
-[요금](/reference/pricing)과 [결제 전에 확인할 것](/reference/before-you-pay)을 참고하세요.
+See [Pricing](/reference/pricing) and [Before you pay](/reference/before-you-pay).
 
 <span id="guides" />
 
 <Note>
-  Windows나 Linux에서 iOS를 빌드하려면 저장소에 `.github/workflows/`를 두고 `runs-on: xenobox-macos-latest`를 쓰세요. [가이드](/guides)와 [Mac 러너](/mac-runner)를 참고하세요.
+  To build iOS from Windows or Linux, add `.github/workflows/` and use `runs-on: xenobox-macos-latest`. See [Guides](/guides) and [Mac runner](/mac-runner).
 </Note>

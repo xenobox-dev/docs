@@ -1,156 +1,213 @@
 ---
-title: "요금"
-description: "원화 월간 플랜 정기결제, 포함 분을 다 쓰면 추가 크레딧에서 분당 50원 초 단위 차감"
+title: "Pricing"
+description: "$0.03 per minute, billed by the second postpaid. GitHub organizations that register a card get a one-time 200-minute free trial, 25GB cache and 10GB sticky disk free. Sticky disk above 10GB is $0.50 per GB-month"
 icon: "circle-dollar"
-sidebarTitle: "월간 플랜과 추가 크레딧"
+sidebarTitle: "Pricing and free usage"
 ---
 
 <span id="price" />
 
-## 월간 플랜
+## How billing works
 
-XenoBox는 GitHub 조직마다 원화 월간 플랜을 정기결제해서 써요. 플랜마다 한 달 포함 실행 시간(포함 분)이 있고, 잡은 Mac에서 실행된 초만큼 포함 분에서 차감돼요. 모든 금액은 부가가치세 포함이에요. 가입 크레딧과 매달 주는 무료 크레딧은 없고, 조직에 활성 플랜이 있어야 잡을 실행해요
+XenoBox is postpaid usage-based billing. Register a card once per GitHub organization with Polar, and you're billed next month for Mac time used that month. You don't prepay or pick a plan. Jobs are charged for seconds actually run on a Mac at $0.03 per minute.
 
-<CardGroup cols={3}>
-  <Card title="스탠다드" icon="apple">
-    <div style={{ fontSize: "1.5rem", fontWeight: 700, lineHeight: 1.2, whiteSpace: "nowrap" }}>{"29,900원 / 월"}</div>
-    포함 800분, 동시 실행 2, 스티키 디스크 25GB, 캐시 25GB
-  </Card>
-  <Card title="프로" icon="apple">
-    <div style={{ fontSize: "1.5rem", fontWeight: 700, lineHeight: 1.2, whiteSpace: "nowrap" }}>{"149,000원 / 월"}</div>
-    포함 4,500분, 동시 실행 5, 스티키 디스크 100GB, 캐시 25GB
-  </Card>
-  <Card title="프리미엄" icon="apple">
-    <div style={{ fontSize: "1.5rem", fontWeight: 700, lineHeight: 1.2, whiteSpace: "nowrap" }}>{"299,000원 / 월"}</div>
-    포함 10,000분, 동시 실행 10, 스티키 디스크 200GB, 캐시 25GB
-  </Card>
-</CardGroup>
+| Item | Details |
+|---|---|
+| Rate | $0.03 per minute, charged by the second run. No 1-minute minimum |
+| Billing | Postpaid. Register payment method on the [Polar](https://polar.sh) checkout |
+| Payment method | Card. Invoices, payments, usage, and card changes are in the Polar customer portal |
+| Free trial | A GitHub organization that finishes payment card registration ($0 verification, no charge right away) gets 200 minutes once. Not every month |
+| Queue and setup | Time in queue and Mac or VM setup time are not billed |
+| Sticky save after jobs | Saving sticky disk after a job ends (~15 seconds) is not billed |
+| Currency | US dollars (USD). This month's charges split on the 1st at 00:00 UTC |
 
-| 플랜 | 월 요금 | 포함 분 | 동시 실행 | 스티키 디스크 | 캐시 |
-|---|---|---|---|---|---|
-| 스탠다드 | 29,900원 | 800분 | 2 | 25GB | 25GB |
-| 프로 | 149,000원 | 4,500분 | 5 | 100GB | 25GB |
-| 프리미엄 | 299,000원 | 10,000분 | 10 | 200GB | 25GB |
+<span id="free" />
 
-전용 Mac mini, 맞춤 용량, 세금계산서가 필요하면 엔터프라이즈 별도 계약으로 help@xenobox.dev에 문의하세요.
+## What's included free
 
-포함 분은 결제 주기마다 새로 주어지고 다음 주기로 넘어가지 않아요. 포함 분을 다 쓰면 추가 크레딧 사용을 켠 조직만 잡을 계속 실행하고, 실행한 초만큼 분당 50원을 추가 크레딧에서 차감해요. 후불로 따로 청구하지 않아요
+Free usage goes to GitHub organizations that finished payment card registration. Organizations without a card get no free usage and jobs do not start.
+
+| Item | Per organization | Conditions |
+|---|---|---|
+| Free trial | 200 minutes once (worth $6) | Not monthly. Once per GitHub account and once per card |
+| Cache (Actions Cache) | 25GB | Above 25GB, least recently used entries are cleaned automatically |
+| Sticky disk (Sticky Disk) | 10GB | Amount above that is billed as below |
+
+Another organization created with a GitHub account or card that already used the free trial has no trial and runs paid. A new GitHub account still gets the trial when it registers a card.
+
+<span id="enterprise" />
+
+## Enterprise
+
+If you need monthly included minutes or a larger included sticky disk, contact us for an Enterprise custom plan at [help@xenobox.dev](mailto:help@xenobox.dev).
+
+| Item | Enterprise |
+|---|---|
+| Monthly included minutes | Set in contract. Refills on the 1st at 00:00 UTC each month |
+| Included sticky disk | Set in contract. No retention limit; never deleted automatically |
+| After card registration | Included minutes and included sticky capacity stay the same |
+| Overage billing | Organization can turn on or off. When on, usage above included amounts is billed at the same rate; when off, new jobs do not start after included amounts are used |
+
+<span id="trial" />
+
+## Free trial
+
+| Item | During free trial |
+|---|---|
+| Concurrency | One job at a time. The next job waits until the current one finishes |
+| Spending limit | Locked at $0. When 200 minutes are used up, nothing is charged automatically and jobs stop |
+| When 200 minutes are used | Jobs do not start until you upgrade to paid |
+| If you do not upgrade | 24 hours after the trial is used up, only that organization's cache and sticky disks are deleted automatically. The organization and GitHub app installation stay |
+
+<span id="upgrade" />
+
+## Upgrade to paid
+
+You can upgrade to paid anytime, even during the trial. Upgrade when you need to run multiple jobs at once.
+
+| When you upgrade | What happens |
+|---|---|
+| Concurrency | Multiple jobs run at once with no limit right away |
+| Remaining free minutes | Any remaining free trial minutes are forfeited at upgrade |
+| Pricing | From upgrade, $0.03 per minute billed by the second |
+| Spending limit | Set at upgrade. Choose an amount (e.g. $20, $50, $100) or unlimited; $0 is not an option |
+
+Upgrade on the usage page, or run `xenobox billing upgrade --limit 50` (`--limit unlimited` for no cap). See current state with `xenobox billing status`.
+
+<span id="sticky" />
+
+## Sticky disk
+
+Each organization with a registered card gets 10GB of sticky disk free.
+
+| Above 10GB | Price | Retention |
+|---|---|---|
+| Extra amount is kept; not trimmed automatically | $0.50 per GB-month on amount above 10GB, prorated by time stored | Paid organizations' sticky disk has no retention limit. Not deleted for being unused; cleared only when you delete it (`xenobox disks delete` or usage page) or end billing |
+
+Example: 14GB of sticky disk all month bills 4GB over at 4 x $0.50 = $2. Half a month at 14GB is $1.
 
 <span id="outcomes" />
 
-## 실패, 취소, 시간 제한
+## Failure, cancel, and time limits
 
-잡은 Mac에서 실제로 실행된 초만 차감해요. 시작 전 대기, 업로드, VM 준비 시간은 차감하지 않아요. 사용자 코드가 실패해도 실행된 초는 차감해요. 우리 쪽 문제로 끝난 잡은 차감하지 않고, 이미 차감했다면 돌려줘요.
+Jobs are billed only for seconds actually run on a Mac. Time waiting before start, VM setup, and sticky save after the job are not billed. User code failures still bill run seconds. Jobs that end because of our side are automatically charged $0; if already billed, we remove the charge.
 
-| 상황 | 차감 |
+| Situation | Billing |
 |---|---|
-| 사용자 코드가 0이 아닌 종료 코드로 끝남 | 실행된 초만 차감 |
-| 실행 중 직접 취소 | 취소가 받아진 시각까지 실행된 초만 차감. 그 시각 전에 정산이 끝났으면 추가 차감 없음 |
-| 대기 중 취소 (Mac에서 시작하기 전) | 차감 없음 |
-| 우리 쪽 문제 (VM 준비 실패, 러너 오류, 연결 끊김, 디스크 입출력 오류, 네트워크 프록시 장애, 소스 수신 중 서버 오류) | 차감 없음. 이미 차감했다면 돌려줌 |
-| 포함 분을 다 썼고 추가 크레딧 사용이 꺼져 있거나 잔액이 0원이라 시작하지 못하고 대기 | 대기 동안 차감 없음. 추가 크레딧 사용을 켜면 다음 확인 때 시작 |
-| 플랜이 없거나 결제 실패 상태라 시작하지 못함 | 차감 없음. 플랜을 시작하거나 결제 카드를 바꾸면 시작 |
-| 최대 실행 시간(잡 하나 6시간, 360분)에 도달 | 그 시각까지만 차감하고 잡을 끝냄 |
-| 24시간 동안 시작하지 못함 | 대기열에서 취소. 차감 없음 |
+| User code exits non-zero | Billed for seconds run |
+| Cancelled while running | Billed until cancel is accepted |
+| Cancelled while queued (before Mac start) | No charge |
+| Our side (VM setup failure, runner error, disconnect, disk I/O error, network proxy outage) | Automatic $0. Removed if already billed |
+| Waiting for capacity | No charge while waiting |
+| Max run time (6 hours per job, 360 minutes) | Billed until that moment, then job ends |
+| Could not start within 24 hours | Cancelled from queue. No charge |
 
 <span id="machines" />
 
-## 어느 Mac이 맡든 같은 요금
+## Same rate whichever Mac runs the job
 
-요금은 어느 Mac이 잡을 맡든 같아요. 잡 하나가 쓰는 VM은 아래 중 하나예요([운영 중인 기계](/reference/hardware)).
+Pricing is the same whichever Mac takes the job. Each job uses one VM from the list below ([hardware in production](/reference/hardware)).
 
-| 칩 | 잡별 vCPU | 잡별 메모리 | 포함 분을 다 쓴 뒤 분당 요금 |
+| Chip | vCPU per job | Memory per job | Per-minute rate |
 |---|---|---|---|
-| Apple M4 | 10 | 14 GB | 50원 |
-| Apple M4 | 10 | 22 GB | 50원 |
-| Apple M5 Pro | 7 | 11 GB | 50원 |
+| Apple M4 | 10 | 14 GB | $0.03 |
+| Apple M4 | 10 | 22 GB | $0.03 |
+| Apple M5 Pro | 7 | 11 GB | $0.03 |
 
 <span id="examples" />
 
-## 얼마나 쓸 수 있나요
+## What it costs
 
-잡은 Mac에서 실행된 초만큼 차감하며 최소 1분은 없어요. 30초는 반 분, 90초는 1분 반이에요.
+Jobs bill for seconds run on a Mac; no 1-minute minimum. 30 seconds is half a minute; 90 seconds is 1.5 minutes. Examples below are after upgrading to paid.
 
 <CardGroup cols={2}>
-  <Card title="5분 iOS 빌드" icon="hammer">
-    <div style={{ fontSize: "1.5rem", fontWeight: 700 }}>{"포함 분 5분"}</div>
-    포함 분을 다 쓴 뒤라면 5분 x 50원 = 250원을 추가 크레딧에서 차감해요
+  <Card title="5-minute iOS build" icon="hammer">
+    <div style={{ fontSize: "1.5rem", fontWeight: 700 }}>{"$0.15"}</div>
+    5 minutes x $0.03 = $0.15
   </Card>
-  <Card title="90초 iOS 스크린샷" icon="camera">
-    <div style={{ fontSize: "1.5rem", fontWeight: 700 }}>{"포함 분 1.5분"}</div>
-    포함 분을 다 쓴 뒤라면 1.5분 x 50원 = 75원을 추가 크레딧에서 차감해요
+  <Card title="90-second iOS screenshot" icon="camera">
+    <div style={{ fontSize: "1.5rem", fontWeight: 700 }}>{"$0.045"}</div>
+    1.5 minutes x $0.03 = $0.045
   </Card>
 </CardGroup>
 
-스탠다드 플랜의 포함 800분은 10분짜리 잡 80번이에요. 포함 분을 다 쓴 뒤 추가 크레딧 10,000원으로는 200분을 더 실행할 수 있어요. 잡 하나의 추가 크레딧 차감액은 원 단위로 올려 계산해요.
+50 ten-minute jobs in a month after paid upgrade: 500 minutes x $0.03 = $15. The 200-minute free trial is once only; upgrading forfeits remaining free minutes, so every second run after upgrade is billed.
 
-하루 사용량 제한과 저장소별 월 한도는 없어요. 한 번에 실행하는 잡 수는 플랜의 동시 실행 수까지예요.
+There is no daily usage cap or per-repository monthly cap.
 
 <span id="billed" />
 
-## 차감되는 항목과 차감되지 않는 항목
+## What is and isn't billed
 
 <CardGroup cols={2}>
-  <Card title="차감 항목" icon="check">
-    - Mac에서 잡을 실행한 초
+  <Card title="Billed" icon="check">
+    - Seconds jobs run on a Mac after upgrading to paid
+    - Sticky disk above 10GB ($0.50 per GB-month, prorated)
   </Card>
-  <Card title="차감되지 않는 항목" icon="xmark">
-    - 업로드, 대기열에서 보낸 시간, Mac 또는 VM의 시작 시간
-    - XenoBox 측 문제(Mac, 네트워크, 유지 관리 또는 러너 자체)로 실패한 잡. 이미 차감했다면 돌려줘요. [지원](/support#refund)을 참고하세요
-    - 플랜 용량 안에서 잡 사이에 보관되는 스티키 디스크와 캐시
+  <Card title="Not billed" icon="xmark">
+    - One-time 200-minute free trial for organizations with a registered card
+    - Queue time, Mac or VM startup, sticky save after jobs (~15 seconds)
+    - 25GB cache and 10GB sticky disk
+    - Jobs that fail on XenoBox's side (Mac, network, maintenance, or runner). Removed if already billed. See [Support](/support#refund)
   </Card>
 </CardGroup>
 
 <Note>
-  잡 결과는 GitHub Actions 잡 화면에서 봐요. XenoBox는 잡 출력물을 따로 저장하거나 요금을 매기지 않아요
+  Job results are on the GitHub Actions job page. XenoBox does not store job output separately or bill for it
 </Note>
 
-<span id="topup" />
-<span id="top-up-and-check-your-balance" />
 
-## 플랜 시작과 추가 크레딧 충전
+## Register a card, view usage, change card
 
 <Steps>
-  <Step title="플랜 시작하기">
-    [xenobox.dev](https://xenobox.dev)에 GitHub로 로그인하고 [사용량 페이지](https://xenobox.dev/usage)에서 조직의 플랜을 골라요. 포트원(PortOne) 결제 창에서 국내 신용카드나 체크카드를 등록하면 첫 달 요금을 바로 결제하고, 그 뒤 매달 결제일에 같은 카드로 자동 결제해요. 카드는 조직마다 1장이에요. [결제 전에 확인할 것](/reference/before-you-pay)도 함께 보세요.
+  <Step title="Sign in with GitHub organization">
+    Sign in to [xenobox.dev](https://xenobox.dev) with GitHub and select the organization you want to bill.
   </Step>
-  <Step title="추가 크레딧 충전하기">
-    포함 분을 다 쓴 뒤에도 잡을 돌리려면 추가 크레딧을 충전해요. 5,000원, 25,000원, 50,000원, 100,000원 중 하나를 골라 한 번씩 결제하며 수수료는 없어요. 자동 충전은 없어요. 충전한 크레딧은 결제일부터 1년 동안 쓸 수 있고, 쓰지 않은 금액은 GitHub 조직 이름과 결제 건을 적어 help@xenobox.dev로 이메일을 보내면 환불받을 수 있어요([환불 정책](/about/refund-policy))
+  <Step title="Register card with Polar">
+    Open Polar checkout from the usage page and register a card. One card per organization. Registration is a $0 verification with no immediate charge; finishing opens the 200-minute free trial (one job at a time, spending cap locked at $0).
   </Step>
-  <Step title="추가 크레딧 사용 켜기">
-    추가 크레딧 사용은 처음에 꺼져 있어요. 충전한 뒤 직접 켜야 포함 분을 다 쓴 뒤 차감돼요. 잔액이 0원이 되면 자동으로 꺼져요
+  <Step title="View usage and invoices">
+    Usage, invoices, payment history, and card changes are in the Polar customer portal. Use the Polar customer portal link on the usage page.
   </Step>
-  <Step title="사용량과 결제 내역 확인하기">
-    사용량 페이지에서 남은 포함 분, 추가 크레딧 잔액, 잡마다 실행 초와 차감 내역을 볼 수 있어요. GitHub Actions 실행과 연결된 잡은 GitHub **Actions** 탭 로그와 함께 보세요.
+  <Step title="View per-job usage">
+    On the usage page you can see time used this month, remaining free trial minutes, run seconds and charges per job.
   </Step>
 </Steps>
 
-플랜 결제, 결제 카드, 추가 크레딧 충전과 사용 설정, 결제 내역은 조직 소유자(owner)와 관리자(admin)만 다룰 수 있어요. 다른 구성원은 남은 포함 분과 저장 용량만 봐요. 실패와 장애 때 차감, 영수증, 부가세, 동시 실행, 캐시는 [결제 전에 확인할 것](/reference/before-you-pay)에 모아 뒀어요.
+Organization owners and admins handle payment, card changes, and invoices. Other members see usage and remaining free minutes only. Payment handling and refund requests are in the [refund policy](/about/refund-policy).
 
 <span id="console" />
 
-## 콘솔에서 보는 것
+## What you see in the console
 
-[xenobox.dev](https://xenobox.dev)에 GitHub로 로그인한 뒤 사용량 페이지에서 봐요.
+After signing in to [xenobox.dev](https://xenobox.dev) with GitHub, open the usage page.
 
-| 화면 | 보는 것 |
+| Screen | What you see |
 |---|---|
-| 플랜 | 조직의 플랜, 다음 결제일, 남은 포함 분 |
-| 추가 크레딧 | 잔액과 사용 켜짐 여부, 충전 |
-| 잡별 내역 | 잡마다 실행 초와 차감 내역 |
-| 결제 내역 | 플랜 결제, 업그레이드 결제, 추가 크레딧 충전, 환불 기록(소유자와 관리자만) |
+| Usage | Time used this month, remaining free minutes, storage usage |
+| Per-job history | Run seconds and charges per job |
+| Free usage | Remaining trial minutes, concurrency cap, scheduled cache and sticky disk deletion, cache and sticky disk usage |
+| Polar customer portal | Card, invoices, payment history, card change |
+| Spending limit | This month's spending limit and cost-threshold email alerts (org admins only) |
 
-<span id="wallet" />
+<span id="plans" />
 
-## 플랜 변경과 해지
+## Billing is per organization
 
-플랜, 결제 카드, 추가 크레딧은 GitHub 조직마다 따로예요. 저장소가 있는 조직의 플랜과 추가 크레딧에서 그 저장소의 잡이 처리돼요.
+Pricing, card, and usage are separate per GitHub organization. You're billed for usage on the organization that owns the repository. The one-time 200-minute trial, 25GB cache, and 10GB sticky disk also apply per organization with a registered card.
 
-| 변경 | 적용 |
+<span id="limits" />
+
+## Spending limits and alerts
+
+Org admins can block this month's bill above a set amount, or get email when billing hits a set amount.
+
+| Setting | Behavior |
 |---|---|
-| 업그레이드 | 새 플랜 요금을 바로 결제하고 그때부터 30일 주기와 포함 분을 새로 시작해요. 기존 플랜의 남은 기간은 일할 계산해 결제한 카드로 자동 환불해요 |
-| 다운그레이드 | 다음 결제일부터 적용해요. 차액은 환불하지 않아요 |
-| 해지 | 현재 주기 끝까지 쓰고 다음 결제일에 결제하지 않아요. 플랜이 끝나면 스티키 디스크와 캐시를 3일 보관한 뒤 삭제하고, 추가 크레딧 잔액은 그대로 남아요 |
-| 결제 실패 | 새 잡이 멈추고 3일 동안 하루 한 번 다시 결제해요. 카드를 바꾸면 바로 다시 결제해요. 3일 안에 결제되지 않으면 플랜이 끝나요 |
+| Monthly spending limit | Org admin sets a cap on this month's bill. Running jobs finish; new jobs do not start at the cap |
+| Raising the limit | New jobs start again from when you raise it. Also change with `xenobox billing spend-limit` |
+| Cost-threshold alerts | Org admin sets an amount on this month's bill; admins get email when billing hits it (e.g. $50, $100) |
 
-자세한 조건은 [이용약관](/about/terms-of-service), [box 이용약관](/about/box-terms), [환불 정책](/about/refund-policy)에서 확인할 수 있어요. 2026년 12월 20일 전에 충전한 미화 크레딧은 결제일부터 1년 동안 이전 조건으로 쓰거나 환불받을 수 있어요
+Limits and alerts use postpaid charges (Mac time beyond free minutes and sticky disk overage). During free trial the limit stays locked at $0 so nothing is charged. Settings are on the usage page.
+
+For invoices, payments, and refund questions, email [help@xenobox.dev](mailto:help@xenobox.dev). Terms are in [terms of service](/about/terms-of-service), [box terms](/about/box-terms), and [refund policy](/about/refund-policy). See [Before you pay](/reference/before-you-pay) for questions before billing.

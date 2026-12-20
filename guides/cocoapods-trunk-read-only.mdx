@@ -1,32 +1,32 @@
 ---
-title: "CocoaPods trunk가 읽기 전용으로 바뀌면 iOS 빌드에 생기는 변화"
-description: "CocoaPods trunk는 2026년 12월 2일부터 새 pod와 버전을 받지 않아요. 기존 빌드는 계속 작동해요."
+title: "What changes for iOS builds when CocoaPods trunk goes read-only"
+description: "CocoaPods trunk has not accepted new pods or versions since December 2, 2026. Existing builds keep working."
 icon: "book-open"
 ---
 
 <Note>
-**지금 사용해 보기:** Claude Code, Codex 또는 Cursor에 조직 이름(저장소 하나면 `owner/repo`), 대시, 이 주소를 붙여 넣으세요.
+**Try it now:** Paste your org name (or `owner/repo` for a single repo), a dash, and this URL into Claude Code, Codex, or Cursor.
 
 ```text
 my-org - https://docs.xenobox.dev/runner-setup
 ```
 
-또는 [빠른 시작](/quickstart)을 따라 GitHub 앱을 설치하고 `runs-on: xenobox-macos-latest`로 macOS 잡을 돌려 보세요.
+Or follow [Quickstart](/quickstart) to install the GitHub app and run macOS jobs with `runs-on: xenobox-macos-latest`.
 </Note>
 
-2026년 12월 2일 CocoaPods trunk가 읽기 전용으로 바뀌었어요. [CocoaPods 블로그](https://blog.cocoapods.org/CocoaPods-Specs-Repo/)를 참고하세요.
+CocoaPods trunk went read-only on December 2, 2026. See the [CocoaPods blog](https://blog.cocoapods.org/CocoaPods-Specs-Repo/).
 
-## 계속 작동하는 항목
+## What still works
 
-- 기존 `Podfile.lock`의 `pod install`
-- `:path` pod와 저장소에 포함된 pod
+- `pod install` with an existing `Podfile.lock`
+- `:path` pods and pods committed in the repo
 
-## 중단되는 항목
+## What stops
 
-- trunk에만 게시된 pod의 새 버전
-- trunk에서만 가져오는 `pod update`의 새 항목
+- New versions of pods published only on trunk
+- New entries from `pod update` that pull only from trunk
 
-## 업데이트가 중단될 pod 찾기
+## Find pods that will stop updating
 
 ```bash
 sed -n '/^SPEC REPOS:/,/^$/p' ios/Podfile.lock
@@ -41,13 +41,13 @@ flutter config --enable-swift-package-manager
 flutter build ios --no-codesign
 ```
 
-## React Native와 Expo
+## React Native and Expo
 
-대부분 `node_modules` pod는 trunk와 무관해요. trunk 아래 SDK만 SwiftPM 전환을 확인하세요.
+Most `node_modules` pods are unrelated to trunk. Only check SwiftPM migration for SDKs under trunk.
 
-## Mac에서 확인하기
+## Verify on a Mac
 
-위 확인은 iOS 빌드가 필요해요. GitHub Actions에서 `runs-on: xenobox-macos-latest`로 확인하세요.
+The checks above need an iOS build. Verify with `runs-on: xenobox-macos-latest` in GitHub Actions.
 
 ```yaml title=".github/workflows/ios-build.yml"
 name: iOS build
@@ -71,4 +71,4 @@ jobs:
       - run: cd ios && pod outdated
 ```
 
-관련: [CocoaPods에서 SPM으로](/guides/cocoapods-to-spm), [Mac 러너](/mac-runner#migrate).
+Related: [CocoaPods to SPM](/guides/cocoapods-to-spm), [Mac runner](/mac-runner#migrate).

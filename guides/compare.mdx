@@ -1,40 +1,40 @@
 ---
-title: "box, GitHub Actions macOS, Expo Build, 호스팅 Mac 비교"
-description: "코딩 에이전트가 Linux에서 iOS를 빌드할 때 XenoBox Mac 러너, GitHub Actions macOS, Expo Build, 호스팅 Mac 요금을 비교해요."
+title: "Compare XenoBox, GitHub Actions macOS, Expo Build, and hosted Mac"
+description: "When a coding agent builds iOS from Linux, compare XenoBox Mac runners, GitHub Actions macOS, Expo Build, and hosted Mac pricing."
 icon: "scale-balanced"
-sidebarTitle: "옵션 비교"
+sidebarTitle: "Compare options"
 ---
 
-코딩 에이전트는 로컬에서 Xcode를 쓸 수 없어요. iOS 빌드는 Mac에서 실행해야 해요.
+Coding agents cannot use Xcode locally. iOS builds have to run on a Mac.
 
-| | XenoBox Mac 러너 | GitHub Actions macOS | Expo Build (EAS) | 전용 호스팅 Mac |
+| | XenoBox Mac runner | GitHub Actions macOS | Expo Build (EAS) | Dedicated hosted Mac |
 |---|---|---|---|---|
-| 제공 | `runs-on: xenobox-macos-latest` 로 워크플로 잡 실행 | GitHub 호스트 macOS CI | Expo 클라우드 빌드 | 전체 Mac 임대 |
-| 요금 | 분당 $0.025, 초 단위, 선불 | macOS 분당 $0.062 등 | 빌드당 과금 | 월 구독 등 |
-| 에이전트에서 시작 | PR·`gh workflow run`·[runner-setup](/runner-setup) | 워크플로 push | eas CLI | SSH |
+| What you get | Run workflow jobs with `runs-on: xenobox-macos-latest` | GitHub-hosted macOS CI | Expo cloud builds | Full Mac rental |
+| Pricing | $0.03/min, billed by the second; orgs with a registered card get a one-time 200-minute free trial; Polar postpaid | e.g. $0.062/min for macOS | Per-build billing | Monthly subscription, etc. |
+| Start from an agent | PR, `gh workflow run`, [runner-setup](/runner-setup) | Push workflow | eas CLI | SSH |
 
-## XenoBox Mac 러너
+## XenoBox Mac runner
 
-GitHub Actions 워크플로의 macOS 잡을 XenoBox Mac에서 돌려요. 로그·테스트·아티팩트는 GitHub에 남고 Mac 사용 시간만 초 단위로 청구해요. [요금](/reference/pricing), [Mac 러너](/mac-runner).
+Runs macOS jobs from GitHub Actions workflows on XenoBox Mac. Logs, tests, and artifacts stay on GitHub; only Mac time is postpaid, billed by the second. A GitHub org with a registered card gets a one-time 200-minute free trial. [Pricing](/reference/pricing), [Mac runner](/mac-runner).
 
 ## GitHub Actions macOS
 
-[GitHub Actions 요금](https://docs.github.com/billing/managing-billing-for-github-actions). `runs-on` 만 `xenobox-macos-latest` 로 바꿔 같은 YAML을 XenoBox에서 돌릴 수 있어요.
+[GitHub Actions pricing](https://docs.github.com/billing/managing-billing-for-github-actions). Change only `runs-on` to `xenobox-macos-latest` to run the same YAML on XenoBox.
 
 ## Expo Build
 
-[expo.dev/pricing](https://expo.dev/pricing). [EAS 없이 Expo](/guides/expo-ios-without-eas).
+[expo.dev/pricing](https://expo.dev/pricing). [Expo without EAS](/guides/expo-ios-without-eas).
 
-## 전용 호스팅 Mac
+## Dedicated hosted Mac
 
-MacStadium, AWS EC2 Mac 등.
+MacStadium, AWS EC2 Mac, and similar.
 
-## 어떤 옵션을 선택할까요?
+## Which option?
 
-- 에이전트가 Linux에서 작업하고 GitHub로 Mac 빌드: [빠른 시작](/quickstart)
-- 푸시마다 CI: GitHub macOS 또는 `xenobox-macos-latest`
-- Expo 앱: EAS 또는 XenoBox 워크플로
-- 상시 Mac: 호스팅 Mac
+- Agent on Linux, Mac builds via GitHub: [Quickstart](/quickstart)
+- CI on every push: GitHub macOS or `xenobox-macos-latest`
+- Expo app: EAS or a XenoBox workflow
+- Always-on Mac: hosted Mac
 
 
-Apple, Mac, macOS, iPhone, Xcode, Swift와 SwiftUI는 미국 및 기타 국가와 지역에 등록된 Apple Inc.의 상표예요. XenoBox는 독립 서비스이며 Apple Inc.와 제휴하거나 후원 또는 보증 관계에 있지 않아요.
+Apple, Mac, macOS, iPhone, Xcode, Swift, and SwiftUI are trademarks of Apple Inc., registered in the U.S. and other countries and regions. XenoBox is an independent service and is not affiliated with, sponsored by, or endorsed by Apple Inc.

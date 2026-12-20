@@ -1,26 +1,26 @@
 ---
-title: "Linux에서 iOS 앱 출시하기"
-description: "Linux에 워크플로를 두고 XenoBox Mac 러너에서 빌드·테스트한 뒤 조직 워크플로로 TestFlight에 배포해요."
+title: "Ship an iOS app from Linux"
+description: "Keep workflows on Linux, build and test on XenoBox Mac runners, then deploy to TestFlight with an organization workflow."
 icon: "book-open"
 ---
 
 <Note>
-**지금 사용해 보기:** Claude Code, Codex 또는 Cursor에 조직 이름(저장소 하나면 `owner/repo`), 대시, 이 주소를 붙여 넣으세요.
+**Try it now:** Paste your organization name (or `owner/repo` for a single repo), a dash, and this URL into Claude Code, Codex, or Cursor:
 
 ```text
 my-org - https://docs.xenobox.dev/runner-setup
 ```
 
-또는 [빠른 시작](/quickstart)을 따라 GitHub 앱을 설치하고 `runs-on: xenobox-macos-latest`로 macOS 잡을 돌려 보세요.
+Or follow [Quickstart](/quickstart) to install the GitHub app and run macOS jobs with `runs-on: xenobox-macos-latest`.
 </Note>
 
-Linux에서는 Xcode를 실행할 수 없어요. 소스와 `.github/workflows/`는 Linux에서 편집하고 push하면 Mac 잡이 빌드해요. TestFlight 자동 업로드는 조직 저장소에서 [Apple 서명](/apple-signing)의 `xenobox-dev/box-build@v1` `command: ship`을 쓰세요.
+You cannot run Xcode on Linux. Edit source and `.github/workflows/` on Linux and push; Mac jobs build. For automatic TestFlight upload in an organization repo, use `xenobox-dev/box-build@v1` with `command: ship` from [Apple signing](/apple-signing).
 
-## 시작하기 전에
+## Before you start
 
-Linux 셸, GitHub의 iOS 프로젝트, GitHub 계정이 필요해요. TestFlight에는 Apple 개발자 계정과 App Store Connect API 키가 필요해요. 저장소와 xenobox.dev 앱 설치가 ship 워크플로에 필요해요. 잡 요금은 통합 잔액에서 나가요. 저장소에 [xenobox.dev 앱](https://github.com/apps/xenobox-dev/installations/new)을 설치하세요. 개인 저장소도 무료 GitHub 조직을 만들어 그 조직으로 저장소를 옮긴 뒤 앱을 설치하면 됩니다. 잔액이 $0이면 대기하니 [사용량](https://xenobox.dev/usage)에서 충전하세요.
+You need a Linux shell, an iOS project on GitHub, and a GitHub account. TestFlight needs an Apple Developer account and an App Store Connect API key. The repository and xenobox.dev app install are required for the ship workflow. Job usage bills the GitHub organization that owns the repository; organizations with a registered card get a one-time 200-minute free trial. Install the [xenobox.dev app](https://github.com/apps/xenobox-dev/installations/new) on the repository. For a personal repo, create a free GitHub organization, move the repo, then install the app. Before running jobs, register a payment card with Polar on the [usage page](https://xenobox.dev/usage) ($0 verification, no immediate charge).
 
-## 빌드와 테스트
+## Build and test
 
 ```yaml title=".github/workflows/ios.yml"
 name: iOS
@@ -33,9 +33,9 @@ jobs:
       - run: xcodebuild -scheme App -destination 'platform=iOS Simulator,name=iPhone 16' build test
 ```
 
-## 기기 빌드와 아카이브
+## Device build and archive
 
-서명되지 않은 Release 빌드나 직접 아카이브 스크립트는 Mac 잡에서 실행하세요.
+Run unsigned Release builds or your own archive scripts on a Mac job.
 
 ```yaml title=".github/workflows/ios-archive.yml"
 name: iOS archive
@@ -72,12 +72,12 @@ jobs:
           command: ship
 ```
 
-`account`에 조직 이름을 넣으세요. [Apple 서명](/apple-signing)을 참고하세요.
+Put your organization name in `account`. See [Apple signing](/apple-signing).
 
-## 문제 해결
+## Troubleshooting
 
-실패하면 GitHub 잡 로그를 보세요. [실패 원인](/mac-runner#test-diagnostics).
+If something fails, read the GitHub job log. [Why jobs fail](/mac-runner#test-diagnostics).
 
-관련: [Linux에서 iOS 빌드하기](/guides/build-ios-from-linux).
+Related: [Build iOS from Linux](/guides/build-ios-from-linux).
 
-[XenoBox 설정하기](https://xenobox.dev/?ref=docs-ship-ios-from-linux).
+[Set up XenoBox](https://xenobox.dev/?ref=docs-ship-ios-from-linux).

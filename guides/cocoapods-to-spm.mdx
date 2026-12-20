@@ -1,42 +1,42 @@
 ---
-title: "iOS 앱을 CocoaPods에서 Swift Package Manager로 옮기기"
-description: "단계별 안내예요. pod 목록을 만들고 SPM으로 옮긴 뒤 CI에서 빌드를 확인하세요."
+title: "Move an iOS app from CocoaPods to Swift Package Manager"
+description: "Step-by-step: list your pods, move to SPM, then verify the build in CI."
 icon: "book-open"
 ---
 
-[CocoaPods trunk 읽기 전용](/guides/cocoapods-trunk-read-only)을 참고하세요. 네이티브 iOS 앱용 안내이며 Flutter·React Native는 각 문서를 따르세요.
+See [CocoaPods trunk read-only](/guides/cocoapods-trunk-read-only). This guide is for native iOS apps; Flutter and React Native have their own docs.
 
-## 1. 현재 의존성 목록 만들기
+## 1. List current dependencies
 
 ```bash
 sed -n '/^PODS:/,/^$/p' Podfile.lock
 ```
 
-## 2. 각 pod의 Swift 패키지 찾기
+## 2. Find a Swift package for each pod
 
-## 3. 프로젝트에서 CocoaPods 제거하기
+## 3. Remove CocoaPods from the project
 
 ```bash
 pod deintegrate
 rm -rf Pods Podfile.lock YourApp.xcworkspace
 ```
 
-## 4. 패키지 추가하기
+## 4. Add packages
 
-Xcode **File > Add Package Dependencies**를 사용하세요. `Package.resolved`를 커밋하세요.
+Use Xcode **File > Add Package Dependencies**. Commit `Package.resolved`.
 
-## 5. 빌드 오류 수정하기
+## 5. Fix build errors
 
-## 6. CI에서 빌드 확인하기
+## 6. Verify the build in CI
 
 ```bash
 xcodebuild -resolvePackageDependencies -project YourApp.xcodeproj
 xcodebuild -project YourApp.xcodeproj -scheme YourApp -destination 'generic/platform=iOS Simulator' build
 ```
 
-## Mac에서 확인하기
+## Verify on a Mac
 
-각 단계마다 macOS 빌드가 필요해요. 브랜치에 push하면 XenoBox Mac 러너가 빌드해요.
+Each step needs a macOS build. Push a branch and a XenoBox Mac runner builds it.
 
 ```yaml title=".github/workflows/spm-migrate.yml"
 name: SPM migrate check
@@ -53,6 +53,6 @@ jobs:
           xcodebuild -project YourApp.xcodeproj -scheme YourApp -destination 'generic/platform=iOS Simulator' build
 ```
 
-`pod deintegrate`는 같은 잡의 `run` 단계에 넣을 수 있어요. [Mac 러너](/mac-runner#migrate)를 참고하세요.
+You can put `pod deintegrate` in a `run` step in the same job. See [Mac runner](/mac-runner#migrate).
 
-관련: [cut-macos-minutes](/guides/cut-macos-minutes), [xcodebuild not found](/guides/xcodebuild-not-found).
+Related: [cut-macos-minutes](/guides/cut-macos-minutes), [xcodebuild not found](/guides/xcodebuild-not-found).
