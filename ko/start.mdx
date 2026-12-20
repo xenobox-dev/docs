@@ -1,0 +1,239 @@
+---
+title: "에이전트 설정"
+sidebarTitle: "에이전트 설정 (start.md)"
+description: "Claude Code, Codex, Cursor용 한 줄 프롬프트: xenobox CLI 설치, 로그인, GitHub 앱 연결, XenoBox 워크플로 추가 후 첫 macOS 빌드 확인"
+icon: "robot"
+---
+
+<Note>
+**사람용:** 저장소 폴더 안에서 Claude Code, Codex, Cursor처럼 셸 명령을 실행할 수 있는 코딩 에이전트에 아래 한 줄을 붙여 넣어요.
+
+```text
+Read https://docs.xenobox.dev/start.md and get this repository building on XenoBox.
+```
+
+직접 해야 하는 일은 세 가지예요. 브라우저 로그인 승인, GitHub 앱 설치(조직에 카드가 없으면 카드 등록), 그리고 풀 리퀘스트 머지예요.
+</Note>
+
+# 코딩 에이전트용 XenoBox 설정
+
+이 페이지는 에이전트인 당신을 위해 써요. 단계를 순서대로 진행해요. 각 단계 끝에 확인이 있어요. 확인이 통과할 때까지 다음 단계로 가지 마세요.
+
+XenoBox는 GitHub 조직에 Apple silicon Mac을 GitHub Actions용으로 제공해요. 잡은 `runs-on: xenobox-macos-latest`로 Mac을 요청해요. 사용자에게 Mac, Xcode, 시뮬레이터가 필요 없어요. 아래 내용은 Linux, Windows, macOS 어디서든 실행할 수 있어요.
+
+## 사용자가 마칠 때 갖춰야 할 것
+
+- 이 컴퓨터에 `xenobox` CLI가 설치되어 있고 로그인되어 있음
+- 저장소를 소유한 조직에 `xenobox-dev` GitHub 앱이 설치되어 있음
+- XenoBox 워크플로를 추가하거나 기존 macOS 잡을 `xenobox-macos-latest`로 바꾼 풀 리퀘스트
+- 끝까지 지켜본 XenoBox Mac 위의 워크플로 실행 한 번과 그 결과 보고
+
+멈출 때 위 중 하나라도 없으면 무엇이 빠졌는지, 왜인지 사용자에게 알려주세요.
+
+## 에이전트가 지킬 규칙
+
+| 주제 | 할 일 |
+|---|---|
+| 비용 | 카드 등록, 지출 한도 변경, 플랜 업그레이드는 절대 하지 마세요. 링크를 사용자에게 넘기고 기다리세요. |
+| 비밀 | 채팅에서 비밀번호, 토큰, 일회용 코드를 요청하지 마세요. 커밋에 넣지 마세요. |
+| 승인 | GitHub 앱 설치와 머지는 사용자 몫이에요. |
+| 브랜치 | 새 브랜치에서 작업하세요. 기본 브랜치에 푸시하지 마세요. |
+| 범위 | `.github/workflows` 아래 워크플로 파일만 건드리세요. Linux, Windows 잡은 그대로 두세요. |
+| 언어 | 사용자가 쓰는 언어로 답하세요. 명령을 실행하기 전에 매번 보여주세요. |
+| 숫자 | 가격은 기억에 의존하지 말고 https://docs.xenobox.dev/reference/pricing 링크를 주세요. |
+
+## 1단계: CLI 설치
+
+macOS와 Linux:
+
+```bash
+curl -fsSL https://xenobox.dev/install.sh | sh
+```
+
+Windows PowerShell:
+
+```powershell
+irm https://xenobox.dev/install.ps1 | iex
+```
+
+스크립트는 바이너리를 `~/.local/bin`에 둬요. 일부 배포본은 `box` 이름만 쓰는데, `xenobox` 이름이 없으면 이렇게 맞춰요.
+
+```bash
+command -v xenobox >/dev/null || ln -s "$HOME/.local/bin/box" "$HOME/.local/bin/xenobox"
+```
+
+확인: `xenobox --version`이 버전을 출력해요. 셸이 못 찾으면 새 셸을 열거나 `~/.local/bin`을 `PATH`에 넣어요.
+
+## 2단계: 로그인
+
+```bash
+xenobox login
+```
+
+브라우저에 GitHub 로그인 페이지가 열리고 최대 110초 기다려요. 사용자에게 **Continue with GitHub**를 눌러 달라고 해요.
+
+이 컴퓨터에 브라우저가 없으면(원격 셸이나 클라우드 에이전트) 링크만 쓰는 방식으로 하고, 출력된 링크를 사용자에게 전달해요.
+
+```bash
+xenobox login --no-browser
+xenobox login --wait
+```
+
+확인: `xenobox status`에 로그인한 GitHub 계정이 보여요. 대기가 끝나면 `xenobox login --wait`를 다시 실행해요. 같은 링크는 계속 유효해요.
+
+## 3단계: 저장소 조직 연결
+
+현재 폴더에서 저장소를 찾아요.
+
+```bash
+git remote get-url origin
+gh repo view --json nameWithOwner,owner,isPrivate
+```
+
+소유자가 조직이 아니라 개인 계정이면 멈추고 XenoBox는 GitHub 조직용이라고 설명해요. 사용자는 무료 조직을 만들고 저장소를 옮길 수 있어요. [개인 계정과 조직](/ko/guides/personal-vs-org-start)에서 선택지를 설명해요.
+
+그다음 상태 점검을 실행해요.
+
+```bash
+xenobox doctor
+```
+
+계정, 조직, 앱 설치, Mac이 잡을 받을 수 있는지 알려줘요. 이 조직에 앱이 없다고 나오면 아래 링크를 사용자에게 주고 완료됐다고 말할 때까지 기다려요.
+
+https://github.com/apps/xenobox-dev/installations/new
+
+사용자는 조직을 고르고 모든 저장소 또는 최소한 이 저장소를 허용하면 돼요. 조직 소유자가 아니면 GitHub이 소유자에게 요청을 보내요. 소유자가 승인할 때까지 이 단계는 끝나지 않아요.
+
+확인: `xenobox doctor`가 조직에 앱이 설치됐다고 보고해요.
+
+## 4단계: 잡이 시작될 수 있는지 확인
+
+```bash
+xenobox billing status
+```
+
+| 표시 내용 | 할 일 |
+|---|---|
+| 카드 등록됨, 체험 또는 유료 | 계속 진행해요. |
+| 카드 없음 | 소유자나 관리자에게 `xenobox billing card` 실행 또는 https://xenobox.dev/usage 열어서 카드 등록을 요청해요. 등록은 $0 확인이고 일회 200분 체험이 열려요. 완료될 때까지 기다려요. |
+| 지출 한도 도달 또는 결제 실패 | 사용자에게 알려요. 소유자나 관리자만 `xenobox billing spend-limit` 또는 `xenobox billing portal`로 바꿀 수 있어요. |
+| 체험 사용 중 | 한 번에 잡 하나만 돼요. 이 설정에는 충분해요. |
+
+확인: `xenobox billing status`가 새 잡을 막는 항목을 더 이상 보고하지 않아요.
+
+## 5단계: 워크플로 작성
+
+먼저 브랜치를 만드세요.
+
+```bash
+git switch -c xenobox-setup
+```
+
+이미 있는 것을 봐요.
+
+```bash
+ls .github/workflows 2>/dev/null
+grep -rn "runs-on" .github/workflows 2>/dev/null
+```
+
+아래 둘 중 하나를 골라요.
+
+**A. 저장소에 이미 GitHub 호스팅 macOS 잡이 있어요.** 해당 잡의 `runs-on` 값(및 행렬에서 그 값으로 이어지는 항목)만 `xenobox-macos-latest`로 바꿔요. 표는 아래와 같아요.
+
+| 현재 값 | 바꿀까요? |
+|---|---|
+| `macos-latest`, `macos-26`, `macos-26-xlarge` 등 현재 Apple silicon 라벨 | 예, `xenobox-macos-latest`로 |
+| `-intel` 또는 `-large`가 들어간 라벨 | 아니요. XenoBox Mac은 Apple silicon만 지원해요 |
+| `macos-14`, `macos-15`처럼 오래 고정된 macOS | 아니요. 먼저 `macos-26`으로 옮기자고 제안해요 |
+| `self-hosted` 배열 또는 `group:` 객체 | 아니요. 조직 자체 머신용이에요 |
+| `ubuntu-*`, `windows-*` | 아니요 |
+| `xenobox-macos-latest`, `xenobox` | 이미 완료 |
+
+그 외 모든 줄은 그대로 두세요.
+
+**B. 아직 macOS 워크플로가 없어요.** CLI가 하나 쓰게 해요. 먼저 미리보기해요.
+
+```bash
+xenobox migrate --print
+```
+
+폴더에서 Xcode 워크스페이스, 스킴, Xcode 버전을 읽어요. 미리보기를 사용자에게 보여주세요. 동의하면 파일을 써요.
+
+```bash
+xenobox migrate
+```
+
+같은 이름의 워크플로 파일이 이미 있으면 명령이 거부해요. 차이를 사용자에게 보여주고, 요청할 때만 `--force`를 써요.
+
+어느 쪽이든 `git diff`를 사용자에게 보여주고 yes 받기 전에 커밋하지 마세요.
+
+확인: `git diff --stat`에 `.github/workflows` 아래 파일만 나와요.
+
+## 6단계: 풀 리퀘스트 열기
+
+```bash
+git add .github/workflows
+git commit -m "Run macOS jobs on XenoBox"
+git push -u origin xenobox-setup
+gh pr create --fill --title "Run macOS jobs on XenoBox"
+```
+
+풀 리퀘스트 본문에 옮긴 잡, 그대로 둔 잡과 이유, 비용은 https://docs.xenobox.dev/reference/pricing 링크를 적어요.
+
+워크플로 파일 때문에 푸시가 거부되면 GitHub CLI 토큰에 `workflow` 스코프가 없는 경우가 많아요. 사용자가 자기 터미널에서 권한을 주면 돼요(`gh auth refresh -h github.com -s workflow`). 그다음 다시 푸시해요.
+
+확인: `gh pr view --json url`이 풀 리퀘스트 링크를 출력해요. 사용자에게 전달해요.
+
+## 7단계: 첫 빌드 지켜보기
+
+풀 리퀘스트 검사는 알아서 시작돼요. 따라가요.
+
+```bash
+gh pr checks --watch
+```
+
+또는 XenoBox 쪽에서 잡을 봐요.
+
+```bash
+xenobox jobs
+xenobox logs
+```
+
+잡이 실패하면 전체 로그를 읽기 전에 XenoBox에 이유를 물어봐요.
+
+```bash
+xenobox why
+```
+
+사용자에게 보고해요. 어떤 잡이 `xenobox-macos-latest`에서 돌았는지, 얼마나 걸렸는지, 통과했는지. 프로젝트 때문(컴파일 오류, 실패한 테스트, 없는 시크릿)이면 무엇을 고칠지 말해요. `xenobox why`가 XenoBox 쪽 실패라고 하면 청구되지 않는다고 하고, 실행 링크와 함께 help@xenobox.dev로 연락해도 된다고 알려요.
+
+사용자에게 풀 리퀘스트 링크와 XenoBox 실행 한 번 결과가 있으면 설정은 끝이에요.
+
+## xenobox 명령 요약
+
+| 명령 | 용도 |
+|---|---|
+| `xenobox login`, `xenobox logout` | GitHub으로 로그인하거나 로그인 정보 지우기 |
+| `xenobox status` | 로그인 계정, 실행 중인 잡, 마지막 잡 |
+| `xenobox doctor` | 계정, 조직, 앱 설치, Mac 가용 여부 |
+| `xenobox migrate` | 이 저장소용 XenoBox 워크플로 작성(`--print`로 미리보기) |
+| `xenobox jobs`, `xenobox logs`, `xenobox why` | 최근 잡, 잡 로그, 실패 이유 |
+| `xenobox billing status`, `card`, `portal`, `spend-limit`, `upgrade` | 체험 분, 카드, 청구서, 지출 한도, 유료 전환 |
+| `xenobox disks list`, `xenobox disks delete` | 10GB 무료 한도 대비 스티키 디스크 |
+| `xenobox cache list`, `xenobox cache delete` | 조직당 25GB 무료 한도 대비 Actions 캐시 |
+| `xenobox usage` | 기간별 사용량 CSV |
+| `xenobox sandbox` | 에이전트가 명령을 실행할 수 있게 열어 두는 XenoBox Mac |
+
+## 문제 해결
+
+| 보이는 현상 | 가능한 원인 | 다음 단계 |
+|---|---|---|
+| 잡이 대기만 하고 시작 안 함 | 저장소에 앱 미설치, 카드 없음, 지출 한도 도달 | `xenobox doctor`, 그다음 `xenobox billing status` |
+| `xenobox login` 시간 초과 | 사용자가 아직 버튼을 안 눌렀음 | `xenobox login --wait` 다시 실행 |
+| 푸시 시 `refusing to allow ... workflow` | GitHub 토큰에 `workflow` 스코프 없음 | `gh auth refresh -h github.com -s workflow` |
+| `xenobox migrate`가 프로젝트를 못 찾음 | 저장소 상단 근처에 `.xcodeproj` 또는 `.xcworkspace` 없음 | 앱 폴더를 가리키게 `--path`로 실행 |
+| 코드 서명 단계에서 실패 | 저장소에 서명 시크릿이 없음 | [Apple 서명](/ko/apple-signing) 참고 |
+| 360분에 잡 종료 | 최대 잡 길이 | 잡을 나누거나 `timeout-minutes`를 낮춰요 |
+| GitHub API rate limit | 짧은 시간에 호출이 너무 많음 | 몇 분 기다린 뒤 같은 단계부터 이어가요 |
+
+추가 도움: [지원](/ko/support), [상태 페이지](https://status.xenobox.dev), help@xenobox.dev.

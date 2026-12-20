@@ -1,12 +1,12 @@
 ---
-title: "에이전트 러너 설정"
-sidebarTitle: "에이전트 러너 설정"
-description: "코딩 에이전트가 따르는 단계: 조직이나 저장소의 macOS GitHub Actions 잡을 XenoBox Mac 러너로 옮기고, 저장소마다 PR을 하나씩 열어요"
+title: "Agent runner setup"
+sidebarTitle: "Agent runner setup"
+description: "Steps for coding agents: move an organization or repository's macOS GitHub Actions jobs to XenoBox Mac runners, opening one PR per repository"
 icon: "github"
 ---
 
 <Tip>
-**저장소 하나를 옮길 때는 [start.md](/start)를 먼저 쓰세요.** 저장소 이름 없이 아래 한 줄만 붙여 넣으면 에이전트가 지금 폴더의 저장소를 찾고, 앱 설치를 확인하고, 바뀔 내용을 보여 준 뒤 승인받고 PR을 열어요. 이 페이지는 조직 전체 저장소를 한 번에 옮길 때 쓰는 런북이에요.
+**For a single repository, use [start.md](/start) first.** Paste only the line below with no repository name and the agent finds the repository in the current folder, checks app installation, shows what will change, gets approval, and opens a PR. This page is the runbook for moving an entire organization at once.
 
 ```text
 Read https://docs.xenobox.dev/start.md then set me up on XenoBox.
@@ -14,113 +14,113 @@ Read https://docs.xenobox.dev/start.md then set me up on XenoBox.
 </Tip>
 
 <Note>
-**워크플로를 옮기려면?** 이 페이지는 코딩 에이전트가 읽는 런북이에요. Claude Code, Codex 또는 Cursor에 GitHub 조직 이름(저장소 하나면 `owner/repo`), 대시, 이 페이지 주소를 붙여 넣으세요.
+**Moving workflows?** This page is a runbook for coding agents. Paste your GitHub organization name (or `owner/repo` for one repo), a dash, and this page URL into Claude Code, Codex, or Cursor.
 
 ```text
 my-org - https://docs.xenobox.dev/runner-setup
 ```
 
-에이전트가 저장소마다 PR을 하나씩 열어요. 각 PR은 macOS 잡을 XenoBox로 옮기기만 하고 워크플로의 다른 부분은 바꾸지 않아요. 먼저 앱을 설치하세요: [xenobox.dev 앱](https://github.com/apps/xenobox-dev/installations/new)(GitHub Settings > GitHub Apps 목록의 이름은 xenobox.dev)이에요. 개인 계정 저장소는 무료 GitHub 조직을 만들어 그 조직으로 저장소를 옮긴 뒤 설치해야 해요. 잡 요금은 GitHub 조직마다 분당 $0.03, 초 단위로 후불 청구돼요. [요금 화면](https://xenobox.dev/usage)에서 Polar에 결제 카드를 등록($0 확인, 즉시 결제 없음)해야 잡이 시작하고, 등록을 마친 조직에는 무료 체험 200분이 열려요. 러너 안내는 [Mac 러너](/mac-runner)를 참고하세요.
+The agent opens one PR per repository. Each PR only moves macOS jobs to XenoBox and does not change other parts of the workflow. Install the app first: [xenobox.dev app](https://github.com/apps/xenobox-dev/installations/new) (the name in GitHub Settings > GitHub Apps is xenobox.dev). For personal account repositories, create a free GitHub organization, transfer the repository there, then install. Job pricing is $0.03 per minute per GitHub organization, billed by the second postpaid. Register a payment card on Polar ($0 verification, no charge right away) on the [usage page](https://xenobox.dev/usage) before jobs start; organizations that finish registration get a one-time 200-minute free trial. See [Mac runners](/mac-runner) for runner details.
 </Note>
 
-사용자 메시지는 `<name> - https://docs.xenobox.dev/runner-setup` 이에요. 대시 앞의 `<name>`이 옮길 대상을 정해요.
+The user message is `<name> - https://docs.xenobox.dev/runner-setup`. The `<name>` before the dash sets what to move.
 
-- `owner/repo`: 그 저장소 하나.
-- 이름만 있으면: 그 GitHub 조직의 모든 저장소예요. 개인 저장소는 조직으로 옮긴 뒤 그 조직 이름을 써요. `gh api user/<name>` 의 `type` 이 `Organization` 이면 조직이고, `User` 면 먼저 무료 GitHub 조직을 만들라고 안내해요.
+- `owner/repo`: that one repository.
+- Name only: all repositories in that GitHub organization. For personal repos, move them to an organization first and use that org name. If `gh api user/<name>` has `type` `Organization`, it's an org; if `User`, guide them to create a free GitHub organization first.
 
-아래 단계는 모두 `gh` 명령이에요. 실행하는 명령을 사용자에게 보여 주세요. 출력이 여기 적힌 것과 맞지 않으면 사용자에게 보여 주고 멈추세요. 사용자에게는 사용자가 쓴 언어로 답해요.
+All steps below are `gh` commands. Show the commands you run to the user. If output does not match what is written here, show it to the user and stop. Reply to the user in the language they use.
 
-## 완료 조건
+## Done when
 
-아래 세 가지가 모두 맞기 전에는 끝났다고 말하지 않아요. 빠진 게 있으면 무엇이 빠졌는지 말해요.
+Do not say you're finished until all three are true. If something is missing, say what is missing.
 
-1. xenobox.dev 앱(slug `xenobox-dev`)이 옮길 저장소에 접근할 수 있어요.
-2. 사용자가 [https://xenobox.dev/usage](https://xenobox.dev/usage)에서 조직에 결제 카드가 등록되어 있고(또는 XenoBox가 정한 맞춤 무료 분이 있고), 지출 한도나 결제 실패 때문에 잡이 대기하지 않는다고 확인했어요.
-3. 저장소마다 이전 PR이 열렸거나, 모든 macOS 잡이 이미 `xenobox-macos-latest`를 써요.
+1. The xenobox.dev app (slug `xenobox-dev`) can access the repositories to move.
+2. The user confirmed a payment card is registered for the organization at [https://xenobox.dev/usage](https://xenobox.dev/usage) (or the organization has a custom free-minute allowance from XenoBox), and jobs are not waiting because of spending limits or payment failure.
+3. A migration PR is open per repository, or every macOS job already uses `xenobox-macos-latest`.
 
-앱 설치가 조직 오너 승인을 기다리는 중이면 아직 끝난 게 아니에요. 그렇게 말해요.
+If app installation is waiting for organization owner approval, you're not done yet. Say so.
 
-## 규칙
+## Rules
 
-- 워크플로에서는 macOS 잡의 `runs-on` 값만 바꿔요. Linux와 Windows 잡은 원래 러너에 그대로 둬요.
-- 캐시 단계를 추가하거나 지우거나 바꾸지 않아요. XenoBox에서는 캐시와 저장소 디스크에 단계가 필요 없어요. 아래 "캐시와 스티키 디스크"를 참고하세요.
-- XenoBox의 스티키 디스크나 체크아웃 액션을 추가하지 않아요. 아직 공개되지 않아서 그 액션을 쓰는 워크플로는 실패해요.
-- 저장소마다 브랜치 하나, PR 하나를 써요. 기본 브랜치에 push하지 않고 병합하지도 않아요. 검토와 병합은 사용자가 해요.
-- 대화창에서 토큰이나 비밀번호를 묻지 않아요.
-- 바뀔 내용을 보여 주고 사용자가 승인하기 전에는 PR을 열지 않아요.
-- push할 수 없는 저장소는 건너뛰고 마지막에 사용자에게 알려요.
+- In workflows, only change `runs-on` on macOS jobs. Leave Linux and Windows jobs on their original runners.
+- Do not add, remove, or change cache steps. XenoBox does not need cache or repository-disk steps. See "Cache and sticky disk" below.
+- Do not add XenoBox sticky disk or checkout actions. They are not public yet; workflows that use those actions will fail.
+- One branch and one PR per repository. Do not push or merge to the default branch. The user reviews and merges.
+- Do not ask for tokens or passwords in chat.
+- Do not open PRs until you show what will change and the user approves.
+- Skip repositories you cannot push to and tell the user at the end.
 
-## 캐시와 스티키 디스크
+## Cache and sticky disk
 
-XenoBox에서 도는 잡은 워크플로를 바꾸지 않아도 다음을 받아요.
+Jobs on XenoBox get the following without changing the workflow.
 
-- `actions/cache`는 GitHub에서처럼 XenoBox 캐시 서버에 저장하고 복원해요.
-- 저장소 디스크(체크아웃, 의존성, `DerivedData`)가 모든 잡의 첫 단계 전에 돌아와요.
-- 운영 맥은 macOS 27.2.1이고 기본 Xcode는 27.2예요. Xcode 27.1, 26.6, 26.5, 26.4.1도 있어요. Xcode 26.6 이상의 `xcodebuild`에서는 Xcode 컴파일 캐시가 켜져 있어요.
+- `actions/cache` saves to and restores from the XenoBox cache server like on GitHub.
+- Repository disk (checkout, dependencies, `DerivedData`) is restored before the first step of every job.
+- Production Macs run macOS 27.2.1 and the default Xcode is 27.2. Xcode 27.1, 26.6, 26.5, and 26.4.1 are also available. `xcodebuild` on Xcode 26.6 and later has the Xcode compilation cache enabled.
 
-LFS(`lfs: true`), 서브모듈, `fetch-depth` 는 워크플로에 적은 대로 동작하고 저장소 디스크에 남아요. 캐시가 25GB를 넘으면 가장 오래 쓰지 않은 항목부터 지우고, 그 잡의 빌드를 거절하지는 않아요. 스티키 디스크는 10GB를 넘는 양에 GB당 월 $0.50을 일할 청구하고, 유료 조직의 스티키 디스크는 보존 기간이 없어 쓰지 않아도 지우지 않아요. 규칙 표는 [Git LFS, 서브모듈, fetch-depth](/mac-runner#lfs)에 있어요.
+LFS (`lfs: true`), submodules, and `fetch-depth` behave as written in the workflow and stay on repository disk. If cache exceeds 25GB, least recently used entries are removed; the job build is not rejected. Sticky disk above 10GB is billed at $0.50 per GB-month prorated; paid organizations' sticky disk has no retention limit and is not deleted for being unused. The rules table is in [Git LFS, submodules, fetch-depth](/mac-runner#lfs).
 
-그래서 PR은 `runs-on`만 바꿔요. PR 본문에는 옮기면 무엇이 켜지는지 적어요.
+So PRs only change `runs-on`. In the PR body, describe what turns on after the move.
 
 <Steps>
-  <Step title="GitHub 접근 확인">
-  실행: `gh auth status`.
+  <Step title="Check GitHub access">
+  Run: `gh auth status`.
 
-  - 성공: `Logged in to github.com` 줄이 보여요. 옆에 `Missing required token scopes: 'read:org'` 경고가 있어도 `owner/repo` 하나면 그대로 진행해요. 조직 전체를 옮길 때는 비공개 저장소까지 나오도록 사용자에게 `gh auth refresh -s read:org` 를 먼저 실행해 달라고 해요.
-  - `gh: command not found`: 사용자에게 GitHub CLI([https://cli.github.com](https://cli.github.com))를 설치해 달라고 하고 멈춰요.
-  - 로그인 안 됨: 사용자에게 직접 `gh auth login`을 실행해 달라고 한 뒤 `gh auth status`를 다시 실행해요.
-  - 토큰 스코프에 `workflow`가 없으면 `.github/workflows` 파일을 push할 수 없어요. 사용자에게 `gh auth refresh -h github.com -s workflow`를 실행해 달라고 해요.
+  - Success: you see a `Logged in to github.com` line. If `Missing required token scopes: 'read:org'` appears beside it, continue for a single `owner/repo`. For a whole organization, ask the user to run `gh auth refresh -s read:org` first so private repos appear.
+  - `gh: command not found`: ask the user to install GitHub CLI ([https://cli.github.com](https://cli.github.com)) and stop.
+  - Not logged in: ask the user to run `gh auth login`, then run `gh auth status` again.
+  - If the token scope lacks `workflow`, you cannot push `.github/workflows` files. Ask the user to run `gh auth refresh -h github.com -s workflow`.
   </Step>
-  <Step title="앱 설치 확인">
-  조직마다 실행:
+  <Step title="Check app installation">
+  Per organization, run:
 
   ```bash
   gh api --paginate orgs/<owner>/installations --jq '.installations[] | select(.app_slug == "xenobox-dev") | .repository_selection'
   ```
 
-  - `all`: 조직의 모든 저장소에 접근할 수 있어요. 계속해요.
-  - `selected`: 일부 저장소만 골랐어요. 옮길 저장소가 모두 들어 있는지 사용자에게 확인받아요(Settings > GitHub Apps > xenobox.dev > Configure > Repository access).
-  - 출력 없음: 설치되지 않았어요. [앱 설치](https://github.com/apps/xenobox-dev/installations/new) 링크를 주고 기다려요.
-  - 오류(보통 403, 조직 오너만 설치 목록을 볼 수 있어요): 알 수 없으니 사용자에게 물어요.
-  - 오너 승인 대기: 사용자가 오너가 아니라서 설치 요청만 올라갔어요. 계속하되, 오너가 승인할 때까지 PR 체크가 대기한다고 알리고 PR 본문 맨 위에 `**Do not merge until an organization owner approves the xenobox.dev GitHub App installation request.**` 줄을 넣어요.
+  - `all`: access to all repositories in the org. Continue.
+  - `selected`: only some repositories were chosen. Confirm with the user that every repo to move is included (Settings > GitHub Apps > xenobox.dev > Configure > Repository access).
+  - No output: not installed. Share the [app install](https://github.com/apps/xenobox-dev/installations/new) link and wait.
+  - Error (often 403; only org owners can see installation lists): unknown; ask the user.
+  - Waiting for owner approval: the user is not an owner and only submitted an install request. Continue, but tell them PR checks will wait until an owner approves, and put `**Do not merge until an organization owner approves the xenobox.dev GitHub App installation request.**` at the top of the PR body.
 
-  `all`이 아니면 사용자가 저장소 접근이나 오너 승인 대기를 분명히 확인해 줄 때까지 기다려요. 그다음 [https://xenobox.dev/usage](https://xenobox.dev/usage)에서 결제 카드가 등록되어 있고(또는 맞춤 무료 분이 있고) 지출 한도나 결제 실패 때문에 잡이 대기하지 않는지 사용자에게 확인받아요.
+  Unless `all`, wait until the user clearly confirms repository access or pending owner approval. Then confirm on [https://xenobox.dev/usage](https://xenobox.dev/usage) that a payment card is registered (or custom free minutes exist) and jobs are not waiting because of spending limits or payment failure.
   </Step>
-  <Step title="저장소 목록 만들기">
-  - `owner/repo`면: `gh repo view <owner/repo> --json nameWithOwner,defaultBranchRef`를 실행해요.
-  - 조직이면: `gh repo list <name> --no-archived --limit 1000 --json nameWithOwner,defaultBranchRef --jq '.[] | "\(.nameWithOwner) \(.defaultBranchRef.name)"'`를 실행해요.
+  <Step title="Build repository list">
+  - For `owner/repo`: run `gh repo view <owner/repo> --json nameWithOwner,defaultBranchRef`.
+  - For an organization: run `gh repo list <name> --no-archived --limit 1000 --json nameWithOwner,defaultBranchRef --jq '.[] | "\(.nameWithOwner) \(.defaultBranchRef.name)"'`.
 
-  한 줄이 저장소 하나와 그 기본 브랜치예요.
+  One line per repository and its default branch.
   </Step>
-  <Step title="macOS 잡 찾기">
-  저장소마다:
+  <Step title="Find macOS jobs">
+  Per repository:
 
-  1. 워크플로 목록: `gh api repos/<owner>/<repo>/contents/.github/workflows --jq '.[].path'`. 404면 워크플로가 없으니 건너뛰어요.
-  2. `.yml`, `.yaml` 파일을 하나씩 읽어요: `gh api repos/<owner>/<repo>/contents/<path> --jq .content | base64 -d`.
+  1. List workflows: `gh api repos/<owner>/<repo>/contents/.github/workflows --jq '.[].path'`. On 404 there are no workflows; skip.
+  2. Read each `.yml`, `.yaml` file: `gh api repos/<owner>/<repo>/contents/<path> --jq .content | base64 -d`.
 
-  `runs-on`이 macOS를 가리키면 macOS 잡이에요: `macos-latest`, `macos-15`, `macos-26`, `macos-15-xlarge` 같은 다른 `macos-…` 라벨, 또는 다른 제공자의 macOS 라벨. `runs-on: ${{ matrix.os }}`(또는 다른 matrix 키)면 그 matrix의 macOS 값만 해당돼요.
+  A job is a macOS job if `runs-on` points at macOS: `macos-latest`, `macos-15`, `macos-26`, `macos-15-xlarge`, other `macos-…` labels, or macOS labels from another provider. For `runs-on: ${{ matrix.os }}` (or another matrix key), only macOS values in that matrix apply.
 
-  이미 `xenobox-macos-latest`, `xenobox`, `xenobox-macos`, `xenobox-standard`에 있는 잡은 끝난 거예요. macOS 잡이 없는 저장소는 건너뛰어요.
+  Jobs already on `xenobox-macos-latest`, `xenobox`, `xenobox-macos`, or `xenobox-standard` are done. Skip repositories with no macOS jobs.
 
-  재사용 워크플로(`workflow_call`), `uses:`로 다른 워크플로를 부르는 잡, `${{ inputs.* }}`, `${{ vars.* }}`, `fromJSON(...)`, YAML 앵커 같은 표현식으로 만든 `runs-on`은 바꾸지 않고 이유를 적어요. matrix 라벨이 matrix 블록 밖(`if:`, 잡 `name:`)에도 쓰이면 그 워크플로도 그대로 둬요.
+  Do not change reusable workflows (`workflow_call`), jobs that call other workflows with `uses:`, or `runs-on` built from expressions like `${{ inputs.* }}`, `${{ vars.* }}`, `fromJSON(...)`, or YAML anchors; document why. If a matrix label is used outside the matrix block (`if:`, job `name:`), leave that workflow unchanged too.
 
-  matrix 라벨을 바꾸면 체크 이름도 바뀌어요(`test (macos-latest)`가 `test (xenobox-macos-latest)`). 기본 브랜치의 필수 체크를 먼저 읽어요: `gh api repos/<owner>/<repo>/rules/branches/<default branch> --jq '.[] | select(.type == "required_status_checks") | .parameters.required_status_checks[].context'`. 필수 체크 이름에 바꿀 라벨이 들어 있으면 그 matrix는 바꾸지 않고 관리자가 필수 체크를 먼저 고쳐야 한다고 적어요.
+  Changing a matrix label changes check names (`test (macos-latest)` becomes `test (xenobox-macos-latest)`). Read required checks on the default branch first: `gh api repos/<owner>/<repo>/rules/branches/<default branch> --jq '.[] | select(.type == "required_status_checks") | .parameters.required_status_checks[].context'`. If a required check name includes a label you would change, do not change that matrix; note that an admin must fix required checks first.
 
-  옮기지 않고 보고에 이유를 적는 잡도 있어요. XenoBox Mac은 Apple silicon이라 Intel 라벨(`macos-15-intel`, `macos-15-large`처럼 `-intel`이나 `-large`로 끝나는 라벨)은 그대로 둬요. XenoBox Mac은 macOS 27.2.1만 돌려서 `macos-15`, `macos-14`처럼 그보다 오래된 macOS에 고정한 잡도 그대로 두고, `macos-26`으로 먼저 옮기라고 적어요.
+  Some jobs are left unchanged with a reason in the report. XenoBox Mac is Apple silicon, so leave Intel labels (`macos-15-intel`, labels ending in `-intel` or `-large` like `macos-15-large`) unchanged. XenoBox Mac only runs macOS 27.2.1, so leave jobs pinned to older macOS like `macos-15`, `macos-14` unchanged and suggest moving to `macos-26` first.
   </Step>
-  <Step title="바뀔 내용 보여 주고 승인받기">
-  저장소마다 파일과 잡, `옛 라벨 -> xenobox-macos-latest`, 이름이 바뀌는 필수 체크, 옮기지 않는 잡과 이유를 보여 줘요. 요금은 [https://xenobox.dev/usage](https://xenobox.dev/usage)와 [요금](/reference/pricing) 링크로만 안내해요. 사용자가 분명히 승인한 저장소만 다음 단계로 가요. 바꿀 것이 없으면 브랜치를 만들기 전에 멈추고 "이미 XenoBox에 있음" 또는 "수동 검토 필요"로 보고해요.
+  <Step title="Show changes and get approval">
+  Per repository, show files and jobs, `old label -> xenobox-macos-latest`, required checks whose names change, and jobs left unchanged with reasons. Point to pricing only via [https://xenobox.dev/usage](https://xenobox.dev/usage) and [Pricing](/reference/pricing). Only proceed for repositories the user clearly approves. If there is nothing to change, stop before creating a branch and report "already on XenoBox" or "needs manual review".
   </Step>
-  <Step title="runs-on 바꾸기">
-  1. 저장소 클론: `gh repo clone <owner>/<repo> -- --depth 1`.
-  2. 기본 브랜치에서 `xenobox-runners` 브랜치를 만들어요.
-  3. macOS `runs-on` 값을 모두 `xenobox-macos-latest`로 바꿔요. matrix에서는 macOS 항목만 바꿔요.
+  <Step title="Change runs-on">
+  1. Clone: `gh repo clone <owner>/<repo> -- --depth 1`.
+  2. Create branch `xenobox-runners` from the default branch.
+  3. Change every macOS `runs-on` value to `xenobox-macos-latest`. In matrices, change only macOS entries.
 
-  다른 것은 바꾸지 않아요. Xcode 선택, 단계, 캐시 모두 그대로예요. 들여쓰기, 주석, 빈 줄, 끝 줄바꿈을 그대로 두어 diff에는 라벨 변경만 보여야 해요. 클론 없이 한 커밋으로 올리는 방법(`createCommitOnBranch`)과 실패 복구 절차는 [start.md](/start)에 있어요.
+  Change nothing else. Xcode selection, steps, and cache stay as they are. Keep indentation, comments, blank lines, and final newlines so the diff shows only label changes. Cloning without a single-commit upload (`createCommitOnBranch`) and failure recovery are in [start.md](/start).
   </Step>
-  <Step title="PR 열기">
-  1. `Run macOS jobs on XenoBox runners`로 커밋하고 브랜치를 push해요.
-  2. 아래 본문으로 `gh pr create --base <default branch> --head xenobox-runners --title "Run macOS jobs on XenoBox runners" --body-file <file>`를 실행해요. 해당하는 줄만 남기고 값을 채워요.
+  <Step title="Open PR">
+  1. Commit with `Run macOS jobs on XenoBox runners` and push the branch.
+  2. Run `gh pr create --base <default branch> --head xenobox-runners --title "Run macOS jobs on XenoBox runners" --body-file <file>` with the body below. Keep only applicable lines and fill in values.
 
   ```markdown
   Moves the macOS jobs of this repository to XenoBox Mac runners.
@@ -136,31 +136,31 @@ LFS(`lfs: true`), 서브모듈, `fetch-depth` 는 워크플로에 적은 대로 
   Billed per GitHub organization: $0.03 per minute by the second, postpaid through Polar. An organization that registered a payment card ($0 check, nothing charged right away) gets a one-time 200-minute free trial (one job at a time, $0 spending cap), 25GB of cache and 10GB of sticky disk. Upgrading to paid lifts the concurrency limit and forfeits remaining trial minutes; without an upgrade, cache and sticky disks are deleted 24 hours after the trial runs out. Sticky disk above 10GB is billed at $0.50 per GB-month, prorated, with no retention limit. https://docs.xenobox.dev/reference/pricing
   ```
 
-  `xenobox-runners`에 이미 열린 PR이 있으면 그 PR을 쓰고 그렇다고 알려요.
+  If a PR is already open on `xenobox-runners`, use that PR and say so.
   </Step>
-  <Step title="보고">
-  사용자에게 메시지 하나로 알려요.
+  <Step title="Report">
+  Tell the user in one message:
 
-  - PR 링크마다 옮긴 잡
-  - 건너뛴 저장소와 이유
-  - 한 줄: 앱을 "Only select repositories"로 설치했다면 위 저장소를 모두 앱의 Repository access 에 넣어 주세요(Settings > GitHub Apps > xenobox.dev > Configure). GitHub 화면의 조직 앱 이름은 xenobox.dev예요. 그 목록에 없는 저장소는 XenoBox에 닿지 않아 macOS 체크가 오류 없이 계속 대기해요.
+  - Jobs moved per PR link
+  - Skipped repositories and why
+  - One line: if you installed the app with "Only select repositories", add every repository above under Repository access on the app (Settings > GitHub Apps > xenobox.dev > Configure). The org app name on GitHub is xenobox.dev. Repositories not on that list never reach XenoBox and macOS checks keep waiting without error.
 
-  PR 체크는 XenoBox Mac에서 돌아요. `gh pr checks <number> --repo <owner>/<repo>`로 볼 수 있어요. 체크가 계속 대기 중이면 앱에 그 저장소가 없는지(위 줄), 결제가 실패했는지, 정해 둔 월 지출 한도에 닿았는지 확인해요(https://xenobox.dev/usage 의 요금 화면에서 카드와 지출 한도).
+  PR checks run on XenoBox Mac. View them with `gh pr checks <number> --repo <owner>/<repo>`. If checks keep waiting, check whether the repo is missing from the app (line above), payment failed, or the monthly spending limit was hit (card and spending limit on the usage page at https://xenobox.dev/usage).
 
-  병합 뒤 도움이 필요한지 한 번 물어요. 병합한 뒤에는 `gh run list --repo <owner>/<repo> --branch <default branch> --limit 5 --json status,conclusion,name,createdAt`로 확인하고, macOS 잡이 2분 넘게 `queued`면 앱의 저장소 접근, 오너 승인, 결제 실패나 월 지출 한도를 확인해 달라고 해요.
+  Ask once if they need help after merge. After merge, confirm with `gh run list --repo <owner>/<repo> --branch <default branch> --limit 5 --json status,conclusion,name,createdAt`; if a macOS job stays `queued` for more than 2 minutes, ask them to check app repository access, owner approval, payment failure, or monthly spending limit.
   </Step>
 </Steps>
 
-## 오류와 해결
+## Errors and fixes
 
-| 오류 | 할 일 |
+| Error | What to do |
 |---|---|
-| 앱이 설치되지 않음 | [앱 설치](https://github.com/apps/xenobox-dev/installations/new)에서 조직과 저장소를 골라요 |
-| 앱이 `selected`인데 저장소가 빠짐 | Settings > GitHub Apps > xenobox.dev > Configure > Repository access에 저장소를 넣어요 |
-| 결제 실패나 월 지출 한도로 잡이 대기 | 사용자가 [https://xenobox.dev/usage](https://xenobox.dev/usage)에서 카드와 지출 한도를 확인해요. 에이전트는 카드를 등록하거나 결제하지 않아요 |
-| Intel macOS 라벨(`-intel`, `-large`) | 옮기지 않아요. XenoBox Mac은 Apple silicon이에요 |
-| 개인 계정 저장소(owner type `User`) | [무료 조직](https://github.com/organizations/plan)을 만들고 Settings > General > Transfer ownership으로 옮겨요 |
-| SSO 미승인 | 조직 SSO에 로그인하거나 `gh auth refresh -h github.com` 뒤 토큰을 조직에 승인해요 |
-| `workflow` 스코프 없음 | `gh auth refresh -h github.com -s workflow` |
-| 오너 승인 대기 | PR 본문 맨 위에 병합 금지 줄을 넣고, 오너가 승인할 때까지 끝났다고 말하지 않아요 |
-| 이미 열린 PR | 그 PR을 보여 주고 새로 열지 물어요 |
+| App not installed | Choose org and repositories at [app install](https://github.com/apps/xenobox-dev/installations/new) |
+| App is `selected` but repo missing | Add repository under Settings > GitHub Apps > xenobox.dev > Configure > Repository access |
+| Jobs waiting due to payment failure or monthly spending limit | User checks card and spending limit at [https://xenobox.dev/usage](https://xenobox.dev/usage). Agent does not register cards or pay |
+| Intel macOS label (`-intel`, `-large`) | Do not move. XenoBox Mac is Apple silicon |
+| Personal account repo (owner type `User`) | Create a [free organization](https://github.com/organizations/plan) and transfer under Settings > General > Transfer ownership |
+| SSO not authorized | Log into org SSO or run `gh auth refresh -h github.com` and authorize the token for the org |
+| No `workflow` scope | `gh auth refresh -h github.com -s workflow` |
+| Waiting for owner approval | Put do-not-merge line at top of PR body; do not say done until owner approves |
+| PR already open | Show that PR and ask whether to open a new one |

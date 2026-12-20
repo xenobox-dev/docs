@@ -1,0 +1,83 @@
+---
+title: "Linux에서 iOS 앱 출시하기"
+description: "Linux에 워크플로를 두고 XenoBox Mac 러너에서 빌드, 테스트한 뒤 조직 워크플로로 TestFlight에 배포해요."
+icon: "book-open"
+---
+
+<Note>
+**지금 사용해 보기:** Claude Code, Codex 또는 Cursor에 조직 이름(저장소 하나면 `owner/repo`), 대시, 이 주소를 붙여 넣으세요.
+
+```text
+my-org - https://docs.xenobox.dev/runner-setup
+```
+
+또는 [빠른 시작](/ko/quickstart)을 따라 GitHub 앱을 설치하고 `runs-on: xenobox-macos-latest`로 macOS 잡을 돌려 보세요.
+</Note>
+
+Linux에서는 Xcode를 실행할 수 없어요. 소스와 `.github/workflows/`는 Linux에서 편집하고 push하면 Mac 잡이 빌드해요. TestFlight 자동 업로드는 조직 저장소에서 [Apple 서명](/ko/apple-signing)의 `xenobox-dev/box-build@v1` `command: ship`을 쓰세요.
+
+## 시작하기 전에
+
+Linux 셸, GitHub의 iOS 프로젝트, GitHub 계정이 필요해요. TestFlight에는 Apple 개발자 계정과 App Store Connect API 키가 필요해요. 저장소와 xenobox.dev 앱 설치가 ship 워크플로에 필요해요. 잡 사용량은 저장소가 있는 GitHub 조직으로 청구되고, 카드를 등록한 조직은 처음 한 번 200분 무료 체험을 받아요. 저장소에 [xenobox.dev 앱](https://github.com/apps/xenobox-dev/installations/new)을 설치하세요. 개인 저장소도 무료 GitHub 조직을 만들어 그 조직으로 저장소를 옮긴 뒤 앱을 설치하면 됩니다. 잡을 돌리기 전에 [요금 화면](https://xenobox.dev/usage)에서 Polar에 결제 카드를 등록($0 확인, 즉시 결제 없음)하세요.
+
+## 빌드와 테스트
+
+```yaml title=".github/workflows/ios.yml"
+name: iOS
+on: [push, pull_request]
+jobs:
+  ci:
+    runs-on: xenobox-macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: xcodebuild -scheme App -destination 'platform=iOS Simulator,name=iPhone 16' build test
+```
+
+## 기기 빌드와 아카이브
+
+서명되지 않은 Release 빌드나 직접 아카이브 스크립트는 Mac 잡에서 실행하세요.
+
+```yaml title=".github/workflows/ios-archive.yml"
+name: iOS archive
+on: workflow_dispatch
+jobs:
+  archive:
+    runs-on: xenobox-macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash scripts/archive.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ipa
+          path: build/*.ipa
+```
+
+## TestFlight
+
+```yaml title=".github/workflows/ship-testflight.yml"
+name: Ship TestFlight
+on: workflow_dispatch
+permissions:
+  id-token: write
+  contents: read
+jobs:
+  ship:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: xenobox-dev/box-build@v1
+        with:
+          account: my-org
+          scheme: App
+          command: ship
+```
+
+`account`에 조직 이름을 넣으세요. [Apple 서명](/ko/apple-signing)을 참고하세요.
+
+## 문제 해결
+
+실패하면 GitHub 잡 로그를 보세요. [실패 원인](/ko/mac-runner#test-diagnostics).
+
+관련: [Linux에서 iOS 빌드하기](/ko/guides/build-ios-from-linux).
+
+[XenoBox 설정하기](https://xenobox.dev/?ref=docs-ship-ios-from-linux).

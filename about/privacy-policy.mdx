@@ -1,183 +1,147 @@
 ---
-title: "개인정보처리방침"
+title: "Privacy Policy"
 ---
 
-IDEALAB(이하 회사)은 XenoBox(xenobox.dev 및 `box` 명령줄 도구)를 제공하는 데 필요한 개인정보만 처리하며, 개인정보 보호법에 따라 다음 내용을 안내해요
+This English translation is provided for convenience. If it differs from the [Korean version](/ko/about/privacy-policy), the Korean version governs.
 
-## 1. 수집하는 정보
+IDEALAB (the company) processes only the personal information needed to provide XenoBox (xenobox.dev and the `xenobox` command-line tool) and explains the following under the Personal Information Protection Act of Korea.
 
-로그인: GitHub 기기 로그인으로 GitHub 로그인 이름, 계정 고유 번호, GitHub 기본 이메일(인증됨) 및 GitHub 프로필 이름을 받아요(프로필 이름이 없으면 로그인 이름을 사용해요). 이메일 권한을 거부하거나 인증된 이메일이 없으면 이메일 없이 로그인해요. box는 개인 GitHub 계정으로 로그인하고, 저장소가 있는 GitHub 조직에 xenobox.dev 앱(xenobox-dev)을 설치해 써요. 개인 저장소는 무료 GitHub 조직으로 옮긴 뒤 그 조직에 앱을 설치해요. 사용량, 결제 카드, 청구는 GitHub 조직마다 따로 관리해요
+## 1. Information we collect
 
-GitHub 조직: 로그인할 때 내가 속한 GitHub 조직 목록도 읽어요(read:org 권한). 이 목록은 저장소가 있는 조직에 xenobox.dev 앱을 안내하고 그 저장소의 잡 사용량을 그 조직에 청구하고, 조직에서 내 역할(소유자, 관리자, 그 밖의 구성원)을 확인해 결제 기능을 열지 정하는 데만 써요
+Sign-in: With `xenobox login` or GitHub sign-in on xenobox.dev, we receive your GitHub login name, unique account number, verified GitHub primary email, and GitHub profile name (if there is no profile name, we use the login name). If you deny email scope or have no verified email, you may sign in without email. You use the service by installing the xenobox.dev app (xenobox-dev) on the GitHub organization where your repositories live. Usage, payment cards, and billing are managed separately per GitHub organization.
 
-잡: box 명령으로 업로드한 프로젝트 파일, 프로젝트 이름, 명령과 옵션, 잡 상태, 시작 및 종료 시각, 청구 시간과 금액, 실행 로그
+GitHub organizations: At sign-in we also read the list of GitHub organizations you belong to (read:org scope). We use this list only to guide installation of the xenobox.dev app on organizations with repositories, bill job usage to that organization, and check your role in the organization (owner, admin, or other member) to decide whether to enable billing features.
 
-오류 보고서: box 명령이 실패하면 CLI가 명령 이름, 종료 코드, 단계별 시간, CLI 버전, 운영체제와 CPU 유형, 오류 코드, 경로와 비밀 값을 제거한 오류 메시지, 잡 ID를 전송해요. `box telemetry off` 또는 환경 변수 BOX\_TELEMETRY=0 또는 DO\_NOT\_TRACK=1로 전송을 끌 수 있어요
+Jobs: Repository name, workflow and job name, runner labels, job status, start and end times, billed time and amount, and execution logs for GitHub Actions workflow jobs.
 
-피드백: `box feedback` 명령으로 보내는 내용과 잡 ID
+Error reports: When an `xenobox` command fails, the CLI sends the command name, exit code, step timings, CLI version, operating system and CPU type, error code, error message with paths and secrets removed, and job ID. You can turn off sending with `xenobox telemetry off` or environment variable BOX_TELEMETRY=0 or DO_NOT_TRACK=1.
 
-IP 주소: 로그인 시도 횟수를 제한하기 위해 서버 메모리에서만 사용하며 저장하지 않아요
+Feedback: Content sent with the `xenobox feedback` command and job ID.
 
-결제: Polar 후불 청구의 청구 번호, 금액, 청구 일시, 결제 상태, 결제 결과 기록, 결제 이메일을 받아요. 카드 정보는 Polar 결제 화면에서 직접 입력하고, 회사는 카드번호 전체, 유효기간, 비밀번호, CVC를 받거나 저장하지 않으며 화면 표시에 필요한 정보도 Polar 고객 포털이 보여 줘요. 인보이스와 결제 내역은 Polar 고객 포털에 있어요
+IP address: Used only in server memory to limit sign-in attempts. Not stored.
 
-AI 기능(실패 원인 분석, 화면 비교): 2026-12-16 현재 서버 스위치가 꺼져 있어 어떤 계정도 실행 로그, 크래시 보고서, 스크린샷을 AI 모델로 보내지 않아요. 스위치를 켜는 시점부터, AI 를 끄지 않은 계정의 실패한 잡에 한해 실행 로그 마지막 부분, 크래시 보고서(dSYM으로 심볼 정보를 표시한 스택), 실패한 테스트의 이름, 위치와 스택, 실패 시점 및 비교 대상 잡의 시뮬레이터 스크린샷을 분석할 수 있고, 그때 분석 내용과 사용한 모델, 토큰 수와 비용을 기록해요
+Payment: For Polar postpaid billing we receive billing number, amount, billing datetime, payment status, payment result records, and billing email. Card information is entered directly on the Polar checkout. The company does not receive or store full card numbers, expiration dates, passwords, or CVC. Information needed for display is shown by the Polar customer portal. Invoices and payment history are in the Polar customer portal.
 
-문서 도우미: docs.xenobox.dev의 Ask Assistant 창에 입력한 질문, 같은 대화의 앞선 2번의 주고받음, 첨부한 파일(최대 3개, 텍스트 파일은 8,000자까지, 이미지는 1.5MB까지)이에요. 로그인 없이 쓸 수 있고, 질문 횟수 제한에 쓰는 접속 주소는 서버 메모리에서만 세고 저장하지 않아요
+Notification records: Send time and type of billing, payment failure, billing error adjustment, and cost-threshold alert emails.
 
-알림 기록: 청구, 결제 실패, 청구 오류 조정, 비용 임계치 알림 이메일의 발송 시각과 종류
+Inquiries: Content sent by email, including attachments.
 
-문의: 첨부 파일을 포함해 이메일로 보내는 내용
+## 2. Purposes of use
 
-## 2. 이용 목적
+Run jobs and deliver results, postpaid billing for Mac time used, billing error adjustment, cost-threshold email alerts, and fixing CLI defects through error reports.
 
-잡 실행과 결과 제공, 쓴 Mac 시간의 후불 청구, 청구 오류 조정, 비용 임계치 이메일 알림, 오류 보고서를 통한 CLI 결함 수정
+Billing and payment results are used only to bill the organization postpaid and guide retry after payment failure.
 
-청구와 결제 결과는 조직의 후불 청구와 결제 실패 뒤 재결제를 안내하는 데만 사용해요
+Verified GitHub primary email is used to send payment receipts and transaction notices. GitHub profile name (or login name if absent) is used as the name shown on payment receipts.
 
-GitHub 기본 이메일(인증됨)은 결제 영수증과 거래 알림 발송에 사용하고, GitHub 프로필 이름(없으면 로그인 이름)은 결제 영수증에 표시할 이름으로 사용해요
+Billing error adjustment and cash receipt processing.
 
-청구 오류 조정, 현금영수증 처리
+Incident response, fraud and crime prevention, and dispute handling.
 
-사고 대응, 사기와 범죄 행위 방지, 분쟁 처리
+Notification email and customer support.
 
-알림 이메일 및 고객 지원
+We do not use information for other purposes.
 
-AI 기능: 서버 스위치가 켜져 있을 때만, 잡이 실패한 이유와 수정할 위치를 간단히 안내하고 변경된 화면이 의도된 변경인지 확인하는 데만 사용해요. 2026-12-16 현재는 꺼져 있어요
+## 3. Retention and deletion
 
-그 밖의 목적으로는 정보를 사용하지 않아요
+`xenobox` login tokens expire after 90 days. Raw execution logs are kept for 7 days after a job ends, then deleted.
 
-## 3. 보유 및 파기
+Database backups are stored encrypted in Amazon Web Services (Seoul region) and kept for 30 days. One backup copy may be stored in Cloudflare R2 under Section 4. Raw bodies of webhooks from payment provider Polar are deleted 30 days after receipt.
 
-업로드한 프로젝트 파일은 7일 동안 사용하지 않으면 삭제하고, 계정 하나가 이 파일을 10GiB 넘게 가지면 오래된 것부터 삭제해요. box 로그인 토큰은 90일 후 만료돼요. 원시 실행 로그는 잡 종료 후 7일간 보관한 뒤 삭제해요
+Job records, error reports, and feedback are kept while the account exists. To delete this information or the whole account, email help@xenobox.dev. We delete within 30 days of the request. Legal retention periods apply to payment records as stated above.
 
-문서 도우미 질문은 30일 보관한 뒤 삭제해요. 첨부 파일은 저장하지 않아요
+GitHub primary email and profile name are kept while the account exists and are refreshed from GitHub each time you run `xenobox login`.
 
-데이터베이스 백업은 Amazon Web Services(서울 리전)에 암호화해 저장하고 7일 보관해요. 백업 사본 하나를 4항의 Cloudflare R2 저장소에 둘 수 있어요
+On your computer, `xenobox` keeps sign-in credentials (user-readable only at ~/.config/box/credentials) and error reports not yet sent (up to 20). Remove them with `xenobox logout` or by deleting the files.
 
-잡 기록, 오류 보고서 및 피드백은 계정이 있는 동안 보관해요. 이 정보나 계정 전체의 삭제를 원하면 help@xenobox.dev로 이메일을 보내세요. 요청 후 30일 안에 삭제해요. 결제 기록에는 위의 법정 보관 기간이 적용돼요
+Payment and contract records required by Article 6 of the Enforcement Decree of the Act on the Consumer Protection in Electronic Commerce, etc. are kept for the period required by law.
 
-GitHub 기본 이메일과 프로필 이름은 계정이 있는 동안 보관하며, `box login`을 실행할 때마다 GitHub에서 다시 받아요
+Legal retention periods apply to billing records as above.
 
-컴퓨터에는 로그인 자격 증명(사용자만 읽을 수 있는 \~/.config/box/credentials)과 아직 전송하지 않은 오류 보고서(최대 20개)를 box가 보관해요. `box logout`을 실행하거나 파일을 삭제하면 제거할 수 있어요
+Payment identifiers needed for billing are deleted without delay when the organization changes cards or billing ends, and we request deletion of card information from Polar as well.
 
-AI 기능: 분석 내용과 사용 기록은 잡 기록과 함께 계정이 있는 동안 보관해요. AI 회사로 전송된 자료에는 위 실행 로그의 7일 보관 규칙이 적용되며 별도로 보관하지 않아요
+Sticky disk and cache for organizations whose service has ended are kept for the announced period, then deleted.
 
-전자상거래 등에서의 소비자보호에 관한 법률 시행령 제6조에서 요구하는 결제 및 계약 기록은 법에서 정한 기간 동안 보관해요
+Information past its retention period is deleted from the database or made unidentifiable, and files are deleted. We do not keep paper documents.
 
-청구 기록에는 위 법정 보관 기간이 적용돼요
+## 4. Processing entrustment
 
-청구에 필요한 결제 식별값은 조직이 카드를 바꾸거나 청구가 끝나면 지체 없이 지우고, Polar에도 카드 정보 삭제를 요청해요
+For payment processing we send billing number, amount, billing email, and organization identifier to Polar and entrust card registration, postpaid billing, delivery of payment results, and invoices and payment history.
 
-서비스가 끝난 조직의 스티키 디스크와 캐시는 공지한 기간 동안 보관한 뒤 삭제해요
+For notification email we send recipient email and message body to Resend (United States).
 
-보유 기간이 지난 정보는 데이터베이스에서 삭제하거나 식별할 수 없게 처리하고 파일은 삭제해요. 종이 문서는 보관하지 않아요
+Servers: We entrust storage and processing of accounts, job records and execution logs, billing records, and database backups, and delivery of xenobox.dev and the API (Amazon CloudFront), to Amazon Web Services (Seoul region).
 
-## 4. 처리 위탁
+Backup storage and DNS: We entrust storage of database backup copies on Cloudflare R2 and DNS responses for xenobox.dev to Cloudflare, Inc. (United States).
 
-결제 처리를 위해 Polar에 청구 번호, 금액, 결제 이메일과 조직 식별값을 보내고, 카드 등록, 후불 청구, 결제 결과 전달, 인보이스와 결제 내역 제공을 위탁해요
+Documentation site: docs.xenobox.dev is hosted by Mintlify, Inc. (United States), which receives visitor access information.
 
-알림 이메일 발송을 위해 Resend(미국)에 수신자 이메일과 메시지 본문을 보내요
+Product analytics: We entrust server-side product analytics for XenoBox to Mixpanel, Inc. (United States) (no browser tracking or cookies). Mixpanel receives numeric ID and login name of the GitHub organization, GitHub App installation ID, job type (runner or sandbox), runner labels, job run time, job success, billed amount, sandbox ready events, event timestamps, and internal account labels. It does not receive source code, repository content, logs, commands, environment variables, or personal email addresses.
 
-서버: Amazon Web Services(서울 리전)에 box 계정, 잡 기록과 실행 로그, 청구 기록, 문서 도우미 질문, 데이터베이스 백업의 저장 및 처리와 xenobox.dev 및 API 전달(Amazon CloudFront)을 위탁해요
+Except as you consent under Section 4-1 below or as required by law (including materials provided to card issuers and payment providers in payment disputes), we do not provide personal information to third parties.
 
-파일 저장: Cloudflare, Inc.(미국)에 업로드한 프로젝트 파일의 Cloudflare R2 저장, xenobox.dev의 DNS 응답을 위탁해요
+## 4-1. Provision to third parties
 
-문서 사이트: docs.xenobox.dev는 Mintlify, Inc.(미국)가 호스팅하며, 문서 방문자의 접속 정보를 받아요
+Recipient: Polar (Polar Software, Inc., payment provider that processes card registration and postpaid billing)
 
-제품 사용 분석: box의 서버 측 제품 사용 분석을 Mixpanel, Inc.(미국)에 위탁해요(브라우저 추적이나 쿠키는 쓰지 않아요). Mixpanel은 GitHub 조직의 숫자 ID와 로그인 이름, GitHub App 설치 ID, 잡 종류(runner 또는 testbox), 러너 레이블, 잡 실행 시간, 잡 성공 여부, 청구 금액, testbox 준비 이벤트, 이벤트 시각, 내부 계정 표시를 받아요. 소스 코드, 저장소 내용, 로그, 명령, 환경 변수, 개인 이메일 주소는 받지 않아요
+Items: Billing number, amount, billing email, organization identifier. Card information is entered directly on the Polar checkout and the company does not receive or store full card numbers.
 
-문서 도우미: 문서 질문 답변을 OpenRouter, Inc.(미국)에 위탁하고, OpenRouter는 이를 Anthropic, PBC(미국)에 전달해요. OpenRouter가 응답하지 않으면 Microsoft Corporation(미국, Azure)에 위탁해요
+Purpose: Postpaid billing for Mac time used, card registration and changes, invoice issuance, billing error adjustment.
 
-AI 기능: 실패 원인 분석과 변경된 화면 판단을 Microsoft Corporation(미국)에 위탁해요. DeepSeek 모델은 Azure에서 실행돼요. Azure가 응답하지 않으면 대체 경로로 Anthropic, PBC(미국)에 위탁해요
+Retention: Until Polar's legally required retention period ends.
 
-아래 4-1항에 따라 동의했거나 법률에서 요구하는 경우(결제 분쟁 시 카드사와 결제 제공업체에 제공하는 자료 포함)를 제외하고 개인정보를 제삼자에게 제공하지 않아요
+You may refuse provision, but if you refuse you cannot register a card, receive the 200-minute free trial, or run jobs.
 
-## 4-1. 제삼자 제공
+## 5. Cross-border transfer of personal information
 
-수신자: Polar(Polar Software, Inc., 카드 등록과 후불 청구를 처리하는 결제 제공업체)
+The transfers below are processing entrustment and storage needed to provide XenoBox under contract with the company. They are disclosed in this policy under subparagraph (a) of paragraph (1) of Article 28-8 of the Personal Information Protection Act of Korea. For each item we state the recipient and contact, country, timing and method of transfer, items, purpose, retention period, and how to refuse and the effect of refusal.
 
-항목: 청구 번호, 금액, 결제 이메일, 조직 식별값. 카드 정보는 Polar 결제 화면에서 직접 입력하며 회사는 카드번호 전체를 받거나 저장하지 않아요
+Backup storage: Recipient is Cloudflare, Inc. (United States, 101 Townsend St, San Francisco, CA 94107, dpo@cloudflare.com). Country: stored on Cloudflare R2 with Asia-Pacific location hint. Cloudflare follows location hints on a best-effort basis and does not guarantee country (https://developers.cloudflare.com/r2/reference/data-location/). Items are database backup copies. Transferred over encrypted connection (HTTPS) when backing up. Purpose is backup retention for disaster recovery. Deleted after the backup retention period in Section 3 (Cloudflare encrypts stored objects with AES-256). To refuse, do not use the service. No information is transferred but you cannot run jobs.
 
-목적: 쓴 Mac 시간의 후불 청구, 카드 등록과 변경, 인보이스 발급, 청구 오류 조정
+Notification email: Recipient is Resend (Plus Five Five, Inc., United States, support@resend.com) and the transfer country is the United States. Items are recipient email and message body, transferred over encrypted connection (HTTPS) each time email is sent. Purpose is sending notification email. Resend keeps email only as long as needed to deliver and meet legal obligations (https://resend.com/legal/privacy-policy). Transaction notices required for the service cannot be opted out. To refuse transfer, do not register a card or run jobs. No information is transferred in that case.
 
-보유 기간: Polar의 법정 보관 기간이 끝날 때까지
+Sign-in: Recipient is GitHub, Inc. (United States, [https://support.github.com/request/privacy](https://support.github.com/request/privacy)). Items are the device code for the sign-in request and the approved GitHub access token (used only to read login name, account number, primary email, and profile name). Transferred over encrypted connection (HTTPS) when you run `xenobox login` or sign in on xenobox.dev. Purpose is user identification. Retention follows GitHub's privacy notice (the company does not store the access token). To refuse transfer, do not sign in. No information is transferred but you cannot use the service.
 
-제공을 거부할 수 있지만, 거부하면 카드를 등록할 수 없어 무료 체험 200분을 받거나 잡을 실행할 수 없어요
+Product analytics: Recipient is Mixpanel, Inc. (United States, [https://mixpanel.com/legal/privacy-policy](https://mixpanel.com/legal/privacy-policy)). Items are numeric ID and login name of the GitHub organization, GitHub App installation ID, job type (runner or sandbox), runner labels, job run time, job success, billed amount, sandbox ready events, event timestamps, and internal account labels (source code, repository content, logs, commands, environment variables, and personal email addresses are not sent). Transferred over encrypted connection (HTTPS) when company servers record usage events. Purpose is product analytics to improve the service. Retention follows Mixpanel's privacy policy (https://mixpanel.com/legal/privacy-policy). To refuse, do not use the service. Events are not sent but you cannot use the service.
 
-## 5. 개인정보의 국외 이전
+## 6. Rights of data subjects and how to exercise them
 
-아래 이전은 회사와 맺은 계약에 따라 box를 제공하는 데 필요한 처리위탁과 보관이며, 개인정보 보호법 제28조의8 제1항 제3호 가목에 따라 이 방침에 공개해요. 항목마다 이전받는 자와 연락처, 나라, 이전 시기와 방법, 항목, 목적, 보유 기간, 거부 방법과 거부의 효과를 적어요
+You may request access, correction, deletion, or suspension of processing of your personal information at any time. Email help@xenobox.dev and we process without delay and reply by email.
 
-파일 저장: 수신자는 Cloudflare, Inc.(미국, 101 Townsend St, San Francisco, CA 94107, dpo@cloudflare.com)예요. 나라: Cloudflare R2에 아시아태평양 위치 힌트로 저장해요. Cloudflare는 위치 힌트를 최선의 노력으로만 따르고 나라를 약속하지 않아요(https://developers.cloudflare.com/r2/reference/data-location/). 항목은 box 명령으로 업로드한 프로젝트 파일, 데이터베이스 백업 사본이에요. 파일을 업로드할 때 암호화된 연결(HTTPS)로 전송해요. 목적은 잡 실행을 위한 파일 저장이고, 3항에 따라 삭제할 때까지 보관해요(Cloudflare는 저장한 객체를 AES-256으로 암호화해요). 거부하려면 파일을 업로드하거나 잡을 실행하지 마세요. 아무 정보도 전송되지 않지만 잡을 실행할 수 없어요
+Account deletion: There is no self-service deletion. Email help@xenobox.dev from your GitHub account email or with your GitHub username. We delete the account and personal information within 30 days of the request. Payment and contract records are kept for the period required by law as in Section 3. For billing errors, follow the [Refund Policy](/about/refund-policy).
 
-문서 도우미: 수신자는 OpenRouter, Inc.(미국, [https://openrouter.ai/privacy](https://openrouter.ai/privacy))와 이를 거쳐 Anthropic, PBC(미국, privacy@anthropic.com)이며, OpenRouter가 응답하지 않으면 Microsoft Corporation(미국, Azure East US 리전, [https://aka.ms/privacyresponse](https://aka.ms/privacyresponse))이에요. 항목은 1항의 질문, 앞선 대화, 첨부 파일이에요. 질문할 때마다 암호화된 연결(HTTPS)로 전송해요. 목적은 문서를 바탕으로 질문에 답하는 것이고, 보유 기간은 각 회사의 API 약관을 따라요(Anthropic: https://privacy.claude.com/en/articles/7996866-how-long-do-you-store-my-organization-s-data, Microsoft: https://learn.microsoft.com/en-us/azure/ai-foundry/responsible-ai/openai/data-privacy). 거부하려면 Ask Assistant를 쓰지 마세요. 아무 정보도 전송되지 않고 문서는 그대로 볼 수 있어요
+## 6-1. Children under 14
 
-알림 이메일: 수신자는 Resend(Plus Five Five, Inc., 미국, support@resend.com)이고 이전 국가는 미국이에요. 제공 항목은 수신자 이메일과 메시지 본문이며, 이메일을 보낼 때마다 암호화된 연결(HTTPS)로 전송해요. 목적은 알림 이메일 발송이에요. Resend는 이메일을 전달하고 법적 의무를 지키는 데 필요한 동안만 보관해요(https://resend.com/legal/privacy-policy). 거래에 필요한 안내는 수신 거부할 수 없어요. 이전을 거부하려면 카드를 등록하거나 잡을 실행하지 마세요. 이 경우 아무 정보도 전송되지 않아요
+XenoBox is not a service for children under 14 and we do not collect their personal information. If we learn we hold personal information of someone under 14, we delete the account and that information without delay.
 
-로그인: 수신자는 GitHub, Inc.(미국, [https://support.github.com/request/privacy](https://support.github.com/request/privacy))예요. 제공 항목은 box 로그인 요청의 기기 코드와 승인한 GitHub 액세스 토큰(로그인 이름, 계정 번호, 기본 이메일 및 프로필 이름을 읽는 데만 사용해요)이에요. `box login`을 실행할 때 암호화된 연결(HTTPS)로 전송해요. 목적은 box 사용자를 확인하는 것이며, 보유 기간은 GitHub 개인정보 보호 안내를 따라요(회사는 액세스 토큰을 저장하지 않아요). 이전을 거부하려면 `box login`을 실행하지 마세요. 아무 정보도 전송되지 않지만 box를 사용할 수 없어요
+For reports and counseling on personal information violations, you may contact the Personal Information Dispute Mediation Committee (1833-6972), Korea Internet & Security Agency Personal Information Infringement Report Center (118), Supreme Prosecutors' Office (1301), or Korean National Police Agency (182).
 
-제품 사용 분석: 수신자는 Mixpanel, Inc.(미국, [https://mixpanel.com/legal/privacy-policy](https://mixpanel.com/legal/privacy-policy))예요. 제공 항목은 GitHub 조직의 숫자 ID와 로그인 이름, GitHub App 설치 ID, 잡 종류(runner 또는 testbox), 러너 레이블, 잡 실행 시간, 잡 성공 여부, 청구 금액, testbox 준비 이벤트, 이벤트 시각, 내부 계정 표시예요(소스 코드, 저장소 내용, 로그, 명령, 환경 변수, 개인 이메일 주소는 보내지 않아요). 회사 서버가 box의 사용 이벤트를 기록할 때 암호화된 연결(HTTPS)로 전송해요. 목적은 box 개선을 위한 제품 사용 분석이고, 보유 기간은 Mixpanel 개인정보 처리방침(https://mixpanel.com/legal/privacy-policy)을 따라요. 거부하려면 box를 사용하지 마세요. 이벤트는 전송되지 않지만 box를 사용할 수 없어요
+## 7. Cookies
 
-AI 기능: 2026-12-16 현재 서버 AI 스위치가 모든 계정에서 꺼져 있어 실패 로그, 크래시, 스크린샷을 AI 모델로 전송하지 않아요. 아래 이전은 스위치를 켠 뒤에만 일어나요. 수신자는 Microsoft Corporation(미국, Azure East US 리전, [https://aka.ms/privacyresponse](https://aka.ms/privacyresponse))예요. 제공 항목은 실패한 잡의 실행 로그 마지막 부분, 크래시 보고서(dSYM으로 심볼 정보를 표시한 스택), 실패한 테스트의 이름, 위치와 스택, 실패 시점 및 비교 대상 잡의 시뮬레이터 스크린샷이에요. 전송 전에 토큰, 키, 비밀번호처럼 보이는 값과 컴퓨터의 사용자 폴더 경로를 가려요. 소스 파일과 환경 변수 값은 전송하지 않아요. AI 기능을 끄지 않은 계정의 잡이 실패하거나 분석 또는 화면 비교를 요청할 때 암호화된 연결(HTTPS)로 전송해요. 목적은 실패 원인 분석이에요. Microsoft는 전송한 정보를 모델 학습에 사용하지 않고 응답 후 모델에 보관하지 않아요. 악용 모니터링에서 표시된 일부만 같은 리전에서 검토용으로 보관할 수 있어요(https://learn.microsoft.com/en-us/azure/ai-foundry/responsible-ai/openai/data-privacy). 원하지 않으면 언제든 box ai off 명령으로 기능을 끄세요. 이후에는 아무것도 전송되지 않고 빌드와 테스트는 이전처럼 작동해요(box ai on으로 다시 켤 수 있어요). 이 버전이 2026년 11월 28일 시행되기 전에 만든 계정은 box ai on을 실행할 때까지 꺼져 있으며 아무것도 전송하지 않아요
+GitHub sign-in on xenobox.dev uses a short-lived state cookie (box_login_state, 15 minutes, HttpOnly). xenobox.dev stores only display theme (box-theme) in browser storage. We do not use advertising or visitor analytics tools. The full list is in the [Cookie Policy](/about/cookie-policy).
 
-AI 기능(대체 경로): 2026-12-16 현재 서버 AI 스위치가 모든 계정에서 꺼져 있어 실패 로그, 크래시, 스크린샷을 AI 모델로 전송하지 않아요. 아래 이전은 스위치를 켠 뒤에만 일어나요. 수신자는 Anthropic, PBC(미국, privacy@anthropic.com)예요. 제공 항목은 위와 같아요. 전송 전에 토큰, 키, 비밀번호처럼 보이는 값과 컴퓨터의 사용자 폴더 경로를 가려요. 소스 파일과 환경 변수 값은 전송하지 않아요. Azure가 응답하지 않을 때에만 같은 시점에 암호화된 연결(HTTPS)로 전송해요. 목적은 실패 원인 분석이에요. Anthropic은 API를 통해 받은 정보를 모델 학습에 사용하지 않고(https://privacy.claude.com/en/articles/7996868-is-my-data-used-for-model-training), 받은 날부터 30일 안에 삭제해요. 사용 정책 위반으로 표시된 경우 최대 2년 보관할 수 있어요(https://privacy.claude.com/en/articles/7996866-how-long-do-you-store-my-organization-s-data). 원하지 않으면 언제든 box ai off 명령으로 기능을 끄세요. 이후에는 아무것도 전송되지 않고 빌드와 테스트는 이전처럼 작동해요(box ai on으로 다시 켤 수 있어요). 이 버전이 2026년 11월 28일 시행되기 전에 만든 계정은 box ai on을 실행할 때까지 꺼져 있으며 아무것도 전송하지 않아요
+## 8. Security measures
 
-## 6. 정보주체의 권리와 행사 방법
+Login tokens are stored only as hashes and job execution keys are stored encrypted with AES-256-GCM.
 
-언제든 개인정보 열람, 정정, 삭제 또는 처리 정지를 요청할 수 있어요. help@xenobox.dev로 이메일을 보내면 지체 없이 처리하고 이메일로 답변해요
+Databases and backups are encrypted at rest by Amazon Web Services; backup copies are encrypted at rest on Cloudflare R2.
 
-계정 삭제: 스스로 탈퇴하는 기능은 없어요. GitHub 계정의 이메일 주소로, 또는 GitHub 사용자 이름을 적어 help@xenobox.dev로 이메일을 보내면 요청 후 30일 안에 계정과 개인정보를 삭제해요. 결제 및 계약 기록은 3항처럼 법에서 정한 기간 동안 보관하고, 청구 오류는 [환불 정책](/about/refund-policy)에 따라 알려 주세요
+Sign-in state cookies use the HttpOnly attribute and the site is served over encrypted connection (HTTPS).
 
-## 6-1. 만 14세 미만 아동
+## 9. Personal information protection officer
 
-box는 만 14세 미만을 위한 서비스가 아니며, 만 14세 미만의 개인정보를 받지 않아요. 만 14세 미만의 개인정보를 보관하고 있다는 것을 알게 되면 계정과 그 정보를 지체 없이 삭제해요
+Name: Hyunsoo Ju, CEO, IDEALAB. Email: help@xenobox.dev
 
-개인정보 침해 신고와 상담은 개인정보침해신고센터(118), 개인정보분쟁조정위원회(1833-6972), 대검찰청(1301) 또는 경찰청(182)에 문의할 수 있어요
+## 10. Change history
 
-## 7. 쿠키
+Effective date December 21, 2026 (current version, xenobox-privacy-2026-12-21a): Restated for Polar USD postpaid billing. Removed processing items and cookies tied to features we no longer offer from Sections 1 through 8. Database backup retention is 30 days and Section 3 states Polar webhook raw bodies are deleted after 30 days. Job type name for product analytics changed to sandbox. This change reduces information the company processes and took effect immediately. Earlier versions are available on request at help@xenobox.dev.
 
-잡의 라이브 화면을 볼 때 해당 잡만 여는 쿠키(box\_live, 1일, HttpOnly)를 사용해요. xenobox.dev의 GitHub 로그인에는 짧게 유지되는 상태 쿠키(box\_login\_state, 15분, HttpOnly)를 사용해요. xenobox.dev는 브라우저 저장소에 표시 테마(box-theme)만 보관해요. 광고 또는 방문자 분석 도구는 사용하지 않아요. 전체 목록은 [쿠키 안내](/about/cookie-policy)에서 확인할 수 있어요
+## Effective date and version
 
-## 8. 안전 조치
+Version xenobox-privacy-2026-12-21a, effective date 2026-12-21
 
-로그인 토큰은 해시로만 저장하고 잡 실행 키는 AES-256-GCM으로 암호화해 저장해요
-
-데이터베이스와 백업은 Amazon Web Services가, 업로드한 파일은 Cloudflare R2가 암호화해 저장해요. 저장 단계의 암호화라서 회사 서버는 잡을 실행하려고 업로드한 프로젝트 파일을 읽을 수 있어요
-
-`box secrets set`으로 저장한 비밀 값은 올리기 전에 사용자 컴퓨터에서 계정 키로 봉인해요. 잡을 실행할 때 사용자 컴퓨터가 값을 열어 그 잡을 실행하는 Mac으로 함께 보내고, 잡이 끝나면 보관하지 않아요
-
-AI 기능으로 정보를 전송하기 전에 비밀 값을 가려요. 자세한 내용은 5항을 확인하세요
-
-라이브 화면 쿠키에는 HttpOnly 속성을 설정하고 사이트는 암호화된 연결(HTTPS)로 제공해요
-
-## 9. 개인정보 보호 책임자
-
-성명: IDEALAB 대표이사 주현수, 이메일: help@xenobox.dev
-
-## 10. 변경 이력
-
-시행일 2026년 12월 20일(현재 버전, xenobox-privacy-2026-12-20c): Polar 후불 청구로 바꾸면서 카드 정보 처리를 Polar에 맡긴다고 2항에 적었고, 회사는 카드번호 전체와 유효기간, 비밀번호, CVC를 받거나 저장하지 않아요. 청구 번호와 금액, 결제 결과, 지출 한도와 알림 설정을 받는다고 1항과 2항에 적었어요. 4항과 4-1항의 결제 위탁과 제공 수신자를 Polar로 바꿨고, Mixpanel 수집 항목에서 금액 문구를 하나 지웠어요. 이전 버전 xenobox-privacy-2026-12-20b에는 원화 월간 플랜 정기결제를 위해 포트원 빌링키와 카드사, 발급사, 카드번호 끝 4자리를 보관한다고 되어 있었어요
-
-시행일 2026년 12월 20일(xenobox-privacy-2026-12-20): 잡 출력물(스크린샷, 녹화, 테스트 결과, 빌드 결과물)을 회사가 저장하고 내려받게 하는 기능을 없앴어요. 1항 수집 항목, 3항 출력물 7일 보관, 4항과 5항 Cloudflare R2 출력물 저장, 8항 출력물 암호화 저장에서 출력물을 뺐어요. 잡 결과는 GitHub Actions 잡 화면과 아티팩트에 남아요. 회사가 처리하는 정보를 줄인 변경이라 바로 시행해요
-
-시행일 2026년 12월 16일: 5항 국외 이전의 AI 기능 두 문단(Microsoft, Anthropic)에 2026-12-16 현재 서버 AI 스위치가 모든 계정에서 꺼져 있어 실패 로그, 크래시, 스크린샷을 AI 모델로 전송하지 않는다는 조건을 적었어요. 1항, 2항과 box 약관 6-1항, 수탁사 목록에 이미 적힌 상태와 같고, 처리하는 정보는 바뀌지 않아요
-
-시행일 2026년 12월 15일: 1항의 로그인 안내를 고쳤어요. box는 개인 GitHub 계정으로 로그인하고, 개인 계정 저장소는 XenoBox Personal 앱(xenobox-personal)으로, GitHub 조직 저장소는 xenobox.dev 앱(xenobox-dev)으로 써요. 잔액은 사람마다 하나(통합 지갑)이고 두 앱이 그 잔액을 같이 써요. 로그인할 때 읽는 조직 목록은 저장소에 맞는 앱을 안내하고 잡 요금을 그 잔액에 매기는 데만 써요. 이전 버전에는 box를 내가 속한 GitHub 조직을 통해 쓰고 결제한다고 적혀 있었어요. 이미 제공하던 사용 방식을 방침에 맞춘 것이라 바로 시행해요
-
-시행일 2026년 12월 14일: Mixpanel, Inc.(미국)를 통한 box 서버 측 제품 사용 분석을 4항과 5항에 추가했어요. 해외 결제(PayPal)를 없애 결제는 국내 카드와 간편 결제(Toss Payments)만 남았고, 1항과 4-1항, 5항에서 PayPal 내용을 뺐어요
-
-시행일 2026년 12월 11일: 6항에 이메일로 하는 계정 삭제(30일 안)와 쓰지 않은 결제 크레딧 환불을, 6-1항에 만 14세 미만 아동을 추가하고, 5항 Resend 이전의 연락처, 국가, 보유 기간, 거부 방법을 채웠어요. 쓰지 않은 결제 크레딧 환불은 이용자에게 유리한 변경이라 바로 시행하고, 연령 조항과 계정 삭제(탈퇴) 안내도 같은 날 시행해요
-
-시행일 2026년 12월 8일: 업로드한 파일과 출력물의 Cloudflare R2 저장, 문서 도우미, 출력물과 백업의 보관 기간, 저장 암호화를 1, 3, 4, 5, 8항에 추가했어요
-
-시행일 2026년 12월 1일: 회사가 운영하는 유일한 서비스인 XenoBox Box에 한정했어요. 결제, 환불 및 이용 기록은 법에서 요구하는 결제 및 계약 기록으로 법정 기간 동안 보관해요
-
-## 시행일 및 버전
-
-버전 xenobox-privacy-2026-12-20c, 시행일 2026-12-20
-
-## 고객 지원
+## Customer support
 
 [help@xenobox.dev](mailto:help@xenobox.dev)
 
-IDEALAB, 대표이사 주현수, 사업자등록번호 412-06-98811, 전화 010-5954-9915, 통신판매업 신고 면제(간이과세자), 인천광역시 검단구 완정로165번안길 1, 203호(왕길동, 검단e편한플라자)
+IDEALAB, CEO Hyunsoo Ju, Business registration number 412-06-98811, Phone 010-5954-9915, Mail-order sales report exemption (simplified taxpayer), Unit 203, 1, Wanjeong-ro 165beon-an-gil, Geomdan-gu, Incheon (Wangil-dong, Geomdan e-Pyeonhan Plaza)

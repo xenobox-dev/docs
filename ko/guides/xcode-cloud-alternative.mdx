@@ -1,0 +1,36 @@
+---
+title: "iOS 빌드를 위한 Xcode Cloud 대안"
+description: "Xcode Cloud 사용 시간이 끝났거나 빌드가 대기 중일 때 GitHub Actions의 XenoBox Mac 러너로 iOS 빌드, 테스트, 시뮬레이터 스크린샷을 실행하세요."
+icon: "book-open"
+---
+
+Xcode Cloud는 Xcode와 App Store Connect에 통합되어 있어요. 컴퓨팅 시간을 모두 썼거나 빌드가 대기 중이면 `runs-on: xenobox-macos-latest` 워크플로로 Mac에서 Xcode 잡을 실행할 수 있어요.
+
+## 프로젝트에서 빌드 실행하기
+
+[빠른 시작](/ko/quickstart)으로 GitHub 앱을 설치한 뒤 push하세요.
+
+```yaml title=".github/workflows/ios.yml"
+name: iOS
+on: [push, pull_request]
+jobs:
+  build:
+    runs-on: xenobox-macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: xcodebuild -scheme App -destination 'platform=iOS Simulator,name=iPhone 16' build
+```
+
+테스트와 스크린샷은 [XCTest](/ko/guides/xctest-without-a-mac)와 [시뮬레이터 스크린샷](/ko/guides/agent-simulator-screenshots) 워크플로를 참고하세요.
+
+## 에이전트가 실행하도록 하기
+
+코딩 에이전트는 PR을 열거나 `gh workflow run`으로 잡을 돌릴 수 있어요. IPA는 Mac 잡의 아카이브 스크립트와 `actions/upload-artifact`로 받으세요. TestFlight는 조직 저장소에서 [Apple 서명](/ko/apple-signing)의 `command: ship` 워크플로를 쓰세요. [Linux에서 iOS 앱 출시하기](/ko/guides/ship-ios-from-linux)를 참고하세요.
+
+## 요금 모델 비교
+
+XenoBox Mac 러너는 Polar 후불 종량제이며 iOS 잡은 초 단위로 분당 $0.03이에요. 카드를 등록한 GitHub 조직은 처음 한 번 200분 무료 체험을 받고, 대기 중에는 청구하지 않아요. [요금](/ko/reference/pricing)을 참고하세요.
+
+관련: [Mac 러너](/ko/mac-runner#cache), [실패 원인](/ko/mac-runner#test-diagnostics).
+
+[XenoBox 설정하기](https://xenobox.dev/?ref=docs-xcode-cloud-alternative).

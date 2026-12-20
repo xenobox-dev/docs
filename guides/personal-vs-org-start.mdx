@@ -1,86 +1,86 @@
 ---
-title: "개인 계정 vs 조직 계정, XenoBox 1분 시작"
-description: "내 저장소가 개인 계정에 있든 GitHub 조직에 있든 앱 하나(xenobox.dev)와 같은 runs-on 라벨, 같은 요금, 카드를 등록한 GitHub 조직마다 처음 한 번 주는 무료 체험 200분을 써요. 개인 저장소는 무료 GitHub 조직을 만들면 돼요."
+title: "Personal account vs organization: start XenoBox in one minute"
+description: "Whether your repo is on a personal account or a GitHub organization, one app (xenobox.dev), the same runs-on label, the same pricing, and each GitHub organization with a registered card gets a one-time 200-minute free trial. For a personal repo, create a free GitHub organization."
 icon: "user-group"
-sidebarTitle: "개인 vs 조직 1분 시작"
+sidebarTitle: "Personal vs org one-minute start"
 ---
 
-저장소 주소의 앞부분이 내 GitHub 아이디면 개인 계정, 회사나 팀 이름이면 조직이에요. 예를 들어 `github.com/hong/app`은 개인 계정, `github.com/my-team/app`은 조직이에요. 터미널에서는 `gh api users/<이름> --jq .type`이 `User`면 개인 계정, `Organization`이면 조직이에요.
+If the first part of the repository address is your GitHub username, it is a personal account. If it is a company or team name, it is an organization. For example, `github.com/hong/app` is personal; `github.com/my-team/app` is an organization. In a terminal, `gh api users/<name> --jq .type` returns `User` for personal and `Organization` for an org.
 
-## 한눈에 비교
+## At a glance
 
-| | 개인 계정 | GitHub 조직 |
+| | Personal account | GitHub organization |
 |---|---|---|
-| 설치할 앱 | [xenobox.dev](https://github.com/apps/xenobox-dev/installations/new)(저장소를 조직으로 옮긴 뒤) | [xenobox.dev](https://github.com/apps/xenobox-dev/installations/new) |
-| 설치할 수 있는 사람 | 옮긴 조직의 오너 | 조직 오너 |
-| `runs-on` 라벨 | `xenobox-macos-latest` | `xenobox-macos-latest` |
-| 요금 | 분당 $0.03, 초 단위 후불, 카드 등록 조직은 처음 한 번 200분 무료 체험 | 분당 $0.03, 초 단위 후불, 카드 등록 조직은 처음 한 번 200분 무료 체험 |
-| 사용량과 청구가 가는 곳 | 저장소를 옮긴 그 조직. 무료 체험 200분, 카드, 지출 한도도 그 조직 몫 | 그 조직. 무료 체험 200분, 카드, 지출 한도도 그 조직 몫 |
-| 캐시와 스티키 디스크 | 카드 등록 조직마다 캐시 25GB + 스티키 디스크 10GB 무료(스티키 초과분은 GB당 월 $0.50) | 카드 등록 조직마다 캐시 25GB + 스티키 디스크 10GB 무료(스티키 초과분은 GB당 월 $0.50) |
-| Apple 서명과 TestFlight | 조직에서 써요 | 콘솔 Apple 탭에서 .p8 키를 한 번 올려요 |
+| App to install | [xenobox.dev](https://github.com/apps/xenobox-dev/installations/new) (after moving the repo to an org) | [xenobox.dev](https://github.com/apps/xenobox-dev/installations/new) |
+| Who can install | Owner of the org you moved to | Organization owner |
+| `runs-on` label | `xenobox-macos-latest` | `xenobox-macos-latest` |
+| Pricing | $0.03 per minute, postpaid by the second; org with registered card gets one-time 200-minute free trial | $0.03 per minute, postpaid by the second; org with registered card gets one-time 200-minute free trial |
+| Where usage and billing go | The org you moved the repo to. Free trial 200 minutes, card, and spending cap belong to that org | That org. Free trial 200 minutes, card, and spending cap belong to that org |
+| Cache and sticky disk | Per org with registered card: 25GB cache + 10GB sticky disk free (sticky overage $0.50 per GB-month) | Per org with registered card: 25GB cache + 10GB sticky disk free (sticky overage $0.50 per GB-month) |
+| Apple signing and TestFlight | Use in the organization | Upload the `.p8` key once in the console Apple tab |
 
-개인 저장소는 무료 GitHub 조직을 만들어 그 조직으로 옮기면 돼요. 한 번 옮기면 개인 저장소와 조직 저장소가 같은 앱, 같은 라벨로 돌아요.
+For a personal repository, create a free GitHub organization and transfer the repo there. After one move, personal and organization repos use the same app and label.
 
-## 개인 저장소 1분 시작
+## One-minute start for a personal repository
 
 <Steps>
-  <Step title="무료 조직 만들기">
-  [github.com/organizations/plan](https://github.com/organizations/plan)에서 Free 플랜으로 조직을 만들어요.
+  <Step title="Create a free organization">
+  Create an organization with the Free plan at [github.com/organizations/plan](https://github.com/organizations/plan).
   </Step>
-  <Step title="저장소 옮기기">
-  개인 저장소의 Settings > General > Transfer ownership에서 새 조직을 골라요.
+  <Step title="Transfer the repository">
+  In the personal repo Settings > General > Transfer ownership, choose the new organization.
   </Step>
-  <Step title="로그인">
-  [xenobox.dev](https://xenobox.dev)에 GitHub로 로그인해요.
+  <Step title="Sign in">
+  Sign in to [xenobox.dev](https://xenobox.dev) with GitHub.
   </Step>
-  <Step title="앱 설치">
-  [xenobox.dev 앱](https://github.com/apps/xenobox-dev/installations/new)을 옮긴 조직에 설치하고 쓸 저장소를 고르세요.
+  <Step title="Install the app">
+  Install the [xenobox.dev app](https://github.com/apps/xenobox-dev/installations/new) on the organization you moved to and select repositories.
   </Step>
-  <Step title="무료 체험 200분">
-  옮긴 조직에서 [요금 화면](https://xenobox.dev/usage)을 열고 [Polar](https://polar.sh)에 결제 카드를 등록해요. 등록은 $0 확인이라 바로 결제되지 않고, 등록을 마치면 무료 체험 200분이 열려요.
+  <Step title="200-minute free trial">
+  Open the [usage page](https://xenobox.dev/usage) for the organization you moved to and register a payment card with [Polar](https://polar.sh). Registration is a $0 check with no immediate charge; when finished, the 200-minute free trial unlocks.
   </Step>
-  <Step title="runs-on 바꾸기">
-  macOS 잡을 `runs-on: xenobox-macos-latest`로 바꾸고 push해요.
+  <Step title="Change runs-on">
+  Set macOS jobs to `runs-on: xenobox-macos-latest` and push.
   </Step>
 </Steps>
 
-## 조직 1분 시작
+## One-minute start for an organization
 
 <Steps>
-  <Step title="로그인">
-  조직 오너가 [xenobox.dev](https://xenobox.dev)에 GitHub로 로그인해요.
+  <Step title="Sign in">
+  The organization owner signs in to [xenobox.dev](https://xenobox.dev) with GitHub.
   </Step>
-  <Step title="앱 설치">
-  [xenobox.dev 앱](https://github.com/apps/xenobox-dev/installations/new)을 조직에 설치하고 저장소를 고르세요. GitHub Settings > GitHub Apps 목록의 이름은 xenobox.dev예요.
+  <Step title="Install the app">
+  Install the [xenobox.dev app](https://github.com/apps/xenobox-dev/installations/new) on the organization and select repositories. The name in GitHub Settings > GitHub Apps is xenobox.dev.
   </Step>
-  <Step title="무료 체험 200분">
-  조직 관리자가 [요금 화면](https://xenobox.dev/usage)에서 [Polar](https://polar.sh)에 결제 카드를 등록해요. 등록은 $0 확인이라 바로 결제되지 않고, 등록을 마치면 무료 체험 200분이 열려요.
+  <Step title="200-minute free trial">
+  An organization admin registers a payment card with [Polar](https://polar.sh) on the [usage page](https://xenobox.dev/usage). Registration is a $0 check with no immediate charge; when finished, the 200-minute free trial unlocks.
   </Step>
-  <Step title="runs-on 바꾸기">
-  macOS 잡을 `runs-on: xenobox-macos-latest`로 바꾸고 push해요. 저장소가 많으면 코딩 에이전트에 `my-org - https://docs.xenobox.dev/runner-setup`를 붙여 넣으세요.
+  <Step title="Change runs-on">
+  Set macOS jobs to `runs-on: xenobox-macos-latest` and push. For many repositories, paste `my-org - https://docs.xenobox.dev/runner-setup` into your coding agent.
   </Step>
 </Steps>
 
-## 잡이 계속 대기하면
+## If jobs keep waiting
 
-1. 앱을 "Only select repositories"로 설치했다면 그 저장소가 앱의 Repository access에 있는지 확인하세요. Settings > GitHub Apps > xenobox.dev > Configure에서 봐요.
-2. 카드가 등록되지 않았거나, 결제가 실패했거나, 월 지출 한도에 닿으면 잡은 시작하지 않고 기다려요. 카드와 지출 한도를 확인하면 다음 확인 때 시작하고, 대기 시간은 청구하지 않아요.
+1. If you installed the app with "Only select repositories", confirm the repo appears under Repository access for the app. Check Settings > GitHub Apps > xenobox.dev > Configure.
+2. If no card is registered, payment failed, or the monthly spending cap was hit, jobs wait without starting. Fix the card or spending cap and they start on the next check; waiting time is not billed.
 
 <span id="roles" />
 
-## 콘솔에서 오너와 멤버
+## Owners and members in the console
 
-GitHub 조직 오너만 앱을 설치할 수 있어요. 콘솔의 역할은 따로예요.
+Only GitHub organization owners can install the app. Console roles are separate.
 
-| | 조직 오너 (owner) | 멤버 (member) |
+| | Organization owner | Member |
 |---|---|---|
-| 앱 설치와 저장소 선택 | 할 수 있음 | 못 함 |
-| 콘솔에서 그 조직의 잡과 사용량 보기 | 할 수 있음 | 자기에게 허용된 워크스페이스만 |
-| 카드 등록과 지출 한도 | 조직 소유자와 관리자만 | 못 함. 소유자나 관리자에게 부탁 |
-| Apple 서명 키 올리기 | 할 수 있음 | 못 함 |
+| Install app and select repos | Yes | No |
+| View jobs and usage for that org in the console | Yes | Only workspaces granted to them |
+| Card registration and spending cap | Org owners and admins only | No. Ask an owner or admin |
+| Upload Apple signing key | Yes | No |
 
-admin 은 오너와 같이 조직 전체의 잡과 사용량을 봐요. 그 밖의 멤버는 자기가 속한 워크스페이스만 봐요. 역할 판정은 콘솔 API 의 조직 멤버 역할(`owner`, `admin`, 그 밖)을 따릅니다.
+Admins see jobs and usage for the whole organization like owners. Other members see only workspaces they belong to. Role checks follow organization member roles from the console API (`owner`, `admin`, and others).
 
-비용 비교와 프레임워크별 예시는 [macos-latest 비용 60% 줄이기](/guides/github-actions-macos-cost-cut), 자세한 러너 안내는 [Mac 러너](/mac-runner)에 있어요.
+Cost comparison and framework examples are in [Cut github-actions macOS cost 60%](/guides/github-actions-macos-cost-cut). Detailed runner guidance is in [Mac runner](/mac-runner).
 
-[XenoBox 시작하기](https://xenobox.dev/?ref=docs-personal-vs-org-start)
+[Start XenoBox](https://xenobox.dev/?ref=docs-personal-vs-org-start)

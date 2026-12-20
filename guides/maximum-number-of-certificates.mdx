@@ -1,30 +1,30 @@
 ---
-title: "인증서 최대 생성 수에 도달함"
-description: "Apple 인증서 한도 오류의 뜻과 CI에서 반복되는 원인, 재발 방지 방법을 알아봐요."
+title: "Maximum number of certificates reached"
+description: "What the Apple certificate limit error means, why it repeats in CI, and how to stop it from coming back."
 icon: "book-open"
 ---
 
-CI가 매 실행마다 새 인증서를 만들면 팀 한도에 걸려요.
+If CI creates a new certificate on every run, you hit the team limit.
 
-## CI에서 반복되는 이유
+## Why it repeats in CI
 
-[인증서 개요](https://developer.apple.com/help/account/certificates/certificates-overview)를 참고하세요. 일회용 러너와 `-allowProvisioningUpdates` 조합이 원인인 경우가 많아요.
+See Apple's [Certificates overview](https://developer.apple.com/help/account/certificates/certificates-overview). Disposable runners plus `-allowProvisioningUpdates` are a common cause.
 
-## 지금 해결하기
+## Fix it now
 
-Developer 포털에서 미사용 CI 인증서를 취소하세요. Distribution 인증서는 신중히 취소하세요.
+Revoke unused CI certificates in the Developer portal. Be careful revoking Distribution certificates.
 
-## 재발 방지
+## Stop it from repeating
 
-`.p12`와 프로파일을 GitHub 시크릿으로 고정하고 매 잡에서 키체인에 가져오세요.
+Pin the `.p12` and profiles in GitHub secrets and import them into the keychain on every job.
 
 ```bash
 security find-identity -v -p codesigning
 ```
 
-## GitHub Actions에서
+## On GitHub Actions
 
-`runs-on: xenobox-macos-latest` 잡에 시크릿으로 `.p12`를 넣고 archive하세요. 조직 TestFlight는 [Apple 서명](/apple-signing)의 자동 서명·ship을 쓰면 API 키로 인증서를 관리할 수 있어요. 매번 새 Distribution 인증서를 만들지 않도록 기존 키와 프로파일을 시크릿에 고정하세요.
+Put the `.p12` in secrets on a `runs-on: xenobox-macos-latest` job and archive. For organization TestFlight, automatic signing and ship with an API key in [Apple signing](/apple-signing) manages certificates. Pin existing keys and profiles in secrets so you do not create a new Distribution certificate every time.
 
 ```yaml title=".github/workflows/ios-sign.yml"
 name: iOS sign
@@ -45,4 +45,4 @@ jobs:
           xcodebuild -scheme App -destination generic/platform=iOS -archivePath "$RUNNER_TEMP/App.xcarchive" archive
 ```
 
-관련: [프로비저닝 프로파일](/guides/provisioning-profile-missing-certificate), [IPA 업로드](/guides/upload-ipa-without-xcode).
+Related: [Provisioning profile](/guides/provisioning-profile-missing-certificate), [Upload IPA](/guides/upload-ipa-without-xcode).

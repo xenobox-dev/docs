@@ -1,0 +1,58 @@
+---
+title: "iOS 앱을 CocoaPods에서 Swift Package Manager로 옮기기"
+description: "단계별 안내예요. pod 목록을 만들고 SPM으로 옮긴 뒤 CI에서 빌드를 확인하세요."
+icon: "book-open"
+---
+
+[CocoaPods trunk 읽기 전용](/ko/guides/cocoapods-trunk-read-only)을 참고하세요. 네이티브 iOS 앱용 안내이며 Flutter, React Native는 각 문서를 따르세요.
+
+## 1. 현재 의존성 목록 만들기
+
+```bash
+sed -n '/^PODS:/,/^$/p' Podfile.lock
+```
+
+## 2. 각 pod의 Swift 패키지 찾기
+
+## 3. 프로젝트에서 CocoaPods 제거하기
+
+```bash
+pod deintegrate
+rm -rf Pods Podfile.lock YourApp.xcworkspace
+```
+
+## 4. 패키지 추가하기
+
+Xcode **File > Add Package Dependencies**를 사용하세요. `Package.resolved`를 커밋하세요.
+
+## 5. 빌드 오류 수정하기
+
+## 6. CI에서 빌드 확인하기
+
+```bash
+xcodebuild -resolvePackageDependencies -project YourApp.xcodeproj
+xcodebuild -project YourApp.xcodeproj -scheme YourApp -destination 'generic/platform=iOS Simulator' build
+```
+
+## Mac에서 확인하기
+
+각 단계마다 macOS 빌드가 필요해요. 브랜치에 push하면 XenoBox Mac 러너가 빌드해요.
+
+```yaml title=".github/workflows/spm-migrate.yml"
+name: SPM migrate check
+on:
+  push:
+    branches: [spm-migrate]
+jobs:
+  build:
+    runs-on: xenobox-macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          xcodebuild -resolvePackageDependencies -project YourApp.xcodeproj
+          xcodebuild -project YourApp.xcodeproj -scheme YourApp -destination 'generic/platform=iOS Simulator' build
+```
+
+`pod deintegrate`는 같은 잡의 `run` 단계에 넣을 수 있어요. [Mac 러너](/ko/mac-runner#migrate)를 참고하세요.
+
+관련: [cut-macos-minutes](/ko/guides/cut-macos-minutes), [xcodebuild not found](/ko/guides/xcodebuild-not-found).

@@ -1,16 +1,16 @@
 ---
-title: "EAS Build 대기열이 느린가요? 기다리지 않고 Expo iOS 빌드하기"
-description: "EAS Build 잡을 기다리는 동안 GitHub Actions의 XenoBox Mac 러너에서 Expo iOS 빌드를 실행하세요."
+title: "EAS Build queue slow? Build Expo iOS without waiting"
+description: "While EAS Build jobs sit in the queue, run an Expo iOS build on XenoBox Mac runners in GitHub Actions."
 icon: "book-open"
 ---
 
-Expo의 EAS Build는 Expo 및 React Native 프로젝트용 호스팅 빌드를 제공해요. iOS 빌드가 대기열에서 기다리는 동안 저장소에 워크플로를 두고 `runs-on: xenobox-macos-latest`로 Mac에서 Expo iOS 빌드 단계를 실행할 수 있어요.
+Expo's EAS Build provides hosted builds for Expo and React Native projects. While an iOS build waits in the queue, add a workflow to the repo and run Expo iOS build steps on Mac with `runs-on: xenobox-macos-latest`.
 
-전체 Expo 설정과 워크플로 단계는 [빌드 대기열을 기다리지 않고 Expo iOS 앱 빌드하기](/guides/expo-ios-without-eas)를 참고하세요.
+Full Expo setup and workflow steps are in [Build an Expo iOS app without waiting in the build queue](/guides/expo-ios-without-eas).
 
-## 프로젝트에서 빌드하기
+## Build from the project
 
-[빠른 시작](/quickstart)으로 GitHub 앱을 설치한 뒤 push하세요.
+Install the GitHub app via [Quickstart](/quickstart), then push.
 
 ```yaml title=".github/workflows/expo-ios.yml"
 name: Expo iOS
@@ -30,16 +30,16 @@ jobs:
           xcodebuild -workspace ios/*.xcworkspace -scheme $(basename ios/*.xcworkspace .xcworkspace) -destination 'platform=iOS Simulator,name=iPhone 16' build
 ```
 
-스크린샷은 [시뮬레이터 스크린샷](/guides/agent-simulator-screenshots) 워크플로를 쓰세요. 로그는 GitHub Actions에 남아요.
+Use the [simulator screenshots](/guides/agent-simulator-screenshots) workflow for screenshots. Logs stay in GitHub Actions.
 
-## 에이전트가 실행하게 하기
+## Let the agent run it
 
-코딩 에이전트는 PR을 열거나 `gh workflow run`으로 위 잡을 돌릴 수 있어요. IPA는 Mac 잡에서 아카이브 스크립트 후 `actions/upload-artifact`로 올리세요. TestFlight에 올리려면 조직 저장소에서 [Apple 서명](/apple-signing)의 `xenobox-dev/box-build@v1` `command: ship` 워크플로를 참고하세요. [Linux에서 iOS 앱 출시하기](/guides/ship-ios-from-linux)를 참고하세요.
+A coding agent can open a PR or run the job above with `gh workflow run`. For an IPA, run an archive script on the Mac job and upload with `actions/upload-artifact`. For TestFlight, see the `xenobox-dev/box-build@v1` `command: ship` workflow in [Apple signing](/apple-signing) on an org repo. See [Ship an iOS app from Linux](/guides/ship-ios-from-linux).
 
-## 실행 전에 요금 확인하기
+## Check pricing before you run
 
-Polar 후불 종량제이며 iOS 빌드와 테스트는 초 단위로 분당 $0.03이에요. 카드를 등록한 GitHub 조직은 처음 한 번 200분 무료 체험을 받아요. [요금](/reference/pricing)을 참고하세요.
+Usage is Polar postpaid. iOS build and test is $0.03 per minute, billed by the second. A GitHub org with a registered card gets a one-time 200-minute free trial. See [Pricing](/reference/pricing).
 
-관련 문서: [EAS 없이 Expo iOS 빌드하기](/guides/expo-ios-without-eas), [Mac 러너](/mac-runner#cache), [요금](/reference/pricing).
+Related: [Build Expo iOS without EAS](/guides/expo-ios-without-eas), [Mac runner](/mac-runner#cache), [Pricing](/reference/pricing).
 
-[XenoBox 설정하기](https://xenobox.dev/?ref=docs-eas-build-queue).
+[Set up XenoBox](https://xenobox.dev/?ref=docs-eas-build-queue).

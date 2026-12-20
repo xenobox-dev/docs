@@ -1,0 +1,255 @@
+---
+title: "GitHub Actions용 Mac 러너"
+description: "runs-on 한 줄만 바꾸면 macOS GitHub Actions 잡이 xenobox Mac에서 돌아요. 카드를 등록한 조직은 처음 한 번 200분 무료 체험, 그 뒤로는 분당 $0.03 후불이에요"
+icon: "github"
+sidebarTitle: "Mac 러너"---
+
+<span id="install" />
+
+## GitHub 앱 설치
+
+1. [xenobox.dev](https://xenobox.dev)에 GitHub로 로그인하세요
+2. [xenobox.dev 앱](https://github.com/apps/xenobox-dev/installations/new)을 열어 xenobox Mac에서 돌릴 저장소를 고르세요. GitHub Settings > GitHub Apps 목록의 앱 이름은 xenobox.dev예요. 조직에 앱을 설치하려면 조직 오너여야 해요. 개인 저장소는 무료 GitHub 조직을 만들어 그 조직으로 저장소를 옮긴 뒤 앱을 설치하면 됩니다.
+3. OIDC, 시크릿, 토큰 설정은 없어요. 요금 화면에서 설치 상태, 최근 러너 잡, 카드 등록 상태, 이번 달 사용량과 남은 무료 체험 200분, 잡마다 청구된 금액을 볼 수 있어요. 각 앱이 요청하는 권한과 저장소 내용을 읽고 쓰는 범위는 [GitHub 앱 권한](/ko/mac-runner/github-app)에 있어요
+
+<span id="accounts" />
+
+### 저장소 주인과 청구
+
+| 저장소 주인 | 앱 | 잡 요금이 나가는 곳 |
+|---|---|---|
+| GitHub 조직 | [xenobox.dev](https://github.com/apps/xenobox-dev/installations/new)(GitHub 화면 이름은 xenobox.dev) | 그 조직. 카드 등록, 무료 체험 200분, Polar 후불 청구도 그 조직 몫 |
+| 내 개인 계정(저장소를 무료 GitHub 조직으로 옮긴 뒤) | [xenobox.dev](https://github.com/apps/xenobox-dev/installations/new) | 저장소를 옮긴 그 조직 |
+
+카드 등록, 무료 체험 200분, 사용량, 청구는 GitHub 조직마다 따로예요. 저장소가 있는 조직의 사용량으로 청구되고, 카드와 지출 한도도 그 조직에서 정해요. 모든 저장소의 `runs-on` 라벨과 요금은 같아요
+
+<span id="runs-on" />
+
+## runs-on 바꾸기
+
+macOS 잡의 `runs-on` 한 줄만 바꾸세요. 워크플로의 나머지는 그대로예요.
+
+```yaml
+jobs:
+  build:
+    runs-on: xenobox-macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: xcodebuild -scheme App -destination 'platform=iOS Simulator,name=iPhone 16' build
+```
+
+공식 라벨은 `xenobox-macos-latest` 하나예요. 옛 이름 `xenobox`, `xenobox-macos`, `xenobox-standard`도 같은 Mac에서 돌아요. `self-hosted`, `macos`, `arm64`를 같이 써도 돼요. `ubuntu-latest`처럼 GitHub 호스트 라벨이 섞인 목록은 받지 않아요. 잡마다 새 macOS VM에서 시작하고 잡이 끝나면 VM을 지워요.
+
+<span id="labels" />
+
+### 라벨
+
+| `runs-on` 라벨 | 기계 |
+|---|---|
+| `xenobox-macos-latest` | Apple silicon macOS, 최신 Xcode(공식 라벨, 새 워크플로는 이것만 쓰세요) |
+| `xenobox`, `xenobox-macos`, `xenobox-standard` | 같은 Mac(기존 워크플로가 멈추지 않도록 받기만 해요) |
+
+라벨이 기계 크기나 이미지를 고르지는 않아요. 라벨마다 운영 중인 어느 Mac 에서든 돌 수 있어요. Apple M4 VM 은 vCPU 10개에 메모리 14 GB 나 22 GB, Apple M5 Pro VM 은 vCPU 7개에 메모리 11 GB 이고 코어 하나가 더 빨라요. 요금은 같아요. 잡 로그 첫 줄들에 그 잡이 받은 기계가 나와요. [운영 중인 기계](/ko/reference/hardware)를 참고하세요.
+
+지금은 xenobox 라벨이 모두 Mac에서 돌아요. 리눅스 러너는 아직 없어요. 리눅스 잡은 GitHub 호스트 러너(`runs-on: ubuntu-latest`)에 두면 되고, 둘이 섞인 워크플로는 잡마다 라벨이 가리키는 곳에서 돌아요.
+
+<span id="migrate" />
+
+## GitHub 호스트 macOS에서 옮기기
+
+`runs-on: macos-latest` 를 `runs-on: xenobox-macos-latest` 로 바꾼 뒤 워크플로의 나머지 단계는 그대로 둬요.
+
+| 항목 | xenobox Mac |
+|---|---|
+| `actions/checkout` | 그대로 동작 |
+| `actions/cache` | 그대로 동작. 저장 위치만 xenobox 캐시 서버 |
+| `actions/upload-artifact`, `actions/download-artifact` | GitHub 아티팩트 그대로 |
+| `sudo` | 잡 단계의 `sudo` 는 GitHub 호스트 macOS와 같이 동작 |
+| Xcode 전환 | `maxim-lobanov/setup-xcode` 의 `xcode-version` 으로 그 Mac에 있는 Xcode를 고름. `xcode-select -s` 와 `DEVELOPER_DIR=/Applications/Xcode_….app` 직접 지정은 쓰지 않음 |
+| Intel, x86 macOS (`macos-*-intel`, `macos-*-large`) | 미지원. Apple silicon만 |
+| 리눅스 러너, 안드로이드 러너 | 미지원. 그 잡은 `ubuntu-latest` 에 둠 |
+| 고정 아웃바운드 IP | 제공하지 않음. 방화벽 허용 목록에 넣을 고정 주소도 없어요. [보안과 권한](/ko/mac-runner/github-app) |
+
+<span id="cirrus" />
+
+### Cirrus 맥 러너에서 옮기기
+
+1. [xenobox.dev 앱](https://github.com/apps/xenobox-dev/installations/new)을 설치하고 저장소를 고르세요. 개인 저장소는 무료 GitHub 조직으로 옮긴 뒤 그 조직에 설치해요.
+2. macOS 잡의 `runs-on` 을 `xenobox-macos-latest` 로 바꾸세요. Cirrus 전용 컨테이너나 이미지 지정은 빼세요.
+3. push 하거나 PR을 여세요. 카드를 등록한 조직은 무료 체험 200분 안에서 그대로 시작해요. 카드가 등록되지 않은 조직은 잡이 대기해요. [xenobox.dev](https://xenobox.dev) 요금 화면에서 카드를 등록($0 확인, 즉시 결제 없음)하면 다음 확인 때 시작해요.
+
+
+<span id="pricing" />
+
+## 요금
+
+Mac 러너 잡은 box와 같은 단가로 청구돼요. 분당 $0.03이고 초 단위로 후불 청구돼요. 실패, 취소, 시간 제한마다의 청구는 [요금의 실패, 취소, 시간 제한](/ko/reference/pricing#outcomes)에 있어요.
+
+결제 카드 등록($0 확인, 즉시 결제 없음)을 마친 GitHub 조직마다 처음 한 번 200분($6 상당) 빌드가 무료예요. 200분은 예를 들어 10분짜리 잡 20번이에요. 체험 중에는 동시에 잡 1개만 돌고 지출 한도가 $0으로 잠겨 있어, 200분을 다 써도 자동으로 청구되지 않고 잡이 멈춰요. 유료로 전환하면 동시 실행 제한이 바로 풀리고 남아 있던 무료 분은 없어지며, 그때부터 쓴 시간만큼 다음 달에 Polar로 청구돼요. 100분을 쓰면 100 x $0.03 = $3이에요. 200분을 다 쓴 뒤 24시간 안에 전환하지 않으면 그 조직의 캐시와 스티키 디스크를 모두 지워요([무료 체험](/ko/reference/pricing#trial)).
+
+하루 사용량 제한과 저장소별 월 한도는 없어요. 다만 조직 관리자가 정한 월 지출 한도에 닿으면 새 잡이 대기하고, 대기 동안은 청구하지 않아요. 지출 한도와 비용 임계치 이메일 알림은 [요금과 무료 제공](/ko/reference/pricing#limits)에 있어요.
+
+<span id="queue" />
+
+## 대기와 시간 제한
+
+대기하는 동안은 청구하지 않아요. 자리가 날 때까지의 시간은 미리 안내하지 않아요.
+
+| 상황 | 동작 |
+|---|---|
+| 자리가 없어 대기 | 청구 없음. 자리가 나면 시작 |
+| 무료 분을 다 썼고 카드 없음, 또는 결제 실패, 또는 월 지출 한도 도달 | 시작하지 않고 GitHub에서 대기. [xenobox.dev](https://xenobox.dev) 요금 화면에서 카드와 지출 한도를 확인하면 다음 확인 때 시작. 대기 동안 청구 없음 |
+| 대기 중 취소 | 청구 없음 |
+| 24시간 동안 시작하지 못함 | 대기열에서 취소. 청구 없음 |
+| 실행 중 최대 시간 | 잡 하나 최대 6시간(360분). 그 시각까지만 청구하고 끝을 냄 |
+
+<span id="balance" />
+
+
+<span id="cache" />
+
+## 캐시
+
+캐시는 따로 설정하지 않아도 돼요. 잡마다 새 VM 에서 시작하고, 첫 단계 전에 저장소 캐시를 되돌려 받아요.
+
+| 캐시 | 읽는 잡 | 쓰는 잡 |
+|---|---|---|
+| 저장소 디스크(체크아웃, 의존성, `DerivedData`) | 저장소의 모든 잡 | 저장소 자신의 잡: `push`, `schedule`, `workflow_dispatch`, 같은 저장소 가지에서 연 풀 리퀘스트 |
+| Xcode 컴파일 캐시 | 저장소의 모든 잡 | 기본 가지의 `push`, `schedule`, `workflow_dispatch` 실행만 |
+| `actions/cache` | GitHub 와 같아요 | GitHub 와 같아요. xenobox 캐시 서버에 저장돼요 |
+
+캐시는 고객 설정 없이 붙어요. 카드를 등록한 GitHub 조직마다 스티키 디스크 10GB와 캐시(`actions/cache`, Xcode 컴파일 캐시) 25GB를 무료로 줘요. 캐시는 따로 청구하지 않아요. 스티키 디스크는 10GB를 넘는 양에 GB당 월 $0.50을 일할 청구해요([요금](/ko/reference/pricing#sticky)).
+
+| 규칙 | 동작 |
+|---|---|
+| 브랜치 | `actions/cache` 항목은 그 캐시를 만든 브랜치(scope)에서 읽어요. 같은 키가 다른 브랜치에만 있으면 이 브랜치에서는 쓰지 않아요 |
+| 포크에서 연 풀 리퀘스트 | 캐시를 읽기만 하고 쓰지 않아요. 저장소 밖의 코드가 다음 잡이 되돌려 받을 캐시를 바꿀 수 없어요 |
+| 기본 가지가 아닌 풀 리퀘스트의 Xcode 컴파일 캐시 | 읽기만. 쓰기는 기본 가지의 `push`, `schedule`, `workflow_dispatch` 만 |
+| 캐시가 25GB를 넘음 | 가장 오래 쓰지 않은 캐시 항목부터 지워요 |
+| 스티키 디스크가 10GB를 넘음 | 지우지 않고 넘는 양에 GB당 월 $0.50을 일할 청구해요 |
+| 유료 조직의 스티키 디스크를 오래 쓰지 않음 | 지우지 않아요. 보존 기간이 없고, 직접 지우거나(`xenobox disks delete`) 결제를 끝낼 때만 정리해요 |
+| 무료 체험을 다 쓰고 24시간 안에 유료로 전환하지 않음 | 그 조직의 캐시와 스티키 디스크를 모두 지워요 |
+| 브랜치 삭제, PR 종료 | 그 범위의 캐시를 정리해요 |
+
+캐시는 장비 고장 등으로 비워질 수 있으니 중요한 파일은 저장소나 아티팩트에 두세요.
+
+<span id="cache-steps" />
+
+### `actions/cache` 단계 남길까 뺄까
+
+저장소 디스크는 홈 폴더의 정해진 경로와 체크아웃 폴더를 잡이 끝날 때 저장하고 다음 잡 첫 단계 전에 되돌려줘요. 아래 경로는 이미 저장소 디스크에 남아요. `actions/cache` 단계를 남겨도 실패하지 않지만, 같은 파일을 캐시 25GB 에 한 번 더 저장하고 내려받는 시간이 늘어요.
+
+| 대상 | 경로 | 저장소 디스크에 남음 | `actions/cache` 단계 |
+|---|---|---|---|
+| SPM(SwiftPM) 내려받은 패키지 | `~/Library/Caches/org.swift.swiftpm` | 남아요 | 빼도 돼요 |
+| SPM 체크아웃 | `-clonedSourcePackagesDirPath` 를 안 쓰면 `DerivedData` 안 | 남아요 | 빼도 돼요 |
+| SPM 체크아웃(경로 직접 지정) | 저장소 체크아웃 폴더 안(예: `SourcePackages`) | 남아요 | 빼도 돼요 |
+| CocoaPods 내려받은 패키지 | `~/Library/Caches/CocoaPods` | 남아요 | 빼도 돼요 |
+| CocoaPods 스펙 저장소 | `~/.cocoapods/repos` | 남아요 | 빼도 돼요 |
+| CocoaPods `Pods` 폴더 | 저장소 체크아웃 폴더 안 | 남아요 | 빼도 돼요 |
+| `DerivedData`(기본 경로) | `~/Library/Developer/Xcode/DerivedData` | 남아요 | 빼도 돼요 |
+| `DerivedData`(`-derivedDataPath` 로 직접 지정) | 지정한 경로 | 체크아웃 폴더 안이면 남고, 밖이면 안 남아요 | 아래 [커스텀 derivedDataPath](#derived-data-path)를 보세요 |
+| Homebrew | `~/Library/Caches/Homebrew`, `/opt/homebrew` | 안 남아요 | 그대로 두세요 |
+| 그 밖의 경로(npm, Ruby gem, Carthage 등) | 홈 폴더나 시스템 폴더 | 체크아웃 폴더 밖이면 안 남아요 | 그대로 두세요 |
+
+Homebrew 는 저장소 디스크가 보관하지 않아요. Mac 이미지에 들어 있는 도구는 바로 쓸 수 있고, 잡에서 `brew install` 로 설치하는 도구는 잡마다 다시 설치해요. 이미 `actions/cache` 로 Homebrew 를 보관하고 있다면 그 단계는 그대로 두세요.
+
+저장소 디스크는 잡이 성공했을 때만 저장해요. 실패하거나 취소된 잡, 포크에서 연 풀 리퀘스트는 읽기만 해요.
+
+<span id="derived-data-path" />
+
+### 커스텀 derivedDataPath
+
+`xcodebuild -derivedDataPath <경로>` 나 fastlane `derived_data_path` 로 기본 경로가 아닌 곳을 지정하면, 그 경로가 어디인지에 따라 다음 잡에 남는지가 갈려요.
+
+| 지정한 경로 | 다음 잡에 남음 | 할 일 |
+|---|---|---|
+| 저장소 체크아웃 폴더 안(예: `build/DerivedData`, `$GITHUB_WORKSPACE/DerivedData`) | 남아요 | `actions/cache` 단계를 빼도 돼요. `.gitignore` 에 넣어 두세요 |
+| 기본 경로 `~/Library/Developer/Xcode/DerivedData` 안 | 남아요 | `actions/cache` 단계를 빼도 돼요 |
+| 그 밖(`$RUNNER_TEMP`, `/tmp`, `~/dd` 등) | 안 남아요. 잡마다 처음부터 빌드해요 | 경로를 체크아웃 폴더 안이나 기본 경로로 옮기거나, 그 경로의 `actions/cache` 단계를 남겨요 |
+
+저장소 디스크가 차면 기본 경로 `DerivedData` 안의 프로젝트 폴더를 가장 오래 쓰지 않은 것부터 지워요. 체크아웃 폴더 안에 둔 `DerivedData` 는 체크아웃 트리의 일부로 남아요.
+
+<span id="lfs" />
+
+### Git LFS, 서브모듈, fetch-depth
+
+체크아웃은 워크플로의 `actions/checkout` 그대로예요. XenoBox가 LFS 파일이나 서브모듈을 따로 받거나 빼지 않아요.
+
+| 워크플로 | 캐시와 스티키 |
+|---|---|
+| `lfs: true` | LFS 파일은 그 잡의 체크아웃에 들어와요. 저장소 디스크(스티키)에 남는 것은 체크아웃, 의존성, `DerivedData`예요. LFS 원본 보관소 전체를 스티키에 복사하지는 않아요 |
+| `submodules: true` (또는 `recursive`) | 서브모듈도 그 잡에서 받아요. 받은 트리가 저장소 디스크에 남고, 다음 잡 첫 단계 전에 돌아와요 |
+| `fetch-depth: 1` 또는 더 얕은 클론 | 그 깊이만 받아요. 얕은 클론도 저장소 디스크에 그대로 남아요. 다음 잡이 전체 히스토리가 필요하면 워크플로에서 `fetch-depth: 0` 으로 바꾸세요 |
+
+무료로 주는 양은 스티키 디스크 10GB, 캐시 25GB(25,000,000,000바이트)예요. 캐시가 25GB를 넘으면 가장 오래 쓰지 않은 항목부터 지우고, 그 잡 자체는 막지 않아요. 스티키 디스크는 10GB에서 지우지 않고 넘는 양을 GB당 월 $0.50으로 일할 청구해요. 체크아웃한 트리(LFS 파일과 서브모듈 포함)가 그 잡의 VM 디스크에 들어가면 빌드는 진행돼요. 이 양은 저장소 하나를 거절하는 한도가 아니에요.
+
+유료 조직의 저장소 디스크는 쓰지 않아도 지우지 않아요. 무료 체험을 다 쓰고 24시간 안에 유료로 전환하지 않은 조직은 캐시와 저장소 디스크만 지워요. 브랜치를 지우거나 풀 리퀘스트를 닫으면 그 범위의 캐시도 정리해요.
+
+<span id="cache-limits" />
+
+
+지금 얼마나 쓰고 있는지는 `xenobox disks list`(스티키 디스크)와 `xenobox cache list`(캐시)로 봐요.
+
+잡 로그의 `[xenobox]` 줄에 결과가 나와요. 예를 들면 `[xenobox] Xcode compilation cache: hits=134 misses=0 errors=0 uploads=0 cas_uploads=0` 이에요. 같은 의존성으로 기본 가지가 한 번 돈 뒤에는 두 번째 실행이 더 빨라요. 풀 리퀘스트에서 `hits=0` 이면 기본 가지에 최근 `push` 실행이 있는지 확인하세요.
+
+### Xcode 컴파일 캐시
+
+운영 맥은 macOS 27.2.1이고 기본 Xcode는 27.2예요. Xcode 27.1, 26.6, 26.5, 26.4.1도 있어요. Xcode 26.6 이상에서 단계가 `xcodebuild` 를 실행하면 xenobox 가 `XCODE_XCCONFIG_FILE` 을 자동으로 만든 설정 파일로 지정해요. 이 파일이 xenobox 캐시 서버를 쓰는 Xcode 컴파일 캐시를 켜요. 워크플로가 `XCODE_XCCONFIG_FILE` 을 직접 지정했거나, Xcode 가 그보다 오래됐거나, 단계 환경에 `XENOBOX_XCODE_CACHE_ENABLED=0` 이 있으면 붙지 않아요.
+
+`[xenobox] Xcode compilation cache` 줄은 잡이 끝날 때 나와요.
+
+- `hits` 는 Xcode 가 캐시를 조회해 저장된 결과를 찾은 횟수예요. Xcode 는 컴파일 작업마다 키를 조회하지만 조회를 하나하나 로그에 찍지 않아서, 빌드 로그의 `Cache hit` 줄 수와 `hits` 는 같지 않아요.
+- `misses` 는 조회했는데 결과가 없던 횟수예요. 그때 Xcode 가 컴파일하고 결과를 저장해요.
+- 저장소의 첫 실행, Xcode 판이 바뀐 뒤, 기본 가지가 같은 의존성으로 아직 돌지 않은 풀 리퀘스트에서는 `hits=0` 이 정상이에요.
+
+### 저장소 디스크 파일 시각
+
+저장소 디스크가 붙은 잡에서는 처음 실행하는 `xcodebuild`, `xcrun`, `swift` 가 `[xenobox] 저장소 디스크: 바뀌지 않은 파일 19개의 시각을 파일 내용 기준으로 맞췄어요(빌드가 바뀐 파일만 다시 컴파일하도록)` 같은 줄을 찍어요.
+
+새로 체크아웃하면 모든 파일의 시각이 지금으로 바뀌어서 Xcode 와 SwiftPM 이 전부 다시 빌드해요. xenobox 는 커밋과 내용이 같은 추적 파일마다 내용에서 정한 시각을 넣어요. 그래서 같은 파일은 어느 잡에서나 시각이 같고, 빌드가 저장소 디스크의 `DerivedData` 를 다시 써요. 파일 내용은 바꾸지 않고, 잡이 고친 파일은 시각을 그대로 둬요.
+
+<span id="concurrency" />
+
+## 가지마다 실행 하나
+
+같은 가지에 여러 번 연달아 push 하면 push 마다 실행이 따로 시작되고 각각 Mac 을 하나씩 써요. `concurrency` 를 넣으면 가지마다 가장 최근 실행만 계속 돌아요:
+
+```yaml
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+```
+
+취소된 실행은 취소가 끝나 Mac 에서 잡이 멈춘 초까지 청구해요. 아직 시작하지 않고 대기 중이던 실행은 청구하지 않아요. 대기 시간은 어느 경우에도 청구하지 않아요. 상황별 표는 [실패, 취소, 시간 제한](/ko/reference/pricing#outcomes)에 있어요.
+
+잡 하나의 최대 시간은 360분이에요. 워크플로의 `timeout-minutes` 도 1에서 360만 받아요. 360분에 닿으면 그 시각까지만 청구하고 잡을 끝내요.
+
+무료 체험 중인 조직은 한 번에 잡 1개만 돌고, 다음 잡은 앞 잡이 끝날 때까지 대기해요. 유료로 전환한 조직은 동시 실행 제한이 없고, Mac 자리가 없을 때만 대기해요. 대기 동안은 청구하지 않아요.
+
+<span id="test-diagnostics" />
+
+## 테스트 실패 진단 자료
+
+GitHub Actions 잡에서는 `xcodebuild test` 의 진단 수집을 바꾸지 않고 Xcode 기본값을 그대로 써요. 잡 로그 처음에 `[xenobox] This Mac: ...; test diagnostics Xcode default` 줄이 나와요.
+
+Xcode 기본값은 테스트가 실패하면 진단 자료를 모아 `.xcresult` 에 넣어요. 실패한 테스트가 있는 잡 하나에서 `.xcresult` 가 122MB(수집 6초)였고, 같은 잡에 `-collect-test-diagnostics never` 를 넣으면 160KB(2초)였어요. 실패 테스트의 이름과 오류 메시지는 두 경우 모두 남아요.
+
+`.xcresult` 를 아티팩트로 올리거나 실패한 잡을 빨리 끝내고 싶다면 테스트 단계에 옵션을 직접 넣으세요. 넣을지는 직접 골라요.
+
+```yaml
+      - run: xcodebuild test -scheme App -destination 'platform=iOS Simulator,name=iPhone 16' -collect-test-diagnostics never
+```
+
+<span id="faq" />
+
+## 자주 묻는 질문
+
+<AccordionGroup>
+  <Accordion title="캐시를 따로 설정해야 하나요?">
+    아니요. 캐시는 자동이에요. Git LFS, 서브모듈, fetch-depth 도 워크플로에 적은 대로 동작해요. [Git LFS, 서브모듈, fetch-depth](#lfs)를 참고하세요.
+  </Accordion>
+  <Accordion title="잡이 시작하지 않아요">
+    그 저장소에 앱이 없거나, 결제가 실패했거나, 월 지출 한도에 닿았어요. 대기 중에는 청구하지 않아요. GitHub는 24시간 동안 시작하지 못한 잡을 취소해요. 라벨을 잘못 적었는지도 보세요. [자주 막히는 오류](/ko/support#errors)에 있어요.
+  </Accordion>
+</AccordionGroup>

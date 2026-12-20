@@ -1,0 +1,82 @@
+---
+title: Flutter, Capacitor, Kotlin Multiplatform
+description: "Flutter, Capacitor, Kotlin Multiplatform iOS 잡은 GitHub Actions에서 `runs-on: xenobox-macos-latest`로 실제 Mac에서 빌드하고 테스트해요"
+icon: "layer-group"
+sidebarTitle: "Flutter, Capacitor, KMP"
+---
+
+저장소에 워크플로를 두면 XenoBox Mac 러너가 프로젝트 파일에서 프레임워크를 읽고 같은 Mac에서 준비와 빌드를 해요. `node_modules`, Pods 또는 Flutter SDK를 따로 업로드할 필요가 없어요. [Mac 러너](/ko/mac-runner)와 [에이전트 러너 설정](/ko/runner-setup)을 참고하세요.
+
+| 프레임워크 | 감지 기준 | 빌드 대상 iOS 프로젝트 |
+| --- | --- | --- |
+| Flutter | `sdk: flutter`를 포함한 `pubspec.yaml` | `ios/Runner.xcworkspace` |
+| Capacitor | `capacitor.config.ts`, `.js` 또는 `.json` | `ios/App/App.xcworkspace` |
+| Kotlin Multiplatform | `build.gradle.kts`의 멀티플랫폼 플러그인 또는 `iosApp/*.xcodeproj` | `iosApp` |
+
+워크스페이스나 스킴이 여러 개면 워크플로 단계에 맞는 경로와 `-scheme`을 적어 주세요.
+
+## Flutter
+
+```yaml title=".github/workflows/flutter-ios.yml"
+name: Flutter iOS
+on: [push, pull_request]
+jobs:
+  ios:
+    runs-on: xenobox-macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+      - run: |
+          flutter pub get
+          flutter precache --ios
+          cd ios && pod install && cd ..
+          flutter build ios --no-codesign
+          flutter test
+```
+
+첫 iOS 잡은 저장소 디스크에 Flutter SDK와 의존성이 쌓여서 2~3분 더 걸릴 수 있어요. 이후 잡은 [캐시](/ko/mac-runner#cache)로 더 빨라져요. `.fvmrc`, `.flutter-version` 또는 `pubspec.yaml`의 `environment:` 아래 `flutter:` 버전을 워크플로에서 `flutter-action`의 `flutter-version`으로 맞추면 돼요. `ios/`가 없으면 잡에서 `flutter create --platforms=ios .`를 한 번 실행하세요.
+
+`flutter test`는 `test/`만 돌려요. `integration_test/`는 시뮬레이터가 필요하니 위 워크플로에 `flutter test integration_test`와 부팅된 시뮬레이터 `udid`를 넣으세요.
+
+## Capacitor
+
+```yaml title=".github/workflows/capacitor-ios.yml"
+name: Capacitor iOS
+on: [push, pull_request]
+jobs:
+  ios:
+    runs-on: xenobox-macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+      - run: |
+          npm ci
+          npm run build --if-present
+          npx cap sync ios
+          xcodebuild -workspace ios/App/App.xcworkspace -scheme App -destination 'platform=iOS Simulator,name=iPhone 16' build
+```
+
+`@capacitor/cli`를 `package.json` 의존성에 포함하세요. 잠금 파일에 맞게 `npm ci`, `pnpm install` 등을 쓰면 돼요.
+
+## Kotlin Multiplatform
+
+```yaml title=".github/workflows/kmp-ios.yml"
+name: KMP iOS
+on: [push, pull_request]
+jobs:
+  ios:
+    runs-on: xenobox-macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          cd iosApp
+          xcodebuild -scheme iosApp -destination 'platform=iOS Simulator,name=iPhone 16' build
+```
+
+Gradle과 Kotlin/Native 산출물은 저장소 디스크에 남아 다음 잡이 빨라져요.
+
+## 직접 설정한 단계
+
+공통 준비 대신 스크립트를 쓰려면 워크플로 `run` 단계에 `bash scripts/ci-ios.sh`처럼 저장소에 둔 스크립트를 호출하세요.
+
+사용하려면 [빠른 시작](/ko/quickstart)을 따라 하거나 에이전트에 `owner/repo - https://docs.xenobox.dev/runner-setup`을 붙여 넣으세요. [XenoBox 설정하기](https://xenobox.dev/?ref=docs-frameworks).

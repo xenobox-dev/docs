@@ -1,40 +1,40 @@
 ---
-title: "사용 중인 머신"
-description: "XenoBox가 잡을 실행하는 칩, 잡별 vCPU와 메모리, 분당 요금"
+title: "Hardware in production"
+description: "Chips, vCPU and memory per job, and per-minute rate for jobs XenoBox runs"
 icon: "microchip"
-sidebarTitle: "사용 중인 머신"
+sidebarTitle: "Hardware in production"
 ---
 
-각 XenoBox Mac 러너 잡은 보유한 하드웨어의 가상 머신에서 실행돼요. 현재 사용 중인 머신과 각 머신에서 잡에 제공하는 리소스는 다음과 같아요
+Each XenoBox Mac runner job runs in a virtual machine on hardware we operate. Current machines and resources per job are below.
 
 <span id="current" />
 
-## 사용 중인 머신
+## Hardware in production
 
-| 플랫폼 | 칩 | 세션별 vCPU | 세션별 메모리 | 분당 요금 |
+| Platform | Chip | vCPU per session | Memory per session | Per-minute rate |
 | --- | --- | --- | --- | --- |
 | iOS (macOS VM) | Apple M4 | 10 | 14 GB | $0.03 |
 | iOS (macOS VM) | Apple M4 | 10 | 22 GB | $0.03 |
 | iOS (macOS VM) | Apple M5 Pro | 7 | 11 GB | $0.03 |
 
-세션은 잡 하나가 사용하는 가상 머신이에요. vCPU와 메모리는 전체 머신이 아니라 잡 안에서 사용할 수 있는 리소스예요
+A session is the VM one job uses. vCPU and memory are what the job can use inside the VM, not the whole machine.
 
-잡이 실행된 초마다 분당 요금으로 청구돼요. 1분 최소 청구는 없어요. [요금](/reference/pricing)을 참고하세요
+You're billed the per-minute rate for each second the job runs. No 1-minute minimum. See [Pricing](/reference/pricing).
 
 <span id="new" />
 
-## 새 용량
+## New capacity
 
-새로 추가하는 용량은 M5 Pro급 이상이에요. 이 등급 이상인 Mac만 추가하며, M4 머신도 계속 함께 사용해요
+New capacity we add is M5 Pro class or better. We only add Macs at that tier and above; M4 machines stay in the pool.
 
 <span id="assignment" />
 
-## 잡을 실행하는 머신
+## Which machine runs a job
 
-XenoBox에는 머신 크기를 고르는 추가 `runs-on` 레이블이 없어요. macOS 잡이 `xenobox-macos-latest` 등 [라벨](/mac-runner#labels)로 들어오면 플랫폼에 맞는 머신이 비는 대로 가장 한가한 머신에서 각 잡을 실행해요
+XenoBox has no extra `runs-on` labels to pick machine size. When a macOS job arrives on `xenobox-macos-latest` or other [labels](/mac-runner#labels), we run each job on the least busy machine with a free slot for that platform.
 
-- `xcodebuild`, `flutter`, `npx expo` 등 iOS 워크플로 단계는 위 Mac 중 하나에서 실행돼요. 어느 Mac이든 잡을 맡을 수 있으므로 한 번은 vCPU 10개를, 다음에는 7개를 사용할 수 있어요. M5 Pro 코어 하나는 M4 코어보다 빨라서, 대부분의 빌드에서 M5 Pro에서 vCPU 7개를 써도 더 느린 쪽은 아니에요
-- Mac 러너 잡(`runs-on: xenobox-macos-latest` 와 [다른 라벨](/mac-runner#labels))도 같은 방식으로 배정돼요. 라벨이 크기를 고르지 않고, 라벨마다 이 Mac 중 어느 것이든 받을 수 있어요
-- 잡 로그 첫 줄들에 그 잡이 받은 기계의 칩, vCPU, 메모리가 나와요
+- iOS workflow steps like `xcodebuild`, `flutter`, and `npx expo` run on one of the Macs above. Any Mac can take a job, so one run might use 10 vCPUs and the next 7. An M5 Pro core is faster than an M4 core, so for most builds 7 vCPUs on M5 Pro is not slower than the alternative.
+- Mac runner jobs (`runs-on: xenobox-macos-latest` and [other labels](/mac-runner#labels)) are assigned the same way. Labels do not pick size; each label can land on any of these Macs.
+- The first lines of the job log show chip, vCPU, and memory for that job's machine.
 
-모든 iOS 머신의 요금은 같으므로 잡을 실행하는 Mac에 따라 요금이 달라지지 않아요. [요금](/reference/pricing)을 참고하세요
+All iOS machines cost the same, so the Mac that runs the job does not change the rate. See [Pricing](/reference/pricing).
