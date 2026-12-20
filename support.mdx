@@ -46,10 +46,11 @@ For failures unrelated to your app code (runner issues, time limits, connectivit
 
 | Symptom | Meaning | Check |
 |---|---|---|
-| Job stays queued | App not installed, payment failed, monthly spending limit hit | Repository access, card and spending limit on [usage](https://xenobox.dev/usage) |
+| Job stays queued | App not installed, free credit ended without a switch to pay-as-you-go, payment failed, monthly spending limit hit | Repository access, credit, card and spending limit on [usage](https://xenobox.dev/usage) |
 | `runs-on` typo | XenoBox does not pick up the job | `xenobox-macos-latest` [labels](/mac-runner#labels) |
 | Max time exceeded | 360 minutes max per job | `timeout-minutes` 1–360 |
 | Payment failed | New jobs do not start | Change card in Polar customer portal |
+| Credit ended, pay-as-you-go off | Jobs pause, nothing charged | Switch on [usage](https://xenobox.dev/usage); 24 hours later only cache and sticky disk are deleted |
 
 <span id="status" />
 

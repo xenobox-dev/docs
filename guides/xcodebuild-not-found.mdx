@@ -11,7 +11,7 @@ icon: "book-open"
 owner/repo - https://docs.xenobox.dev/quickstart
 ```
 
-XenoBox uses Polar postpaid usage-based billing. iOS builds and tests are $0.03 per minute by the second; a GitHub organization with a registered card gets a one-time 200-minute free trial.
+XenoBox is postpaid usage-based billing through Polar. Mac time is $0.03 per minute, billed by the second. A GitHub organization's first run starts with a one-time $10 free credit, and only an organization that switches to pay-as-you-go is charged.
 </Note>
 
 `xcodebuild` ships with Xcode, and Xcode runs only on Mac. On a Linux machine shell you see:
@@ -35,7 +35,7 @@ jobs:
       - run: xcodebuild -scheme App -destination 'platform=iOS Simulator,name=iPhone 16' build
 ```
 
-On success, GitHub Actions logs show `** BUILD SUCCEEDED **`. Mac time used is $0.03 per minute by the second.
+On success, GitHub Actions logs show `** BUILD SUCCEEDED **`. Mac time used is $0.03 per minute, billed by the second on pay-as-you-go and in whole started minutes on the free credit.
 
 To see which Xcode version the Mac uses, add this step on the same runner job:
 
@@ -47,7 +47,7 @@ The log prints something like `Xcode 27.0` and a build number.
 
 ## Cost
 
-iOS build and test time is postpaid at $0.03 per minute by the second. You are not charged for jobs that fail due to XenoBox. See [Pricing](/reference/pricing).
+iOS build and test time is $0.03 per minute, billed by the second on pay-as-you-go and covered by the free credit first. You are not charged for jobs that fail due to XenoBox. See [Pricing](/reference/pricing).
 
 ## Other options
 

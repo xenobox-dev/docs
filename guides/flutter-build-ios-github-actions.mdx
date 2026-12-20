@@ -11,7 +11,7 @@ icon: "book-open"
 my-org - https://docs.xenobox.dev/runner-setup
 ```
 
-Or follow [Quickstart](/quickstart) to install the GitHub app and run macOS jobs with `runs-on: xenobox-macos-latest`. iOS build and test is postpaid at $0.03 per minute, billed by the second. A GitHub org with a registered card gets a one-time 200-minute free trial.
+Or follow [Quickstart](/quickstart) to install the GitHub app and run macOS jobs with `runs-on: xenobox-macos-latest`. XenoBox is postpaid usage-based billing through Polar. Mac time is $0.03 per minute, billed by the second. A GitHub organization's first run starts with a one-time $10 free credit, and only an organization that switches to pay-as-you-go is charged.
 </Note>
 
 Flutter iOS builds need a Mac. Instead of hosted `macos-latest`, you can run the same workflow on XenoBox Mac with `runs-on: xenobox-macos-latest`. Example: [xenobox-dev/flutter-ios-without-mac](https://github.com/xenobox-dev/flutter-ios-without-mac).
@@ -49,7 +49,7 @@ jobs:
     runs-on: xenobox-macos-latest
 ```
 
-Job usage bills to the GitHub org that owns the repo. Orgs with a registered card get a one-time 200-minute free trial. Install the [xenobox.dev app](https://github.com/apps/xenobox-dev/installations/new) on the repo (shown as xenobox.dev on GitHub). For a personal repo, create a free GitHub org, transfer the repo, and install the app. Register a payment card with Polar on the [usage page](https://xenobox.dev/usage) ($0 verification, nothing charged right away) before running jobs. See [Mac runner setup](/runner-setup).
+Job usage bills to the GitHub org that owns the repo. A first org starts with a one-time $10 free credit; pay-as-you-go comes after it. Install the [xenobox.dev app](https://github.com/apps/xenobox-dev/installations/new) on the repo (shown as xenobox.dev on GitHub). For a personal repo, create a free GitHub org, transfer the repo, and install the app. Register a payment card with Polar on the [usage page](https://xenobox.dev/usage) ($0 verification, nothing charged right away) before running jobs. See [Mac runner setup](/runner-setup).
 
 ## Check results
 

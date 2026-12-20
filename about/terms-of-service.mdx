@@ -18,33 +18,33 @@ These terms set the conditions for using XenoBox (xenobox.dev and the `xenobox` 
 
 (3) Only people aged 14 or older may use the service. Those under 14 may not. If the company learns an account belongs to someone under 14, it deletes the account and information as described in the [Privacy Policy](/about/privacy-policy).
 
-(4) Only an organization's owner and admins may register or change payment methods, set monthly spending limits and cost-threshold alerts, and view billing and invoices. Other members may view usage such as organization usage, remaining free minutes, and storage usage, but may not view payment methods, billed amounts, or invoices.
+(4) Only an organization's owner and admins may register or change payment methods, switch to pay-as-you-go, set monthly spending limits and cost-threshold alerts, and view billing and invoices. Other members may view usage such as organization usage, the remaining free credit, and storage usage, but may not view payment methods, billed amounts, or invoices.
 
 (5) Payment methods and spending limits that an owner or admin sets on behalf of the organization are treated as that organization's billing. Granting and revoking permissions inside the organization follows GitHub organization settings.
 
 ## Article 3 (Pricing and free allowances)
 
-(1) The service is postpaid usage-based. You do not pick a plan or pay in advance. Mac time used in a month is billed the next month.
+(1) The service charges for Mac time used. A first GitHub organization starts on a one-time $10 free credit with pay-as-you-go off, so nothing is charged until the organization switches to pay-as-you-go. On pay-as-you-go, Mac time used in a month is billed the next month (postpaid). Nothing is paid in advance.
 
-(2) Mac jobs are $0.03 per minute, billed for each second the Mac runs. There is no one-minute minimum. Queue time, Mac startup time, and time to save sticky disk after a job ends (about 15 seconds) are not billed. Amounts are in United States dollars (USD).
+(2) On the free credit, Mac jobs are $0.03 per minute and each started minute is charged as a whole minute. On pay-as-you-go, Mac jobs are $0.03 per minute billed for each second the Mac runs. There is no one-minute minimum and no base fee. Queue time, Mac startup time, and time to save sticky disk after a job ends (about 15 seconds) are not billed. Amounts are in United States dollars (USD).
 
 (3) Each GitHub organization receives the following for free:
 
 | Free allowance | Per organization | Conditions |
 |---|---|---|
-| Free trial | One-time 200 minutes (worth $6) | Given once to an organization that has finished payment card registration ($0 verification, no charge right away). Not renewed monthly. One per GitHub account and one per card |
-| Actions Cache | 25GB | Given to organizations with a registered card. Past 25GB, least recently used entries are removed automatically |
-| Sticky Disk | 10GB | Given to organizations with a registered card. Behavior past 10GB is under paragraph (5) |
+| Free credit | One-time $10 | Given to a GitHub account's first organization. Valid for the first 30 days after it is received. Not renewed monthly and no carryover. Paid from this credit: Mac time at $0.03 per started whole minute, and sticky disk above 10GB at $0.50 per GB-month |
+| Actions Cache | 25GB | For every organization. Entries unused for 7 days are deleted automatically |
+| Sticky Disk | 10GB | For every organization. Behavior past 10GB is under paragraph (5) |
 
-(4) Organizations without a registered card get no free allowances and jobs do not start. During the free trial, only one job runs at a time and the spending cap is locked at $0, so when 200 minutes are used up nothing is charged automatically and jobs stop. When the user upgrades to paid, seconds from that point onward are billed, concurrency limits are lifted, and any remaining free minutes are forfeited immediately. When upgrading to paid, the spending limit must be a dollar amount or unlimited; $0 cannot be chosen. Cache is not billed separately.
+(4) Pay-as-you-go is off by default for the first organization and no card is charged while the free credit is in use. During the free credit, only one job runs at a time and nothing is charged automatically. When the credit is used up or its 30 days end without a switch, jobs pause and nothing is charged; 24 hours later only that organization's cache and sticky disk are deleted (Article 6 paragraph (3)). When an owner or admin switches to pay-as-you-go, the switch is irreversible, seconds from that point onward are billed, and any remaining free credit is forfeited immediately. Pay-as-you-go lifts the concurrency limit and needs a registered card. On pay-as-you-go, the spending limit must be a dollar amount or unlimited; $0 cannot be chosen. Cache is not billed separately. An organization created after the first one is not a first organization and starts on pay-as-you-go.
 
-(4)-2 The Enterprise plan is a custom plan agreed with the company separately. It provides monthly included minutes and included sticky disk capacity set in the contract. Those included amounts stay even if a card is registered. Monthly included minutes reset on the 1st of each month at 00:00 UTC. Whether usage beyond the included amounts is billed is chosen in the organization's overage billing settings. If off, new jobs do not start after included amounts are used up.
+(4)-3 The Enterprise plan is a custom plan agreed with the company separately. It provides monthly included minutes and included sticky disk capacity set in the contract. Those included amounts stay even if a card is registered. Monthly included minutes reset on the 1st of each month at 00:00 UTC. Whether usage beyond the included amounts is billed is chosen in the organization's overage billing settings. If off, new jobs do not start after included amounts are used up.
 
 (5) Sticky disk works as follows:
 
 | Past 10GB | Pricing |
 |---|---|
-| We keep the excess without automatic cleanup. Paid organizations' sticky disks have no retention limit and are not deleted automatically for being unused | For amounts over 10GB, $0.50 per GB per month, billed daily in proportion to time stored |
+| We keep the excess without automatic cleanup. Sticky disks have no retention limit and are not deleted automatically for being unused | For amounts over 10GB, $0.50 per GB per month, billed in proportion to time stored. During the free credit it is paid from the credit |
 
 (6) Jobs that fail due to a problem on the company's side are not billed. If already billed, the amount is removed.
 
@@ -52,7 +52,7 @@ These terms set the conditions for using XenoBox (xenobox.dev and the `xenobox` 
 
 ## Article 4 (Payment methods and billing)
 
-(1) The payment method is card. When an owner or admin registers a card on the [Polar](https://polar.sh) checkout, the company bills usage through Polar. Polar Software Inc. is the Merchant of Record: it is the seller of record for each charge and handles payments, invoicing, sales tax/VAT, and refunds.
+(1) The payment method is card, used on pay-as-you-go. When an owner or admin registers a card on the [Polar](https://polar.sh) checkout, the company bills usage through Polar. Polar Software Inc. is the Merchant of Record: it is the seller of record for each charge and handles payments, invoicing, sales tax/VAT, and refunds.
 
 (2) The company does not receive or store full card numbers, expiration dates, passwords, or CVC. Polar processes card data. The company receives only payment identifiers needed for billing and settlement.
 
@@ -72,11 +72,11 @@ These terms set the conditions for using XenoBox (xenobox.dev and the `xenobox` 
 
 ## Article 6 (Free allowances and stored data)
 
-(1) Free allowances (one-time 200-minute free trial, 25GB cache, 10GB sticky disk) are given per GitHub organization that has finished payment card registration. Included amounts on the Enterprise plan follow Article 3 paragraph (4)-2.
+(1) Free allowances are as follows. The $10 free credit goes once to a GitHub account's first organization and lasts 30 days. 25GB of cache and 10GB of sticky disk are free for every organization. Included amounts on the Enterprise plan follow Article 3 paragraph (4)-3.
 
-(2) The 200-minute free trial is given only once and is not renewed monthly. When you upgrade to paid, remaining free minutes are forfeited immediately. Remaining minutes are shown on the billing screen.
+(2) The free credit is given only once to a first organization, lasts 30 days, and is not renewed monthly. When the organization switches to pay-as-you-go, remaining credit is forfeited immediately. The amount left is shown on the usage page.
 
-(3) When cache exceeds 25GB, least recently used entries are removed automatically. Paid organizations' sticky disks have no retention limit and are not deleted for being unused. They are cleared only when the user deletes them or ends billing (Article 3 paragraph (5)). Organizations that do not upgrade to paid within 24 hours after using all 200 free trial minutes have only cache and sticky disk deleted. The organization and GitHub app installation remain.
+(3) Cache entries unused for 7 days are deleted automatically. Sticky disks have no retention limit and are not deleted for being unused. They are cleared only when the user deletes them or the organization stops using the service (Article 3 paragraph (5)). Organizations whose free credit is used up or expires and that do not switch to pay-as-you-go within 24 hours have only cache and sticky disk deleted. The organization and GitHub app installation remain.
 
 (4) If the company ends the service, cache and sticky disk are kept for the period announced after the end date, then deleted.
 
@@ -100,7 +100,7 @@ These terms set the conditions for using XenoBox (xenobox.dev and the `xenobox` 
 
 ## Article 9 (Ending use and account deletion)
 
-(1) You may stop using the service at any time. Removing the card in the Polar customer portal stops billing for new jobs from that point.
+(1) You may stop using the service at any time. On pay-as-you-go, removing the card in the Polar customer portal stops billing for new jobs from that point; the organization and its jobs pause as in Article 7.
 
 (2) There is no self-service account deletion. To delete your account and records, email [help@xenobox.dev](mailto:help@xenobox.dev) with your GitHub username. The company deletes within 30 days of the request. Payment and contract records are kept for the period required by law (Article 8 paragraph (2)).
 
@@ -138,7 +138,7 @@ These terms set the conditions for using XenoBox (xenobox.dev and the `xenobox` 
 
 (1) These terms take effect on December 1, 2026.
 
-(2) Change of December 21, 2026 (xenobox-terms-2026-12-21a): The service is described as USD postpaid usage through Polar. Mac time is $0.03 per minute, billed by the second. Time to save sticky disk after a job (about 15 seconds) is not billed. Organizations with a registered payment card receive a one-time 200-minute free trial plus 25GB cache and 10GB sticky disk free. When the spending limit is reached, running jobs finish and new jobs are blocked. Custom included amounts are only on the Enterprise plan. Monthly included minutes and monthly billing periods use UTC. Payment methods and plans from earlier versions are fully replaced by this version.
+(2) Change of December 21, 2026 (xenobox-terms-2026-12-21a): The service is described as USD usage through Polar. A first GitHub organization starts with a one-time $10 free credit valid for 30 days, charged in whole started minutes at $0.03 per minute, one job at a time, with pay-as-you-go off so nothing is charged. Pay-as-you-go is $0.03 per minute billed by the second, with no base fee and no concurrency limit; switching is done by an owner or admin, is irreversible, and forfeits remaining credit. Time to save sticky disk after a job (about 15 seconds) is not billed. 25GB of cache and 10GB of sticky disk are free for every organization. When the spending limit is reached, running jobs finish and new jobs are blocked. Custom included amounts are only on the Enterprise plan. Monthly included minutes and monthly billing periods use UTC. Payment methods and plans from earlier versions are fully replaced by this version.
 
 (3) Transitional measures: Amounts paid before this version took effect are handled under the terms in effect at payment. Refunds of remaining balances may be requested at [help@xenobox.dev](mailto:help@xenobox.dev). After this version takes effect, only postpaid billing applies.
 

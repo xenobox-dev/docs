@@ -1,6 +1,6 @@
 ---
 title: "Before you pay"
-description: "Check postpaid billing, free usage, spending limits, receipts, concurrency, and cache and sticky disk before you pay"
+description: "Check the $10 free credit, pay-as-you-go billing, spending limits, receipts, concurrency, and cache and sticky disk before you pay"
 icon: "circle-question"
 sidebarTitle: "Before you pay"
 ---
@@ -13,14 +13,15 @@ Common questions before billing, collected here. Amounts and billing terms are s
 
 | Item | Details |
 |---|---|
-| Billing | Polar postpaid usage. Mac time used is billed next month |
-| Rate | $0.03 per minute, by the second. No 1-minute minimum |
-| Free usage | Organizations that finish payment card registration ($0 verification, no charge right away) get 200-minute free trial once (worth $6, one job at a time, spending limit locked at $0), 25GB cache, 10GB sticky disk |
-| Upgrade to paid | You can upgrade anytime during trial. Upgrade lifts concurrency limits, forfeits remaining free minutes, and starts $0.03 per minute billing |
-| If you do not upgrade | 24 hours after the trial is used up, cache and sticky disk are deleted only. Organization and GitHub app stay |
-| Sticky disk overage | $0.50 per GB-month prorated on amount above 10GB. Paid orgs: no retention limit, no automatic deletion |
-| Spending limit | When org admins set it, running jobs finish and new jobs do not start from that amount |
-| Monthly boundary | This month's bill and Enterprise monthly included minutes split on the 1st at 00:00 UTC |
+| Billing | Polar postpaid usage, per GitHub organization. On pay-as-you-go, Mac time used is billed on the 1st at 00:00 UTC for the previous month |
+| Free usage | A first GitHub organization gets a one-time $10 free credit, valid for the first 30 days. During the credit Mac time is $0.03 per minute in whole started minutes, one job at a time, and pay-as-you-go is OFF |
+| Rate on pay-as-you-go | $0.03 per minute, by the second. No 1-minute minimum. No base fee |
+| Switch to pay-as-you-go | An organization owner or admin can switch anytime. It lifts the concurrency limit, forfeits remaining free credit, and starts per-second billing. It is irreversible |
+| If you do not switch | When the credit is used up or expires, jobs pause and nothing is charged. 24 hours later only that organization's Actions cache and sticky disk are deleted. The organization and GitHub app stay |
+| Sticky disk overage | $0.50 per GB-month prorated on amount above 10GB. Never deleted for being unused, for every organization |
+| Actions cache | 25GB free per organization. Entries unused for 7 days are deleted |
+| Spending limit | On pay-as-you-go, when org admins set it, running jobs finish and new jobs do not start from that amount |
+| Monthly boundary | Pay-as-you-go invoices and Enterprise monthly included minutes split on the 1st at 00:00 UTC |
 | Cost alerts | Org admins set threshold amounts; email when billing hits them |
 | Receipts | Polar invoices. For cash receipts email help@xenobox.dev |
 | Tax invoices (Korea) | Not issued (Polar is the Merchant of Record) |
@@ -31,7 +32,7 @@ Clause references are in [refund policy at a glance](/about/refund-policy#summar
 
 ## Am I charged when a job fails?
 
-You're billed only for seconds the job actually ran on a Mac. Nothing during free trial; after upgrade to paid, only run seconds count. Your code failing still bills run seconds; jobs that end because of XenoBox are not billed, and we remove charges if already billed. See the table in [Failure, cancel, and time limits](/reference/pricing#outcomes).
+While the $10 free credit is in use, nothing is charged; the credit pays. On pay-as-you-go you are billed only for seconds the job actually ran on a Mac. Your code failing still uses time. Jobs that end because of XenoBox are not billed, and we remove charges if already billed. See the table in [Failure, cancel, and time limits](/reference/pricing#outcomes).
 
 <span id="outage" />
 
@@ -55,13 +56,13 @@ Whether VAT applies to the rate and amounts on invoices appear as shown on Polar
 
 ## How many jobs run at once?
 
-During free trial only one job runs at a time. Upgrade to paid if you need concurrent jobs (`xenobox billing upgrade`). Paid organizations have no concurrency limit; jobs wait only when no Mac is free, and waiting is not billed. Repeated pushes on the same branch start separate runs and use one Mac each. For keeping only the latest run per branch with `concurrency`, see [One run per branch](/mac-runner#concurrency).
+While the free credit is in use, one job runs at a time. Switch to pay-as-you-go if you need concurrent jobs (`xenobox billing upgrade`). Organizations on pay-as-you-go have no concurrency limit; jobs wait only when no Mac is free, and waiting is not billed. Repeated pushes on the same branch start separate runs and use one Mac each. For keeping only the latest run per branch with `concurrency`, see [One run per branch](/mac-runner#concurrency).
 
 <span id="monthly" />
 
 ## Monthly cost examples
 
-$0.03 per minute, by the second. Figures below assume paid upgrade and each job running exactly the minutes in the table.
+$0.03 per minute, by the second. Figures below assume pay-as-you-go and each job running exactly the minutes in the table.
 
 | Per month | Calculation | Amount |
 |---|---|---|
@@ -71,7 +72,7 @@ $0.03 per minute, by the second. Figures below assume paid upgrade and each job 
 
 Compared with GitHub-hosted macOS ($0.062 per minute, jobs rounded up to minutes), XenoBox costs less. GitHub $0.062 per minute was checked on [GitHub Actions runner pricing](https://docs.github.com/en/billing/reference/actions-runner-pricing) on 2026-10-25.
 
-The 200-minute free trial is once per organization with a registered card, not monthly. Public repositories use the same rate.
+The $10 free credit is once per account, for its first organization, and lasts 30 days. Public repositories use the same rate.
 
 <span id="caps" />
 
@@ -81,7 +82,7 @@ The 200-minute free trial is once per organization with a registered card, not m
 
 ② You can get email when billing hits set amounts. Example: thresholds at $50 and $100 email org admins each time billing hits them.
 
-③ Limits and alerts use postpaid charges. Settings are on the usage page.
+③ Limits and alerts use postpaid charges on pay-as-you-go. Settings are on the usage page.
 
 <span id="reinstall" />
 
@@ -111,4 +112,4 @@ If it works on a local Mac but fails only on XenoBox jobs, check these in order.
 
 ## Cache and sticky disk
 
-Cache attaches with no setup. Each GitHub organization with a registered card gets 25GB Actions cache and 10GB sticky disk free. Cache is not billed separately; above 25GB least recently used entries are removed. Sticky disk is not trimmed at 10GB; amount above is $0.50 per GB-month prorated; paid org sticky disk has no retention limit and is not deleted for being unused. Full table in [Sticky disk on Pricing](/reference/pricing#sticky). Pull requests from forks are cache read-only. Hardware failure can clear cache; keep important files in the repo or artifacts. Rules table in [Cache](/mac-runner#cache).
+Cache attaches with no setup. Each GitHub organization gets 25GB Actions cache and 10GB sticky disk free. Cache is not billed separately; entries unused for 7 days are deleted. Sticky disk is not trimmed at 10GB; amount above is $0.50 per GB-month prorated and is never deleted for being unused. Full table in [Sticky disk on Pricing](/reference/pricing#sticky). Pull requests from forks are cache read-only. Hardware failure can clear cache; keep important files in the repo or artifacts. Rules table in [Cache](/mac-runner#cache).

@@ -1,6 +1,6 @@
 ---
 title: "Mac runners for GitHub Actions"
-description: "Change one runs-on line and your macOS GitHub Actions job runs on xenobox Mac. Organizations with a registered card get a one-time 200-minute free trial, then $0.03 per minute postpaid"
+description: "Change one runs-on line and your macOS GitHub Actions job runs on xenobox Mac. A first organization starts with a one-time $10 free credit, then pay-as-you-go at $0.03 per minute"
 icon: "github"
 sidebarTitle: "Mac runner"
 ---
@@ -11,7 +11,7 @@ sidebarTitle: "Mac runner"
 
 1. Sign in to [xenobox.dev](https://xenobox.dev) with GitHub
 2. Open the [xenobox.dev app](https://github.com/apps/xenobox-dev/installations/new) and choose repos to run on xenobox Mac. In GitHub Settings > GitHub Apps the app name is xenobox.dev. Installing on an organization requires org owner. For personal repos, create a free GitHub organization, move the repo there, and install the app.
-3. No OIDC, secrets, or token setup. On the billing screen you see install status, recent runner jobs, card registration status, this month's usage and remaining free trial minutes, and the amount billed per job. What each app permission does and which repo content it reads or writes is in [GitHub app permissions](/mac-runner/github-app).
+3. No OIDC, secrets, or token setup. On the billing screen you see install status, recent runner jobs, pay-as-you-go state, this month's usage and free credit left, and the amount billed per job. What each app permission does and which repo content it reads or writes is in [GitHub app permissions](/mac-runner/github-app).
 
 <span id="accounts" />
 
@@ -19,10 +19,10 @@ sidebarTitle: "Mac runner"
 
 | Repo owner | App | Where job charges go |
 |---|---|---|
-| GitHub organization | [xenobox.dev](https://github.com/apps/xenobox-dev/installations/new) (GitHub UI name xenobox.dev) | That org. Card registration, 200-minute free trial, and Polar postpaid billing are per org |
+| GitHub organization | [xenobox.dev](https://github.com/apps/xenobox-dev/installations/new) (GitHub UI name xenobox.dev) | That org. The $10 free credit goes to the account's first org; usage and pay-as-you-go billing are per org |
 | Your personal account (after moving the repo to a free GitHub org) | [xenobox.dev](https://github.com/apps/xenobox-dev/installations/new) | The org you moved the repo to |
 
-Card registration, free trial minutes, usage, and billing are separate per GitHub organization. Charges use the org that owns the repo, and card and spending limits are set in that org. Every repo uses the same `runs-on` labels and rates.
+The free credit, usage, and billing are separate per GitHub organization. Charges use the org that owns the repo, and card and spending limits are set in that org. Every repo uses the same `runs-on` labels and rates.
 
 <span id="runs-on" />
 
@@ -77,7 +77,7 @@ Change `runs-on: macos-latest` to `runs-on: xenobox-macos-latest` and leave the 
 
 1. Install the [xenobox.dev app](https://github.com/apps/xenobox-dev/installations/new) and pick repos. For personal repos, move to a free GitHub org and install there.
 2. Set macOS jobs to `runs-on: xenobox-macos-latest`. Remove Cirrus-only container or image settings.
-3. Push or open a PR. Orgs with a registered card start inside the 200-minute free trial. Orgs without a registered card wait on jobs. Register a card on [xenobox.dev](https://xenobox.dev) billing ($0 check, nothing charged right away) and jobs start on the next check.
+3. Push or open a PR. A first organization starts with the $10 free credit and nothing charged. An organization that is not on pay-as-you-go after its credit ends waits on jobs until an owner or admin switches to pay-as-you-go on [xenobox.dev](https://xenobox.dev).
 
 
 <span id="pricing" />
@@ -86,7 +86,7 @@ Change `runs-on: macos-latest` to `runs-on: xenobox-macos-latest` and leave the 
 
 Mac runner jobs bill at one rate for every organization. $0.03 per minute, postpaid by the second. Billing for failed, cancelled, and timed-out runs is in [Outcomes](/reference/pricing#outcomes).
 
-Each GitHub organization that finishes payment card registration ($0 check, nothing charged right away) gets 200 minutes ($6 worth) of builds free once. That is about twenty 10-minute jobs. During the trial only one job runs at a time and the spending cap is locked at $0, so nothing is charged automatically when 200 minutes run out and jobs stop. When you switch to paid, concurrency limits lift at once, any remaining free minutes go away, and Polar bills postpaid for time used from then on. 100 minutes is 100 x $0.03 = $3. If you do not switch within 24 hours after using all 200 minutes, that org's cache and sticky disk are deleted ([Free trial](/reference/pricing#trial)).
+A first GitHub organization gets a one-time $10 free credit, valid for 30 days. During the credit Mac time is $0.03 per minute in whole started minutes, about 333 minutes, and one job runs at a time, so nothing is charged. When you switch to pay-as-you-go, concurrency limits lift at once, any remaining credit goes away, and Polar bills from then on by the second. 100 minutes is 100 x $0.03 = $3. If the credit ends without a switch, jobs pause and nothing is charged, and 24 hours later that org's cache and sticky disk are deleted ([The $10 free credit](/reference/pricing#free)).
 
 There is no daily usage cap or per-repo monthly cap. If usage hits the monthly spending cap set by an org admin, new jobs wait and nothing is billed while waiting. Spending caps and cost-threshold email alerts are in [Pricing and free allowance](/reference/pricing#limits).
 
@@ -99,7 +99,7 @@ We do not bill while a job is waiting. We do not announce how long you wait befo
 | Situation | Behavior |
 |---|---|
 | Waiting for a slot | No charge. Starts when a slot is free |
-| Free minutes used up and no card, or payment failed, or monthly spending cap hit | Does not start; waits in GitHub. Check card and spending cap on [xenobox.dev](https://xenobox.dev) billing and it starts on the next check. No charge while waiting |
+| Free credit used up or expired without a switch, payment failed, or monthly spending cap hit | Does not start; waits in GitHub. Check credit, card and spending cap on [xenobox.dev](https://xenobox.dev) billing and it starts on the next check. No charge while waiting |
 | Cancelled while waiting | No charge |
 | Could not start within 24 hours | Removed from queue. No charge |
 | Max run time | 360 minutes (6 hours) per job. Billed only until that point, then the job ends |
@@ -119,17 +119,17 @@ You do not configure cache separately. Each job starts on a new VM and restores 
 | Xcode compilation cache | All jobs in the repo | Only `push`, `schedule`, `workflow_dispatch` on the default branch |
 | `actions/cache` | Same as GitHub | Same as GitHub. Stored on the xenobox cache server |
 
-Cache is attached with no customer setup. Each GitHub organization with a registered card gets 10GB sticky disk and 25GB cache (`actions/cache`, Xcode compilation cache) free. Cache is not billed separately. Sticky disk above 10GB is billed at $0.50 per GB-month prorated ([Pricing](/reference/pricing#sticky)).
+Cache is attached with no customer setup. Each GitHub organization gets 10GB sticky disk and 25GB cache (`actions/cache`, Xcode compilation cache) free. Cache is not billed separately. Sticky disk above 10GB is billed at $0.50 per GB-month prorated ([Pricing](/reference/pricing#sticky)).
 
 | Rule | Behavior |
 |---|---|
 | Branch | `actions/cache` entries are read on the branch (scope) that created them. If the same key exists only on another branch, this branch does not use it |
 | Pull requests from forks | Read cache only, no writes. Code outside the repo cannot change what the next job restores |
 | Xcode compilation cache on non-default-branch PRs | Read only. Writes only on default branch `push`, `schedule`, `workflow_dispatch` |
-| Cache over 25GB | Drop least recently used entries first |
+| Cache entry unused for 7 days | Deleted automatically |
 | Sticky disk over 10GB | Not deleted. Bill the excess at $0.50 per GB-month prorated |
-| Paid org sticky disk unused for a long time | Not deleted. No retention period. Removed only when you delete it (`xenobox disks delete`) or end billing |
-| Free trial used up and no switch to paid within 24 hours | Delete that org's cache and sticky disk |
+| Sticky disk unused for a long time | Not deleted. No retention period, for every organization. Removed only when you delete it (`xenobox disks delete`) or the organization stops using XenoBox |
+| Free credit used up or expired and no switch within 24 hours | Delete that org's cache and sticky disk |
 | Branch deleted, PR closed | Clean cache for that scope |
 
 Cache can be cleared by hardware issues and similar events. Keep important files in the repo or artifacts.
@@ -183,9 +183,9 @@ Checkout is your workflow's `actions/checkout` as-is. XenoBox does not separatel
 | `submodules: true` (or `recursive`) | Submodules are fetched in that job. The fetched tree stays on repo disk and restores before the first step of the next job |
 | `fetch-depth: 1` or shallower clone | Only that depth is fetched. Shallow clones still stay on repo disk. If the next job needs full history, set `fetch-depth: 0` in the workflow |
 
-Free allowance is 10GB sticky disk and 25GB cache (25,000,000,000 bytes). Past 25GB cache, least recently used entries are removed and the job itself is not blocked. Sticky disk above 10GB is billed at $0.50 per GB-month prorated without deleting the first 10GB. If the checked-out tree (including LFS and submodules) fits on that job's VM disk, the build runs. These limits are not a per-repo rejection threshold.
+Free allowance is 10GB sticky disk and 25GB cache (25,000,000,000 bytes). Cache entries unused for 7 days are removed and the job itself is not blocked. Sticky disk above 10GB is billed at $0.50 per GB-month prorated without deleting the first 10GB. If the checked-out tree (including LFS and submodules) fits on that job's VM disk, the build runs. These limits are not a per-repo rejection threshold.
 
-Paid org repo disk is not deleted for being unused. Orgs that use up the free trial and do not switch to paid within 24 hours lose cache and repo disk only. Deleting a branch or closing a PR cleans cache for that scope.
+Sticky disk is never deleted for being unused. Orgs whose free credit ends and that do not switch within 24 hours lose cache and sticky disk only. Deleting a branch or closing a PR cleans cache for that scope.
 
 <span id="cache-limits" />
 
@@ -226,7 +226,7 @@ Cancelled runs are billed until cancel finishes and the job stops on Mac. Runs t
 
 Max time per job is 360 minutes. Workflow `timeout-minutes` only accepts 1 through 360. At 360 minutes billing stops at that point and the job ends.
 
-Orgs on the free trial run one job at a time; the next job waits until the previous one ends. Orgs on paid have no concurrency cap and wait only when no Mac is free. Nothing is billed while waiting.
+Orgs on the free credit run one job at a time; the next job waits until the previous one ends. Orgs on pay-as-you-go have no concurrency cap and wait only when no Mac is free. Nothing is billed while waiting.
 
 <span id="test-diagnostics" />
 
@@ -251,6 +251,6 @@ If you upload `.xcresult` as an artifact or want failing jobs to finish faster, 
     No. Cache is automatic. Git LFS, submodules, and fetch-depth follow your workflow. See [Git LFS, submodules, fetch-depth](#lfs).
   </Accordion>
   <Accordion title="My job never starts">
-    The app is not on that repo, payment failed, or the monthly spending cap was hit. Nothing is billed while waiting. GitHub cancels jobs that could not start within 24 hours. Check labels too. See [Common blockers](/support#errors).
+    The app is not on that repo, the free credit ended without a switch to pay-as-you-go, payment failed, or the monthly spending cap was hit. Nothing is billed while waiting. GitHub cancels jobs that could not start within 24 hours. Check labels too. See [Common blockers](/support#errors).
   </Accordion>
 </AccordionGroup>
