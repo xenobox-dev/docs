@@ -1,0 +1,84 @@
+AGENTS.md
+  h_e90f0321dd544b 7
+about/box-terms.mdx
+  h_e90f0321dd544b 7,33-34,36
+about/privacy-policy.mdx
+  h_e90f0321dd544b 105
+about/refund-policy.mdx
+  h_e90f0321dd544b 14-15
+about/terms-of-service.mdx
+  h_e90f0321dd544b 35,39,45,73,75,77,157
+apple-signing.mdx
+  h_e90f0321dd544b 174,321
+docs.json
+  h_e90f0321dd544b 5,158
+guides/build-ios-app-on-windows.mdx
+  h_e90f0321dd544b 14,21
+guides/build-ios-from-linux.mdx
+  h_e90f0321dd544b 14
+guides/capacitor-ios-without-mac.mdx
+  h_e90f0321dd544b 14,23
+guides/codemagic-bitrise-alternative.mdx
+  h_e90f0321dd544b 50
+guides/compare.mdx
+  h_e90f0321dd544b 13,18
+guides/cut-macos-minutes.mdx
+  h_e90f0321dd544b 28
+guides/eas-build-queue.mdx
+  h_e90f0321dd544b 41
+guides/expo-ios-without-eas.mdx
+  h_e90f0321dd544b 14
+guides/flutter-build-ios-github-actions.mdx
+  h_e90f0321dd544b 14,52
+guides/flutter-ios-from-windows.mdx
+  h_e90f0321dd544b 14
+guides/github-actions-macos-cost-cut.mdx
+  h_e90f0321dd544b 8,29,39-40
+guides/macos-job-not-acquired.mdx
+  h_e90f0321dd544b 14
+guides/personal-vs-org-start.mdx
+  h_e90f0321dd544b 3,17-18,39-40,56-57
+guides/public-repos.mdx
+  h_e90f0321dd544b 8,35
+guides/react-native-ios-github-actions.mdx
+  h_e90f0321dd544b 14,51
+guides/react-native-ios-without-mac.mdx
+  h_e90f0321dd544b 14,23
+guides/rotate-mobile-ci-secrets.mdx
+  h_e90f0321dd544b 72
+guides/ship-ios-from-linux.mdx
+  h_e90f0321dd544b 21
+guides/xcode-cloud-alternative.mdx
+  h_e90f0321dd544b 32
+guides/xcode-on-windows.mdx
+  h_e90f0321dd544b 21
+guides/xcodebuild-not-found.mdx
+  h_e90f0321dd544b 14
+guides/xctest-without-a-mac.mdx
+  h_e90f0321dd544b 14
+index.mdx
+  h_e90f0321dd544b 3,23,33,55-56,58
+mac-runner/index.mdx
+  h_e90f0321dd544b 3,13,21,24,79,88,130-131,187,228
+quickstart.mdx
+  h_e90f0321dd544b 3,20,23,84,94
+reference/before-you-pay.mdx
+  h_e90f0321dd544b 18-21,33,57,63,67-69,73,113
+reference/pricing.mdx
+  h_e90f0321dd544b 3,19,26,28,30,32,34-60,68,70,106,119,129,133,155,161,177,185,199
+runner-setup.mdx
+  h_e90f0321dd544b 23,61,136
+start.mdx
+  h_e90f0321dd544b 128,185,300,330-333
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "288895cd9f145fab4e0ae3b4a897654ba03bdcc0",
+  "prompts": {},
+  "humans": {
+    "h_e90f0321dd544b": {
+      "author": "001005HS <99410048+001005HS@users.noreply.github.com>"
+    }
+  }
+}
