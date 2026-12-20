@@ -1,0 +1,94 @@
+AGENTS.md
+  h_e90f0321dd544b 11,13-20,22-24
+about/box-terms.mdx
+  h_e90f0321dd544b 7,11,20,24-28,33-34,44
+about/privacy-policy.mdx
+  h_e90f0321dd544b 91
+about/refund-policy.mdx
+  h_e90f0321dd544b 5,13-15,19,26,30,40,58
+about/terms-of-service.mdx
+  h_e90f0321dd544b 21,27,29,35-37,39,41,47,55,75,77,79,103,141
+apple-signing.mdx
+  h_e90f0321dd544b 174,321
+docs.json
+  h_e90f0321dd544b 5,152
+guides/build-ios-app-on-windows.mdx
+  h_e90f0321dd544b 14,21
+guides/build-ios-from-linux.mdx
+  h_e90f0321dd544b 14
+guides/capacitor-ios-without-mac.mdx
+  h_e90f0321dd544b 14,23
+guides/codemagic-bitrise-alternative.mdx
+  h_e90f0321dd544b 50
+guides/compare.mdx
+  h_e90f0321dd544b 13,18
+guides/cut-macos-minutes.mdx
+  h_e90f0321dd544b 28
+guides/eas-build-queue.mdx
+  h_e90f0321dd544b 41
+guides/expo-ios-without-eas.mdx
+  h_e90f0321dd544b 14
+guides/flutter-build-ios-github-actions.mdx
+  h_e90f0321dd544b 14,52
+guides/flutter-ios-from-windows.mdx
+  h_e90f0321dd544b 14
+guides/github-actions-ios-simulator.mdx
+  h_e90f0321dd544b 43
+guides/github-actions-macos-cost-cut.mdx
+  h_e90f0321dd544b 8,19,29,39-40,117
+guides/macos-job-not-acquired.mdx
+  h_e90f0321dd544b 14
+guides/macos-notarize.mdx
+  h_e90f0321dd544b 67
+guides/personal-vs-org-start.mdx
+  h_e90f0321dd544b 3,17-19,39-40,56-57,67,79
+guides/public-repos.mdx
+  h_e90f0321dd544b 3,8,12,35
+guides/react-native-ios-github-actions.mdx
+  h_e90f0321dd544b 14,51
+guides/react-native-ios-without-mac.mdx
+  h_e90f0321dd544b 14,23
+guides/rotate-mobile-ci-secrets.mdx
+  h_e90f0321dd544b 72
+guides/ship-ios-from-linux.mdx
+  h_e90f0321dd544b 21
+guides/xcode-cloud-alternative.mdx
+  h_e90f0321dd544b 32
+guides/xcode-on-windows.mdx
+  h_e90f0321dd544b 21
+guides/xcodebuild-not-found.mdx
+  h_e90f0321dd544b 14,38,50
+guides/xctest-without-a-mac.mdx
+  h_e90f0321dd544b 14
+index.mdx
+  h_e90f0321dd544b 3,23,33,54-58
+mac-runner/github-app.mdx
+  h_e90f0321dd544b 74,87
+mac-runner/index.mdx
+  h_e90f0321dd544b 3,14,22,25,80,89,102,122,129,131-132,186,188,229,254
+quickstart.mdx
+  h_e90f0321dd544b 3,20,23,84,87,94
+reference/before-you-pay.mdx
+  h_e90f0321dd544b 3,16-24,35,59,65,75,85,115
+reference/hardware.mdx
+  h_e90f0321dd544b 22
+reference/pricing.mdx
+  h_e90f0321dd544b 3,5,12,14-21,25,27,29-38,40,42,44,46,48-52,54-59,61,63-64,66,68,70-73,75,77,79,81,83-87,89,91,93-100,106,110,113,115,134,147,155,159-161,170,172,178-179,185,189,199,201,203,209,215,223
+runner-setup.mdx
+  h_e90f0321dd544b 23,38,61,87,136,148,160
+start.mdx
+  h_e90f0321dd544b 15,37,117-119,220,230
+support.mdx
+  h_e90f0321dd544b 49,53
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "d1b60ee4641377f774738f5bf26eb9d10520ea6d",
+  "prompts": {},
+  "humans": {
+    "h_e90f0321dd544b": {
+      "author": "001005HS <99410048+001005HS@users.noreply.github.com>"
+    }
+  }
+}
