@@ -1,0 +1,230 @@
+AGENTS.md
+  h_e90f0321dd544b 3,5,7-23
+README.md
+  h_e90f0321dd544b 3-5
+about/box-terms.mdx
+  h_e90f0321dd544b 2,5,7,9,11,13,15,17,19-22,24,26-31,33,35-39,43,45-46,48,50-53,55,57-61,63,65-67,69,71,73,75
+about/cookie-policy.mdx
+  h_e90f0321dd544b 2,5,7-9,11-14
+about/privacy-policy.mdx
+  h_e90f0321dd544b 2,5,7,9,11,13,15,17,19,21,23,25,27,29,31,33,35,37,39,41,43,45,47,49,51,53,55,57,59,61,63,65,67,69,71,73,75,77,79,81,83,85,87,89,91,93,95,97,99,101,103,105,107,109,111,113,115,117,119,121,123,125,127,129,131,133,135,137,139,141,143,147
+about/refund-policy.mdx
+  h_e90f0321dd544b 2,5-7,11,13,15-24,26,28,30,32,34,36,38,40,42,44,46,48,50,52,54,56,58,60,62,64,66,70
+about/sub-processors.mdx
+  h_e90f0321dd544b 2,5,7-9,11-17
+about/terms-of-service.mdx
+  h_e90f0321dd544b 2,5,7,9,11,13,15,17,19,21,23,25,27,29,31,33,35-39,41,43,45,47-49,51,53,55,57,59,61,63,65,67,69,71,73,75,77,79,81,83,85,87,89,91,93,95,97,99,101,103,105,107,109,111,113,115,117,119,121,123,125,127,129,131,133,135,137,139,141,143,145,147,149,151,155
+apple-signing.mdx
+  h_e90f0321dd544b 2-3,5,9,12,16,18,20,22-26,28,30-33,37,39,41,43-46,48,50-52,54,58,60,62,66,68,71-75,77-81,83-84,88,92,94,96-98,100,102,104,106-108,110,112,116,118,120,145,149-153,157,159,161,163-170,172,174,176,178,180,182,208,214,216,218,220-224,227-228,230-231,233,235-236,241,246,248,251-254,256,258-264,266-267,269-270,272-273,276-277,280,282-283,289,291,294-295,297-298,300-301,303,305-306,308-309,311-312,314-315,317-318,320-321,323-324,326-327
+docs.json
+  h_e90f0321dd544b 5,33,38,43,48,56,60,72,83,87,130,134,146-276,281,284,310,315,320,325,635,650,655,665,675,685,695,705,715,725,735,745,835,845,855,865,875,885,895,905,915,922
+guides/agent-simulator-screenshots.mdx
+  h_e90f0321dd544b 2-3,7,9,33,35,37,39,41,43,45,48
+guides/app-store-screenshots-automation.mdx
+  h_e90f0321dd544b 2-3,7,9,11,39,41,43,45,59,61,63,82,84,86,88,90
+guides/build-ios-app-on-windows.mdx
+  h_e90f0321dd544b 2-3,8,14,17,19,21,23,25,41,43,56,58,60,62,64
+guides/build-ios-from-linux.mdx
+  h_e90f0321dd544b 2-3,8,14,17,19,35,37,39,41,43,45,47,50
+guides/capacitor-ios-without-mac.mdx
+  h_e90f0321dd544b 2-3,8,14,17,19,21,23,25,27,46,48,50,52,54
+guides/cocoapods-to-spm.mdx
+  h_e90f0321dd544b 2-3,7,9,15,17,24,26,28,30,37,39,56,58
+guides/cocoapods-trunk-read-only.mdx
+  h_e90f0321dd544b 2-3,8,14,17,19,21-22,24,26-27,29,44,46,48,50,74
+guides/codemagic-bitrise-alternative.mdx
+  h_e90f0321dd544b 2-3,7,9,11,13,40,42,44,46,48,50,52,54
+guides/compare.mdx
+  h_e90f0321dd544b 2-3,5,8,10,12-14,16,18,22,26,28,30,32,34-37,40
+guides/cut-macos-minutes.mdx
+  h_e90f0321dd544b 2-3,7,9,24,26,28,30,32,34,36,39
+guides/eas-build-queue.mdx
+  h_e90f0321dd544b 2-3,7,9,11,13,33,35,37,39,41,43,45
+guides/expo-ios-without-eas.mdx
+  h_e90f0321dd544b 2-3,8,14,17,19,39,41,43,45,47,49,51,54
+guides/flutter-build-ios-github-actions.mdx
+  h_e90f0321dd544b 2-3,8,14,17,19,21,40,42,44,52,54,56,58,60
+guides/flutter-ios-from-windows.mdx
+  h_e90f0321dd544b 2-3,8,14,17,19,21,39,41,43,45,47,49,51
+guides/frameworks.mdx
+  h_e90f0321dd544b 3,8,10,12-14,16,37,39,59,76,78,80,82
+guides/github-actions-ios-simulator.mdx
+  h_e90f0321dd544b 2-3,7,9,11,24,26,35,37,39,41,43,45
+guides/github-actions-macos-cost-cut.mdx
+  h_e90f0321dd544b 2-3,5,8,10,12,14,16-19,21,23,25-27,29,31,34-35,37,39-40,42-43,54,56-57,61,63,107,109,111,113-119,121,123,125
+guides/index.mdx
+  h_e90f0321dd544b 2-3,8-34,37
+guides/macos-job-not-acquired.mdx
+  h_e90f0321dd544b 2-3,8,14,17,24,26,28,30,32,38,40,42,44,53,55,68,70,72
+guides/macos-notarize.mdx
+  h_e90f0321dd544b 2-3,5,8,12,14,16-20,24,32,45,51,65,67,71,73,82,88,92,94,96-103,105,114,116,118-121,123,127,129,132,148,156,165,167
+guides/maximum-number-of-certificates.mdx
+  h_e90f0321dd544b 2-3,7,9,11,13,15,17,19,25,27,48
+guides/personal-vs-org-start.mdx
+  h_e90f0321dd544b 2-3,5,8,10,12,14-20,22,24,27-28,30-31,33-34,36-37,39-40,42-43,47,50-51,53-54,56-57,59-60,64,66-67,71,73,75,77-80,82,84,86
+guides/private-packages.mdx
+  h_e90f0321dd544b 2-3,5,8,12,14,28,36,38,41,46-47,51,55,57-60,62
+guides/provisioning-profile-missing-certificate.mdx
+  h_e90f0321dd544b 2-3,7,9,11,13,20,22,24,26,28,30,43,45
+guides/public-repos.mdx
+  h_e90f0321dd544b 2-3,5,8,12,14,29,33,35
+guides/react-native-ios-github-actions.mdx
+  h_e90f0321dd544b 2-3,8,14,17,19,21,39,41,43,51,53,55,57,59
+guides/react-native-ios-without-mac.mdx
+  h_e90f0321dd544b 2-3,8,14,17,19,21,23,25,27,29,48,50,52,54,56
+guides/rotate-mobile-ci-secrets.mdx
+  h_e90f0321dd544b 2-3,7,9,11,13,15,17,19,21-24,26,28,30-33,35,37-41,43,45,47,49-51,53,55-57,59,61,63,66,72,75,77
+guides/ship-ios-from-linux.mdx
+  h_e90f0321dd544b 2-3,8,14,17,19,21,23,36,38,75,77,79,81,83
+guides/signing-errors.mdx
+  h_e90f0321dd544b 2-3,5,8,10,12-16,18
+guides/upload-ipa-without-xcode.mdx
+  h_e90f0321dd544b 2-3,7,9,11,13,15,17,19,21,23,25,27,40,42
+guides/xcode-cloud-alternative.mdx
+  h_e90f0321dd544b 2-3,7,9,11,24,26,28,30,32,34,36
+guides/xcode-cloud-without-mac.mdx
+  h_e90f0321dd544b 2-3,7,9,11,13,15,17,19,21,23-25,38
+guides/xcode-on-windows.mdx
+  h_e90f0321dd544b 2-3,8,14,17,19,21,23,25,38,40,42,44,46
+guides/xcodebuild-not-found.mdx
+  h_e90f0321dd544b 2-3,8,14,17,23,25,38,40,46,48,50,52,54,56,58
+guides/xctest-without-a-mac.mdx
+  h_e90f0321dd544b 2-3,8,14,17,19,32,34,36,38,40,42,44,47
+index.mdx
+  h_e90f0321dd544b 2-3,5,8,13-14,16-17,19-20,22-23,29,32-33,35-36,38-39,52,54-59,61,66
+ko/about/box-terms.mdx
+  h_e90f0321dd544b 1-73
+ko/about/cookie-policy.mdx
+  h_e90f0321dd544b 1-12
+ko/about/privacy-policy.mdx
+  h_e90f0321dd544b 1-145
+ko/about/refund-policy.mdx
+  h_e90f0321dd544b 1-68
+ko/about/sub-processors.mdx
+  h_e90f0321dd544b 1-15
+ko/about/terms-of-service.mdx
+  h_e90f0321dd544b 1-153
+ko/apple-signing.mdx
+  h_e90f0321dd544b 1-329
+ko/guides/agent-simulator-screenshots.mdx
+  h_e90f0321dd544b 1-48
+ko/guides/app-store-screenshots-automation.mdx
+  h_e90f0321dd544b 1-90
+ko/guides/build-ios-app-on-windows.mdx
+  h_e90f0321dd544b 1-64
+ko/guides/build-ios-from-linux.mdx
+  h_e90f0321dd544b 1-50
+ko/guides/capacitor-ios-without-mac.mdx
+  h_e90f0321dd544b 1-54
+ko/guides/cocoapods-to-spm.mdx
+  h_e90f0321dd544b 1-58
+ko/guides/cocoapods-trunk-read-only.mdx
+  h_e90f0321dd544b 1-74
+ko/guides/codemagic-bitrise-alternative.mdx
+  h_e90f0321dd544b 1-54
+ko/guides/compare.mdx
+  h_e90f0321dd544b 1-40
+ko/guides/cut-macos-minutes.mdx
+  h_e90f0321dd544b 1-39
+ko/guides/eas-build-queue.mdx
+  h_e90f0321dd544b 1-45
+ko/guides/expo-ios-without-eas.mdx
+  h_e90f0321dd544b 1-54
+ko/guides/flutter-build-ios-github-actions.mdx
+  h_e90f0321dd544b 1-60
+ko/guides/flutter-ios-from-windows.mdx
+  h_e90f0321dd544b 1-51
+ko/guides/frameworks.mdx
+  h_e90f0321dd544b 1-82
+ko/guides/github-actions-ios-simulator.mdx
+  h_e90f0321dd544b 1-45
+ko/guides/github-actions-macos-cost-cut.mdx
+  h_e90f0321dd544b 1-125
+ko/guides/index.mdx
+  h_e90f0321dd544b 1-37
+ko/guides/macos-job-not-acquired.mdx
+  h_e90f0321dd544b 1-72
+ko/guides/macos-notarize.mdx
+  h_e90f0321dd544b 1-168
+ko/guides/maximum-number-of-certificates.mdx
+  h_e90f0321dd544b 1-48
+ko/guides/personal-vs-org-start.mdx
+  h_e90f0321dd544b 1-86
+ko/guides/private-packages.mdx
+  h_e90f0321dd544b 1-61
+ko/guides/provisioning-profile-missing-certificate.mdx
+  h_e90f0321dd544b 1-45
+ko/guides/public-repos.mdx
+  h_e90f0321dd544b 1-35
+ko/guides/react-native-ios-github-actions.mdx
+  h_e90f0321dd544b 1-59
+ko/guides/react-native-ios-without-mac.mdx
+  h_e90f0321dd544b 1-56
+ko/guides/rotate-mobile-ci-secrets.mdx
+  h_e90f0321dd544b 1-77
+ko/guides/ship-ios-from-linux.mdx
+  h_e90f0321dd544b 1-83
+ko/guides/signing-errors.mdx
+  h_e90f0321dd544b 1-18
+ko/guides/upload-ipa-without-xcode.mdx
+  h_e90f0321dd544b 1-42
+ko/guides/xcode-cloud-alternative.mdx
+  h_e90f0321dd544b 1-36
+ko/guides/xcode-cloud-without-mac.mdx
+  h_e90f0321dd544b 1-38
+ko/guides/xcode-on-windows.mdx
+  h_e90f0321dd544b 1-46
+ko/guides/xcodebuild-not-found.mdx
+  h_e90f0321dd544b 1-58
+ko/guides/xctest-without-a-mac.mdx
+  h_e90f0321dd544b 1-47
+ko/index.mdx
+  h_e90f0321dd544b 1-67
+ko/mac-runner/github-app.mdx
+  h_e90f0321dd544b 1-92
+ko/mac-runner/index.mdx
+  h_e90f0321dd544b 1-255
+ko/quickstart.mdx
+  h_e90f0321dd544b 1-109
+ko/reference/before-you-pay.mdx
+  h_e90f0321dd544b 1-114
+ko/reference/hardware.mdx
+  h_e90f0321dd544b 1-40
+ko/reference/pricing.mdx
+  h_e90f0321dd544b 1-213
+ko/runner-setup.mdx
+  h_e90f0321dd544b 1-166
+ko/start.mdx
+  h_e90f0321dd544b 1-239
+ko/support.mdx
+  h_e90f0321dd544b 1-62
+mac-runner/github-app.mdx
+  h_e90f0321dd544b 2-3,5,10,14,16,18,20-27,31,33,35,37-41,43,45-46,48,50,54,56,58,60-61,63,67,69,71-74,76,80,82,84,86-90,92
+mac-runner/index.mdx
+  h_e90f0321dd544b 2-3,5-6,10,12-14,18,20,22-23,25,29,31,42,46,48,50-51,53,55,59,61,63,65-72,76,78-80,85,87,89,91,95,97,99,101-105,112,114,116,118-120,122,124,126-133,135,139,141,143,145-154,156,158,162,164,166,168-170,172,176,178,180,182-184,186,188,193,195,197,199,201,203-205,207,209,211,215,217,225,227,229,233,235,237,239,247,250-251,253-254
+quickstart.mdx
+  h_e90f0321dd544b 2-3,5,9,12,14,16,18,20,23,26-27,29-32,34,38,41,43,48-50,63,66,68-69,75,79,82,84,86-87,91,94,96,103-104,106-107
+reference/before-you-pay.mdx
+  h_e90f0321dd544b 2-3,5,8,12,14,16-28,32,34,38,40,44,46,50,52,56,58,62,64,66,68-70,72,74,78,80,82,84,88,90,92-94,98,100,102,104-108,112,114
+reference/hardware.mdx
+  h_e90f0321dd544b 2-3,5,8,12,14,20,22,26,28,32,34,36-38,40
+reference/pricing.mdx
+  h_e90f0321dd544b 2-3,5,10,12,14,16-22,26,28,30,32-34,36-49,53,55,57-60,64,66,68,70-73,75,79,81,83,85,87,91,93,95,97-103,107,109,111,119,121,124,126,128,130,134,136,140,143-145,147-151,156,160,163-164,166-167,169-170,172-173,177,181,183,185,187-191,195,197,201,203,205,207-209,211,213
+runner-setup.mdx
+  h_e90f0321dd544b 2-4,9,17,23,26,28-29,31,33,35,37-39,41,43,45-51,53,55,57-59,61,63,66-67,69-72,74-75,81-85,87,89-91,93,95-96,98-99,101,103,105,107,109,111-112,114-117,119,121-123,139,141-142,144-146,148,150,154,156,158-166
+start.mdx
+  h_e90f0321dd544b 2,4,9,12,15-16,18,20,22,24,26-29,31,33,35,37-43,45,47,50,53,55-57,59,62,65,67,70,73,75,78-79,82,84,86,89-90,93,95,98,101,103,105,107,109,111-113,115-120,122,124,126,129,132,135-136,139,141,143-150,152,154,157,160,163,166,168,170,172,175-178,181,183,185,187,189,191-192,195,198-199,202,205,208,210,212,214,216-239
+support.mdx
+  h_e90f0321dd544b 2-3,5,8,11-12,14-15,17,20,27,29,33,35,39,41,45,47,49-52,56,61
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "eeaed3ce16a7a5181ada397131fefbb72bc2662c",
+  "prompts": {},
+  "humans": {
+    "h_e90f0321dd544b": {
+      "author": "001005HS <99410048+001005HS@users.noreply.github.com>"
+    }
+  }
+}
