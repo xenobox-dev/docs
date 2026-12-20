@@ -8,16 +8,19 @@ The legal pages under `about/` are complete in English. They do not point to ano
 
 `start.mdx` is the runbook coding agents read. It is written from XenoBox's own product facts only; never copy wording or structure from another product's documentation.
 
-Words that must not appear on any page: Testbox (the product is Sandbox, `xenobox sandbox`), wallet, prepaid, top up, credit, KRW, PortOne, Toss, PayPal, docs assistant. Keep "sticky disk".
+Words that must not appear on any page: Testbox (the product is Sandbox, `xenobox sandbox`), wallet, prepaid, top up, KRW, PortOne, Toss, PayPal, docs assistant. Keep "sticky disk" and "free credit".
 
-Facts the pages must match:
-- Billing is per GitHub organization in USD through Polar, postpaid: $0.03 a minute, charged by the second. Invoices, usage and card changes are in the Polar customer portal.
+Facts the pages must match (owner confirmed 2026-12-21):
+- Billing is per GitHub organization in USD through Polar, which is the Merchant of Record. Pay-as-you-go is $0.03 a minute charged by the second, no base fee, no concurrency limit, invoiced monthly on the 1st at 00:00 UTC. Invoices, usage and card changes are in the Polar customer portal.
+- A GitHub account's first organization gets a one-time $10 free credit, valid for the first 30 days after it is received, no carryover and no renewal. During the credit, Mac builds are charged in whole started minutes at $0.03, one job at a time, and the credit also covers sticky disk above 10GB.
+- Pay-as-you-go is OFF by default, so nothing can be charged until an owner or admin switches. When the credit is used up or expires without a switch, jobs pause and nothing is charged. Switching is done by an owner or admin, is irreversible, forfeits remaining credit, and needs a card registered with Polar ($0 check, nothing charged right away).
+- Organizations only. A personal account creates a free GitHub organization and installs the app there.
+- An organization whose credit ends without a switch keeps the organization and the GitHub app, but 24 hours later only its Actions cache and sticky disk are deleted.
+- Sticky disk: 10GB free per organization, above that $0.50 per GB-month prorated. Kept with no time limit and never deleted for being unused.
+- Actions cache: 25GB free per organization; entries unused for 7 days are deleted. It is not billed.
 - The sticky disk save of about 15 seconds after a job is not billed. Jobs that fail because of XenoBox are charged $0 automatically.
-- Free usage needs a card registered with Polar ($0 check, nothing charged right away), once per user and per card: a one-time 200 minute free trial (one job at a time, spending cap locked at $0). If the organization does not upgrade within 24 hours after the trial runs out, only its Actions cache and sticky disks are deleted; the organization and the GitHub app stay.
-- Upgrading to paid at any time lifts the concurrency limit and forfeits the remaining trial minutes.
-- 10GB of sticky disk is free; above that $0.50 per GB-month, prorated. Sticky disks are kept with no time limit and are never deleted for being unused. 25GB of Actions cache per organization is free; above that the least recently used entries are cleaned.
-- There are no monthly free minutes, except on an Enterprise plan: its monthly included minutes reset on the 1st at 00:00 UTC, stay after a card is registered, and overage billing is a setting.
-- Months are counted in UTC. Organization owners can set a monthly spending cap: at the cap, running jobs finish and new jobs are blocked.
-- Charges are disputed or asked about at help@xenobox.dev. The status page is https://status.xenobox.dev.
+- Hardware is Apple M4 (10 vCPU, 14-22GB RAM) or Apple M5 Pro (7 vCPU, 11GB RAM), assigned automatically to `runs-on: xenobox-macos-latest`; the rate is the same. Do not publish internal infrastructure (servers, offices, queue positions).
+- Monthly spending caps: on pay-as-you-go, at the cap running jobs finish and new jobs are blocked. Months are counted in UTC.
+- Install link https://github.com/apps/xenobox-dev/installations/new, status page https://status.xenobox.dev, contact help@xenobox.dev.
 
 Check before pushing: `npx mint validate` and `npx mint broken-links`.

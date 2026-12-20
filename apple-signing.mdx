@@ -171,7 +171,7 @@ XenoBox picks the build number on every upload. It does not change the Xcode pro
 
 The automatic number has 14 digits, so it is large. App Store Connect accepts a number higher than the builds already uploaded for the same version. If you use a number lower than one already used in App Store Connect for a version uploaded with automatic numbers, Apple may refuse it, so if you want to pin numbers yourself, start after raising the version.
 
-Jobs are billed like any other Mac runner job: $0.03 a minute per GitHub organization, charged by the second, postpaid. The 200 minute free trial of an organization with a registered card applies as well. Signing itself costs nothing extra. See [Pricing](/reference/pricing).
+Jobs are billed like any other Mac runner job: $0.03 a minute on pay-as-you-go, charged by the second, and a first organization's one-time $10 free credit covers jobs first. Signing itself costs nothing extra. See [Pricing](/reference/pricing).
 
 ### One signing per job
 
@@ -318,7 +318,7 @@ Look them up by the error code in the job log.
     After you allowed it, the repository was deleted and recreated with the same name, or another repository took the name. Remove the repository in the console with **Remove** and add it again.
   </Accordion>
   <Accordion title="balance_exhausted: billing has stopped">
-    When a payment failed or the monthly spending cap you set was reached, signing material is not handed out. Check the card and spending cap on the [xenobox.dev](https://xenobox.dev) usage screen, then run again. An organization with a registered card keeps going within its 200 minute free trial.
+    When the free credit ended without a switch to pay-as-you-go, a payment failed, or the monthly spending cap you set was reached, signing material is not handed out. Check the credit, card and spending cap on the [xenobox.dev](https://xenobox.dev) usage screen, then run again. An organization with free credit left keeps going on it.
   </Accordion>
   <Accordion title="signing_busy, sign_state_changed, sign_unavailable: run again shortly">
     `signing_busy` means another job of the same organization is creating the same profile. `sign_state_changed` means the key or the allowed repositories changed while the job was receiving signing. `sign_unavailable` means XenoBox could not finish its checks and handed nothing over. In all three cases, run again shortly. If it keeps happening, tell [Support](/support).

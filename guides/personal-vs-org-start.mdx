@@ -1,6 +1,6 @@
 ---
 title: "Personal account vs organization: start XenoBox in one minute"
-description: "Whether your repo is on a personal account or a GitHub organization, one app (xenobox.dev), the same runs-on label, the same pricing, and each GitHub organization with a registered card gets a one-time 200-minute free trial. For a personal repo, create a free GitHub organization."
+description: "Whether your repo is on a personal account or a GitHub organization, one app (xenobox.dev), the same runs-on label, the same pricing. A GitHub account's first organization gets a one-time $10 free credit, then pay-as-you-go. For a personal repo, create a free GitHub organization."
 icon: "user-group"
 sidebarTitle: "Personal vs org one-minute start"
 ---
@@ -14,9 +14,9 @@ If the first part of the repository address is your GitHub username, it is a per
 | App to install | [xenobox.dev](https://github.com/apps/xenobox-dev/installations/new) (after moving the repo to an org) | [xenobox.dev](https://github.com/apps/xenobox-dev/installations/new) |
 | Who can install | Owner of the org you moved to | Organization owner |
 | `runs-on` label | `xenobox-macos-latest` | `xenobox-macos-latest` |
-| Pricing | $0.03 per minute, postpaid by the second; org with registered card gets one-time 200-minute free trial | $0.03 per minute, postpaid by the second; org with registered card gets one-time 200-minute free trial |
-| Where usage and billing go | The org you moved the repo to. Free trial 200 minutes, card, and spending cap belong to that org | That org. Free trial 200 minutes, card, and spending cap belong to that org |
-| Cache and sticky disk | Per org with registered card: 25GB cache + 10GB sticky disk free (sticky overage $0.50 per GB-month) | Per org with registered card: 25GB cache + 10GB sticky disk free (sticky overage $0.50 per GB-month) |
+| Pricing | First org gets a one-time $10 free credit (whole-minute billing, one job at a time), then pay-as-you-go at $0.03/min billed by the second | First org gets a one-time $10 free credit (whole-minute billing, one job at a time), then pay-as-you-go at $0.03/min billed by the second |
+| Where usage and billing go | The org you moved the repo to. The free credit and pay-as-you-go billing belong to that org | That org. The free credit and pay-as-you-go billing belong to that org |
+| Cache and sticky disk | Every org: 25GB cache + 10GB sticky disk free (sticky overage $0.50 per GB-month) | Every org: 25GB cache + 10GB sticky disk free (sticky overage $0.50 per GB-month) |
 | Apple signing and TestFlight | Use in the organization | Upload the `.p8` key once in the console Apple tab |
 
 For a personal repository, create a free GitHub organization and transfer the repo there. After one move, personal and organization repos use the same app and label.
@@ -36,8 +36,8 @@ For a personal repository, create a free GitHub organization and transfer the re
   <Step title="Install the app">
   Install the [xenobox.dev app](https://github.com/apps/xenobox-dev/installations/new) on the organization you moved to and select repositories.
   </Step>
-  <Step title="200-minute free trial">
-  Open the [usage page](https://xenobox.dev/usage) for the organization you moved to and register a payment card with [Polar](https://polar.sh). Registration is a $0 check with no immediate charge; when finished, the 200-minute free trial unlocks.
+  <Step title="The $10 free credit">
+  Open the [usage page](https://xenobox.dev/usage) for the organization you moved to and check whether it was the account's first organization. A first organization starts with the one-time $10 free credit and pay-as-you-go off, so jobs run with nothing charged.
   </Step>
   <Step title="Change runs-on">
   Set macOS jobs to `runs-on: xenobox-macos-latest` and push.
@@ -53,8 +53,8 @@ For a personal repository, create a free GitHub organization and transfer the re
   <Step title="Install the app">
   Install the [xenobox.dev app](https://github.com/apps/xenobox-dev/installations/new) on the organization and select repositories. The name in GitHub Settings > GitHub Apps is xenobox.dev.
   </Step>
-  <Step title="200-minute free trial">
-  An organization admin registers a payment card with [Polar](https://polar.sh) on the [usage page](https://xenobox.dev/usage). Registration is a $0 check with no immediate charge; when finished, the 200-minute free trial unlocks.
+  <Step title="The $10 free credit">
+  An account's first organization starts with the one-time $10 free credit and pay-as-you-go off, so jobs run with nothing charged.
   </Step>
   <Step title="Change runs-on">
   Set macOS jobs to `runs-on: xenobox-macos-latest` and push. For many repositories, paste `my-org - https://docs.xenobox.dev/runner-setup` into your coding agent.
@@ -64,7 +64,7 @@ For a personal repository, create a free GitHub organization and transfer the re
 ## If jobs keep waiting
 
 1. If you installed the app with "Only select repositories", confirm the repo appears under Repository access for the app. Check Settings > GitHub Apps > xenobox.dev > Configure.
-2. If no card is registered, payment failed, or the monthly spending cap was hit, jobs wait without starting. Fix the card or spending cap and they start on the next check; waiting time is not billed.
+2. If the free credit ended without a switch to pay-as-you-go, payment failed, or the monthly spending cap was hit, jobs wait without starting. Fix the card or spending cap and they start on the next check; waiting time is not billed.
 
 <span id="roles" />
 
@@ -76,7 +76,7 @@ Only GitHub organization owners can install the app. Console roles are separate.
 |---|---|---|
 | Install app and select repos | Yes | No |
 | View jobs and usage for that org in the console | Yes | Only workspaces granted to them |
-| Card registration and spending cap | Org owners and admins only | No. Ask an owner or admin |
+| Pay-as-you-go switch, card and spending cap | Org owners and admins only | No. Ask an owner or admin |
 | Upload Apple signing key | Yes | No |
 
 Admins see jobs and usage for the whole organization like owners. Other members see only workspaces they belong to. Role checks follow organization member roles from the console API (`owner`, `admin`, and others).

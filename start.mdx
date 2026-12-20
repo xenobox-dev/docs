@@ -12,7 +12,7 @@ icon: "robot"
 Read https://docs.xenobox.dev/start.md and get this repository building on XenoBox.
 ```
 
-You will be asked to do three things yourself: approve the browser sign-in, install the GitHub app (and register a card if your organization has none), and merge the pull request.
+You will be asked to do three things yourself: approve the browser sign-in, install the GitHub app (and decide on pay-as-you-go, which is off by default), and merge the pull request.
 </Note>
 
 # XenoBox setup for coding agents
@@ -34,7 +34,7 @@ If any of these is missing when you stop, tell the user which one and why.
 
 | Topic | What to do |
 |---|---|
-| Money | Never register a card, change a spending limit or upgrade a plan. Hand the user the link and wait. |
+| Money | Never register a card, switch to pay-as-you-go, or change a spending limit. Hand the user the link and wait. |
 | Secrets | Never ask for passwords, tokens or one-time codes in the chat. Never commit them. |
 | Approvals | Installing the GitHub app and merging belong to the user. |
 | Branches | Work on a new branch. Never push to the default branch. |
@@ -114,10 +114,9 @@ xenobox billing status
 
 | What it shows | What you do |
 |---|---|
-| A card is registered, trial or paid | Continue. |
-| No card | Ask an owner or admin to run `xenobox billing card`, or open https://xenobox.dev/usage, and register a card. Registration is a $0 check and unlocks the one-time 200 minute trial. Wait for them. |
-| Spending limit reached or payment failed | Tell the user. Only an owner or admin can change it with `xenobox billing spend-limit` or `xenobox billing portal`. |
-| Trial in use | One job runs at a time. That is enough for this setup. |
+| Free credit in use | Continue. One job runs at a time, which is enough for this setup. Nothing is charged. |
+| Credit used up or expired, pay-as-you-go off | Jobs are paused. Ask an owner or admin to switch to pay-as-you-go on https://xenobox.dev/usage. Never do this yourself. If they do not, only Actions cache and sticky disk are deleted 24 hours later. |
+| Pay-as-you-go on, card issue or spending limit reached | Tell the user. Only an owner or admin can change it with `xenobox billing spend-limit` or `xenobox billing portal`. |
 
 Check: `xenobox billing status` no longer reports anything that blocks new jobs.
 
@@ -218,7 +217,7 @@ Setup is finished when the user has the pull request link and the result of one 
 | `xenobox doctor` | Account, organization, app installation and Mac availability |
 | `xenobox migrate` | Write a XenoBox workflow for this repository (`--print` to preview) |
 | `xenobox jobs`, `xenobox logs`, `xenobox why` | Recent jobs, a job's log, and why a job failed |
-| `xenobox billing status`, `card`, `portal`, `spend-limit`, `upgrade` | Trial minutes, card, invoices, spending limit and the switch to paid |
+| `xenobox billing status`, `card`, `portal`, `spend-limit`, `upgrade` | Free credit left, card, invoices, spending limit and the switch to pay-as-you-go |
 | `xenobox disks list`, `xenobox disks delete` | Sticky disks against the 10GB free amount |
 | `xenobox cache list`, `xenobox cache delete` | Actions cache against the 25GB free amount |
 | `xenobox usage` | Usage for a date range as CSV |
@@ -228,7 +227,7 @@ Setup is finished when the user has the pull request link and the result of one 
 
 | You see | Likely cause | Next step |
 |---|---|---|
-| The job waits and never starts | App not installed for the repository, no card, or spending limit reached | `xenobox doctor`, then `xenobox billing status` |
+| The job waits and never starts | App not installed for the repository, free credit ended without a switch to pay-as-you-go, card issue, or spending limit reached | `xenobox doctor`, then `xenobox billing status` |
 | `xenobox login` times out | The user has not pressed the button yet | Run `xenobox login --wait` again |
 | `refusing to allow ... workflow` on push | The GitHub token lacks the `workflow` scope | `gh auth refresh -h github.com -s workflow` |
 | `xenobox migrate` finds no project | No `.xcodeproj` or `.xcworkspace` near the top of the repository | Run it with `--path` pointing at the app folder |

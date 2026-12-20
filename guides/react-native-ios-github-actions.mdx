@@ -11,7 +11,7 @@ icon: "book-open"
 owner/repo - https://docs.xenobox.dev/runner-setup
 ```
 
-XenoBox uses Polar postpaid usage-based billing. iOS builds and tests are $0.03 per minute by the second; a GitHub organization with a registered card gets a one-time 200-minute free trial. See [Quickstart](/quickstart).
+XenoBox is postpaid usage-based billing through Polar. Mac time is $0.03 per minute, billed by the second. A GitHub organization's first run starts with a one-time $10 free credit, and only an organization that switches to pay-as-you-go is charged. See [Quickstart](/quickstart).
 </Note>
 
 React Native iOS builds need a Mac. Instead of GitHub hosted macOS jobs, you can run app install, CocoaPods, and Xcode steps on Mac with a `runs-on: xenobox-macos-latest` workflow. Example project: [xenobox-dev/react-native-ios-without-mac](https://github.com/xenobox-dev/react-native-ios-without-mac).
@@ -48,7 +48,7 @@ jobs:
     runs-on: xenobox-macos-latest
 ```
 
-Install the [xenobox.dev app](https://github.com/apps/xenobox-dev/installations/new) on the repository (the name in GitHub Settings > GitHub Apps is xenobox.dev). For a personal repo, create a free GitHub organization, move the repo there, then install the app. Register a payment card with Polar at [xenobox.dev/usage](https://xenobox.dev/usage) first ($0 verification, no immediate charge) to unlock a one-time 200-minute free trial per organization. See [Mac runner setup](/runner-setup).
+Install the [xenobox.dev app](https://github.com/apps/xenobox-dev/installations/new) on the repository (the name in GitHub Settings > GitHub Apps is xenobox.dev). For a personal repo, create a free GitHub organization, move the repo there, then install the app. A first GitHub organization starts on the one-time $10 free credit with nothing charged; switching to pay-as-you-go at [xenobox.dev/usage](https://xenobox.dev/usage) needs a card ($0 verification, no immediate charge). See [Mac runner setup](/runner-setup).
 
 ## Check results
 

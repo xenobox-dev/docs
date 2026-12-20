@@ -5,7 +5,7 @@ icon: "piggy-bank"
 sidebarTitle: "Cut macos-latest cost ~60%"
 ---
 
-On GitHub Actions macOS jobs you change one line: `runs-on`. Install the app and edit that line; the next push runs on XenoBox Mac. Each GitHub org with a registered payment card ($0 verification, nothing charged right away) gets a 200-minute free trial so you can start immediately.
+On GitHub Actions macOS jobs you change one line: `runs-on`. Install the app and edit that line; the next push runs on XenoBox Mac. A first GitHub org starts with a one-time $10 free credit, so you can start immediately with nothing charged.
 
 ## Price comparison
 
@@ -16,7 +16,7 @@ Official GitHub pricing ([Actions runner pricing](https://docs.github.com/en/bil
 | GitHub macOS 3-core or 4-core (`macos-latest`) | $0.062 | Per minute, partial minutes rounded up | XenoBox is ~52% cheaper |
 | GitHub macOS 12-core (`macos_l`) | $0.077 | Per minute, rounded up | XenoBox is ~61% cheaper |
 | GitHub macOS 5-core M2 Pro (`macos_xl`) | $0.102 | Per minute, rounded up | XenoBox is ~71% cheaper |
-| XenoBox `xenobox-macos-latest` | $0.03 | Per second, postpaid | Baseline |
+| XenoBox `xenobox-macos-latest` | $0.03 | Per second on pay-as-you-go; whole started minutes on the free credit | Baseline |
 
 Math: $0.03 ÷ $0.062 = 0.484, so the unit rate is ~52% lower. GitHub bills each job in whole minutes; XenoBox bills only the seconds that run, so the gap grows when you have many short jobs. Example: a 70-second job is 2 minutes ($0.124) on GitHub `macos-latest` and 70 seconds ($0.035) on XenoBox.
 
@@ -26,7 +26,7 @@ Math: $0.03 ÷ $0.062 = 0.484, so the unit rate is ~52% lower. GitHub bills each
 | 5,000 min | $310 | $150 |
 | 10,000 min | $620 | $300 |
 
-This table does not include free allowances on your GitHub plan or rounding effects. XenoBox gives each GitHub org with a registered card a one-time 200-minute free trial; after you switch to paid, Polar bills the next month for what you used. Amounts above are estimates after paid usage.
+This table does not include free allowances on your GitHub plan or rounding effects. A first GitHub org gets a one-time $10 free credit; on pay-as-you-go Polar bills monthly on the 1st for the previous month. Amounts above are estimates on pay-as-you-go.
 
 ## Migration steps
 
@@ -36,8 +36,8 @@ This table does not include free allowances on your GitHub plan or rounding effe
 
   See [Personal repo vs org in one minute](/guides/personal-vs-org-start) to choose.
   </Step>
-  <Step title="Start with the 200-minute free trial">
-  Register a payment card with [Polar](https://polar.sh) on the [usage page](https://xenobox.dev/usage) ($0 verification, nothing charged right away) and run jobs on the 200-minute free trial. Usage for the month bills the next month. Org admins can set a monthly spending cap and cost-threshold email alerts. Waiting time is not billed.
+  <Step title="Start on the $10 free credit">
+  A first organization starts with a one-time $10 free credit and runs jobs with nothing charged. When you switch to pay-as-you-go on the [usage page](https://xenobox.dev/usage), Polar bills monthly on the 1st for the previous month. Org admins can set a monthly spending cap and cost-threshold email alerts. Waiting time is not billed.
   </Step>
   <Step title="Change one runs-on line">
   Change only `runs-on` on macOS jobs; leave other steps as they are.
@@ -114,7 +114,7 @@ Replace `App` and `App.xcworkspace` with your project names. Longer framework gu
 | macOS and Xcode | macOS 27.2.1, default Xcode 27.2 (also Xcode 27.1, 26.6, 26.5, 26.4.1). Jobs pinned to `macos-15` or `macos-14` should be verified on `macos-26` first |
 | iOS Simulator | Available |
 | Apple signing | After the org uploads an App Store Connect API key (.p8) once, sign and ship to TestFlight without secrets. See [Apple signing and TestFlight](/apple-signing) |
-| Cache and sticky disk | Attached with no extra setup. Orgs with a registered card get 25GB Actions cache and 10GB sticky disk free. Sticky disk overage is $0.50 per GB-month |
+| Cache and sticky disk | Attached with no extra setup. Every org gets 25GB Actions cache and 10GB sticky disk free. Sticky disk overage is $0.50 per GB-month |
 | Max job runtime | 6 hours (360 minutes) |
 | Failed jobs | Your code fails: billed for seconds run. XenoBox fault: no charge. [Failures, cancel, timeout](/reference/pricing#outcomes) |
 

@@ -11,7 +11,7 @@ icon: "book-open"
 owner/repo - https://docs.xenobox.dev/runner-setup
 ```
 
-XenoBox is Polar postpaid usage. iOS build and test is $0.03 per minute, billed by the second. A GitHub org with a registered card gets a one-time 200-minute free trial. See [Quickstart](/quickstart).
+XenoBox bills through Polar. iOS build and test is $0.03 per minute, billed by the second on pay-as-you-go. A first GitHub org starts with a one-time $10 free credit. See [Quickstart](/quickstart).
 </Note>
 
 Capacitor iOS apps use Apple Xcode tooling that runs on macOS. Develop on Windows or Linux and use a `runs-on: xenobox-macos-latest` workflow to build, test, and screenshot the iOS app on a real Mac.
@@ -20,7 +20,7 @@ Example project: [xenobox-dev/box-examples](https://github.com/xenobox-dev/box-e
 
 ## Before you start
 
-Have a Capacitor project with `capacitor.config.ts`, `.js`, or `.json`, and make sure `@capacitor/cli` is in project dependencies. If the repo has no `ios/`, the workflow can create it with `npx cap add ios`. Install the [xenobox.dev app](https://github.com/apps/xenobox-dev/installations/new) on the repo (shown as xenobox.dev on GitHub). For a personal repo, create a free GitHub org, transfer the repo, and install the app. Register a payment card with Polar on the [usage page](https://xenobox.dev/usage) first ($0 verification, nothing charged right away) to get a one-time 200-minute free trial per org.
+Have a Capacitor project with `capacitor.config.ts`, `.js`, or `.json`, and make sure `@capacitor/cli` is in project dependencies. If the repo has no `ios/`, the workflow can create it with `npx cap add ios`. Install the [xenobox.dev app](https://github.com/apps/xenobox-dev/installations/new) on the repo (shown as xenobox.dev on GitHub). For a personal repo, create a free GitHub org, transfer the repo, and install the app. A first GitHub org starts on the one-time $10 free credit with nothing charged; switching to pay-as-you-go on the [usage page](https://xenobox.dev/usage) needs a card ($0 verification, nothing charged right away).
 
 ## Build and test
 
