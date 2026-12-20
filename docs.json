@@ -28,254 +28,125 @@
     "href": "https://xenobox.dev"
   },
   "navigation": {
-    "languages": [
-      {
-        "language": "en",
-        "default": true,
-        "global": {
-          "anchors": [
-            {
-              "anchor": "Status",
-              "icon": "signal-bars",
-              "href": "https://status.xenobox.dev"
-            },
-            {
-              "anchor": "Pricing",
-              "icon": "dollar-sign",
-              "href": "/reference/pricing"
-            },
-            {
-              "anchor": "Support",
-              "icon": "bell-concierge",
-              "href": "/support"
-            }
-          ]
+    "global": {
+      "anchors": [
+        {
+          "anchor": "Status",
+          "icon": "signal-bars",
+          "href": "https://status.xenobox.dev"
         },
-        "tabs": [
-          {
-            "tab": "Mac runners",
-            "icon": "github",
-            "groups": [
-              {
-                "group": "Get started",
-                "pages": [
-                  "index",
-                  "quickstart",
-                  "mac-runner/github-app",
-                  "start",
-                  "runner-setup",
-                  "apple-signing",
-                  "mac-runner/index"
-                ]
-              },
-              {
-                "group": "Pricing and support",
-                "pages": [
-                  "reference/pricing",
-                  "reference/before-you-pay",
-                  "reference/hardware",
-                  "support"
-                ]
-              }
-            ]
-          },
-          {
-            "tab": "Guides",
-            "icon": "book-open",
-            "groups": [
-              {
-                "group": "Guides",
-                "pages": [
-                  "guides/index",
-                  "guides/compare",
-                  "guides/github-actions-macos-cost-cut",
-                  "guides/personal-vs-org-start",
-                  "guides/agent-simulator-screenshots",
-                  "guides/build-ios-from-linux",
-                  "guides/build-ios-app-on-windows",
-                  "guides/capacitor-ios-without-mac",
-                  "guides/cut-macos-minutes",
-                  "guides/expo-ios-without-eas",
-                  "guides/flutter-ios-from-windows",
-                  "guides/frameworks",
-                  "guides/app-store-screenshots-automation",
-                  "guides/codemagic-bitrise-alternative",
-                  "guides/eas-build-queue",
-                  "guides/macos-job-not-acquired",
-                  "guides/github-actions-ios-simulator",
-                  "guides/flutter-build-ios-github-actions",
-                  "guides/react-native-ios-github-actions",
-                  "guides/react-native-ios-without-mac",
-                  "guides/ship-ios-from-linux",
-                  "guides/upload-ipa-without-xcode",
-                  "guides/cocoapods-trunk-read-only",
-                  "guides/cocoapods-to-spm",
-                  "guides/xcode-cloud-without-mac",
-                  "guides/maximum-number-of-certificates",
-                  "guides/provisioning-profile-missing-certificate",
-                  "guides/rotate-mobile-ci-secrets",
-                  "guides/xcode-cloud-alternative",
-                  "guides/xcodebuild-not-found",
-                  "guides/xcode-on-windows",
-                  "guides/xctest-without-a-mac",
-                  "guides/private-packages",
-                  "guides/macos-notarize",
-                  "guides/public-repos",
-                  "guides/signing-errors"
-                ]
-              }
-            ]
-          },
-          {
-            "tab": "About",
-            "icon": "scale-balanced",
-            "groups": [
-              {
-                "group": "Terms and policies",
-                "pages": [
-                  "about/terms-of-service",
-                  "about/box-terms",
-                  "about/privacy-policy",
-                  "about/refund-policy",
-                  "about/cookie-policy",
-                  "about/sub-processors"
-                ]
-              }
-            ]
-          }
-        ],
-        "navbar": {
-          "primary": {
-            "type": "button",
-            "label": "Agent setup",
-            "href": "/start"
-          }
+        {
+          "anchor": "Pricing",
+          "icon": "dollar-sign",
+          "href": "/reference/pricing"
+        },
+        {
+          "anchor": "Support",
+          "icon": "bell-concierge",
+          "href": "/support"
         }
+      ]
+    },
+    "tabs": [
+      {
+        "tab": "Mac runners",
+        "icon": "github",
+        "groups": [
+          {
+            "group": "Get started",
+            "pages": [
+              "index",
+              "quickstart",
+              "mac-runner/github-app",
+              "start",
+              "runner-setup",
+              "apple-signing",
+              "mac-runner/index"
+            ]
+          },
+          {
+            "group": "Pricing and support",
+            "pages": [
+              "reference/pricing",
+              "reference/before-you-pay",
+              "reference/hardware",
+              "support"
+            ]
+          }
+        ]
       },
       {
-        "language": "ko",
-        "default": false,
-        "global": {
-          "anchors": [
-            {
-              "anchor": "상태",
-              "icon": "signal-bars",
-              "href": "https://status.xenobox.dev"
-            },
-            {
-              "anchor": "요금",
-              "icon": "dollar-sign",
-              "href": "/ko/reference/pricing"
-            },
-            {
-              "anchor": "지원",
-              "icon": "bell-concierge",
-              "href": "/ko/support"
-            }
-          ]
-        },
-        "tabs": [
+        "tab": "Guides",
+        "icon": "book-open",
+        "groups": [
           {
-            "tab": "Mac 러너",
-            "icon": "github",
-            "groups": [
-              {
-                "group": "시작하기",
-                "pages": [
-                  "ko/index",
-                  "ko/quickstart",
-                  "ko/mac-runner/github-app",
-                  "ko/start",
-                  "ko/runner-setup",
-                  "ko/apple-signing",
-                  "ko/mac-runner/index"
-                ]
-              },
-              {
-                "group": "요금과 지원",
-                "pages": [
-                  "ko/reference/pricing",
-                  "ko/reference/before-you-pay",
-                  "ko/reference/hardware",
-                  "ko/support"
-                ]
-              }
-            ]
-          },
-          {
-            "tab": "가이드",
-            "icon": "book-open",
-            "groups": [
-              {
-                "group": "가이드",
-                "pages": [
-                  "ko/guides/index",
-                  "ko/guides/compare",
-                  "ko/guides/github-actions-macos-cost-cut",
-                  "ko/guides/personal-vs-org-start",
-                  "ko/guides/agent-simulator-screenshots",
-                  "ko/guides/build-ios-from-linux",
-                  "ko/guides/build-ios-app-on-windows",
-                  "ko/guides/capacitor-ios-without-mac",
-                  "ko/guides/cut-macos-minutes",
-                  "ko/guides/expo-ios-without-eas",
-                  "ko/guides/flutter-ios-from-windows",
-                  "ko/guides/frameworks",
-                  "ko/guides/app-store-screenshots-automation",
-                  "ko/guides/codemagic-bitrise-alternative",
-                  "ko/guides/eas-build-queue",
-                  "ko/guides/macos-job-not-acquired",
-                  "ko/guides/github-actions-ios-simulator",
-                  "ko/guides/flutter-build-ios-github-actions",
-                  "ko/guides/react-native-ios-github-actions",
-                  "ko/guides/react-native-ios-without-mac",
-                  "ko/guides/ship-ios-from-linux",
-                  "ko/guides/upload-ipa-without-xcode",
-                  "ko/guides/cocoapods-trunk-read-only",
-                  "ko/guides/cocoapods-to-spm",
-                  "ko/guides/xcode-cloud-without-mac",
-                  "ko/guides/maximum-number-of-certificates",
-                  "ko/guides/provisioning-profile-missing-certificate",
-                  "ko/guides/rotate-mobile-ci-secrets",
-                  "ko/guides/xcode-cloud-alternative",
-                  "ko/guides/xcodebuild-not-found",
-                  "ko/guides/xcode-on-windows",
-                  "ko/guides/xctest-without-a-mac",
-                  "ko/guides/private-packages",
-                  "ko/guides/macos-notarize",
-                  "ko/guides/public-repos",
-                  "ko/guides/signing-errors"
-                ]
-              }
-            ]
-          },
-          {
-            "tab": "정보",
-            "icon": "scale-balanced",
-            "groups": [
-              {
-                "group": "약관과 정책",
-                "pages": [
-                  "ko/about/terms-of-service",
-                  "ko/about/box-terms",
-                  "ko/about/privacy-policy",
-                  "ko/about/refund-policy",
-                  "ko/about/cookie-policy",
-                  "ko/about/sub-processors"
-                ]
-              }
+            "group": "Guides",
+            "pages": [
+              "guides/index",
+              "guides/compare",
+              "guides/github-actions-macos-cost-cut",
+              "guides/personal-vs-org-start",
+              "guides/agent-simulator-screenshots",
+              "guides/build-ios-from-linux",
+              "guides/build-ios-app-on-windows",
+              "guides/capacitor-ios-without-mac",
+              "guides/cut-macos-minutes",
+              "guides/expo-ios-without-eas",
+              "guides/flutter-ios-from-windows",
+              "guides/frameworks",
+              "guides/app-store-screenshots-automation",
+              "guides/codemagic-bitrise-alternative",
+              "guides/eas-build-queue",
+              "guides/macos-job-not-acquired",
+              "guides/github-actions-ios-simulator",
+              "guides/flutter-build-ios-github-actions",
+              "guides/react-native-ios-github-actions",
+              "guides/react-native-ios-without-mac",
+              "guides/ship-ios-from-linux",
+              "guides/upload-ipa-without-xcode",
+              "guides/cocoapods-trunk-read-only",
+              "guides/cocoapods-to-spm",
+              "guides/xcode-cloud-without-mac",
+              "guides/maximum-number-of-certificates",
+              "guides/provisioning-profile-missing-certificate",
+              "guides/rotate-mobile-ci-secrets",
+              "guides/xcode-cloud-alternative",
+              "guides/xcodebuild-not-found",
+              "guides/xcode-on-windows",
+              "guides/xctest-without-a-mac",
+              "guides/private-packages",
+              "guides/macos-notarize",
+              "guides/public-repos",
+              "guides/signing-errors"
             ]
           }
-        ],
-        "navbar": {
-          "primary": {
-            "type": "button",
-            "label": "에이전트 설정",
-            "href": "/ko/start"
+        ]
+      },
+      {
+        "tab": "About",
+        "icon": "scale-balanced",
+        "groups": [
+          {
+            "group": "Terms and policies",
+            "pages": [
+              "about/terms-of-service",
+              "about/box-terms",
+              "about/privacy-policy",
+              "about/refund-policy",
+              "about/cookie-policy",
+              "about/sub-processors"
+            ]
           }
-        }
+        ]
       }
     ]
+  },
+  "navbar": {
+    "primary": {
+      "type": "button",
+      "label": "Agent setup",
+      "href": "/start"
+    }
   },
   "markdown": {
     "instructions": "Install the xenobox.dev GitHub app (slug xenobox-dev, https://github.com/apps/xenobox-dev/installations/new) on the GitHub organization that owns the repository. A personal-account repository must first move to a free GitHub organization. The only macOS runs-on label is xenobox-macos-latest. Billing is per organization in USD through Polar: $0.03 a minute, charged by the second, postpaid. The sticky disk save of about 15 seconds after a job is not billed, and jobs that fail because of XenoBox are charged $0 automatically. Registering a card with Polar ($0 check, nothing charged right away) gives a one-time 200 minute free trial (one job at a time, spending cap locked at $0), 25GB of Actions cache and 10GB of sticky disk free. There are no monthly free minutes except on Enterprise plans. Upgrading to paid at any time lifts the concurrency limit and forfeits the remaining trial minutes. If the organization does not upgrade within 24 hours after the trial runs out, only its Actions cache and sticky disks are deleted. Sticky disk above 10GB costs $0.50 per GB-month, prorated, kept with no time limit and never deleted for being unused. Cache above 25GB is cleaned least recently used first. Months are counted in UTC. At a spending cap, running jobs finish and new jobs are blocked. Use the xenobox CLI (xenobox login, xenobox migrate, xenobox doctor, xenobox billing status, xenobox why). For an agent-driven setup follow https://docs.xenobox.dev/start.md. Korean pages live under /ko/."
@@ -307,22 +178,22 @@
   "redirects": [
     {
       "source": "/ko/ios/web",
-      "destination": "/ko/mac-runner",
+      "destination": "/mac-runner",
       "permanent": true
     },
     {
       "source": "/ko/ios/debug",
-      "destination": "/ko/mac-runner",
+      "destination": "/mac-runner",
       "permanent": true
     },
     {
       "source": "/ko/ios/metrics",
-      "destination": "/ko/mac-runner",
+      "destination": "/mac-runner",
       "permanent": true
     },
     {
       "source": "/ko/guides/lldb-from-a-sandbox",
-      "destination": "/ko/guides",
+      "destination": "/guides",
       "permanent": true
     },
     {
@@ -632,7 +503,7 @@
     },
     {
       "source": "/ko/ios/mac-runner",
-      "destination": "/ko/mac-runner",
+      "destination": "/mac-runner",
       "permanent": true
     },
     {
@@ -647,12 +518,12 @@
     },
     {
       "source": "/ko/box",
-      "destination": "/ko",
+      "destination": "/",
       "permanent": true
     },
     {
       "source": "/ko/box/index",
-      "destination": "/ko",
+      "destination": "/",
       "permanent": true
     },
     {
@@ -662,7 +533,7 @@
     },
     {
       "source": "/ko/box/quickstart",
-      "destination": "/ko/quickstart",
+      "destination": "/quickstart",
       "permanent": true
     },
     {
@@ -672,7 +543,7 @@
     },
     {
       "source": "/ko/setup",
-      "destination": "/ko/start",
+      "destination": "/start",
       "permanent": true
     },
     {
@@ -682,7 +553,7 @@
     },
     {
       "source": "/ko/ios/github-app",
-      "destination": "/ko/mac-runner/github-app",
+      "destination": "/mac-runner/github-app",
       "permanent": true
     },
     {
@@ -692,7 +563,7 @@
     },
     {
       "source": "/ko/ios/account-key",
-      "destination": "/ko/apple-signing",
+      "destination": "/apple-signing",
       "permanent": true
     },
     {
@@ -702,7 +573,7 @@
     },
     {
       "source": "/ko/ios/mac-app",
-      "destination": "/ko/guides/macos-notarize",
+      "destination": "/guides/macos-notarize",
       "permanent": true
     },
     {
@@ -712,7 +583,7 @@
     },
     {
       "source": "/ko/ios/devices",
-      "destination": "/ko/runner-setup",
+      "destination": "/runner-setup",
       "permanent": true
     },
     {
@@ -722,7 +593,7 @@
     },
     {
       "source": "/ko/ios/github-actions",
-      "destination": "/ko/mac-runner",
+      "destination": "/mac-runner",
       "permanent": true
     },
     {
@@ -732,7 +603,7 @@
     },
     {
       "source": "/ko/ios/environments",
-      "destination": "/ko/mac-runner",
+      "destination": "/mac-runner",
       "permanent": true
     },
     {
@@ -742,7 +613,7 @@
     },
     {
       "source": "/ko/ios/a11y",
-      "destination": "/ko/mac-runner",
+      "destination": "/mac-runner",
       "permanent": true
     },
     {
@@ -832,7 +703,7 @@
     },
     {
       "source": "/ko/ios/install",
-      "destination": "/ko/runner-setup",
+      "destination": "/runner-setup",
       "permanent": true
     },
     {
@@ -842,7 +713,7 @@
     },
     {
       "source": "/ko/ios/build",
-      "destination": "/ko/mac-runner",
+      "destination": "/mac-runner",
       "permanent": true
     },
     {
@@ -852,7 +723,7 @@
     },
     {
       "source": "/ko/ios/screenshot",
-      "destination": "/ko/quickstart",
+      "destination": "/quickstart",
       "permanent": true
     },
     {
@@ -862,7 +733,7 @@
     },
     {
       "source": "/ko/ios/run",
-      "destination": "/ko/mac-runner",
+      "destination": "/mac-runner",
       "permanent": true
     },
     {
@@ -872,7 +743,7 @@
     },
     {
       "source": "/ko/ios/ui",
-      "destination": "/ko/mac-runner",
+      "destination": "/mac-runner",
       "permanent": true
     },
     {
@@ -882,7 +753,7 @@
     },
     {
       "source": "/ko/ios/test",
-      "destination": "/ko/mac-runner#test-diagnostics",
+      "destination": "/mac-runner#test-diagnostics",
       "permanent": true
     },
     {
@@ -892,7 +763,7 @@
     },
     {
       "source": "/ko/ios/pre-push",
-      "destination": "/ko/guides/cut-macos-minutes",
+      "destination": "/guides/cut-macos-minutes",
       "permanent": true
     },
     {
@@ -902,7 +773,7 @@
     },
     {
       "source": "/ko/ios/why",
-      "destination": "/ko/support#errors",
+      "destination": "/support#errors",
       "permanent": true
     },
     {
@@ -912,7 +783,17 @@
     },
     {
       "source": "/ko/ios/exec",
-      "destination": "/ko/mac-runner#cache",
+      "destination": "/mac-runner#cache",
+      "permanent": true
+    },
+    {
+      "source": "/ko",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/ko/:slug*",
+      "destination": "/:slug*",
       "permanent": true
     }
   ],

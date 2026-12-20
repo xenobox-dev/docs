@@ -1,14 +1,14 @@
 # Agents
 
-docs.xenobox.dev is English by default with Korean support (owner 2026-12-21, replaces the 2026-12-14 Korean-only rule). English pages live at the root (`runner-setup.mdx` is `/runner-setup`). Korean pages live under `ko/` at the same relative path (`ko/runner-setup.mdx` is `/ko/runner-setup`). Both languages are in `navigation.languages` of `docs.json`: `en` is the default, `ko` lists the same pages with the `ko/` prefix. A change to one language goes to the other in the same pull request. Links inside a Korean page start with `/ko/`; links inside an English page have no prefix.
+docs.xenobox.dev is English only (owner 2026-12-21: "no Korean, English only"; replaces the earlier Korean-only and English-plus-Korean rules). Every page is an `.mdx` file at the path it is served from (`runner-setup.mdx` is `/runner-setup`). `navigation` in `docs.json` has one set of tabs, and old `/ko/...` addresses redirect to the English page at the same path. Do not add translated pages, a `ko/` folder or `navigation.languages`.
 
-English style: short, plain sentences. Korean style: short, plain polite form (~해요), commands, code, flags, paths and product names unchanged, no middle dot (·).
+Style: short, plain sentences. Commands, code, flags, paths and product names stay exactly as written.
 
-The legal pages under `about/` are written in Korean first; the English pages are translations and say the Korean version governs.
+The legal pages under `about/` are complete in English. They do not point to another language version.
 
 `start.mdx` is the runbook coding agents read. It is written from XenoBox's own product facts only; never copy wording or structure from another product's documentation.
 
-Words that must not appear on any page: Testbox (the product is Sandbox, `xenobox sandbox`), wallet, prepaid, top up, credit, KRW, PortOne, Toss, PayPal, docs assistant. Keep "sticky disk" (스티키 디스크).
+Words that must not appear on any page: Testbox (the product is Sandbox, `xenobox sandbox`), wallet, prepaid, top up, credit, KRW, PortOne, Toss, PayPal, docs assistant. Keep "sticky disk".
 
 Facts the pages must match:
 - Billing is per GitHub organization in USD through Polar, postpaid: $0.03 a minute, charged by the second. Invoices, usage and card changes are in the Polar customer portal.
