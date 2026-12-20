@@ -11,7 +11,7 @@ icon: "book-open"
 owner/repo - https://docs.xenobox.dev/runner-setup
 ```
 
-XenoBox는 Polar 후불 종량제예요. iOS 빌드와 테스트는 초 단위로 분당 $0.03이고, GitHub 조직마다 매달 200분이 무료예요. [빠른 시작](/quickstart)을 참고하세요.
+XenoBox는 Polar 후불 종량제예요. iOS 빌드와 테스트는 초 단위로 분당 $0.03이고, 카드를 등록한 GitHub 조직마다 매달 200분이 무료예요. [빠른 시작](/quickstart)을 참고하세요.
 </Note>
 
 React Native iOS 빌드에는 Mac이 필요해요. GitHub 호스팅 macOS 잡 대신 `runs-on: xenobox-macos-latest` 워크플로로 Mac에서 앱 설치, CocoaPods, Xcode 단계를 실행할 수 있어요. 예제 프로젝트: [xenobox-dev/react-native-ios-without-mac](https://github.com/xenobox-dev/react-native-ios-without-mac).
@@ -48,7 +48,7 @@ jobs:
     runs-on: xenobox-macos-latest
 ```
 
-저장소에 [xenobox.dev 앱](https://github.com/apps/xenobox-dev/installations/new)(GitHub Settings > GitHub Apps 목록의 이름은 xenobox.dev)을 설치하세요. 개인 저장소도 무료 GitHub 조직을 만들어 그 조직으로 저장소를 옮긴 뒤 앱을 설치하면 됩니다. 조직마다 매달 200분이 무료이고, 그 뒤에는 [xenobox.dev/usage](https://xenobox.dev/usage)에서 Polar에 카드를 등록해요. [Mac 러너 설정](/runner-setup)을 참고하세요.
+저장소에 [xenobox.dev 앱](https://github.com/apps/xenobox-dev/installations/new)(GitHub Settings > GitHub Apps 목록의 이름은 xenobox.dev)을 설치하세요. 개인 저장소도 무료 GitHub 조직을 만들어 그 조직으로 저장소를 옮긴 뒤 앱을 설치하면 됩니다. 먼저 [xenobox.dev/usage](https://xenobox.dev/usage)에서 Polar에 결제 카드를 등록($0 확인, 즉시 결제 없음)하면 조직마다 매달 200분이 무료예요. [Mac 러너 설정](/runner-setup)을 참고하세요.
 
 ## 결과 확인하기
 

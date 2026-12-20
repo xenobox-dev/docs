@@ -20,7 +20,7 @@ Read https://docs.xenobox.dev/start.md then set me up on XenoBox.
 my-org - https://docs.xenobox.dev/runner-setup
 ```
 
-에이전트가 저장소마다 PR을 하나씩 열어요. 각 PR은 macOS 잡을 XenoBox로 옮기기만 하고 워크플로의 다른 부분은 바꾸지 않아요. 먼저 앱을 설치하세요: [xenobox.dev 앱](https://github.com/apps/xenobox-dev/installations/new)(GitHub Settings > GitHub Apps 목록의 이름은 xenobox.dev)이에요. 개인 계정 저장소는 무료 GitHub 조직을 만들어 그 조직으로 저장소를 옮긴 뒤 설치해야 해요. 잡 요금은 GitHub 조직마다 분당 $0.03, 초 단위로 후불 청구돼요. 조직마다 매달 무료 200분이 있어서 그 안에서는 바로 돌아요. 무료 분을 다 쓴 뒤에는 [요금 화면](https://xenobox.dev/usage)에서 Polar에 카드를 등록해야 잡이 시작해요. 러너 안내는 [Mac 러너](/mac-runner)를 참고하세요.
+에이전트가 저장소마다 PR을 하나씩 열어요. 각 PR은 macOS 잡을 XenoBox로 옮기기만 하고 워크플로의 다른 부분은 바꾸지 않아요. 먼저 앱을 설치하세요: [xenobox.dev 앱](https://github.com/apps/xenobox-dev/installations/new)(GitHub Settings > GitHub Apps 목록의 이름은 xenobox.dev)이에요. 개인 계정 저장소는 무료 GitHub 조직을 만들어 그 조직으로 저장소를 옮긴 뒤 설치해야 해요. 잡 요금은 GitHub 조직마다 분당 $0.03, 초 단위로 후불 청구돼요. [요금 화면](https://xenobox.dev/usage)에서 Polar에 결제 카드를 등록($0 확인, 즉시 결제 없음)해야 잡이 시작하고, 등록을 마친 조직에는 매달 무료 200분이 열려요. 러너 안내는 [Mac 러너](/mac-runner)를 참고하세요.
 </Note>
 
 사용자 메시지는 `<name> - https://docs.xenobox.dev/runner-setup` 이에요. 대시 앞의 `<name>`이 옮길 대상을 정해요.
@@ -35,7 +35,7 @@ my-org - https://docs.xenobox.dev/runner-setup
 아래 세 가지가 모두 맞기 전에는 끝났다고 말하지 않아요. 빠진 게 있으면 무엇이 빠졌는지 말해요.
 
 1. xenobox.dev 앱(slug `xenobox-dev`)이 옮길 저장소에 접근할 수 있어요.
-2. 사용자가 [https://xenobox.dev/usage](https://xenobox.dev/usage)에서 이번 달 무료 200분이 남아 있거나, 카드와 지출 한도 때문에 잡이 대기하지 않는다고 확인했어요.
+2. 사용자가 [https://xenobox.dev/usage](https://xenobox.dev/usage)에서 조직에 결제 카드가 등록되어 있고(또는 XenoBox가 정한 맞춤 무료 분이 있고), 지출 한도나 결제 실패 때문에 잡이 대기하지 않는다고 확인했어요.
 3. 저장소마다 이전 PR이 열렸거나, 모든 macOS 잡이 이미 `xenobox-macos-latest`를 써요.
 
 앱 설치가 조직 오너 승인을 기다리는 중이면 아직 끝난 게 아니에요. 그렇게 말해요.
@@ -58,7 +58,7 @@ XenoBox에서 도는 잡은 워크플로를 바꾸지 않아도 다음을 받아
 - 저장소 디스크(체크아웃, 의존성, `DerivedData`)가 모든 잡의 첫 단계 전에 돌아와요.
 - 운영 맥은 macOS 27.2.1이고 기본 Xcode는 27.2예요. Xcode 27.1, 26.6, 26.5, 26.4.1도 있어요. Xcode 26.6 이상의 `xcodebuild`에서는 Xcode 컴파일 캐시가 켜져 있어요.
 
-LFS(`lfs: true`), 서브모듈, `fetch-depth` 는 워크플로에 적은 대로 동작하고 저장소 디스크에 남아요. 캐시가 25GB를 넘거나 카드를 등록하지 않은 조직의 스티키 디스크가 10GB에 닿으면 가장 오래 쓰지 않은 항목부터 지우고, 그 잡의 빌드를 거절하지는 않아요. 카드를 등록한 조직의 스티키 디스크는 10GB를 넘는 양에 GB당 월 $0.50을 일할 청구해요. 규칙 표는 [Git LFS, 서브모듈, fetch-depth](/mac-runner#lfs)에 있어요.
+LFS(`lfs: true`), 서브모듈, `fetch-depth` 는 워크플로에 적은 대로 동작하고 저장소 디스크에 남아요. 캐시가 25GB를 넘으면 가장 오래 쓰지 않은 항목부터 지우고, 그 잡의 빌드를 거절하지는 않아요. 스티키 디스크는 10GB를 넘는 양에 GB당 월 $0.50을 일할 청구하고, 7일 동안 쓰지 않은 항목은 지워요. 규칙 표는 [Git LFS, 서브모듈, fetch-depth](/mac-runner#lfs)에 있어요.
 
 그래서 PR은 `runs-on`만 바꿔요. PR 본문에는 옮기면 무엇이 켜지는지 적어요.
 
@@ -84,7 +84,7 @@ LFS(`lfs: true`), 서브모듈, `fetch-depth` 는 워크플로에 적은 대로 
   - 오류(보통 403, 조직 오너만 설치 목록을 볼 수 있어요): 알 수 없으니 사용자에게 물어요.
   - 오너 승인 대기: 사용자가 오너가 아니라서 설치 요청만 올라갔어요. 계속하되, 오너가 승인할 때까지 PR 체크가 대기한다고 알리고 PR 본문 맨 위에 `**Do not merge until an organization owner approves the xenobox.dev GitHub App installation request.**` 줄을 넣어요.
 
-  `all`이 아니면 사용자가 저장소 접근이나 오너 승인 대기를 분명히 확인해 줄 때까지 기다려요. 그다음 [https://xenobox.dev/usage](https://xenobox.dev/usage)에서 무료 200분이 남아 있거나 카드와 지출 한도 때문에 잡이 대기하지 않는지 사용자에게 확인받아요.
+  `all`이 아니면 사용자가 저장소 접근이나 오너 승인 대기를 분명히 확인해 줄 때까지 기다려요. 그다음 [https://xenobox.dev/usage](https://xenobox.dev/usage)에서 결제 카드가 등록되어 있고(또는 맞춤 무료 분이 있고) 지출 한도나 결제 실패 때문에 잡이 대기하지 않는지 사용자에게 확인받아요.
   </Step>
   <Step title="저장소 목록 만들기">
   - `owner/repo`면: `gh repo view <owner/repo> --json nameWithOwner,defaultBranchRef`를 실행해요.
@@ -133,7 +133,7 @@ LFS(`lfs: true`), 서브모듈, `fetch-depth` 는 워크플로에 적은 대로 
   - Repository disk: the checkout, dependencies and DerivedData come back before the first step
   - Xcode compilation cache for `xcodebuild` on Xcode 26.6 and later
 
-  Billed per GitHub organization: $0.03 per minute by the second, postpaid through Polar. Each organization gets 200 free build minutes a month, 25GB of cache and 10GB of sticky disk. With a card on file, sticky disk above 10GB is billed at $0.50 per GB-month, prorated. https://docs.xenobox.dev/reference/pricing
+  Billed per GitHub organization: $0.03 per minute by the second, postpaid through Polar. An organization that registered a payment card ($0 check, nothing charged right away) gets 200 free build minutes a month, 25GB of cache and 10GB of sticky disk. Sticky disk above 10GB is billed at $0.50 per GB-month, prorated. https://docs.xenobox.dev/reference/pricing
   ```
 
   `xenobox-runners`에 이미 열린 PR이 있으면 그 PR을 쓰고 그렇다고 알려요.

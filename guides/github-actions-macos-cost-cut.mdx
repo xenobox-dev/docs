@@ -5,7 +5,7 @@ icon: "piggy-bank"
 sidebarTitle: "macos-latest 비용 60% 줄이기"
 ---
 
-GitHub Actions의 macOS 잡에서 바꾸는 건 `runs-on` 한 줄이에요. 앱 설치와 한 줄 수정이면 다음 push부터 XenoBox Mac에서 돌아요. GitHub 조직마다 매달 무료 200분이 있어서 카드 등록 없이 바로 시작할 수 있어요.
+GitHub Actions의 macOS 잡에서 바꾸는 건 `runs-on` 한 줄이에요. 앱 설치와 한 줄 수정이면 다음 push부터 XenoBox Mac에서 돌아요. 결제 카드를 등록($0 확인, 즉시 결제 없음)한 GitHub 조직마다 매달 무료 200분이 있어서 바로 시작할 수 있어요.
 
 ## 요금 비교
 
@@ -26,7 +26,7 @@ GitHub 공식 요금표([Actions runner pricing](https://docs.github.com/en/bill
 | 5,000분 | $310 | $150 |
 | 10,000분 | $620 | $300 |
 
-GitHub 계정 플랜에 포함된 무료 사용분과 올림 차이는 이 표에 넣지 않았어요. XenoBox는 GitHub 조직마다 매달 200분을 무료로 주고, 그 뒤로 쓴 시간만큼 다음 달에 Polar로 청구해요. 위 금액은 무료 200분을 다 쓴 뒤의 추정이에요.
+GitHub 계정 플랜에 포함된 무료 사용분과 올림 차이는 이 표에 넣지 않았어요. XenoBox는 카드를 등록한 GitHub 조직마다 매달 200분을 무료로 주고, 그 뒤로 쓴 시간만큼 다음 달에 Polar로 청구해요. 위 금액은 무료 200분을 다 쓴 뒤의 추정이에요.
 
 ## 옮기는 순서
 
@@ -37,7 +37,7 @@ GitHub 계정 플랜에 포함된 무료 사용분과 올림 차이는 이 표�
   어느 쪽을 고를지는 [개인 저장소와 조직 1분 시작](/guides/personal-vs-org-start)에 있어요.
   </Step>
   <Step title="매달 무료 200분부터">
-  GitHub 조직마다 매달 무료 200분이 있어서 카드 등록 없이 바로 돌려요. 200분을 넘으면 [요금 화면](https://xenobox.dev/usage)에서 [Polar](https://polar.sh)에 카드를 등록해요. 그 달에 쓴 시간만큼 다음 달에 청구하고, 조직 관리자는 월 지출 한도와 비용 임계치 알림을 정할 수 있어요. 대기 중인 시간은 청구하지 않아요.
+  [요금 화면](https://xenobox.dev/usage)에서 [Polar](https://polar.sh)에 결제 카드를 등록하면($0 확인, 즉시 결제 없음) 매달 무료 200분으로 바로 돌려요. 그 달에 쓴 시간만큼 다음 달에 청구하고, 조직 관리자는 월 지출 한도와 비용 임계치 알림을 정할 수 있어요. 대기 중인 시간은 청구하지 않아요.
   </Step>
   <Step title="runs-on 한 줄 바꾸기">
   macOS 잡의 `runs-on`만 바꾸고 나머지 단계는 그대로 둬요.
@@ -114,7 +114,7 @@ jobs:
 | macOS와 Xcode | macOS 27.2.1, 기본 Xcode 27.2(Xcode 27.1, 26.6, 26.5, 26.4.1도 있음). `macos-15`, `macos-14`에 고정한 잡은 먼저 `macos-26`에서 확인하세요 |
 | iOS 시뮬레이터 | 사용할 수 있어요 |
 | Apple 서명 | 조직이 App Store Connect API 키(.p8)를 한 번 올리면 시크릿 없이 서명하고 TestFlight로 올려요. [Apple 서명과 TestFlight](/apple-signing)를 참고하세요 |
-| 캐시와 스티키 디스크 | 설정 없이 붙어요. 캐시 25GB, 스티키 디스크 10GB, 조직마다 무료. 카드를 등록한 조직의 스티키 디스크 초과분은 GB당 월 $0.50 |
+| 캐시와 스티키 디스크 | 설정 없이 붙어요. 카드 등록 조직마다 캐시 25GB, 스티키 디스크 10GB 무료. 스티키 디스크 초과분은 GB당 월 $0.50 |
 | 잡 하나 최대 실행 시간 | 6시간(360분) |
 | 실패한 잡 | 내 코드가 실패하면 실행된 초만, XenoBox 문제로 끝나면 청구 없음. [요금의 실패, 취소, 시간 제한](/reference/pricing#outcomes) |
 

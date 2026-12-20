@@ -1,6 +1,6 @@
 ---
 title: "개인 계정 vs 조직 계정, XenoBox 1분 시작"
-description: "내 저장소가 개인 계정에 있든 GitHub 조직에 있든 앱 하나(xenobox.dev)와 같은 runs-on 라벨, 같은 요금, GitHub 조직마다 따로 주는 매달 무료 200분을 써요. 개인 저장소는 무료 GitHub 조직을 만들면 돼요."
+description: "내 저장소가 개인 계정에 있든 GitHub 조직에 있든 앱 하나(xenobox.dev)와 같은 runs-on 라벨, 같은 요금, 카드를 등록한 GitHub 조직마다 따로 주는 매달 무료 200분을 써요. 개인 저장소는 무료 GitHub 조직을 만들면 돼요."
 icon: "user-group"
 sidebarTitle: "개인 vs 조직 1분 시작"
 ---
@@ -14,9 +14,9 @@ sidebarTitle: "개인 vs 조직 1분 시작"
 | 설치할 앱 | [xenobox.dev](https://github.com/apps/xenobox-dev/installations/new)(저장소를 조직으로 옮긴 뒤) | [xenobox.dev](https://github.com/apps/xenobox-dev/installations/new) |
 | 설치할 수 있는 사람 | 옮긴 조직의 오너 | 조직 오너 |
 | `runs-on` 라벨 | `xenobox-macos-latest` | `xenobox-macos-latest` |
-| 요금 | 분당 $0.03, 초 단위 후불, 매달 200분 무료 | 분당 $0.03, 초 단위 후불, 매달 200분 무료 |
+| 요금 | 분당 $0.03, 초 단위 후불, 카드 등록 조직은 매달 200분 무료 | 분당 $0.03, 초 단위 후불, 카드 등록 조직은 매달 200분 무료 |
 | 사용량과 청구가 가는 곳 | 저장소를 옮긴 그 조직. 무료 200분, 카드, 지출 한도도 그 조직 몫 | 그 조직. 무료 200분, 카드, 지출 한도도 그 조직 몫 |
-| 캐시와 스티키 디스크 | 조직마다 캐시 25GB + 스티키 디스크 10GB, 무료(카드 등록 조직의 스티키 초과분은 GB당 월 $0.50) | 조직마다 캐시 25GB + 스티키 디스크 10GB, 무료(카드 등록 조직의 스티키 초과분은 GB당 월 $0.50) |
+| 캐시와 스티키 디스크 | 카드 등록 조직마다 캐시 25GB + 스티키 디스크 10GB 무료(스티키 초과분은 GB당 월 $0.50) | 카드 등록 조직마다 캐시 25GB + 스티키 디스크 10GB 무료(스티키 초과분은 GB당 월 $0.50) |
 | Apple 서명과 TestFlight | 조직에서 써요 | 콘솔 Apple 탭에서 .p8 키를 한 번 올려요 |
 
 개인 저장소는 무료 GitHub 조직을 만들어 그 조직으로 옮기면 돼요. 한 번 옮기면 개인 저장소와 조직 저장소가 같은 앱, 같은 라벨로 돌아요.
@@ -37,7 +37,7 @@ sidebarTitle: "개인 vs 조직 1분 시작"
   [xenobox.dev 앱](https://github.com/apps/xenobox-dev/installations/new)을 옮긴 조직에 설치하고 쓸 저장소를 고르세요.
   </Step>
   <Step title="매달 무료 200분">
-  옮긴 조직에는 매달 무료 200분이 있어요. 카드 없이 바로 돌리고, 200분을 넘으면 [요금 화면](https://xenobox.dev/usage)에서 [Polar](https://polar.sh)에 카드를 등록해요.
+  옮긴 조직에서 [요금 화면](https://xenobox.dev/usage)을 열고 [Polar](https://polar.sh)에 결제 카드를 등록해요. 등록은 $0 확인이라 바로 결제되지 않고, 등록을 마치면 매달 무료 200분이 열려요.
   </Step>
   <Step title="runs-on 바꾸기">
   macOS 잡을 `runs-on: xenobox-macos-latest`로 바꾸고 push해요.
@@ -54,7 +54,7 @@ sidebarTitle: "개인 vs 조직 1분 시작"
   [xenobox.dev 앱](https://github.com/apps/xenobox-dev/installations/new)을 조직에 설치하고 저장소를 고르세요. GitHub Settings > GitHub Apps 목록의 이름은 xenobox.dev예요.
   </Step>
   <Step title="매달 무료 200분">
-  조직마다 매달 무료 200분이 있어요. 카드 없이 바로 돌리고, 200분을 넘으면 조직 관리자가 [요금 화면](https://xenobox.dev/usage)에서 [Polar](https://polar.sh)에 카드를 등록해요.
+  조직 관리자가 [요금 화면](https://xenobox.dev/usage)에서 [Polar](https://polar.sh)에 결제 카드를 등록해요. 등록은 $0 확인이라 바로 결제되지 않고, 등록을 마치면 매달 무료 200분이 열려요.
   </Step>
   <Step title="runs-on 바꾸기">
   macOS 잡을 `runs-on: xenobox-macos-latest`로 바꾸고 push해요. 저장소가 많으면 코딩 에이전트에 `my-org - https://docs.xenobox.dev/runner-setup`를 붙여 넣으세요.
@@ -64,7 +64,7 @@ sidebarTitle: "개인 vs 조직 1분 시작"
 ## 잡이 계속 대기하면
 
 1. 앱을 "Only select repositories"로 설치했다면 그 저장소가 앱의 Repository access에 있는지 확인하세요. Settings > GitHub Apps > xenobox.dev > Configure에서 봐요.
-2. 무료 200분을 다 썼는데 카드가 없거나, 결제가 실패했거나, 월 지출 한도에 닿으면 잡은 시작하지 않고 기다려요. 카드와 지출 한도를 확인하면 다음 확인 때 시작하고, 대기 시간은 청구하지 않아요.
+2. 카드가 등록되지 않았거나, 결제가 실패했거나, 월 지출 한도에 닿으면 잡은 시작하지 않고 기다려요. 카드와 지출 한도를 확인하면 다음 확인 때 시작하고, 대기 시간은 청구하지 않아요.
 
 <span id="roles" />
 
