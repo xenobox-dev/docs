@@ -1,6 +1,6 @@
 ---
 title: "Before you pay"
-description: "Check the $10 free credit, pay-as-you-go billing, spending limits, receipts, concurrency, and cache and sticky disk before you pay"
+description: "Check the $10 free credit, pay-as-you-go billing, receipts, concurrency, and cache and sticky disk before you pay"
 icon: "circle-question"
 sidebarTitle: "Before you pay"
 ---
@@ -15,14 +15,12 @@ Common questions before billing, collected here. Amounts and billing terms are s
 |---|---|
 | Billing | Polar postpaid usage, per GitHub organization. On pay-as-you-go, Mac time used is billed on the 1st at 00:00 UTC for the previous month |
 | Free usage | Card on file ($0 verification, no immediate charge) unlocks a one-time $10 free credit on a first GitHub organization, valid for the first 30 days. During the credit Mac time is $0.03 per minute in whole started minutes, one job at a time, and pay-as-you-go is OFF ($0.00 charged) |
-| Rate on pay-as-you-go | $0.03 per minute, by the second. No 1-minute minimum. No base fee |
+| Rate on pay-as-you-go | $0.03 per minute, by the second (shown as US$0.03 / 60 sec on Polar checkout). No 1-minute minimum. No base fee |
 | Switch to pay-as-you-go | An organization owner or admin can switch anytime. It lifts the concurrency limit, forfeits remaining free credit, and starts per-second billing. It is irreversible |
 | If you do not switch | When the credit is used up or expires, jobs pause and nothing is charged. 24 hours later only that organization's Actions cache and sticky disk are deleted. The organization and GitHub app stay |
 | Sticky disk overage | $0.50 per GB-month prorated on amount above 10GB. Never deleted for being unused, for every organization |
 | Actions cache | 25GB free per organization. Entries unused for 7 days are deleted |
-| Spending limit | On pay-as-you-go, when org admins set it, running jobs finish and new jobs do not start from that amount |
 | Monthly boundary | Pay-as-you-go invoices and Enterprise monthly included minutes split on the 1st at 00:00 UTC |
-| Cost alerts | Org admins set threshold amounts; email when billing hits them |
 | Receipts | Polar invoices. For cash receipts email help@xenobox.dev |
 | Tax invoices (Korea) | Not issued (Polar is the Merchant of Record) |
 
@@ -78,11 +76,9 @@ The $10 free credit is once per account, for its first organization, and lasts 3
 
 ## Can I keep spending from running away?
 
-① Org admins can set a monthly spending cap on this month's bill. At that amount, running jobs finish and new jobs do not start. Raising the cap lets new jobs start again.
+① While on the one-time $10 free credit, pay-as-you-go is OFF by default so $0.00 is charged even with a card on file. When the credit is used up or expires, jobs pause instead of billing automatically.
 
-② You can get email when billing hits set amounts. Example: thresholds at $50 and $100 email org admins each time billing hits them.
-
-③ Limits and alerts use postpaid charges on pay-as-you-go. Settings are on the usage page.
+② On pay-as-you-go, check current usage and per-job charges in the [XenoBox console](https://console.xenobox.dev/) or the Polar customer portal, add `concurrency` (`cancel-in-progress: true`) and `timeout-minutes` to your workflows, or remove your card in the Polar customer portal at any time to pause new jobs.
 
 <span id="reinstall" />
 

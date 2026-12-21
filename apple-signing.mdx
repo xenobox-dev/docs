@@ -9,7 +9,7 @@ sidebarTitle: "Apple signing and TestFlight"
 **Want an AI agent to do it?** Press **Copy instructions** in the console Apple tab and paste it into a coding agent such as Claude Code or Cursor. The agent follows [the order agents follow](#agent) on this page, changes the workflow and cleans up existing fastlane and `.p12` secret setups.
 </Note>
 
-Upload your organization's Apple developer key (.p8) to the [xenobox.dev](https://xenobox.dev) console once, and the release workflows of the repositories you allow sign on XenoBox Mac runners and upload to TestFlight. XenoBox creates and renews the distribution certificate and provisioning profiles with that key. You do not need to put certificates, passwords or profiles in GitHub Secrets.
+Upload your organization's Apple developer key (.p8) to the [XenoBox console](https://console.xenobox.dev/) once, and the release workflows of the repositories you allow sign on XenoBox Mac runners and upload to TestFlight. XenoBox creates and renews the distribution certificate and provisioning profiles with that key. You do not need to put certificates, passwords or profiles in GitHub Secrets.
 
 <span id="match" />
 
@@ -42,7 +42,7 @@ Signing on this page (`xenobox-dev/box-build@v1` with `command: ship`) works onl
 |---|---|---|
 | `command: ship` of `box-build` | No (`personal_repo_not_supported`) | Yes |
 | .p8 in the console Apple tab | Nowhere to upload | An organization owner uploads it once |
-| `runs-on: xenobox-macos-latest` runner | Yes (move the repository to a free GitHub organization and install the xenobox.dev app) | Yes (xenobox.dev app) |
+| `runs-on: xenobox-macos-latest` runner | No (move the repository to a free GitHub organization and install the xenobox.dev app) | Yes (xenobox.dev app) |
 | Signing on the runner | Keep your fastlane match or `.p12` secret steps as they are. XenoBox does not hand over signing material | Either of the two methods above |
 
 To use XenoBox signing as a solo developer, create a free GitHub organization and move the repository.
@@ -51,7 +51,7 @@ To use XenoBox signing as a solo developer, create a free GitHub organization an
 2. Move the repository to that organization with **Settings > General > Transfer ownership**, or create a new one inside it.
 3. Install the [xenobox.dev app](https://github.com/apps/xenobox-dev/installations/new) on the organization and give it access to this repository. Then follow steps 1, 2 and 3 below. Put the new organization name in `account`.
 
-If you would rather not move the personal repository, use only the runner and keep signing as it is. The comparison is in [Personal account vs organization](/guides/personal-vs-org-start).
+XenoBox supports GitHub organizations only, so a personal repository must move to a free GitHub organization before using either the Mac runner or Apple signing. See [Personal account vs organization](/guides/personal-vs-org-start).
 
 <span id="account" />
 
@@ -75,7 +75,7 @@ Only GitHub organization admins can register, replace or disconnect the key. Mem
   4. Copy the **Issuer ID** shown above the key list.
   </Step>
   <Step title="Upload it to the console">
-  1. Open the **Apple** tab in the [xenobox.dev](https://xenobox.dev) console. With several organizations, pick one in the **Organization** field at the top.
+  1. Open the **Apple** tab in the [XenoBox console](https://console.xenobox.dev/). With several organizations, pick one in the **Organization** field at the top.
   2. Press **Upload key** in the **Apple developer account** section.
   3. In the **Upload App Store Connect API key** dialog, choose the `.p8` file and paste the **Issuer ID**. **Key ID** is filled in from the file name. If you renamed the file, type the Key ID yourself.
   4. Press **Connect**.
@@ -318,7 +318,7 @@ Look them up by the error code in the job log.
     After you allowed it, the repository was deleted and recreated with the same name, or another repository took the name. Remove the repository in the console with **Remove** and add it again.
   </Accordion>
   <Accordion title="balance_exhausted: billing has stopped">
-    When no card is registered, the free credit ended without a switch to pay-as-you-go, a payment failed, or the monthly spending cap you set was reached, signing material is not handed out. Check the credit, card and spending cap on the [xenobox.dev](https://xenobox.dev) usage screen, then run again. An organization with free credit left keeps going on it.
+    When no card is registered, the free credit ended without a switch to pay-as-you-go, or a payment failed, signing material is not handed out. Check the credit and card status in the [XenoBox console](https://console.xenobox.dev/), then run again. An organization with free credit left keeps going on it.
   </Accordion>
   <Accordion title="signing_busy, sign_state_changed, sign_unavailable: run again shortly">
     `signing_busy` means another job of the same organization is creating the same profile. `sign_state_changed` means the key or the allowed repositories changed while the job was receiving signing. `sign_unavailable` means XenoBox could not finish its checks and handed nothing over. In all three cases, run again shortly. If it keeps happening, tell [Support](/support).

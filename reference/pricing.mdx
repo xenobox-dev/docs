@@ -9,14 +9,14 @@ sidebarTitle: "Pricing and free credit"
 
 ## How billing works
 
-XenoBox bills per GitHub organization in US dollars through [Polar](https://polar.sh), postpaid. You choose between two states on the usage page:
+XenoBox bills per GitHub organization in US dollars through [Polar](https://polar.sh), postpaid. You choose between two states in the [XenoBox console](https://console.xenobox.dev/):
 
 | State | Mac time | Concurrency | Charged |
 |---|---|---|---|
 | Free credit (default) | $0.03 per minute, each started minute charged as a whole minute | 1 job at a time | $0.00 charged while pay-as-you-go is OFF. Card on file unlocks the $10 credit |
-| Pay-as-you-go | $0.03 per minute, billed by the second, no 1-minute minimum | No limit | Monthly on the 1st at 00:00 UTC for the previous month |
+| Pay-as-you-go | $0.03 per minute, billed by the second, no 1-minute minimum (shown as US$0.03 / 60 sec on Polar checkout) | No limit | Monthly on the 1st at 00:00 UTC for the previous month |
 
-Card on file unlocks a one-time $10 free credit (valid 30 days on your first GitHub org; $0.00 charged while pay-as-you-go is OFF). Register a payment card with Polar on the [usage page](https://xenobox.dev/usage) ($0 verification, no immediate charge) before running jobs. While pay-as-you-go is OFF, $0.00 is charged, even after the credit runs out; jobs pause instead. Polar is the Merchant of Record: card, invoices, and payment records are in the Polar customer portal.
+Card on file unlocks a one-time $10 free credit (valid 30 days on your first GitHub org; $0.00 charged while pay-as-you-go is OFF). Register a payment card with Polar in the [XenoBox console](https://console.xenobox.dev/) ($0 verification, no immediate charge) before running jobs. While pay-as-you-go is OFF, $0.00 is charged, even after the credit runs out; jobs pause instead. Polar is the Merchant of Record: card, invoices, and payment records are in the Polar customer portal.
 
 Queue time, Mac startup, and the sticky disk save after a job (about 15 seconds) are not billed. Jobs that fail because of XenoBox are charged $0 automatically.
 
@@ -37,7 +37,7 @@ Card on file unlocks a one-time $10 free credit for the first GitHub organizatio
 | Personal accounts | Not available. Create a free GitHub organization and install the app there |
 | Another organization | An organization created after the first one is not a first organization. It goes straight to pay-as-you-go |
 
-The credit is one pool. A Mac build and sticky disk above 10GB are taken from the same $10, with no per-item limit. The usage page shows the amount left and the days left.
+The credit is one pool. A Mac build and sticky disk above 10GB are taken from the same $10, with no per-item limit. The [XenoBox console](https://console.xenobox.dev/) shows the amount left and the days left.
 
 <div style={{ fontSize: "1.5rem", fontWeight: 700 }}>{"$10 = 333 minutes"}</div>
 
@@ -52,13 +52,13 @@ Switch to pay-as-you-go when you need several jobs at once or per-second billing
 | When you switch | What happens |
 |---|---|
 | Concurrency | Multiple jobs run at once with no limit |
-| Billing | $0.03 per minute billed by the second from that point |
+| Billing | $0.03 per minute billed by the second from that point (shown as US$0.03 / 60 sec on Polar checkout) |
 | Base fee | None |
 | Remaining free credit | Forfeited at once. The switch is irreversible |
 | Invoice | Monthly on the 1st at 00:00 UTC through Polar |
 | Who can switch | An organization owner or admin only |
 
-Switch on the usage page, or run `xenobox billing upgrade --limit 50` (`--limit unlimited` for no cap). See current state with `xenobox billing status`.
+Switch in the [XenoBox console](https://console.xenobox.dev/), or run `xenobox billing upgrade`. See current state with `xenobox billing status`.
 
 <span id="sticky" />
 <span id="storage" />
@@ -69,7 +69,7 @@ Both come with no setup. The amounts below are per organization.
 
 | Storage | Free | Above the free amount | Deleted automatically |
 |---|---|---|---|
-| Sticky disk | 10GB | $0.50 per GB-month, prorated by time stored. During the credit it is paid from the credit; on pay-as-you-go it is billed | Never for being unused. No retention limit. Cleared only when you delete it (`xenobox disks delete` or the usage page) or when the organization stops using XenoBox |
+| Sticky disk | 10GB | $0.50 per GB-month, prorated by time stored. During the credit it is paid from the credit; on pay-as-you-go it is billed | Never for being unused. No retention limit. Cleared only when you delete it (`xenobox disks delete` or in the console) or when the organization stops using XenoBox |
 | Actions cache | 25GB | Entries unused for 7 days are deleted. No charge | Entries unused for 7 days |
 
 Example: 14GB of sticky disk all month is 4GB over at 4 x $0.50 = $2. Half a month at 14GB is $1.
@@ -173,16 +173,16 @@ Pay-as-you-go bills by the second; the credit counts whole started minutes. Exam
 
 <Steps>
   <Step title="Sign in with GitHub organization">
-    Sign in to [xenobox.dev](https://xenobox.dev) with GitHub and select the organization you want to bill.
+    Sign in to the [XenoBox console](https://console.xenobox.dev/) with GitHub and select the organization you want to bill.
   </Step>
   <Step title="Register a card and start on the free credit">
-    Register a payment card with Polar on the [usage page](https://xenobox.dev/usage) ($0 verification, no immediate charge). Card on file unlocks a one-time $10 free credit (valid 30 days on your first GitHub org; $0.00 charged while pay-as-you-go is OFF).
+    Register a payment card with Polar in the [XenoBox console](https://console.xenobox.dev/) ($0 verification, no immediate charge). Card on file unlocks a one-time $10 free credit (valid 30 days on your first GitHub org; $0.00 charged while pay-as-you-go is OFF).
   </Step>
   <Step title="View usage and invoices">
-    Usage, invoices, payment history, and card changes are in the Polar customer portal. Use the Polar customer portal link on the usage page.
+    Usage, invoices, payment history, and card changes are in the Polar customer portal. Use the Polar customer portal link in the console.
   </Step>
   <Step title="View per-job usage">
-    On the usage page you can see time used this month, the free credit left, run seconds and charges per job.
+    In the [XenoBox console](https://console.xenobox.dev/) you can see time used this month, the free credit left, run seconds and charges per job.
   </Step>
 </Steps>
 
@@ -192,7 +192,7 @@ Organization owners and admins handle payment, card changes, and invoices. Other
 
 ## What you see in the console
 
-After signing in to [xenobox.dev](https://xenobox.dev) with GitHub, open the usage page.
+After signing in to the [XenoBox console](https://console.xenobox.dev/) with GitHub, select an organization.
 
 | Screen | What you see |
 |---|---|
@@ -200,26 +200,11 @@ After signing in to [xenobox.dev](https://xenobox.dev) with GitHub, open the usa
 | Per-job history | Run seconds and charges per job |
 | Free credit | Credit left, days left, concurrency cap, pay-as-you-go state, cache and sticky disk usage |
 | Polar customer portal | Card, invoices, payment history, card change |
-| Spending limit | This month's spending limit and cost-threshold email alerts (org admins only, pay-as-you-go) |
 
 <span id="plans" />
 
 ## Billing is per organization
 
 Usage and pay-as-you-go billing are separate per GitHub organization, and charges go to the organization that owns the repository. The first organization an account uses gets the one-time $10 free credit. 25GB of Actions cache and 10GB of sticky disk are free for every organization.
-
-<span id="limits" />
-
-## Spending limits and alerts
-
-Org admins on pay-as-you-go can block this month's bill above a set amount, or get email when billing hits a set amount.
-
-| Setting | Behavior |
-|---|---|
-| Monthly spending limit | Org admin sets a cap on this month's bill. Running jobs finish; new jobs do not start at the cap |
-| Raising the limit | New jobs start again from when you raise it. Also change with `xenobox billing spend-limit` |
-| Cost-threshold alerts | Org admin sets an amount on this month's bill; admins get email when billing hits it (e.g. $50, $100) |
-
-Limits and alerts use postpaid charges. On the free credit there is nothing to cap. Settings are on the usage page.
 
 For invoices, payments, and refund questions, email [help@xenobox.dev](mailto:help@xenobox.dev). Terms are in [terms of service](/about/terms-of-service), [box terms](/about/box-terms), and [refund policy](/about/refund-policy). See [Before you pay](/reference/before-you-pay) for questions before billing.

@@ -9,7 +9,7 @@ sidebarTitle: "Quickstart"
 <Step title="Install the app">
 <span id="install" />
 
-Sign in to [xenobox.dev](https://xenobox.dev) with GitHub, then install the [xenobox.dev app](https://github.com/apps/xenobox-dev/installations/new) and choose repositories where macOS jobs should run on XenoBox.
+Sign in to the [XenoBox console](https://console.xenobox.dev/) with GitHub, then install the [xenobox.dev app](https://github.com/apps/xenobox-dev/installations/new) and choose repositories where macOS jobs should run on XenoBox.
 
 | App to install | Who can install |
 |---|---|
@@ -17,13 +17,13 @@ Sign in to [xenobox.dev](https://xenobox.dev) with GitHub, then install the [xen
 
 For personal repositories, create a free GitHub organization, transfer the repo there, and install the app. Create a free org at [github.com/organizations/plan](https://github.com/organizations/plan) on the Free plan and transfer personal repos under Settings > General > Transfer ownership.
 
-Card on file unlocks a one-time $10 free credit (valid 30 days on your first GitHub org; $0.00 charged while pay-as-you-go is OFF). Register a payment card with [Polar](https://polar.sh) on the [usage page](https://xenobox.dev/usage) ($0 verification, no immediate charge) before running jobs. During the credit Mac time is $0.03 per minute in whole started minutes and one job runs at a time. Switching to pay-as-you-go lifts the concurrency limit, forfeits remaining credit, and bills $0.03 per minute by the second through Polar, monthly on the 1st at 00:00 UTC. When the credit ends without a switch, jobs pause and $0.00 is charged, and 24 hours later only that organization's cache and sticky disk are deleted. Invoices, usage, and card changes are in the Polar customer portal; org admins can set monthly spending limits and cost-threshold alerts ([refund policy](/about/refund-policy), [Before you pay](/reference/before-you-pay), [Pricing](/reference/pricing)). Permissions each app requests are in [GitHub app permissions](/mac-runner/github-app).
+Card on file unlocks a one-time $10 free credit (valid 30 days on your first GitHub org; $0.00 charged while pay-as-you-go is OFF). Register a payment card with [Polar](https://polar.sh) in the [XenoBox console](https://console.xenobox.dev/) ($0 verification, no immediate charge) before running jobs. During the credit Mac time is $0.03 per minute in whole started minutes and one job runs at a time. Switching to pay-as-you-go lifts the concurrency limit, forfeits remaining credit, and bills $0.03 per minute by the second through Polar (shown as US$0.03 / 60 sec on Polar checkout), monthly on the 1st at 00:00 UTC. When the credit ends without a switch, jobs pause and $0.00 is charged, and 24 hours later only that organization's cache and sticky disk are deleted. Invoices, usage, and card changes are in the Polar customer portal ([refund policy](/about/refund-policy), [Before you pay](/reference/before-you-pay), [Pricing](/reference/pricing)). Permissions each app requests are in [GitHub app permissions](/mac-runner/github-app).
 
 <Note>
   Personal repos work like org repos with the xenobox.dev app. Create a free GitHub organization, transfer the repo, and install the app. The free credit goes to a first GitHub organization; usage and billing are per organization. See [Personal and organization accounts](/mac-runner#accounts).
 </Note>
 
-<Accordion title="Organization not showing on xenobox.dev?">
+<Accordion title="Organization not showing in the console?">
   Possible reasons:
 
   1. The XenoBox app is not installed on the organization. Install at [github.com/apps/xenobox-dev](https://github.com/apps/xenobox-dev/installations/new) and refresh the page. For personal repos, create a free GitHub organization, put repos there, and install the app.
@@ -81,10 +81,10 @@ Legacy names `xenobox`, `xenobox-macos`, and `xenobox-standard` run on the same 
 
 Push your changes or open a PR. macOS jobs start on XenoBox Mac and logs stay on GitHub as before. The first lines of the job log show which Mac the job got.
 
-The first organization's $10 free credit runs these jobs with nothing charged: $0.03 per minute in whole started minutes, one job at a time, which is about 333 minutes. On pay-as-you-go each job is $0.03 per minute billed by the second. On the [usage page](https://xenobox.dev/usage) see this month's usage, free credit left, per-job history, and spending limit. No daily cap or per-repo monthly cap. See [Pricing](/reference/pricing#examples).
+The first organization's $10 free credit runs these jobs with nothing charged: $0.03 per minute in whole started minutes, one job at a time, which is about 333 minutes. On pay-as-you-go each job is $0.03 per minute billed by the second. In the [XenoBox console](https://console.xenobox.dev/) see this month's usage, free credit left, and per-job history. No daily cap or per-repo monthly cap. See [Pricing](/reference/pricing#examples).
 
 <Accordion title="Job stuck queued?">
-  The XenoBox app may not be installed on that repo, no card is registered yet, the free credit ended without a switch to pay-as-you-go, payment failed, or the monthly spending limit was hit. Add the repo under app installation or check card and spending limit on the [usage page](https://xenobox.dev/usage); jobs usually start within seconds. GitHub cancels jobs queued for 24 hours.
+  The XenoBox app may not be installed on that repo, no card is registered yet, the free credit ended without a switch to pay-as-you-go, or payment failed. Add the repo under your organization's GitHub App settings (`https://github.com/organizations/<org>/settings/installations`) or check card and credit status in the [XenoBox console](https://console.xenobox.dev/); jobs usually start within seconds. GitHub cancels jobs queued for 24 hours.
 </Accordion>
 
 </Step>

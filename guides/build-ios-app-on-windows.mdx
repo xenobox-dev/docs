@@ -18,7 +18,7 @@ You cannot run Xcode on Windows, so iOS builds have to run on a Mac. Put a workf
 
 ## Before you start
 
-You need a Windows PC, an iOS project on GitHub, and a GitHub account for login. Job usage bills to the GitHub org that owns the repo. Install the [xenobox.dev app](https://github.com/apps/xenobox-dev/installations/new) on the repo (shown as xenobox.dev on GitHub). For a personal repo, create a free GitHub org, transfer the repo, and install the app. Before running jobs, register a payment card with Polar on the [usage page](https://xenobox.dev/usage) ($0 verification, no immediate charge): card on file unlocks a one-time $10 free credit (valid 30 days on your first GitHub org; $0.00 charged while pay-as-you-go is OFF).
+You need a Windows PC, an iOS project on GitHub, and a GitHub account for login. Job usage bills to the GitHub org that owns the repo. Install the [xenobox.dev app](https://github.com/apps/xenobox-dev/installations/new) on the repo (shown as xenobox.dev on GitHub). For a personal repo, create a free GitHub org, transfer the repo, and install the app. Before running jobs, register a payment card with Polar in the [XenoBox console](https://console.xenobox.dev/) ($0 verification, no immediate charge): card on file unlocks a one-time $10 free credit (valid 30 days on your first GitHub org; $0.00 charged while pay-as-you-go is OFF).
 
 ## Install the app and add a workflow
 
@@ -57,7 +57,7 @@ For screenshots, see a `workflow_dispatch` job and the [simulator screenshots gu
 
 ## Troubleshooting
 
-If the workflow does not start, check that the XenoBox app is installed on the repo, payment did not fail, and you have not hit the monthly spending cap. Run `xcodebuild` from the root (or `working-directory`) that has `.xcodeproj` or `.xcworkspace`, and align scheme and paths. See [Why jobs fail](/mac-runner#test-diagnostics).
+If the workflow does not start, check that the XenoBox app is installed on the repo, a card is registered, and payment did not fail. Run `xcodebuild` from the root (or `working-directory`) that has `.xcodeproj` or `.xcworkspace`, and align scheme and paths. See [Why jobs fail](/mac-runner#test-diagnostics).
 
 Related: [Use Xcode on Windows](/guides/xcode-on-windows), [Build iOS from Linux](/guides/build-ios-from-linux), [Agent runner setup](/runner-setup), [Mac runner](/mac-runner#migrate).
 

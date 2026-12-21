@@ -10,17 +10,18 @@ The legal pages under `about/` are complete in English. They do not point to ano
 
 Words that must not appear on any page: Testbox (the product is Sandbox, `xenobox sandbox`), wallet, prepaid, top up, KRW, PortOne, Toss, PayPal, docs assistant. Keep "sticky disk" and "free credit".
 
-Facts the pages must match (owner confirmed 2026-12-21):
-- Billing is per GitHub organization in USD through Polar, which is the Merchant of Record. Pay-as-you-go is $0.03 a minute charged by the second, no base fee, no concurrency limit, invoiced monthly on the 1st at 00:00 UTC. Invoices, usage and card changes are in the Polar customer portal.
-- A card on file registered with Polar ($0 verification, no immediate charge) is required before jobs run. Card on file unlocks a one-time $10 free credit for a GitHub account's first organization, valid for the first 30 days after it is received, no carryover and no renewal. During the credit, Mac builds are charged in whole started minutes at $0.03, one job at a time, and the credit also covers sticky disk above 10GB.
+Facts the pages must match (owner confirmed 2026-12-22):
+- URLs and contact: main site https://xenobox.dev, console https://console.xenobox.dev/ (do not use old /usage links), docs https://docs.xenobox.dev, status https://status.xenobox.dev, contact help@xenobox.dev, install link https://github.com/apps/xenobox-dev/installations/new.
+- Billing is per GitHub organization in USD through Polar, which is the Merchant of Record. Pay-as-you-go is $0.03 a minute charged by the second (shown as US$0.03 / 60 sec on Polar checkout), no base fee, no concurrency limit, invoiced monthly on the 1st at 00:00 UTC. Invoices, usage and card changes are in the Polar customer portal.
+- A card on file registered with Polar in the console at https://console.xenobox.dev/ ($0 verification, no immediate charge) is required before jobs run. Card on file unlocks a one-time $10 free credit for a GitHub account's first organization, valid for the first 30 days after it is received, no carryover and no renewal. During the credit, Mac builds are charged in whole started minutes at $0.03, one job at a time, and the credit also covers sticky disk above 10GB.
 - Pay-as-you-go is OFF by default, so $0.00 is charged even with a card on file until an owner or admin switches. When the credit is used up or expires without a switch, jobs pause and $0.00 is charged. Switching is done by an owner or admin, is irreversible, and forfeits remaining credit.
-- Organizations only. A personal account creates a free GitHub organization and installs the app there.
+- Organizations only. A personal account creates a free GitHub organization and transfers the repository there before installing the app.
 - An organization whose credit ends without a switch keeps the organization and the GitHub app, but 24 hours later only its Actions cache and sticky disk are deleted.
 - Sticky disk: 10GB free per organization, above that $0.50 per GB-month prorated. Kept with no time limit and never deleted for being unused.
 - Actions cache: 25GB free per organization; entries unused for 7 days are deleted. It is not billed.
 - The sticky disk save of about 15 seconds after a job is not billed. Jobs that fail because of XenoBox are charged $0 automatically.
 - Hardware is Apple M4 (10 vCPU, 14-22GB RAM) or Apple M5 Pro (7 vCPU, 11GB RAM), assigned automatically to `runs-on: xenobox-macos-latest`; the rate is the same. Do not publish internal infrastructure (servers, offices, queue positions).
-- Monthly spending caps: on pay-as-you-go, at the cap running jobs finish and new jobs are blocked. Months are counted in UTC.
-- Install link https://github.com/apps/xenobox-dev/installations/new, status page https://status.xenobox.dev, contact help@xenobox.dev.
+- CLI install commands: macOS/Linux `curl -fsSL https://xenobox.dev/install.sh | sh`; Windows `irm https://xenobox.dev/install.ps1 | iex`.
+- Do not document removed features: spending limits or `xenobox billing spend-limit`, XenoBox Artifact product features, or direct personal-account support.
 
 Check before pushing: `npx mint validate` and `npx mint broken-links`.

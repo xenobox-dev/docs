@@ -34,9 +34,9 @@ If any of these is missing when you stop, tell the user which one and why.
 
 | Topic | What to do |
 |---|---|
-| Money | Never register a card, switch to pay-as-you-go, or change a spending limit. Hand the user the link and wait. |
+| Money | Never register a card or switch to pay-as-you-go. Hand the user the link and wait. |
 | Secrets | Never ask for passwords, tokens or one-time codes in the chat. Never commit them. |
-| Approvals | Installing the GitHub app and merging belong to the user. |
+| Approvals | Installing the GitHub app, granting repository access, and merging belong to the user. |
 | Branches | Work on a new branch. Never push to the default branch. |
 | Scope | Touch only workflow files under `.github/workflows`. Leave Linux and Windows jobs alone. |
 | Language | Reply in the language the user writes in. Show each command before you run it. |
@@ -81,30 +81,43 @@ xenobox login --wait
 
 Check: `xenobox status` shows the signed-in GitHub login. If the wait times out, run `xenobox login --wait` again; the same link stays valid.
 
-## Stage 3: Connect the repository's organization
+## Stage 3: Connect the repository's organization and verify repository access
 
-Find the repository from the current folder:
+Work through all three checks below for the exact target repository `<org>/<repo>`.
+
+1. **Check that the repository belongs to a GitHub organization.** Identify the target repository from the user's request or the current folder, then verify the owner type:
 
 ```bash
 git remote get-url origin
 gh repo view --json nameWithOwner,owner,isPrivate
+gh api users/<owner> --jq .type
 ```
 
-If the owner is a personal account rather than an organization, stop and explain that XenoBox runs for GitHub organizations. The user can create a free organization and transfer the repository; [Personal account or organization](/guides/personal-vs-org-start) explains the trade-offs.
+If the owner is a personal account (`User`) rather than a GitHub organization (`Organization`), stop and explain that XenoBox supports GitHub organizations only. Guide the user to create a free GitHub organization at https://github.com/organizations/plan and transfer the repository under **Settings > General > Transfer ownership** (see [Personal account or organization](/guides/personal-vs-org-start)). Continue after the repository belongs to an organization.
 
-Then run the health check:
+2. **Check whether the `xenobox-dev` GitHub app is installed on the organization.** Run the health check and inspect the organization's app installation:
 
 ```bash
 xenobox doctor
+gh api --paginate orgs/<org>/installations --jq '.installations[] | select(.app_slug == "xenobox-dev") | {id, repository_selection}'
 ```
 
-It reports the account, the organization, the app installation and whether a Mac can take a job. When it says the app is missing for this organization, give the user this link and wait until they say it is done:
+If the `xenobox-dev` app is not installed on `<org>`, give the user this install link and wait until they say it is done:
 
 https://github.com/apps/xenobox-dev/installations/new
 
-The user should pick the organization and allow either all repositories or at least this one. If they are not an owner of the organization, GitHub sends a request to an owner instead; the stage is not finished until an owner approves.
+Ask the user to select `<org>` and allow either **All repositories** or **Only select repositories** including `<org>/<repo>`. If they are not an owner of the organization, GitHub sends an approval request to an owner instead; this stage is not finished until an owner approves.
 
-Check: `xenobox doctor` reports the app as installed for the organization.
+3. **Verify that the specific target repository is included in the app's repository access.** Even when `xenobox-dev` is already installed on `<org>`, the organization may have chosen **Only select repositories** (`repository_selection: "selected"`), leaving `<org>/<repo>` out. Jobs in repositories excluded from the installation stay queued on GitHub without an error.
+
+- If `repository_selection` is `"all"`, every repository in `<org>` is included.
+- If `repository_selection` is `"selected"`, or if `gh api` returns `403` (only organization owners can list installations), verify that the specific target repository `<org>/<repo>` is in the app's allowed repository list. If it is missing, give the user the organization's GitHub App Configure page and wait until they add it:
+
+`https://github.com/organizations/<org>/settings/installations`
+
+Tell the user to click **Configure** next to **xenobox.dev**, add `<org>/<repo>` under **Repository access**, save, and confirm when done.
+
+Check: `xenobox doctor` reports the `xenobox-dev` app as installed for `<org>`, and you have confirmed that the target repository `<org>/<repo>` is included in the app's repository access.
 
 ## Stage 4: Make sure jobs can start
 
@@ -114,10 +127,10 @@ xenobox billing status
 
 | What it shows | What you do |
 |---|---|
-| No card registered (`card_required`) | Jobs cannot start yet. Give the user https://xenobox.dev/usage so an owner or admin can register a card ($0 verification, no immediate charge; unlocks the one-time $10 free credit on a first org with $0.00 charged while pay-as-you-go is off). Never register a card yourself. |
+| No card registered (`card_required`) | Jobs cannot start yet. Give the user https://console.xenobox.dev/ so an owner or admin can register a card ($0 verification, no immediate charge; unlocks the one-time $10 free credit on a first org with $0.00 charged while pay-as-you-go is off). Never register a card yourself. |
 | Free credit in use | Continue. One job runs at a time, which is enough for this setup. $0.00 is charged while pay-as-you-go is off. |
-| Credit used up or expired, pay-as-you-go off | Jobs are paused. Ask an owner or admin to switch to pay-as-you-go on https://xenobox.dev/usage. Never do this yourself. If they do not, only Actions cache and sticky disk are deleted 24 hours later. |
-| Pay-as-you-go on, card issue or spending limit reached | Tell the user. Only an owner or admin can change it with `xenobox billing spend-limit` or `xenobox billing portal`. |
+| Credit used up or expired, pay-as-you-go off | Jobs are paused. Ask an owner or admin to switch to pay-as-you-go in the console at https://console.xenobox.dev/. Never do this yourself. If they do not, only Actions cache and sticky disk are deleted 24 hours later. |
+| Pay-as-you-go on, card or payment issue | Tell the user. Only an owner or admin can update the card with `xenobox billing portal` or in the console at https://console.xenobox.dev/. |
 
 Check: `xenobox billing status` no longer reports anything that blocks new jobs.
 
@@ -218,7 +231,7 @@ Setup is finished when the user has the pull request link and the result of one 
 | `xenobox doctor` | Account, organization, app installation and Mac availability |
 | `xenobox migrate` | Write a XenoBox workflow for this repository (`--print` to preview) |
 | `xenobox jobs`, `xenobox logs`, `xenobox why` | Recent jobs, a job's log, and why a job failed |
-| `xenobox billing status`, `card`, `portal`, `spend-limit`, `upgrade` | Free credit left, card, invoices, spending limit and the switch to pay-as-you-go |
+| `xenobox billing status`, `card`, `portal`, `upgrade` | Free credit left, card, invoices, and the switch to pay-as-you-go |
 | `xenobox disks list`, `xenobox disks delete` | Sticky disks against the 10GB free amount |
 | `xenobox cache list`, `xenobox cache delete` | Actions cache against the 25GB free amount |
 | `xenobox usage` | Usage for a date range as CSV |
@@ -228,7 +241,7 @@ Setup is finished when the user has the pull request link and the result of one 
 
 | You see | Likely cause | Next step |
 |---|---|---|
-| The job waits and never starts | App not installed for the repository, no card registered, free credit ended without a switch to pay-as-you-go, card issue, or spending limit reached | `xenobox doctor`, then `xenobox billing status` |
+| The job waits and never starts | App not installed for the organization or target repository missing under Repository access, no card registered, free credit ended without a switch to pay-as-you-go, or card/payment issue | `xenobox doctor`, check `https://github.com/organizations/<org>/settings/installations`, then `xenobox billing status` |
 | `xenobox login` times out | The user has not pressed the button yet | Run `xenobox login --wait` again |
 | `refusing to allow ... workflow` on push | The GitHub token lacks the `workflow` scope | `gh auth refresh -h github.com -s workflow` |
 | `xenobox migrate` finds no project | No `.xcodeproj` or `.xcworkspace` near the top of the repository | Run it with `--path` pointing at the app folder |
