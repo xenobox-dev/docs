@@ -1,0 +1,39 @@
+AGENTS.md
+  s_4d891f03c023c6::t_14b555b2382f53 19-20
+about/box-terms.mdx
+  s_4d891f03c023c6::t_6cd1e08ed06d27 26,28
+about/refund-policy.mdx
+  s_4d891f03c023c6::t_5ba884236a5920 14-15
+about/terms-of-service.mdx
+  s_4d891f03c023c6::t_095950207c022c 39,47,75
+index.mdx
+  s_4d891f03c023c6::t_cf08b144e3871a 56-57
+mac-runner/github-app.mdx
+  s_4d891f03c023c6::t_de4678d5b4ca2d 87
+mac-runner/index.mdx
+  s_4d891f03c023c6::t_fc70a3de0953b5 89,131-132,188
+reference/before-you-pay.mdx
+  s_4d891f03c023c6::t_d05b5dfbc57c33 20-21,111
+runner-setup.mdx
+  s_4d891f03c023c6::t_32dc749cf32e89 61,136
+start.mdx
+  s_4d891f03c023c6::t_05232c2432e1fb 132
+support.mdx
+  s_4d891f03c023c6::t_17d0b4af3777a3 53
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "94c3b4c00f474b9497c9f98fb2cbd85468ee207f",
+  "prompts": {},
+  "sessions": {
+    "s_4d891f03c023c6": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "a9e78166-9f2c-4477-aa92-286e38231f20",
+        "model": "unknown"
+      },
+      "human_author": "001005HS <99410048+001005HS@users.noreply.github.com>"
+    }
+  }
+}
