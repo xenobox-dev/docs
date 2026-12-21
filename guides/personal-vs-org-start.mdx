@@ -31,13 +31,13 @@ For a personal repository, create a free GitHub organization and transfer the re
   In the personal repo Settings > General > Transfer ownership, choose the new organization.
   </Step>
   <Step title="Sign in">
-  Sign in to [xenobox.dev](https://xenobox.dev) with GitHub.
+  Sign in to the [XenoBox console](https://console.xenobox.dev/) with GitHub.
   </Step>
   <Step title="Install the app">
   Install the [xenobox.dev app](https://github.com/apps/xenobox-dev/installations/new) on the organization you moved to and select repositories.
   </Step>
   <Step title="The $10 free credit">
-  Open the [usage page](https://xenobox.dev/usage) for the organization you moved to and register a payment card with Polar ($0 verification, no immediate charge). Card on file unlocks a one-time $10 free credit (valid 30 days on your first GitHub org; $0.00 charged while pay-as-you-go is OFF).
+  Open the [XenoBox console](https://console.xenobox.dev/) for the organization you moved to and register a payment card with Polar ($0 verification, no immediate charge). Card on file unlocks a one-time $10 free credit (valid 30 days on your first GitHub org; $0.00 charged while pay-as-you-go is OFF).
   </Step>
   <Step title="Change runs-on">
   Set macOS jobs to `runs-on: xenobox-macos-latest` and push.
@@ -48,13 +48,13 @@ For a personal repository, create a free GitHub organization and transfer the re
 
 <Steps>
   <Step title="Sign in">
-  The organization owner signs in to [xenobox.dev](https://xenobox.dev) with GitHub.
+  The organization owner signs in to the [XenoBox console](https://console.xenobox.dev/) with GitHub.
   </Step>
   <Step title="Install the app">
   Install the [xenobox.dev app](https://github.com/apps/xenobox-dev/installations/new) on the organization and select repositories. The name in GitHub Settings > GitHub Apps is xenobox.dev.
   </Step>
   <Step title="The $10 free credit">
-  Register a payment card with Polar on the [usage page](https://xenobox.dev/usage) ($0 verification, no immediate charge). Card on file unlocks a one-time $10 free credit (valid 30 days on your first GitHub org; $0.00 charged while pay-as-you-go is OFF).
+  Register a payment card with Polar in the [XenoBox console](https://console.xenobox.dev/) ($0 verification, no immediate charge). Card on file unlocks a one-time $10 free credit (valid 30 days on your first GitHub org; $0.00 charged while pay-as-you-go is OFF).
   </Step>
   <Step title="Change runs-on">
   Set macOS jobs to `runs-on: xenobox-macos-latest` and push. For many repositories, paste `my-org - https://docs.xenobox.dev/runner-setup` into your coding agent.
@@ -63,8 +63,8 @@ For a personal repository, create a free GitHub organization and transfer the re
 
 ## If jobs keep waiting
 
-1. If you installed the app with "Only select repositories", confirm the repo appears under Repository access for the app. Check Settings > GitHub Apps > xenobox.dev > Configure.
-2. If no card is registered yet, the free credit ended without a switch to pay-as-you-go, payment failed, or the monthly spending cap was hit, jobs wait without starting. Fix the card or spending cap and they start on the next check; waiting time is not billed.
+1. If you installed the app with "Only select repositories", confirm the repo appears under Repository access for the app at `https://github.com/organizations/<org>/settings/installations` (xenobox.dev > Configure).
+2. If no card is registered yet, the free credit ended without a switch to pay-as-you-go, or payment failed, jobs wait without starting. Update the card or switch to pay-as-you-go in the [XenoBox console](https://console.xenobox.dev/) and jobs start on the next check; waiting time is not billed.
 
 <span id="roles" />
 
@@ -76,7 +76,7 @@ Only GitHub organization owners can install the app. Console roles are separate.
 |---|---|---|
 | Install app and select repos | Yes | No |
 | View jobs and usage for that org in the console | Yes | Only workspaces granted to them |
-| Pay-as-you-go switch, card and spending cap | Org owners and admins only | No. Ask an owner or admin |
+| Pay-as-you-go switch and card | Org owners and admins only | No. Ask an owner or admin |
 | Upload Apple signing key | Yes | No |
 
 Admins see jobs and usage for the whole organization like owners. Other members see only workspaces they belong to. Role checks follow organization member roles from the console API (`owner`, `admin`, and others).
