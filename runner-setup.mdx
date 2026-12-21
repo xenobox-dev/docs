@@ -20,7 +20,7 @@ Read https://docs.xenobox.dev/start.md then set me up on XenoBox.
 my-org - https://docs.xenobox.dev/runner-setup
 ```
 
-The agent opens one PR per repository. Each PR only moves macOS jobs to XenoBox and does not change other parts of the workflow. Install the app first: [xenobox.dev app](https://github.com/apps/xenobox-dev/installations/new) (the name in GitHub Settings > GitHub Apps is xenobox.dev). For personal account repositories, create a free GitHub organization, transfer the repository there, then install. Job pricing is per GitHub organization. The first organization starts with a one-time $10 free credit (whole started minutes, one job at a time, nothing charged), then pay-as-you-go at $0.03 per minute billed by the second through Polar. See [Mac runners](/mac-runner) for runner details.
+The agent opens one PR per repository. Each PR only moves macOS jobs to XenoBox and does not change other parts of the workflow. Install the app first: [xenobox.dev app](https://github.com/apps/xenobox-dev/installations/new) (the name in GitHub Settings > GitHub Apps is xenobox.dev). For personal account repositories, create a free GitHub organization, transfer the repository there, then install. Job pricing is per GitHub organization. Card on file ($0 verification, no immediate charge on [https://xenobox.dev/usage](https://xenobox.dev/usage)) unlocks a one-time $10 free credit (valid 30 days on your first GitHub org, whole started minutes, one job at a time, $0.00 charged while pay-as-you-go is OFF), then pay-as-you-go at $0.03 per minute billed by the second through Polar. See [Mac runners](/mac-runner) for runner details.
 </Note>
 
 The user message is `<name> - https://docs.xenobox.dev/runner-setup`. The `<name>` before the dash sets what to move.
@@ -35,7 +35,7 @@ All steps below are `gh` commands. Show the commands you run to the user. If out
 Do not say you're finished until all three are true. If something is missing, say what is missing.
 
 1. The xenobox.dev app (slug `xenobox-dev`) can access the repositories to move.
-2. On [https://xenobox.dev/usage](https://xenobox.dev/usage) the organization has free credit left, or is on pay-as-you-go with a healthy card, and jobs are not waiting because of spending limits, a missing card, or a credit that ended without a switch to pay-as-you-go.
+2. On [https://xenobox.dev/usage](https://xenobox.dev/usage) the organization has a registered card on file with free credit left or pay-as-you-go active, and jobs are not waiting because of a missing card, spending limits, or a credit that ended without a switch to pay-as-you-go.
 3. A migration PR is open per repository, or every macOS job already uses `xenobox-macos-latest`.
 
 If app installation is waiting for organization owner approval, you're not done yet. Say so.
@@ -84,7 +84,7 @@ So PRs only change `runs-on`. In the PR body, describe what turns on after the m
   - Error (often 403; only org owners can see installation lists): unknown; ask the user.
   - Waiting for owner approval: the user is not an owner and only submitted an install request. Continue, but tell them PR checks will wait until an owner approves, and put `**Do not merge until an organization owner approves the xenobox.dev GitHub App installation request.**` at the top of the PR body.
 
-  Unless `all`, wait until the user clearly confirms repository access or pending owner approval. Then confirm on [https://xenobox.dev/usage](https://xenobox.dev/usage) that the organization has free credit left or is on pay-as-you-go with a healthy card, and jobs are not waiting because of spending limits or payment failure.
+  Unless `all`, wait until the user clearly confirms repository access or pending owner approval. Then confirm on [https://xenobox.dev/usage](https://xenobox.dev/usage) that the organization has a registered card on file with free credit left or pay-as-you-go active, and jobs are not waiting because of a missing card, spending limits, or payment failure.
   </Step>
   <Step title="Build repository list">
   - For `owner/repo`: run `gh repo view <owner/repo> --json nameWithOwner,defaultBranchRef`.
@@ -133,7 +133,7 @@ So PRs only change `runs-on`. In the PR body, describe what turns on after the m
   - Repository disk: the checkout, dependencies and DerivedData come back before the first step
   - Xcode compilation cache for `xcodebuild` on Xcode 26.6 and later
 
-  Billed per GitHub organization. A first organization starts with a one-time $10 free credit (whole started minutes, one job at a time), then pay-as-you-go at $0.03 per minute billed by the second through Polar. Switching to pay-as-you-go lifts the concurrency limit and forfeits remaining credit; without a switch, jobs pause when the credit ends and only cache and sticky disks are deleted 24 hours later. 25GB of cache and 10GB of sticky disk are free; sticky disk above 10GB is $0.50 per GB-month, prorated. https://docs.xenobox.dev/reference/pricing
+  Billed per GitHub organization. Card on file unlocks a one-time $10 free credit (valid 30 days on your first GitHub org, whole started minutes, one job at a time; $0.00 charged while pay-as-you-go is OFF), then pay-as-you-go at $0.03 per minute billed by the second through Polar. Switching to pay-as-you-go lifts the concurrency limit and forfeits remaining credit; without a switch, jobs pause when the credit ends and only cache and sticky disks are deleted 24 hours later. 25GB of cache and 10GB of sticky disk are free; sticky disk above 10GB is $0.50 per GB-month, prorated. https://docs.xenobox.dev/reference/pricing
   ```
 
   If a PR is already open on `xenobox-runners`, use that PR and say so.
@@ -145,9 +145,9 @@ So PRs only change `runs-on`. In the PR body, describe what turns on after the m
   - Skipped repositories and why
   - One line: if you installed the app with "Only select repositories", add every repository above under Repository access on the app (Settings > GitHub Apps > xenobox.dev > Configure). The org app name on GitHub is xenobox.dev. Repositories not on that list never reach XenoBox and macOS checks keep waiting without error.
 
-  PR checks run on XenoBox Mac. View them with `gh pr checks <number> --repo <owner>/<repo>`. If checks keep waiting, check whether the repo is missing from the app (line above), the free credit ended without a switch to pay-as-you-go, payment failed, or the monthly spending limit was hit (credit, card and spending limit on the usage page at https://xenobox.dev/usage).
+  PR checks run on XenoBox Mac. View them with `gh pr checks <number> --repo <owner>/<repo>`. If checks keep waiting, check whether the repo is missing from the app (line above), no card is registered yet, the free credit ended without a switch to pay-as-you-go, payment failed, or the monthly spending limit was hit (credit, card and spending limit on the usage page at https://xenobox.dev/usage).
 
-  Ask once if they need help after merge. After merge, confirm with `gh run list --repo <owner>/<repo> --branch <default branch> --limit 5 --json status,conclusion,name,createdAt`; if a macOS job stays `queued` for more than 2 minutes, ask them to check app repository access, owner approval, payment failure, or monthly spending limit.
+  Ask once if they need help after merge. After merge, confirm with `gh run list --repo <owner>/<repo> --branch <default branch> --limit 5 --json status,conclusion,name,createdAt`; if a macOS job stays `queued` for more than 2 minutes, ask them to check app repository access, owner approval, card registration, payment failure, or monthly spending limit.
   </Step>
 </Steps>
 
@@ -157,7 +157,7 @@ So PRs only change `runs-on`. In the PR body, describe what turns on after the m
 |---|---|
 | App not installed | Choose org and repositories at [app install](https://github.com/apps/xenobox-dev/installations/new) |
 | App is `selected` but repo missing | Add repository under Settings > GitHub Apps > xenobox.dev > Configure > Repository access |
-| Jobs waiting due to a credit that ended, payment failure, or monthly spending limit | User checks credit, card and spending limit at [https://xenobox.dev/usage](https://xenobox.dev/usage). Agent does not register cards, switch to pay-as-you-go, or pay |
+| Jobs waiting due to no card registered, a credit that ended, payment failure, or monthly spending limit | User checks card, credit and spending limit at [https://xenobox.dev/usage](https://xenobox.dev/usage). Agent does not register cards, switch to pay-as-you-go, or pay |
 | Intel macOS label (`-intel`, `-large`) | Do not move. XenoBox Mac is Apple silicon |
 | Personal account repo (owner type `User`) | Create a [free organization](https://github.com/organizations/plan) and transfer under Settings > General > Transfer ownership |
 | SSO not authorized | Log into org SSO or run `gh auth refresh -h github.com` and authorize the token for the org |

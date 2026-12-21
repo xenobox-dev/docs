@@ -12,7 +12,7 @@ icon: "robot"
 Read https://docs.xenobox.dev/start.md and get this repository building on XenoBox.
 ```
 
-You will be asked to do three things yourself: approve the browser sign-in, install the GitHub app (and decide on pay-as-you-go, which is off by default), and merge the pull request.
+You will be asked to do three things yourself: approve the browser sign-in, install the GitHub app and register a card on file ($0 verification, unlocks the one-time $10 free credit with $0.00 charged while pay-as-you-go is off), and merge the pull request.
 </Note>
 
 # XenoBox setup for coding agents
@@ -114,7 +114,8 @@ xenobox billing status
 
 | What it shows | What you do |
 |---|---|
-| Free credit in use | Continue. One job runs at a time, which is enough for this setup. Nothing is charged. |
+| No card registered (`card_required`) | Jobs cannot start yet. Give the user https://xenobox.dev/usage so an owner or admin can register a card ($0 verification, no immediate charge; unlocks the one-time $10 free credit on a first org with $0.00 charged while pay-as-you-go is off). Never register a card yourself. |
+| Free credit in use | Continue. One job runs at a time, which is enough for this setup. $0.00 is charged while pay-as-you-go is off. |
 | Credit used up or expired, pay-as-you-go off | Jobs are paused. Ask an owner or admin to switch to pay-as-you-go on https://xenobox.dev/usage. Never do this yourself. If they do not, only Actions cache and sticky disk are deleted 24 hours later. |
 | Pay-as-you-go on, card issue or spending limit reached | Tell the user. Only an owner or admin can change it with `xenobox billing spend-limit` or `xenobox billing portal`. |
 
@@ -227,7 +228,7 @@ Setup is finished when the user has the pull request link and the result of one 
 
 | You see | Likely cause | Next step |
 |---|---|---|
-| The job waits and never starts | App not installed for the repository, free credit ended without a switch to pay-as-you-go, card issue, or spending limit reached | `xenobox doctor`, then `xenobox billing status` |
+| The job waits and never starts | App not installed for the repository, no card registered, free credit ended without a switch to pay-as-you-go, card issue, or spending limit reached | `xenobox doctor`, then `xenobox billing status` |
 | `xenobox login` times out | The user has not pressed the button yet | Run `xenobox login --wait` again |
 | `refusing to allow ... workflow` on push | The GitHub token lacks the `workflow` scope | `gh auth refresh -h github.com -s workflow` |
 | `xenobox migrate` finds no project | No `.xcodeproj` or `.xcworkspace` near the top of the repository | Run it with `--path` pointing at the app folder |

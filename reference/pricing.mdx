@@ -13,10 +13,10 @@ XenoBox bills per GitHub organization in US dollars through [Polar](https://pola
 
 | State | Mac time | Concurrency | Charged |
 |---|---|---|---|
-| Free credit (default) | $0.03 per minute, each started minute charged as a whole minute | 1 job at a time | Nothing. The $10 credit is used instead |
+| Free credit (default) | $0.03 per minute, each started minute charged as a whole minute | 1 job at a time | $0.00 charged while pay-as-you-go is OFF. Card on file unlocks the $10 credit |
 | Pay-as-you-go | $0.03 per minute, billed by the second, no 1-minute minimum | No limit | Monthly on the 1st at 00:00 UTC for the previous month |
 
-A new organization starts on the free credit with pay-as-you-go OFF. While it is off, no card is charged for any amount, even after the credit runs out; jobs pause instead. Polar is the Merchant of Record: card, invoices, and payment records are in the Polar customer portal.
+Card on file unlocks a one-time $10 free credit (valid 30 days on your first GitHub org; $0.00 charged while pay-as-you-go is OFF). Register a payment card with Polar on the [usage page](https://xenobox.dev/usage) ($0 verification, no immediate charge) before running jobs. While pay-as-you-go is OFF, $0.00 is charged, even after the credit runs out; jobs pause instead. Polar is the Merchant of Record: card, invoices, and payment records are in the Polar customer portal.
 
 Queue time, Mac startup, and the sticky disk save after a job (about 15 seconds) are not billed. Jobs that fail because of XenoBox are charged $0 automatically.
 
@@ -24,7 +24,7 @@ Queue time, Mac startup, and the sticky disk save after a job (about 15 seconds)
 
 ## The $10 free credit
 
-The first GitHub organization an account uses gets a one-time $10 free credit. It is valid for the first 30 days after it is received and does not carry over or renew.
+Card on file unlocks a one-time $10 free credit for the first GitHub organization an account uses ($0 verification, no immediate charge). It is valid for the first 30 days after it is received and does not carry over or renew.
 
 | Item | Details |
 |---|---|
@@ -33,7 +33,7 @@ The first GitHub organization an account uses gets a one-time $10 free credit. I
 | Mac builds | $0.03 per minute, each started minute charged as a whole minute |
 | Sticky disk above 10GB | $0.50 per GB-month, prorated. Also paid from the credit |
 | Concurrency | 1 job at a time. The next job waits until the current one ends |
-| Charging | Pay-as-you-go is OFF, so nothing is charged. When the credit is used up or expires, jobs pause |
+| Charging | Pay-as-you-go is OFF, so $0.00 is charged even with a card on file. When the credit is used up or expires, jobs pause |
 | Personal accounts | Not available. Create a free GitHub organization and install the app there |
 | Another organization | An organization created after the first one is not a first organization. It goes straight to pay-as-you-go |
 
@@ -175,8 +175,8 @@ Pay-as-you-go bills by the second; the credit counts whole started minutes. Exam
   <Step title="Sign in with GitHub organization">
     Sign in to [xenobox.dev](https://xenobox.dev) with GitHub and select the organization you want to bill.
   </Step>
-  <Step title="Start on the free credit">
-    A first organization starts with the $10 free credit and pay-as-you-go OFF, and its jobs run without a card. Switching to pay-as-you-go needs a card registered with Polar ($0 check, nothing charged right away).
+  <Step title="Register a card and start on the free credit">
+    Register a payment card with Polar on the [usage page](https://xenobox.dev/usage) ($0 verification, no immediate charge). Card on file unlocks a one-time $10 free credit (valid 30 days on your first GitHub org; $0.00 charged while pay-as-you-go is OFF).
   </Step>
   <Step title="View usage and invoices">
     Usage, invoices, payment history, and card changes are in the Polar customer portal. Use the Polar customer portal link on the usage page.
