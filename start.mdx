@@ -129,7 +129,7 @@ xenobox billing status
 |---|---|
 | No card registered (`card_required`) | Jobs cannot start yet. Give the user https://console.xenobox.dev/ so an owner or admin can register a card ($0 verification, no immediate charge; unlocks the one-time $10 free credit on a first org with $0.00 charged while pay-as-you-go is off). Never register a card yourself. |
 | Free credit in use | Continue. One job runs at a time, which is enough for this setup. $0.00 is charged while pay-as-you-go is off. |
-| Credit used up or expired, pay-as-you-go off | Jobs are paused. Ask an owner or admin to switch to pay-as-you-go in the console at https://console.xenobox.dev/. Never do this yourself. If they do not, only Actions cache and sticky disk are deleted 24 hours later. |
+| Credit used up or expired, pay-as-you-go off | Jobs are paused. Ask an owner or admin to switch to pay-as-you-go in the console at https://console.xenobox.dev/. Never do this yourself. If they do not, the Actions cache is deleted 24 hours later, and a sticky disk is deleted 7 days after a job last used it. |
 | Pay-as-you-go on, card or payment issue | Tell the user. Only an owner or admin can update the card with `xenobox billing portal` or in the console at https://console.xenobox.dev/. |
 
 Check: `xenobox billing status` no longer reports anything that blocks new jobs.

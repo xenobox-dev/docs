@@ -86,7 +86,7 @@ Change `runs-on: macos-latest` to `runs-on: xenobox-macos-latest` and leave the 
 
 Mac runner jobs bill at one rate for every organization: $0.03 per minute, postpaid by the second on pay-as-you-go (shown as US$0.03 / 60 sec on Polar checkout). Billing for failed, cancelled, and timed-out runs is in [Outcomes](/reference/pricing#outcomes).
 
-Card on file ($0 verification, no immediate charge) unlocks a one-time $10 free credit on a first GitHub organization, valid for 30 days. During the credit Mac time is $0.03 per minute in whole started minutes, about 333 minutes, one job runs at a time, and pay-as-you-go is OFF so $0.00 is charged. When you switch to pay-as-you-go, concurrency limits lift at once, any remaining credit goes away, and Polar bills from then on by the second. 100 minutes is 100 x $0.03 = $3. If the credit ends without a switch, jobs pause and nothing is charged, and 24 hours later that org's cache and sticky disk are deleted ([The $10 free credit](/reference/pricing#free)).
+Card on file ($0 verification, no immediate charge) unlocks a one-time $10 free credit on a first GitHub organization, valid for 30 days. During the credit Mac time is $0.03 per minute in whole started minutes, about 333 minutes, one job runs at a time, and pay-as-you-go is OFF so $0.00 is charged. When you switch to pay-as-you-go, concurrency limits lift at once, any remaining credit goes away, and Polar bills from then on by the second. 100 minutes is 100 x $0.03 = $3. If the credit ends without a switch, jobs pause and nothing is charged, and 24 hours later that org's cache is deleted ([The $10 free credit](/reference/pricing#free)).
 
 There is no daily usage cap or per-repo monthly cap. See [Pricing and free credit](/reference/pricing).
 
@@ -128,8 +128,8 @@ Cache is attached with no customer setup. Each GitHub organization gets 10GB sti
 | Xcode compilation cache on non-default-branch PRs | Read only. Writes only on default branch `push`, `schedule`, `workflow_dispatch` |
 | Cache entry unused for 7 days | Deleted automatically |
 | Sticky disk over 10GB | Not deleted. Bill the excess at $0.50 per GB-month prorated |
-| Sticky disk unused for a long time | Not deleted. No retention period, for every organization. Removed only when you delete it (`xenobox disks delete`) or the organization stops using XenoBox |
-| Free credit used up or expired and no switch within 24 hours | Delete that org's cache and sticky disk |
+| Sticky disk no job used for 7 days | Deleted, for every organization. Each use starts the 7 days again. You can also delete one yourself (`xenobox disks delete`) |
+| Free credit used up or expired and no switch within 24 hours | Delete that org's cache. Sticky disks stay until they go 7 days without a job |
 | Branch deleted, PR closed | Clean cache for that scope |
 
 Cache can be cleared by hardware issues and similar events. Keep important files in the repo or artifacts.
@@ -185,7 +185,7 @@ Checkout is your workflow's `actions/checkout` as-is. XenoBox does not separatel
 
 Free allowance is 10GB sticky disk and 25GB cache (25,000,000,000 bytes). Cache entries unused for 7 days are removed and the job itself is not blocked. Sticky disk above 10GB is billed at $0.50 per GB-month prorated without deleting the first 10GB. If the checked-out tree (including LFS and submodules) fits on that job's VM disk, the build runs. These limits are not a per-repo rejection threshold.
 
-Sticky disk is never deleted for being unused. Orgs whose free credit ends and that do not switch within 24 hours lose cache and sticky disk only. Deleting a branch or closing a PR cleans cache for that scope.
+A sticky disk is deleted 7 days after a job last used it, and each use starts the 7 days again. The rule is the same for every org, with or without credit. Orgs whose free credit ends and that do not switch within 24 hours lose their cache. Deleting a branch or closing a PR cleans cache for that scope.
 
 <span id="cache-limits" />
 

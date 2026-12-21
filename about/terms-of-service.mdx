@@ -36,7 +36,7 @@ These terms set the conditions for using XenoBox (xenobox.dev, console.xenobox.d
 | Actions Cache | 25GB | For every organization. Entries unused for 7 days are deleted automatically |
 | Sticky Disk | 10GB | For every organization. Behavior past 10GB is under paragraph (5) |
 
-(4) Without a registered card on file, no job starts. Card on file unlocks a one-time $10 free credit (valid 30 days on your first GitHub org; $0.00 charged while pay-as-you-go is off). During the free credit, only one job runs at a time and nothing is charged automatically. When the credit is used up or its 30 days end without a switch, jobs pause and $0.00 is charged; 24 hours later only that organization's cache and sticky disk are deleted (Article 6 paragraph (3)). When an owner or admin switches to pay-as-you-go, the switch is irreversible, seconds from that point onward are billed, and any remaining free credit is forfeited immediately. Pay-as-you-go lifts the concurrency limit. Cache is not billed separately. An organization created after the first one is not a first organization and starts on pay-as-you-go with a registered card.
+(4) Without a registered card on file, no job starts. Card on file unlocks a one-time $10 free credit (valid 30 days on your first GitHub org; $0.00 charged while pay-as-you-go is off). During the free credit, only one job runs at a time and nothing is charged automatically. When the credit is used up or its 30 days end without a switch, jobs pause and $0.00 is charged; 24 hours later that organization's cache is deleted (Article 6 paragraph (3)). When an owner or admin switches to pay-as-you-go, the switch is irreversible, seconds from that point onward are billed, and any remaining free credit is forfeited immediately. Pay-as-you-go lifts the concurrency limit. Cache is not billed separately. An organization created after the first one is not a first organization and starts on pay-as-you-go with a registered card.
 
 (4)-3 The Enterprise plan is a custom plan agreed with the company separately. It provides monthly included minutes and included sticky disk capacity set in the contract. Those included amounts stay even if a card is registered. Monthly included minutes reset on the 1st of each month at 00:00 UTC. Whether usage beyond the included amounts is billed is chosen in the organization's overage billing settings. If off, new jobs do not start after included amounts are used up.
 
@@ -44,7 +44,7 @@ These terms set the conditions for using XenoBox (xenobox.dev, console.xenobox.d
 
 | Past 10GB | Pricing |
 |---|---|
-| We keep the excess without automatic cleanup. Sticky disks have no retention limit and are not deleted automatically for being unused | For amounts over 10GB, $0.50 per GB per month, billed in proportion to time stored. During the free credit it is paid from the credit |
+| We keep the excess; going past 10GB does not delete a disk. A sticky disk is deleted automatically 7 days after a job last used it, and each use starts the 7 days again | For amounts over 10GB, $0.50 per GB per month, billed in proportion to time stored. During the free credit it is paid from the credit |
 
 (6) Jobs that fail due to a problem on the company's side are not billed. If already billed, the amount is removed.
 
@@ -72,7 +72,7 @@ These terms set the conditions for using XenoBox (xenobox.dev, console.xenobox.d
 
 (2) The free credit is given only once to a first organization, lasts 30 days, and is not renewed monthly. When the organization switches to pay-as-you-go, remaining credit is forfeited immediately. The amount left is shown in the [XenoBox console](https://console.xenobox.dev/).
 
-(3) Cache entries unused for 7 days are deleted automatically. Sticky disks have no retention limit and are not deleted for being unused. They are cleared only when the user deletes them or the organization stops using the service (Article 3 paragraph (5)). Organizations whose free credit is used up or expires and that do not switch to pay-as-you-go within 24 hours have only cache and sticky disk deleted. The organization and GitHub app installation remain.
+(3) Cache entries unused for 7 days are deleted automatically. A sticky disk is deleted automatically 7 days after a job last used it, and each use starts the 7 days again (Article 3 paragraph (5)). This is the same for every organization. An ended free credit or a missed payment does not delete a sticky disk sooner. Organizations whose free credit is used up or expires and that do not switch to pay-as-you-go within 24 hours have their cache deleted. The organization and GitHub app installation remain.
 
 (4) If the company ends the service, cache and sticky disk are kept for the period announced after the end date, then deleted.
 

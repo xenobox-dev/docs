@@ -69,7 +69,7 @@ Both come with no setup. The amounts below are per organization.
 
 | Storage | Free | Above the free amount | Deleted automatically |
 |---|---|---|---|
-| Sticky disk | 10GB | $0.50 per GB-month, prorated by time stored. During the credit it is paid from the credit; on pay-as-you-go it is billed | Never for being unused. No retention limit. Cleared only when you delete it (`xenobox disks delete` or in the console) or when the organization stops using XenoBox |
+| Sticky disk | 10GB | $0.50 per GB-month, prorated by time stored. During the credit it is paid from the credit; on pay-as-you-go it is billed | Disks no job has used for 7 days. Each use starts the 7 days again. You can also delete one yourself (`xenobox disks delete` or in the console) |
 | Actions cache | 25GB | Entries unused for 7 days are deleted. No charge | Entries unused for 7 days |
 
 Example: 14GB of sticky disk all month is 4GB over at 4 x $0.50 = $2. Half a month at 14GB is $1.
@@ -83,7 +83,8 @@ When the credit is used up or its 30 days end, and the organization has not swit
 | Item | What happens |
 |---|---|
 | Jobs | Pause. Nothing is charged |
-| 24 hours later | Only that organization's Actions cache and sticky disk are deleted |
+| 24 hours later | That organization's Actions cache is deleted |
+| Sticky disk | Kept. A disk is deleted 7 days after a job last used it, as for every organization |
 | Organization and app | Stay installed. The organization can switch to pay-as-you-go later and its jobs start again |
 
 <span id="enterprise" />
@@ -95,7 +96,7 @@ For monthly included minutes, a larger included sticky disk, or a custom contrac
 | Item | Enterprise |
 |---|---|
 | Monthly included minutes | Set in contract. Refills on the 1st at 00:00 UTC each month |
-| Included sticky disk | Set in contract. No retention limit; never deleted automatically |
+| Included sticky disk | Set in contract. A disk is deleted 7 days after a job last used it |
 | After the card is registered | Included minutes and included sticky capacity stay the same |
 | Overage billing | Organization can turn on or off. When on, usage above included amounts is billed at the same rate; when off, new jobs do not start after included amounts are used |
 
