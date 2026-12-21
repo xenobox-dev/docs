@@ -235,6 +235,7 @@ Setup is finished when the user has the pull request link and the result of one 
 | `xenobox disks list`, `xenobox disks delete` | Sticky disks against the 10GB free amount |
 | `xenobox cache list`, `xenobox cache delete` | Actions cache against the 25GB free amount |
 | `xenobox usage` | Usage for a date range as CSV |
+| `xenobox sandbox init`, `warmup`, `run`, `status`, `stop` | A XenoBox Mac kept open so an agent can run commands in it: `init` writes `.github/workflows/xenobox-sandbox.yml`, `warmup` starts one and prints its `tbx_` id, `run` sends this folder and runs one command, `stop` ends it |
 
 ## Troubleshooting
 
