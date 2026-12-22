@@ -1,0 +1,36 @@
+guides/app-store-screenshots-automation.mdx
+  h_e90f0321dd544b 82,88
+guides/capacitor-ios-without-mac.mdx
+  h_e90f0321dd544b 23,43,46-47,52
+guides/cocoapods-to-spm.mdx
+  h_e90f0321dd544b 17-18,32-34
+guides/frameworks.mdx
+  h_e90f0321dd544b 13,56,59
+guides/github-actions-ios-simulator.mdx
+  h_e90f0321dd544b 24,37
+guides/macos-notarize.mdx
+  h_e90f0321dd544b 8,48,108-109,146,148
+guides/maximum-number-of-certificates.mdx
+  h_e90f0321dd544b 43-44,47-48
+guides/private-packages.mdx
+  h_e90f0321dd544b 46
+guides/provisioning-profile-missing-certificate.mdx
+  h_e90f0321dd544b 30
+guides/react-native-ios-github-actions.mdx
+  h_e90f0321dd544b 55
+guides/xctest-without-a-mac.mdx
+  h_e90f0321dd544b 32
+mac-runner/index.mdx
+  h_e90f0321dd544b 25,42
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "2ff12cac5fe1fc0abab5d208dab78c39de98f95c",
+  "prompts": {},
+  "humans": {
+    "h_e90f0321dd544b": {
+      "author": "001005HS <99410048+001005HS@users.noreply.github.com>"
+    }
+  }
+}
