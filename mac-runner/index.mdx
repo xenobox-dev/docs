@@ -36,7 +36,7 @@ jobs:
     runs-on: xenobox-macos-latest
     steps:
       - uses: actions/checkout@v4
-      - run: xcodebuild -scheme App -destination 'platform=iOS Simulator,name=iPhone 16' build
+      - run: xcodebuild -scheme App -destination 'platform=iOS Simulator,name=iPhone 17' build
 ```
 
 The official label is `xenobox-macos-latest`. You can combine `self-hosted`, `macos`, and `arm64`. Lists that mix in GitHub-hosted labels like `ubuntu-latest` are rejected. Each job starts on a fresh macOS VM and the VM is deleted when the job ends.
@@ -76,7 +76,7 @@ Change `runs-on: macos-latest` to `runs-on: xenobox-macos-latest` and leave the 
 
 1. Install the [xenobox.dev app](https://github.com/apps/xenobox-dev/installations/new) and pick repos. For personal repos, move to a free GitHub org and install there.
 2. Set macOS jobs to `runs-on: xenobox-macos-latest`. Remove Cirrus-only container or image settings.
-3. Register a card in the console at [console.xenobox.dev](https://console.xenobox.dev/) ($0 verification, no immediate charge) to unlock the one-time $10 free credit ($0.00 charged while pay-as-you-go is OFF), then push or open a PR. When credit runs out with pay-as-you-go off, jobs wait until an owner or admin adds credit or turns on pay-as-you-go in the [XenoBox console](https://console.xenobox.dev/).
+3. Register a card in the console at [console.xenobox.dev](https://console.xenobox.dev/) ($0 verification, no immediate charge) to unlock the one-time $10 free credit ($0.00 charged while pay-as-you-go is OFF), then push or open a PR. When credit runs out with pay-as-you-go off, new jobs do not start until an owner or admin adds credit or turns on pay-as-you-go in the [XenoBox console](https://console.xenobox.dev/).
 
 
 <span id="pricing" />
@@ -98,7 +98,7 @@ We do not bill while a job is waiting. We do not announce how long you wait befo
 | Situation | Behavior |
 |---|---|
 | Waiting for a slot | No charge. Starts when a slot is free |
-| No card registered, credit ran out with pay-as-you-go off, or payment failed more than 3 days ago | Does not start; waits in GitHub. Check card and credit in the [XenoBox console](https://console.xenobox.dev/) and it starts on the next check. No charge while waiting |
+| No working card on file, credit ran out with pay-as-you-go off, or payment failed more than 3 days ago | The run is cancelled and a failed check named **XenoBox** says why. Fix the card or credit in the [XenoBox console](https://console.xenobox.dev/), then re-run the job on GitHub. No charge |
 | Cancelled while waiting | No charge |
 | Could not start within 24 hours | Removed from queue. No charge |
 | Max run time | 360 minutes (6 hours) per job. Billed only until that point, then the job ends |
@@ -127,7 +127,7 @@ Cache is attached with no customer setup. Each GitHub organization gets 10GB sti
 | Xcode compilation cache on non-default-branch PRs | Read only. Writes only on default branch `push`, `schedule`, `workflow_dispatch` |
 | Cache entry unused for 7 days | Deleted automatically |
 | Sticky disk over 10GB | Not deleted. Bill the excess at $0.50 per GB-month prorated |
-| Sticky disk no job used for 7 days | Deleted. Each use starts the 7 days again. You can also delete one yourself (`xenobox disks delete`) |
+| Sticky disk no job used for 7 days | Deleted. Each use starts the 7 days again. |
 | Credit used up or expired, and no added credit or pay-as-you-go within 24 hours | Delete that org's cache and sticky disk. If a job is running, delete after it ends |
 | Branch deleted, PR closed | Clean cache for that scope |
 
@@ -168,6 +168,8 @@ If you set a non-default path with `xcodebuild -derivedDataPath <path>` or fastl
 | Under default `~/Library/Developer/Xcode/DerivedData` | Yes | You can remove `actions/cache` |
 | Elsewhere (`$RUNNER_TEMP`, `/tmp`, `~/dd`, etc.) | No. Full rebuild every job | Move path inside checkout or default location, or keep `actions/cache` for that path |
 
+Default-path `DerivedData` is a symbolic link to the repo disk, and `find` does not follow a link given without a trailing slash. In scripts write `find "$HOME/Library/Developer/Xcode/DerivedData/" -name '*.app'`, with the slash.
+
 When repo disk is full, project folders under default-path `DerivedData` are evicted least-recently-used first. `DerivedData` inside the checkout folder stays as part of the checkout tree.
 
 <span id="lfs" />
@@ -189,7 +191,7 @@ A sticky disk is deleted 7 days after a job last used it, and each use starts th
 <span id="cache-limits" />
 
 
-See current usage with `xenobox disks list` (sticky disk) and `xenobox cache list` (cache).
+See the sticky disk and cache in use with `xenobox storage --org <organization>` or in the [XenoBox console](https://console.xenobox.dev/).
 
 Job logs print `[xenobox]` lines with results. For example: `[xenobox] Xcode compilation cache: hits=134 misses=0 errors=0 uploads=0 cas_uploads=0`. After the default branch runs once with the same dependencies, the second run is faster. If a pull request shows `hits=0`, check whether the default branch had a recent `push` run.
 
@@ -238,7 +240,7 @@ Xcode default collects diagnostics into `.xcresult` when tests fail. In one job 
 If you upload `.xcresult` as an artifact or want failing jobs to finish faster, set the option on the test step yourself.
 
 ```yaml
-      - run: xcodebuild test -scheme App -destination 'platform=iOS Simulator,name=iPhone 16' -collect-test-diagnostics never
+      - run: xcodebuild test -scheme App -destination 'platform=iOS Simulator,name=iPhone 17' -collect-test-diagnostics never
 ```
 
 <span id="faq" />
@@ -250,6 +252,6 @@ If you upload `.xcresult` as an artifact or want failing jobs to finish faster, 
     No. Cache is automatic. Git LFS, submodules, and fetch-depth follow your workflow. See [Git LFS, submodules, fetch-depth](#lfs).
   </Accordion>
   <Accordion title="My job never starts">
-    The app is not installed on that repo, no card is registered yet, credit ran out with pay-as-you-go off, or payment failed more than 3 days ago. Nothing is billed while waiting. GitHub cancels jobs that could not start within 24 hours. Check labels too. See [Common blockers](/support#errors).
+    If it stays queued, the app is not installed on that repo or the label is wrong. If the run was cancelled and a check named **XenoBox** failed, no working card is on file, credit ran out with pay-as-you-go off, or payment failed more than 3 days ago; fix it in the console and re-run the job. Nothing is billed in either case. GitHub cancels jobs that could not start within 24 hours. See [Common blockers](/support#errors).
   </Accordion>
 </AccordionGroup>

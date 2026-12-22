@@ -32,7 +32,7 @@ jobs:
     runs-on: xenobox-macos-latest
     steps:
       - uses: actions/checkout@v4
-      - run: xcodebuild -scheme App -destination 'platform=iOS Simulator,name=iPhone 16' build
+      - run: xcodebuild -scheme App -destination 'platform=iOS Simulator,name=iPhone 17' build
 ```
 
 On success, GitHub Actions logs show `** BUILD SUCCEEDED **`. Mac time used is $0.03 per minute, billed by the second on pay-as-you-go and in whole started minutes on the free credit.

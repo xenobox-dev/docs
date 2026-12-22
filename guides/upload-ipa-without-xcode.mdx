@@ -24,7 +24,7 @@ fastlane `upload_to_app_store` / `upload_to_testflight`, EAS Submit, and similar
 
 ## GitHub Actions and XenoBox Mac runners
 
-Build, test, and archive on Mac with `runs-on: xenobox-macos-latest`. For automatic TestFlight upload in an organization, use `command: ship` from [Apple signing](/apple-signing). For a manually signed IPA, upload from a Linux job with Transporter or the API.
+Build, test, and archive on Mac with `runs-on: xenobox-macos-latest`. To sign and upload to TestFlight in the same job, follow [Apple signing](/apple-signing). You can also upload a signed IPA from a Linux job with Transporter or the API.
 
 ```yaml title=".github/workflows/ios-ci.yml"
 name: iOS CI
@@ -34,7 +34,7 @@ jobs:
     runs-on: xenobox-macos-latest
     steps:
       - uses: actions/checkout@v4
-      - run: xcodebuild -scheme App -destination 'platform=iOS Simulator,name=iPhone 16' build test
+      - run: xcodebuild -scheme App -destination 'platform=iOS Simulator,name=iPhone 17' build test
 ```
 
 Related: [Ship iOS from Linux](/guides/ship-ios-from-linux), [Mac runner](/mac-runner#migrate).

@@ -13,6 +13,6 @@ Signing is what your job steps do. The strings below come from Xcode and `securi
 | `The specified item could not be found in the keychain` | No certificate with that name in this job's keychain | The `.p12` was imported in that job, not a keychain from another job. Each job starts on a fresh VM |
 | `codesign: errSecInternalComponent` with a keychain password prompt | Keychain is locked and CI has no UI to enter a password | Put `security unlock-keychain -p` before signing and pass the password only via secrets |
 | `Provisioning profile "..." doesn't include signing certificate "..."` | That certificate is not in the profile | [Provisioning profile missing certificate](/guides/provisioning-profile-missing-certificate) |
-| `No profiles for '...' were found` | No profile for that bundle ID in this job | Add the repo in the console Apple tab for signing, or install the profile in that job. [Apple signing](/apple-signing) |
+| `No profiles for '...' were found` | No profile for that bundle ID in this job | Install the profile in that job, for example with fastlane match. [Apple signing](/apple-signing) |
 
-With XenoBox signing (`command: ship` on `xenobox-dev/box-build@v1`), certificates and profiles install only for that job and the temporary keychain is deleted when the job ends. Do not add the keychain steps above to the workflow on that path.
+With fastlane, `setup_ci` creates and unlocks a temporary keychain, so you do not add the keychain steps yourself.

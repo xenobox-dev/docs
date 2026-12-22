@@ -76,7 +76,7 @@ Turn on pay-as-you-go to keep jobs running when credit runs out. You can turn it
 | Invoice | Monthly on the 1st at 00:00 UTC through Polar |
 | Who can change it | An organization owner or admin only. Turning it on needs a registered card |
 
-Turn it on or off in the [XenoBox console](https://console.xenobox.dev/), or turn it on with `xenobox billing upgrade`. See current state with `xenobox billing status`.
+Turn it on or off and see its current state in the [XenoBox console](https://console.xenobox.dev/).
 
 <span id="sticky" />
 <span id="storage" />
@@ -87,7 +87,7 @@ Both come with no setup. The amounts below are per organization.
 
 | Storage | Free | Above the free amount | Deleted automatically |
 |---|---|---|---|
-| Sticky disk | 10GB | $0.50 per GB-month, prorated by time stored. Paid from credit first; past it, billed only when pay-as-you-go is on | Disks no job has used for 7 days. Each use starts the 7 days again. You can also delete one yourself (`xenobox disks delete` or in the console) |
+| Sticky disk | 10GB | $0.50 per GB-month, prorated by time stored. Paid from credit first; past it, billed only when pay-as-you-go is on | Disks no job has used for 7 days. Each use starts the 7 days again. |
 | Actions cache | 25GB | Entries unused for 7 days are deleted. No charge | Entries unused for 7 days |
 
 Example: 14GB of sticky disk all month is 4GB over at 4 x $0.50 = $2. Half a month at 14GB is $1.
@@ -100,10 +100,10 @@ When credit reaches $0, or the 30 days of the free credit end with no other cred
 
 | Item | What happens |
 |---|---|
-| Jobs | New jobs do not start. A running job on credit you added finishes, and the part past $0 is not charged. A job on the free credit is stopped when the credit runs out |
+| Jobs | New jobs do not start: the run is cancelled with a failed check named **XenoBox**, and you re-run it after adding credit or turning on pay-as-you-go. A running job on credit you added finishes, and the part past $0 is not charged. A job on the free credit is stopped when the credit runs out |
 | Sticky disk storage | Not charged past $0 |
 | 24 hours later | Only that organization's Actions cache and sticky disk are deleted, unless you add credit or turn on pay-as-you-go first |
-| Organization and app | Stay installed. Add credit or turn on pay-as-you-go later and jobs start again |
+| Organization and app | Stay installed. Add credit or turn on pay-as-you-go later and new jobs start again |
 
 <span id="enterprise" />
 

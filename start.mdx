@@ -1,7 +1,7 @@
 ---
 title: "Agent setup"
 sidebarTitle: "Agent setup (start.md)"
-description: "One prompt for Claude Code, Codex or Cursor: install the xenobox CLI, sign in, connect the GitHub app, add a XenoBox workflow and watch the first macOS build"
+description: "One prompt for Claude Code, Codex or Cursor: point the macOS jobs at XenoBox, open the pull request and watch the first build. Nothing to install"
 icon: "robot"
 ---
 
@@ -12,241 +12,153 @@ icon: "robot"
 Read https://docs.xenobox.dev/start.md and get this repository building on XenoBox.
 ```
 
-You will be asked to do three things yourself: approve the browser sign-in, install the GitHub app and register a card on file ($0 verification, unlocks the one-time $10 free credit with $0.00 charged while pay-as-you-go is off), and merge the pull request.
+The agent does the rest and stops once, to give you two links: install the GitHub app, and register a card on file ($0 verification, unlocks the one-time $10 free credit with $0.00 charged while pay-as-you-go is off). At the end you review and merge the pull request.
 </Note>
 
 # XenoBox setup for coding agents
 
-This page is written for you, the agent. Work through the stages in order. Each stage ends with a check; do not start the next stage until the check passes.
+This page is written for you, the agent. Work through the steps in order.
 
-XenoBox gives GitHub organizations Apple silicon Macs for GitHub Actions. A job asks for one with `runs-on: xenobox-macos-latest`. The user does not need a Mac, Xcode or a simulator. Everything below runs on Linux, Windows or macOS.
+XenoBox gives GitHub organizations Apple silicon Macs for GitHub Actions. A job asks for one with `runs-on: xenobox-macos-latest`. You need only `git` and `gh`. Do not install the `xenobox` CLI and do not ask the user to sign in to it: this setup does not use it. The user does not need a Mac or Xcode.
 
-## What the user must end up with
-
-- the `xenobox` CLI installed and signed in on this computer
-- the `xenobox-dev` GitHub app installed for the organization that owns the repository
-- a pull request that adds a XenoBox workflow, or that points existing macOS jobs at `xenobox-macos-latest`
-- one workflow run on a XenoBox Mac that you watched to the end and reported
-
-If any of these is missing when you stop, tell the user which one and why.
+You are finished when the user has a pull request link and the result of one run on a XenoBox Mac.
 
 ## Ground rules for you
 
 | Topic | What to do |
 |---|---|
-| Money | Never register a card, add credit, or turn on pay-as-you-go. Hand the user the link and wait. |
+| Asking | The user asked for this change, so make the branch, the commit and the pull request without asking again. Stop only in step 3. |
+| Money | Never register a card, add credit or turn on pay-as-you-go. Hand the user the link. |
 | Secrets | Never ask for passwords, tokens or one-time codes in the chat. Never commit them. |
-| Approvals | Installing the GitHub app, granting repository access, and merging belong to the user. |
+| Approvals | Installing the GitHub app and merging belong to the user. |
 | Branches | Work on a new branch. Never push to the default branch. |
-| Scope | Touch only workflow files under `.github/workflows`. Leave Linux and Windows jobs alone. |
-| Language | Reply in the language the user writes in. Show each command before you run it. |
+| Scope | Touch only files under `.github/workflows`. Leave Linux and Windows jobs alone. |
+| Language | Reply in the language the user writes in. |
 | Numbers | For prices, link to https://docs.xenobox.dev/reference/pricing instead of quoting from memory. |
 
-## Stage 1: Install the CLI
-
-macOS and Linux:
+## Step 1: Look at the repository
 
 ```bash
-curl -fsSL https://xenobox.dev/install.sh | sh
+gh repo view --json nameWithOwner,defaultBranchRef,viewerPermission
+gh api "repos/{owner}/{repo}" --jq '"repo_id=\(.id) owner_id=\(.owner.id) owner_type=\(.owner.type)"'
+grep -nE "runs-on|macos-|xcode" -i -r .github/workflows
 ```
 
-Windows PowerShell:
+- `owner_type=User`: stop. XenoBox runs jobs only for GitHub organizations. The user creates a free one at https://github.com/organizations/plan and moves the repository with **Settings > General > Transfer ownership** (see [Personal account or organization](/guides/personal-vs-org-start)).
+- `gh` is missing or signed out: ask the user to install it from https://cli.github.com or run `gh auth login`.
 
-```powershell
-irm https://xenobox.dev/install.ps1 | iex
-```
-
-The script places the binary in `~/.local/bin`. Some releases name it only `box`; give it the `xenobox` name as well when that is missing:
-
-```bash
-command -v xenobox >/dev/null || ln -s "$HOME/.local/bin/box" "$HOME/.local/bin/xenobox"
-```
-
-Check: `xenobox --version` prints a version. If the shell cannot find it, open a new shell or add `~/.local/bin` to `PATH`.
-
-## Stage 2: Sign in
-
-```bash
-xenobox login
-```
-
-This opens a GitHub sign-in page in the browser and waits up to 110 seconds. Ask the user to press **Continue with GitHub** there.
-
-If this computer has no browser (a remote shell or a cloud agent), use the link-only form and give the printed link to the user:
-
-```bash
-xenobox login --no-browser
-xenobox login --wait
-```
-
-Check: `xenobox status` shows the signed-in GitHub login. If the wait times out, run `xenobox login --wait` again; the same link stays valid.
-
-## Stage 3: Connect the repository's organization and verify repository access
-
-Work through all three checks below for the exact target repository `<org>/<repo>`.
-
-1. **Check that the repository belongs to a GitHub organization.** Identify the target repository from the user's request or the current folder, then verify the owner type:
-
-```bash
-git remote get-url origin
-gh repo view --json nameWithOwner,owner,isPrivate
-gh api users/<owner> --jq .type
-```
-
-If the owner is a personal account (`User`) rather than a GitHub organization (`Organization`), stop and explain that XenoBox supports GitHub organizations only. Guide the user to create a free GitHub organization at https://github.com/organizations/plan and transfer the repository under **Settings > General > Transfer ownership** (see [Personal account or organization](/guides/personal-vs-org-start)). Continue after the repository belongs to an organization.
-
-2. **Check whether the `xenobox-dev` GitHub app is installed on the organization.** Run the health check and inspect the organization's app installation:
-
-```bash
-xenobox doctor
-gh api --paginate orgs/<org>/installations --jq '.installations[] | select(.app_slug == "xenobox-dev") | {id, repository_selection}'
-```
-
-If the `xenobox-dev` app is not installed on `<org>`, give the user this install link and wait until they say it is done:
-
-https://github.com/apps/xenobox-dev/installations/new
-
-Ask the user to select `<org>` and allow either **All repositories** or **Only select repositories** including `<org>/<repo>`. If they are not an owner of the organization, GitHub sends an approval request to an owner instead; this stage is not finished until an owner approves.
-
-3. **Verify that the specific target repository is included in the app's repository access.** Even when `xenobox-dev` is already installed on `<org>`, the organization may have chosen **Only select repositories** (`repository_selection: "selected"`), leaving `<org>/<repo>` out. Jobs in repositories excluded from the installation stay queued on GitHub without an error.
-
-- If `repository_selection` is `"all"`, every repository in `<org>` is included.
-- If `repository_selection` is `"selected"`, or if `gh api` returns `403` (only organization owners can list installations), verify that the specific target repository `<org>/<repo>` is in the app's allowed repository list. If it is missing, give the user the organization's GitHub App Configure page and wait until they add it:
-
-`https://github.com/organizations/<org>/settings/installations`
-
-Tell the user to click **Configure** next to **xenobox.dev**, add `<org>/<repo>` under **Repository access**, save, and confirm when done.
-
-Check: `xenobox doctor` reports the `xenobox-dev` app as installed for `<org>`, and you have confirmed that the target repository `<org>/<repo>` is included in the app's repository access.
-
-## Stage 4: Make sure jobs can start
-
-```bash
-xenobox billing status
-```
-
-| What it shows | What you do |
-|---|---|
-| No card registered (`card_required`) | Jobs cannot start yet. Give the user https://console.xenobox.dev/ so an owner or admin can register a card ($0 verification, no immediate charge; unlocks the one-time $10 free credit on a first org with $0.00 charged while pay-as-you-go is off). Never register a card yourself. |
-| Free credit in use | Continue. One job runs at a time, which is enough for this setup. $0.00 is charged while pay-as-you-go is off. |
-| Credit used up or expired, pay-as-you-go off | New jobs do not start. Ask an owner or admin to add credit or turn on pay-as-you-go in the console at https://console.xenobox.dev/. Never do this yourself. If they do not, that organization's Actions cache and sticky disks are deleted 24 hours later. |
-| Pay-as-you-go on, card or payment issue | Tell the user. Only an owner or admin can update the card with `xenobox billing portal` or in the console at https://console.xenobox.dev/. |
-
-Check: `xenobox billing status` no longer reports anything that blocks new jobs.
-
-## Stage 5: Write the workflow
-
-Create a branch first:
+## Step 2: Change runs-on and commit
 
 ```bash
 git switch -c xenobox-setup
 ```
 
-Look at what is already there:
-
-```bash
-ls .github/workflows 2>/dev/null
-grep -rn "runs-on" .github/workflows 2>/dev/null
-```
-
-Pick one path.
-
-**A. The repository already has macOS jobs on GitHub-hosted runners.** Change only their `runs-on` value (and matrix entries that feed it) to `xenobox-macos-latest`. Use this table:
+**The repository has macOS jobs.** Change only their `runs-on` value, or the matrix entries that feed it, to `xenobox-macos-latest`. Keep every other line as it is.
 
 | Current value | Change it? |
 |---|---|
-| `macos-latest`, `macos-26`, `macos-26-xlarge` and other current Apple silicon labels | Yes, to `xenobox-macos-latest` |
-| Labels with `-intel` or `-large` | No. XenoBox Macs are Apple silicon only |
-| An older pinned macOS such as `macos-14` or `macos-15` | No. Suggest moving the job to `macos-26` first |
-| `self-hosted` arrays or `group:` objects | No. Those are the organization's own machines |
+| `macos-latest`, `macos-26`, `macos-15`, `macos-14`, and the same with `-xlarge` | Yes |
+| macOS labels of another runner provider | Yes |
+| `macos-13`, and labels with `-intel` or `-large` | No. Those are Intel Macs, XenoBox has Apple silicon only |
+| `self-hosted` lists or `group:` objects | No. Those are the organization's own machines |
 | `ubuntu-*`, `windows-*` | No |
-| `xenobox-macos-latest` | Already done |
 
-Keep every other line exactly as it is.
+XenoBox Macs run macOS 27.2.1. Xcode 27.2 is the default, and Xcode 26.6 is also on every Mac. If a job selects another Xcode version, or a simulator that comes with one, tell the user in the pull request that this line may need to change too. Do not hold the change back for it: the pull request runs on XenoBox before anything is merged, so its result is the answer.
 
-**B. The repository has no macOS workflow yet.** Let the CLI write one. Preview it first:
+**The repository has no macOS job.** Write `.github/workflows/xenobox.yml` with one job that builds and tests the app the way its README or scripts do:
 
-```bash
-xenobox migrate --print
+```yaml
+name: XenoBox
+on:
+  pull_request:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: xenobox-macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: xcodebuild -scheme <scheme> -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build
 ```
 
-It reads the Xcode workspace, scheme and Xcode version from the folder. Show the preview to the user. When they agree, write it:
+Install Flutter, Node or CocoaPods dependencies in steps before `xcodebuild` when the project needs them.
 
-```bash
-xenobox migrate
-```
-
-If a workflow file with the same name already exists, the command refuses. Show the user the difference and use `--force` only if they ask.
-
-Either way, show the user `git diff` and wait for a yes before you commit.
-
-Check: `git diff --stat` lists only files under `.github/workflows`.
-
-## Stage 6: Open the pull request
+Then commit. Do not push yet:
 
 ```bash
 git add .github/workflows
 git commit -m "Run macOS jobs on XenoBox"
+git diff --stat HEAD~1
+```
+
+## Step 3: Let the user connect XenoBox
+
+See whether the app is already there:
+
+```bash
+gh api --paginate "orgs/<owner>/installations" --jq '.installations[] | select(.app_slug == "xenobox-dev") | .repository_selection'
+```
+
+- `all`: connected. Go to step 4.
+- `selected`: go to step 4. If the job then stays queued, this repository is missing from the app's list.
+- Nothing, or a `403` or `404` (only organization owners can read this): send the user one message with both links, the ids from step 1 filled in, and wait for the answer.
+
+> Two things only you can do, about a minute each:
+> 1. Install the GitHub app. The organization and this repository are already selected: `https://github.com/apps/xenobox-dev/installations/new/permissions?suggested_target_id=<owner_id>&repository_ids[]=<repo_id>`
+> 2. Register a card at https://console.xenobox.dev/ ($0 verification, unlocks the one-time $10 free credit, $0.00 charged while pay-as-you-go is off).
+>
+> Tell me when both are done, or if they already were.
+
+An organization owner has to do both. When the user is not one, GitHub sends the owner a request, and jobs start after the owner approves it.
+
+## Step 4: Open the pull request and watch the run
+
+Push only now. A job queued before the app is installed may never reach XenoBox.
+
+```bash
 git push -u origin xenobox-setup
-gh pr create --fill --title "Run macOS jobs on XenoBox"
+gh pr create --title "Run macOS jobs on XenoBox" --body "Points the macOS jobs at xenobox-macos-latest. Pricing: https://docs.xenobox.dev/reference/pricing"
+gh run list --branch xenobox-setup --limit 5
+gh run watch <run-id> --exit-status
 ```
 
-In the pull request description, list which jobs moved, which were left on their old runner and why, and link https://docs.xenobox.dev/reference/pricing for cost.
+- The push is refused with a message about the `workflow` scope: the user runs `gh auth refresh -h github.com -s workflow`, then push again.
+- No run appears: the workflow does not start on pull requests. If it has `workflow_dispatch`, run `gh workflow run <file> --ref xenobox-setup`. Otherwise tell the user which event starts it.
+- The macOS job is still queued after 3 minutes: see Troubleshooting.
 
-A refused push that mentions workflow files means the GitHub CLI token is missing the `workflow` scope. The user grants it from their own terminal (`gh auth refresh -h github.com -s workflow`); push again afterwards.
+When it ends, tell the user the pull request link, which jobs ran on XenoBox, how long they took and whether they passed, and which jobs you left on their old runner and why. For a failure, read `gh run view <run-id> --log-failed` and say what to fix. Compile errors, failing tests and missing secrets belong to the project. To go back, the user closes the pull request or restores the old `runs-on` value.
 
-Check: `gh pr view --json url` prints the pull request link. Give it to the user.
+## Optional: the xenobox CLI
 
-## Stage 7: Watch the first build
-
-Pull request checks start on their own. Follow them:
+The setup above does not need it. It adds job logs, failure causes and usage on the command line. Install it and sign in with one line on macOS and Linux:
 
 ```bash
-gh pr checks --watch
+curl -fsSL https://xenobox.dev/install.sh | sh && ~/.local/bin/xenobox login
 ```
 
-Or follow the job from XenoBox's side:
+In Windows PowerShell, run `irm https://xenobox.dev/install.ps1 | iex`, then `xenobox login`. New shells find `xenobox` on `PATH`. In a shell that was already open on macOS or Linux, call it by path: `~/.local/bin/xenobox`.
 
-```bash
-xenobox jobs
-xenobox logs
-```
-
-When a job fails, ask XenoBox for the reason before reading the whole log:
-
-```bash
-xenobox why
-```
-
-Report to the user: which job ran on `xenobox-macos-latest`, how long it took, and whether it passed. If it failed because of the project (compile error, failing test, missing secret), say what to fix. If `xenobox why` says the failure was on XenoBox's side, tell the user it is not billed and that they can write to help@xenobox.dev with the run link.
-
-Setup is finished when the user has the pull request link and the result of one XenoBox run.
-
-## xenobox commands at a glance
+On a computer with no browser, `xenobox login --no-browser` prints a link the user can open anywhere. Then run `xenobox login --no-browser --wait` until it says signed in.
 
 | Command | Use it for |
 |---|---|
 | `xenobox login`, `xenobox logout` | Sign in with GitHub or forget the sign-in |
 | `xenobox status` | The signed-in account, running jobs and the last job |
 | `xenobox doctor` | Account, organization, app installation and Mac availability |
-| `xenobox migrate` | Write a XenoBox workflow for this repository (`--print` to preview) |
 | `xenobox jobs`, `xenobox logs`, `xenobox why` | Recent jobs, a job's log, and why a job failed |
-| `xenobox billing status`, `card`, `portal`, `upgrade` | Credit left, card, invoices, and turning on pay-as-you-go |
-| `xenobox disks list`, `xenobox disks delete` | Sticky disks against the 10GB free amount |
-| `xenobox cache list`, `xenobox cache delete` | Actions cache against the 25GB free amount |
-| `xenobox usage` | Usage for a date range as CSV |
-| `xenobox sandbox init`, `warmup`, `run`, `status`, `stop` | A XenoBox Mac kept open so an agent can run commands in it: `init` writes `.github/workflows/xenobox-sandbox.yml`, `warmup` starts one and prints its `tbx_` id, `run` sends this folder and runs one command, `stop` ends it |
+| `xenobox storage --org <owner>` | Sticky disk and Actions cache in use |
+| `xenobox usage` | Jobs and their charges for a date range |
+
+Cards, credit, pay-as-you-go and invoices are in the [XenoBox console](https://console.xenobox.dev/), not in the CLI.
 
 ## Troubleshooting
 
 | You see | Likely cause | Next step |
 |---|---|---|
-| The job waits and never starts | App not installed for the organization or target repository missing under Repository access, no card registered, credit ran out with pay-as-you-go off, or card/payment issue | `xenobox doctor`, check `https://github.com/organizations/<org>/settings/installations`, then `xenobox billing status` |
-| `xenobox login` times out | The user has not pressed the button yet | Run `xenobox login --wait` again |
-| `refusing to allow ... workflow` on push | The GitHub token lacks the `workflow` scope | `gh auth refresh -h github.com -s workflow` |
-| `xenobox migrate` finds no project | No `.xcodeproj` or `.xcworkspace` near the top of the repository | Run it with `--path` pointing at the app folder |
-| The job fails at code signing | Signing secrets are not set for the repository | See [Apple signing](/apple-signing) |
+| The macOS job stays queued | The app is not installed, or this repository is not in its list | The user adds it at `https://github.com/organizations/<owner>/settings/installations` (**Configure** next to **xenobox.dev**). Then `gh run cancel <run-id>` and `gh run rerun <run-id>` |
+| The run is cancelled and a check named **XenoBox** failed | No working card on file, or credit ran out with pay-as-you-go off. The check says which | An owner or admin fixes it at https://console.xenobox.dev/. Then `gh run rerun <run-id>` |
+| Another macOS job waits while one runs | The free credit runs one job at a time | Wait. The next one starts when the first ends. Adding credit or turning on pay-as-you-go lifts the limit |
+| `xcode-select` or `setup-xcode` cannot find a version | The job pins an Xcode the Macs do not have | Use 27.2 or 26.6, the versions on every Mac |
+| The job fails at code signing | The job has no certificate or profile. XenoBox does not store Apple keys | See [Apple signing](/apple-signing) |
 | The job stops at 360 minutes | The maximum job length | Split the job or lower `timeout-minutes` |
-| GitHub API rate limit | Too many calls in a short time | Wait a few minutes, then continue from the same stage |
 
 More help: [Support](/support), [status page](https://status.xenobox.dev), help@xenobox.dev.

@@ -17,7 +17,7 @@ If the first part of the repository address is your GitHub username, it is a per
 | Pricing | First org gets a one-time $10 free credit (whole-minute billing, one job at a time), then $0.03/min by the second from credit you add or on pay-as-you-go | First org gets a one-time $10 free credit (whole-minute billing, one job at a time), then $0.03/min by the second from credit you add or on pay-as-you-go |
 | Where usage and billing go | The org you moved the repo to. The free credit and pay-as-you-go billing belong to that org | That org. The free credit and pay-as-you-go billing belong to that org |
 | Cache and sticky disk | Every org: 25GB cache + 10GB sticky disk free (sticky overage $0.50 per GB-month) | Every org: 25GB cache + 10GB sticky disk free (sticky overage $0.50 per GB-month) |
-| Apple signing and TestFlight | Use in the organization | Upload the `.p8` key once in the console Apple tab |
+| Apple signing and TestFlight | Your workflow and GitHub secrets, after the move | Your workflow and GitHub secrets |
 
 For a personal repository, create a free GitHub organization and transfer the repo there. After one move, personal and organization repos use the same app and label.
 
@@ -61,10 +61,10 @@ For a personal repository, create a free GitHub organization and transfer the re
   </Step>
 </Steps>
 
-## If jobs keep waiting
+## If jobs do not start
 
 1. If you installed the app with "Only select repositories", confirm the repo appears under Repository access for the app at `https://github.com/organizations/<org>/settings/installations` (xenobox.dev > Configure).
-2. If no card is registered yet, credit ran out with pay-as-you-go off, or payment failed more than 3 days ago, jobs wait without starting. Update the card, add credit, or turn on pay-as-you-go in the [XenoBox console](https://console.xenobox.dev/) and jobs start on the next check; waiting time is not billed.
+2. If the run was cancelled and a check named **XenoBox** failed, no working card is on file, credit ran out with pay-as-you-go off, or payment failed more than 3 days ago. Update the card, add credit, or turn on pay-as-you-go in the [XenoBox console](https://console.xenobox.dev/), then re-run the job on GitHub. Nothing is billed.
 
 <span id="roles" />
 
@@ -77,7 +77,6 @@ Only GitHub organization owners can install the app. Console roles are separate.
 | Install app and select repos | Yes | No |
 | View jobs and usage for that org in the console | Yes | Only workspaces granted to them |
 | Credit, pay-as-you-go, and card | Org owners and admins only | No. Ask an owner or admin |
-| Upload Apple signing key | Yes | No |
 
 Admins see jobs and usage for the whole organization like owners. Other members see only workspaces they belong to. Role checks follow organization member roles from the console API (`owner`, `admin`, and others).
 

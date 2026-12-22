@@ -23,7 +23,7 @@ jobs:
     runs-on: xenobox-macos-latest
     steps:
       - uses: actions/checkout@v4
-      - run: xcodebuild -scheme App -destination 'platform=iOS Simulator,name=iPhone 16' build
+      - run: xcodebuild -scheme App -destination 'platform=iOS Simulator,name=iPhone 17' build
 ```
 
 ```yaml title=".github/workflows/ios-test.yml"
@@ -34,7 +34,7 @@ jobs:
     runs-on: xenobox-macos-latest
     steps:
       - uses: actions/checkout@v4
-      - run: xcodebuild -scheme App -destination 'platform=iOS Simulator,name=iPhone 16' test
+      - run: xcodebuild -scheme App -destination 'platform=iOS Simulator,name=iPhone 17' test
 ```
 
 The same YAML works from Windows too. Logs and artifacts stay on the GitHub job page.
@@ -43,7 +43,7 @@ The same YAML works from Windows too. Logs and artifacts stay on the GitHub job 
 
 A coding agent can start jobs with `gh workflow run` or open a PR to run workflows. If something fails, read the log, fix the code, and push again.
 
-For an IPA, run an archive script on the Mac job and upload with `actions/upload-artifact`. For TestFlight, see the `xenobox-dev/box-build@v1` `command: ship` workflow in [Apple signing](/apple-signing) on an org repo. See [Ship an iOS app from Linux](/guides/ship-ios-from-linux).
+For an IPA, run an archive script on the Mac job and upload with `actions/upload-artifact`. For TestFlight, use the workflow in [Apple signing](/apple-signing). See [Ship an iOS app from Linux](/guides/ship-ios-from-linux).
 
 ## Check cost and concurrency
 

@@ -22,9 +22,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: |
-          xcodebuild -scheme App -destination 'platform=iOS Simulator,name=iPhone 16' build
-          xcrun simctl boot "iPhone 16" 2>/dev/null || true
-          APP=$(find "$HOME/Library/Developer/Xcode/DerivedData" -name '*.app' -path '*iphonesimulator*' | head -1)
+          xcodebuild -scheme App -destination 'platform=iOS Simulator,name=iPhone 17' build
+          xcrun simctl boot "iPhone 17" 2>/dev/null || true
+          APP=$(find "$HOME/Library/Developer/Xcode/DerivedData/" -name '*.app' -path '*iphonesimulator*' | head -1)
           xcrun simctl install booted "$APP"
           xcrun simctl launch booted com.example.App || true
           sleep 2
@@ -40,15 +40,15 @@ PNGs go in the job artifact. Download the artifact and add files to the repo if 
 
 ## Pick a simulator and appearance
 
-Run `xcrun simctl list devices available` to see available simulators. Match the device name in `xcodebuild -destination` and `simctl boot`. You can switch dark appearance or locale in steps before the build.
+Run `xcrun simctl list devices available` to see available simulators. The default Xcode 27.2 image includes iPhone 17, iPhone 17e, iPhone Air, iPhone 18 Pro, iPhone 18 Pro Max, and iPad (A16). A name that is not installed ends the step with exit code 70 and `Unable to find a device matching the provided destination specifier`. Match the device name in `xcodebuild -destination` and `simctl boot`. You can switch dark appearance or locale in steps before the build.
 
 ```yaml title="Device, dark mode, and locale example"
       - run: |
-          xcrun simctl boot "iPhone 17 Pro" 2>/dev/null || true
+          xcrun simctl boot "iPhone 18 Pro" 2>/dev/null || true
           xcrun simctl ui booted appearance dark
           xcrun simctl spawn booted defaults write -g AppleLanguages -array en_US
-          xcodebuild -scheme App -destination 'platform=iOS Simulator,name=iPhone 17 Pro' build
-          APP=$(find "$HOME/Library/Developer/Xcode/DerivedData" -name '*.app' -path '*iphonesimulator*' | head -1)
+          xcodebuild -scheme App -destination 'platform=iOS Simulator,name=iPhone 18 Pro' build
+          APP=$(find "$HOME/Library/Developer/Xcode/DerivedData/" -name '*.app' -path '*iphonesimulator*' | head -1)
           xcrun simctl install booted "$APP"
           xcrun simctl launch booted com.example.App || true
           sleep 2
@@ -71,8 +71,8 @@ jobs:
     strategy:
       matrix:
         device:
-          - "iPhone SE (3rd generation)"
-          - "iPhone 17 Pro Max"
+          - "iPhone 17e"
+          - "iPhone 18 Pro Max"
           - "iPad (A16)"
     steps:
       - uses: actions/checkout@v4

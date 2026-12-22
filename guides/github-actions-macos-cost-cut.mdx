@@ -101,7 +101,7 @@ jobs:
     runs-on: xenobox-macos-latest
     steps:
       - uses: actions/checkout@v4
-      - run: xcodebuild test -scheme App -destination 'platform=iOS Simulator,name=iPhone 16'
+      - run: xcodebuild test -scheme App -destination 'platform=iOS Simulator,name=iPhone 17'
 ```
 
 Replace `App` and `App.xcworkspace` with your project names. Longer framework guides: [Flutter iOS build](/guides/flutter-build-ios-github-actions) and [React Native iOS build](/guides/react-native-ios-github-actions).
@@ -111,9 +111,9 @@ Replace `App` and `App.xcworkspace` with your project names. Longer framework gu
 | Item | XenoBox Mac |
 |---|---|
 | Machine | Apple silicon. Do not migrate Intel labels (`macos-*-intel`, `macos-*-large`) |
-| macOS and Xcode | macOS 27.2.1, default Xcode 27.2. Xcode 27.2 and 26.6 are on every Mac. Jobs pinned to `macos-15` or `macos-14` should be verified on `macos-26` first |
+| macOS and Xcode | macOS 27.2.1, default Xcode 27.2. Xcode 27.2 and 26.6 are on every Mac. Jobs pinned to `macos-15` or `macos-14` that select an older Xcode or simulator may need that line changed too |
 | iOS Simulator | Available |
-| Apple signing | After the org uploads an App Store Connect API key (.p8) once, sign and ship to TestFlight without secrets. See [Apple signing and TestFlight](/apple-signing) |
+| Apple signing | Your existing signing steps and GitHub secrets keep working. XenoBox does not store Apple keys. See [Apple signing and TestFlight](/apple-signing) |
 | Cache and sticky disk | Attached with no extra setup. Every org gets 25GB Actions cache and 10GB sticky disk free. Sticky disk overage is $0.50 per GB-month |
 | Max job runtime | 6 hours (360 minutes) |
 | Failed jobs | Your code fails: billed for seconds run. XenoBox fault: no charge. [Failures, cancel, timeout](/reference/pricing#outcomes) |

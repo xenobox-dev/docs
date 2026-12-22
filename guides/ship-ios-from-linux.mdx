@@ -14,11 +14,11 @@ my-org - https://docs.xenobox.dev/runner-setup
 Or follow [Quickstart](/quickstart) to install the GitHub app and run macOS jobs with `runs-on: xenobox-macos-latest`.
 </Note>
 
-You cannot run Xcode on Linux. Edit source and `.github/workflows/` on Linux and push; Mac jobs build. For automatic TestFlight upload in an organization repo, use `xenobox-dev/box-build@v1` with `command: ship` from [Apple signing](/apple-signing).
+You cannot run Xcode on Linux. Edit source and `.github/workflows/` on Linux and push; Mac jobs build. For TestFlight, sign and upload in the same Mac job with your own GitHub secrets. See [Apple signing](/apple-signing).
 
 ## Before you start
 
-You need a Linux shell, an iOS project on GitHub, and a GitHub account. TestFlight needs an Apple Developer account and an App Store Connect API key. The repository and xenobox.dev app install are required for the ship workflow. Job usage bills the GitHub organization that owns the repository. Install the [xenobox.dev app](https://github.com/apps/xenobox-dev/installations/new) on the repository. For a personal repo, create a free GitHub organization, move the repo, then install the app. Before running jobs, register a payment card with Polar in the [XenoBox console](https://console.xenobox.dev/) ($0 verification, no immediate charge): card on file unlocks a one-time $10 free credit (valid 30 days on your first GitHub org; $0.00 charged while pay-as-you-go is OFF).
+You need a Linux shell, an iOS project on GitHub, and a GitHub account. TestFlight needs an Apple Developer account and an App Store Connect API key. Job usage bills the GitHub organization that owns the repository. Install the [xenobox.dev app](https://github.com/apps/xenobox-dev/installations/new) on the repository. For a personal repo, create a free GitHub organization, move the repo, then install the app. Before running jobs, register a payment card with Polar in the [XenoBox console](https://console.xenobox.dev/) ($0 verification, no immediate charge): card on file unlocks a one-time $10 free credit (valid 30 days on your first GitHub org; $0.00 charged while pay-as-you-go is OFF).
 
 ## Build and test
 
@@ -30,7 +30,7 @@ jobs:
     runs-on: xenobox-macos-latest
     steps:
       - uses: actions/checkout@v4
-      - run: xcodebuild -scheme App -destination 'platform=iOS Simulator,name=iPhone 16' build test
+      - run: xcodebuild -scheme App -destination 'platform=iOS Simulator,name=iPhone 17' build test
 ```
 
 ## Device build and archive
@@ -54,25 +54,7 @@ jobs:
 
 ## TestFlight
 
-```yaml title=".github/workflows/ship-testflight.yml"
-name: Ship TestFlight
-on: workflow_dispatch
-permissions:
-  id-token: write
-  contents: read
-jobs:
-  ship:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: xenobox-dev/box-build@v1
-        with:
-          account: my-org
-          scheme: App
-          command: ship
-```
-
-Put your organization name in `account`. See [Apple signing](/apple-signing).
+[Apple signing and TestFlight](/apple-signing#workflow) has a complete `testflight.yml` and `Fastfile`. The job runs on `xenobox-macos-latest`, reads the App Store Connect key and certificates from your GitHub secrets, and uploads the build. The certificate is created in the job too, so Linux is enough.
 
 ## Troubleshooting
 

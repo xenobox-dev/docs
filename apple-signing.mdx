@@ -1,329 +1,155 @@
 ---
 title: "Apple signing and TestFlight"
-description: "Upload an App Store Connect API key (.p8) once in the console Apple tab and pick the repositories to sign; GitHub Actions jobs then sign and upload to TestFlight with no certificates, profiles or secrets"
+description: "Sign and upload to TestFlight from a XenoBox Mac job with your own GitHub secrets. XenoBox does not store Apple keys, certificates or profiles"
 icon: "apple"
 sidebarTitle: "Apple signing and TestFlight"
 ---
 
-<Note>
-**Want an AI agent to do it?** Press **Copy instructions** in the console Apple tab and paste it into a coding agent such as Claude Code or Cursor. The agent follows [the order agents follow](#agent) on this page, changes the workflow and cleans up existing fastlane and `.p12` secret setups.
-</Note>
-
-Upload your organization's Apple developer key (.p8) to the [XenoBox console](https://console.xenobox.dev/) once, and the release workflows of the repositories you allow sign on XenoBox Mac runners and upload to TestFlight. XenoBox creates and renews the distribution certificate and provisioning profiles with that key. You do not need to put certificates, passwords or profiles in GitHub Secrets.
+XenoBox does not store Apple keys, certificates or profiles, and does not sign for you. Signing is a step in your own workflow. It reads your GitHub secrets on `runs-on: xenobox-macos-latest` the same way it does on a GitHub-hosted Mac, and you do not need a Mac of your own.
 
 <span id="match" />
 
-### fastlane match today versus XenoBox signing
+## The repository already signs in GitHub Actions
 
-Use only one of them. If other lanes of the repository (screenshots, metadata) use match, keep the Fastfile and change only the job that uploads to TestFlight.
+Change `runs-on` to `xenobox-macos-latest` and keep every other line: fastlane match, `.p12` imports, App Store Connect API keys and upload steps. Your secrets stay in GitHub.
 
-| | Keep fastlane match | XenoBox signing |
-|---|---|---|
-| Secrets | `MATCH_PASSWORD`, git URL and `.p12` in GitHub Secrets | One .p8 in the console Apple tab. No job secrets |
-| Certificates | Certificates and profiles in the match repository | XenoBox creates and renews them with the .p8. The runner gets only that job's certificate and profiles |
-| Workflow | Existing match, gym and pilot steps | One step: `xenobox-dev/box-build@v1` with `command: ship` |
-| Where it runs | Existing steps unchanged, also on `runs-on: xenobox-macos-latest` | The release job runs on `ubuntu-latest` and the action waits for the Mac build |
-| Stopping | Clean up Secrets and the match repository yourself | Remove the repository or disconnect the key in the console. Signing stops from the next job |
-
-XenoBox does not delete the match repository. It stays as it is after you move.
-
-- Apple signing is managed per GitHub organization. First install the XenoBox app on the organization as in [Mac runners](/mac-runner#install). For a personal-account repository, read [Indie developers on a personal account](#personal) below first.
-- The `.p8` key is stored encrypted and never copied to runner Macs. A job receives only the certificate and profiles it signs with.
-- When a job ends the temporary keychain is deleted at once, and every job starts on a fresh macOS VM.
-- XenoBox does not use this key to change app releases, prices or sales regions. After review, you release in App Store Connect yourself.
-
-<span id="personal" />
-
-### Indie developers on a personal account
-
-Signing on this page (`xenobox-dev/box-build@v1` with `command: ship`) works only in repositories owned by a GitHub organization. Run it in a personal-account repository, where the first part of the address (`github.com/<here>/app`) is your GitHub username, and it is refused with `personal_repo_not_supported` and nothing is built. The console Apple tab also holds one .p8 key per organization, so a personal account has nowhere to upload one.
-
-| | Personal-account repository | Organization repository |
-|---|---|---|
-| `command: ship` of `box-build` | No (`personal_repo_not_supported`) | Yes |
-| .p8 in the console Apple tab | Nowhere to upload | An organization owner uploads it once |
-| `runs-on: xenobox-macos-latest` runner | No (move the repository to a free GitHub organization and install the xenobox.dev app) | Yes (xenobox.dev app) |
-| Signing on the runner | Keep your fastlane match or `.p12` secret steps as they are. XenoBox does not hand over signing material | Either of the two methods above |
-
-To use XenoBox signing as a solo developer, create a free GitHub organization and move the repository.
-
-1. At [github.com/organizations/plan](https://github.com/organizations/plan), choose the Free plan and create an organization. The creator is the organization owner.
-2. Move the repository to that organization with **Settings > General > Transfer ownership**, or create a new one inside it.
-3. Install the [xenobox.dev app](https://github.com/apps/xenobox-dev/installations/new) on the organization and give it access to this repository. Then follow steps 1, 2 and 3 below. Put the new organization name in `account`.
-
-XenoBox supports GitHub organizations only, so a personal repository must move to a free GitHub organization before using either the Mac runner or Apple signing. See [Personal account vs organization](/guides/personal-vs-org-start).
-
-<span id="account" />
-
-### What to put in `account`
-
-Put the GitHub organization name from the first part of the repository address in `account`. For `github.com/my-team/app` it is `account: my-team`. It is not your personal username. If `gh api users/<name> --jq .type` prints `Organization`, you picked the right one. If it prints `User`, it is a personal account; see [Indie developers on a personal account](#personal) above.
-
-The organization that pays and the signing key are decided by the repository owner that GitHub proves, not by the `account` value. Writing another name in `account` does not use another organization's usage or key. That name only shows up in error messages.
+Each job starts on a fresh macOS VM with an empty keychain, and the VM is deleted when the job ends. A job that relied on a certificate already installed on a self-hosted Mac must import it in the job.
 
 <span id="key" />
 
-## 1. Upload the App Store Connect API key
+## Start from nothing
 
-Only GitHub organization admins can register, replace or disconnect the key. Members can only read the Apple tab.
+This setup uses [fastlane](https://docs.fastlane.tools), which is installed on the Macs. fastlane match creates the distribution certificate and profile once, encrypts them and keeps them in a private repository that you own.
 
-<Steps>
-  <Step title="Create a key at Apple">
-  1. Open the [App Store Connect team keys page](https://appstoreconnect.apple.com/access/integrations/api). The Account Holder or an Admin can create one.
-  2. Create a **team key** and choose the **App Manager** or **Admin** role. A key with the Developer role cannot create certificates.
-  3. Download the `AuthKey_XXXXXXXXXX.p8` file. Apple lets you download it only once, so keep a backup somewhere safe.
-  4. Copy the **Issuer ID** shown above the key list.
-  </Step>
-  <Step title="Upload it to the console">
-  1. Open the **Apple** tab in the [XenoBox console](https://console.xenobox.dev/). With several organizations, pick one in the **Organization** field at the top.
-  2. Press **Upload key** in the **Apple developer account** section.
-  3. In the **Upload App Store Connect API key** dialog, choose the `.p8` file and paste the **Issuer ID**. **Key ID** is filled in from the file name. If you renamed the file, type the Key ID yourself.
-  4. Press **Connect**.
-  </Step>
-  <Step title="Check the connection">
-  Once connected you see the Apple team name, the file name and part of the Key ID, with an **Automatic certificate and profile management** line. The date in parentheses is when the distribution certificate XenoBox created expires.
-  </Step>
-</Steps>
+1. In App Store Connect, open [Users and Access > Integrations](https://appstoreconnect.apple.com/access/integrations/api) and create a **team key** with the **App Manager** or **Admin** role. Download the `.p8` file. Apple lets you download it only once.
+2. Create the app record in App Store Connect if it does not exist yet. Its bundle ID must match the project.
+3. Create an empty private repository for the encrypted certificates, for example `my-org/certificates`.
+4. Create a GitHub token that can read and write that repository.
+5. Add these under **Settings > Secrets and variables > Actions** in the app's repository.
 
-To change the key press **Replace key**; to stop using it press **Disconnect**. Disconnecting deletes the stored `.p8` key and stops signing and TestFlight uploads for the allowed repositories. Reconnecting needs the `.p8` file. Without a backup, create a new key in App Store Connect.
-
-<span id="repos" />
-
-## 2. Pick the repositories to sign
-
-Uploading the key does not let every repository sign. Only repositories in the **Repositories that use signing** list receive signing material; jobs of other repositories run without signing.
-
-1. Press **Add repository** in the **Repositories that use signing** section.
-2. In the **Add repository for signing** dialog, pick the repository and press **Add**. Bundle IDs and extension targets such as widgets are found at build time.
-3. If the repository is not in the list, open the XenoBox app settings of that organization on GitHub and give it access to the repository.
-
-To remove one press **Remove** on its row. Signing and TestFlight uploads stop from the next release workflow, and you can add it back at any time. One organization can hold up to 100 repositories.
-
-Even an allowed repository is signed only for these runs.
-
-| Condition | Signed when |
+| Secret | Value |
 |---|---|
-| Event | `push`, `workflow_dispatch` (manual run), `release`, `schedule` |
-| ref | The repository's default branch, or a tag |
-| Repository | The allowed repository itself. Runs from forks are not signed |
+| `ASC_KEY_ID` | Key ID of the App Store Connect key |
+| `ASC_ISSUER_ID` | Issuer ID shown above the key list |
+| `ASC_KEY_P8` | The `.p8` file, Base64 encoded |
+| `MATCH_GIT_URL` | `https://github.com/my-org/certificates.git` |
+| `MATCH_GIT_BASIC_AUTHORIZATION` | `<GitHub username>:<token>`, Base64 encoded |
+| `MATCH_PASSWORD` | A long password you choose. It encrypts the certificates |
 
-Pull request runs (including `pull_request` and `pull_request_target`) are not signed. Runs from a push to a branch other than the default branch are not signed either.
-
-An allowed repository is bound to the GitHub repository of the first job it signed. If the repository was deleted and recreated with the same name, or another repository took the name, signing is refused. Remove the repository in the console and add it again.
+Base64 output must be one line. On Linux use `base64 -w0 AuthKey_XXXXXXXXXX.p8` and `printf '%s' 'username:token' | base64 -w0`.
 
 <span id="workflow" />
 
-## 3. Add the workflow
+## Add the workflow
 
-Install the [xenobox.dev app](https://github.com/apps/xenobox-dev/installations/new) on the organization and allow this repository (see [Mac runners](/mac-runner)).
+Put this in `fastlane/Fastfile`. Replace `App` and `com.example.app` with your project, scheme and bundle ID.
 
-Then create `.github/workflows/box.yml`. This example is the same as **Copy YAML** in the console **How to use** section, with run conditions added.
+```ruby fastlane/Fastfile
+default_platform(:ios)
 
-```yaml
-name: release
+platform :ios do
+  lane :beta do
+    setup_ci
+    app_store_connect_api_key(
+      key_id: ENV["ASC_KEY_ID"],
+      issuer_id: ENV["ASC_ISSUER_ID"],
+      key_content: ENV["ASC_KEY_P8"],
+      is_key_content_base64: true
+    )
+    match(
+      type: "appstore",
+      app_identifier: "com.example.app",
+      readonly: ENV["CREATE_CERTIFICATE"] != "true"
+    )
+    update_code_signing_settings(
+      use_automatic_signing: false,
+      path: "App.xcodeproj",
+      targets: ["App"],
+      code_sign_identity: "Apple Distribution",
+      profile_name: "match AppStore com.example.app"
+    )
+    build_app(
+      scheme: "App",
+      xcargs: "CURRENT_PROJECT_VERSION=#{ENV['GITHUB_RUN_NUMBER']}"
+    )
+    upload_to_testflight(skip_waiting_for_build_processing: true)
+  end
+end
+```
+
+```yaml .github/workflows/testflight.yml
+name: TestFlight
 on:
   push:
-    branches: [main]
     tags: ['v*']
   workflow_dispatch:
+    inputs:
+      create_certificate:
+        description: Create the certificate and profile (first run only)
+        type: boolean
+        default: false
 
 permissions:
   contents: read
-  id-token: write
 
 concurrency:
-  group: release-${{ github.ref }}
+  group: testflight
   cancel-in-progress: false
 
 jobs:
-  release:
-    runs-on: ubuntu-latest
+  testflight:
+    runs-on: xenobox-macos-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: xenobox-dev/box-build@v1
-        with:
-          account: your-org
-          command: ship
+      - run: fastlane beta
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          MATCH_GIT_URL: ${{ secrets.MATCH_GIT_URL }}
+          MATCH_GIT_BASIC_AUTHORIZATION: ${{ secrets.MATCH_GIT_BASIC_AUTHORIZATION }}
+          MATCH_PASSWORD: ${{ secrets.MATCH_PASSWORD }}
+          CREATE_CERTIFICATE: ${{ inputs.create_certificate }}
 ```
 
-- Change `main` under `branches` to the repository's default branch name. Another branch listed there is still not signed.
-- `runs-on: ubuntu-latest` is GitHub's free Linux runner. `xenobox-dev/box-build@v1` builds and signs on a XenoBox Mac, and this job waits for the result.
-- `command: ship` of `xenobox-dev/box-build@v1` signs, archives and uploads to TestFlight in one step. Put the GitHub organization that owns the repository in `account`. Add `path` when the app folder is not at the top of the repository, and `scheme` when there are several schemes.
-- No secrets or `env` are needed. With `id-token: write` GitHub proves this run, and XenoBox signs with the organization .p8 uploaded to the console.
-- `cancel-in-progress: false` in `concurrency` keeps a new push from cancelling a build that is uploading.
+Run it the first time from the **Actions** tab with **Create the certificate and profile** checked. Later runs only read what the first run stored, so they do not create another certificate.
 
-<span id="build-number" />
+- If the repository has a `Gemfile`, run `bundle install` first and use `bundle exec fastlane beta`.
+- With CocoaPods, run `pod install` before `fastlane beta` and add `workspace: "App.xcworkspace"` to `build_app`.
+- For a widget or another extension, pass every bundle ID to `app_identifier` as a list and repeat `update_code_signing_settings` for each target.
+- The build number is the workflow run number. If App Store Connect already has a higher number for this version, raise `MARKETING_VERSION`.
 
-### Build number (CFBundleVersion)
-
-XenoBox picks the build number on every upload. It does not change the Xcode project files in the repository.
-
-| Situation | Behavior |
-|---|---|
-| Default (no number given) | The UTC time to the second as 14 digits, for example `20261216093015`. Two uploads at the same moment do not collide |
-| The number is already used | If a ship job of the same organization (or the same account) holds it, the number goes up by 1 until a free one is found |
-| Where the number goes | Passed to `xcodebuild archive` as `CURRENT_PROJECT_VERSION`; at signing, `CFBundleVersion` in the `Info.plist` of the app and every extension target is set to it |
-| Pinning a number | `xenobox-dev/box-build@v1` (`command: ship`) in GitHub Actions has no build number input, so workflows always use the automatic number |
-| The pinned number is already used | If a ship job of the same organization holds it, the number goes up by 1 until a free one is found |
-| The job fails or is cancelled | The number that job held can be used again |
-| Check right before upload | If `CFBundleVersion` of the exported IPA differs from the chosen number, nothing is uploaded and the job fails |
-| Version (`CFBundleShortVersionString`) | The project's `MARKETING_VERSION` as is. The job fails if it is empty. Set it, for example to `1.0` |
-
-The automatic number has 14 digits, so it is large. App Store Connect accepts a number higher than the builds already uploaded for the same version. If you use a number lower than one already used in App Store Connect for a version uploaded with automatic numbers, Apple may refuse it, so if you want to pin numbers yourself, start after raising the version.
-
-Jobs are billed like any other Mac runner job: $0.03 a minute on pay-as-you-go, charged by the second, and a first organization's one-time $10 free credit covers jobs first. Signing itself costs nothing extra. See [Pricing](/reference/pricing).
-
-### One signing per job
-
-A runner job receives signing material once. The app and its extension targets come together (up to 10 bundle IDs), so usually there is nothing to think about. With several apps, split them into one job each. A failed job gets new material as a new job when you **Re-run** it on GitHub.
-
-### Using it with pull request checks
-
-On pull requests, run only simulator builds or tests without signing. If they share a file, add a condition so the signing job does not run on pull requests.
+Keep signing out of pull request jobs. Run simulator tests there, which need no certificate:
 
 ```yaml
-on:
-  pull_request:
-  push:
-    branches: [main]
-
-permissions:
-  contents: read
-  id-token: write
-
 jobs:
   test:
     runs-on: xenobox-macos-latest
     steps:
-      - uses: actions/checkout@v5
-      - run: xcodebuild test -scheme App -destination 'platform=iOS Simulator,name=iPhone 16'
-  release:
-    if: github.event_name != 'pull_request'
-    needs: test
-    runs-on: ubuntu-latest
-    steps:
       - uses: actions/checkout@v4
-      - uses: xenobox-dev/box-build@v1
-        with:
-          account: your-org
-          command: ship
+      - run: xcodebuild test -scheme App -destination 'platform=iOS Simulator,name=iPhone 17'
 ```
+
+These jobs are billed like any other Mac runner job. See [Pricing](/reference/pricing).
 
 <span id="agent" />
 
-## 4. The order agents follow
+## For coding agents
 
-This section is for a coding agent that got the work through **Copy instructions** in the console. Open one pull request per repository and show the user every command you run.
-
-### Rules
-
-- Never ask for tokens, passwords, `.p8` or `.p12` contents in the chat. Do not read or print secret values.
-- Never push to or merge into the default branch. The user reviews and merges.
-- Delete GitHub secrets only after the new workflow has uploaded a build to TestFlight, and only when the user confirms.
-- Do not delete or revoke certificates and profiles on the Apple Developer site. Other teammates or tools may be using them.
-- If output differs from what is written here, show it to the user and stop.
-
-<Steps>
-  <Step title="Check the console is ready">
-  Ask the user to confirm two things in the console Apple tab.
-
-  - A connected key shows in the **Apple developer account** section.
-  - This repository is in the **Repositories that use signing** list.
-
-  If either is missing, point to [Upload the key](#key) and [Pick the repositories to sign](#repos) on this page and wait. The agent never uploads the key itself.
-  </Step>
-  <Step title="Find the existing signing setup">
-  Run from the repository root.
-
-  ```bash
-  gh repo view --json nameWithOwner,defaultBranchRef
-  gh secret list
-  gh secret list --env <environment name>
-  ls fastlane Gemfile 2>/dev/null
-  grep -rnE "match|sync_code_signing|import_certificate|import-codesign-certs|security import|PROVISIONING|\.p12|\.mobileprovision|APP_STORE_CONNECT|ASC_" .github/workflows fastlane 2>/dev/null
-  ```
-
-  Run `gh secret list --env` for every name used by `environment:` in the workflows. Names like the ones below are likely signing secrets. Make a table of each name with the workflow and step that use it, and show it to the user.
-
-  | Kind | Common names |
-  |---|---|
-  | fastlane match | `MATCH_PASSWORD`, `MATCH_GIT_URL`, `MATCH_GIT_BASIC_AUTHORIZATION`, `MATCH_KEYCHAIN_PASSWORD` |
-  | Certificates | `P12_BASE64`, `BUILD_CERTIFICATE_BASE64`, `P12_PASSWORD`, `CERTIFICATES_P12`, `CERTIFICATE_PASSWORD`, `KEYCHAIN_PASSWORD` |
-  | Provisioning profiles | `BUILD_PROVISION_PROFILE_BASE64`, `PROVISIONING_PROFILE`, `MOBILEPROVISION_BASE64` |
-  | App Store Connect key | `APP_STORE_CONNECT_API_KEY`, `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY`, `APPLE_API_KEY` |
-  | Apple ID sign-in | `FASTLANE_USER`, `FASTLANE_PASSWORD`, `FASTLANE_SESSION`, `FASTLANE_APPLE_APPLICATION_SPECIFIC_PASSWORD` |
-
-  Leave out of the cleanup any secret that other steps also use (for example app config files or uploads to other services).
-  </Step>
-  <Step title="Open a pull request with the new workflow">
-  1. Create a `xenobox-testflight` branch from the default branch.
-  2. Find the job that uploaded to TestFlight and reshape it like [Add the workflow](#workflow). Change `runs-on` to `ubuntu-latest`, replace the signing and upload steps (fastlane `match`, `gym`, `pilot`, certificate import, keychain creation, `xcodebuild archive`, `altool`, upload actions) with one `xenobox-dev/box-build@v1` step (`account: <org>`, `command: ship`), and add `id-token: write` to `permissions`. Also remove the `env` and `with` entries that passed signing secrets to that job.
-  3. If there is no TestFlight job, create `.github/workflows/box.yml`.
-  4. Keep the original meaning of the run conditions (`on:`) within default branch pushes, tags and manual runs. Do not put signing steps in jobs that run on pull requests.
-  5. Do not change test, lint or other platform jobs.
-  6. Commit as `Ship to TestFlight with XenoBox Apple signing` and open the pull request with `gh pr create --base <default branch> --head xenobox-testflight`. In the description, list the changed job and the secret names to clean up in a later step.
-  </Step>
-  <Step title="Clean up fastlane">
-  If the TestFlight lane in `fastlane/Fastfile` is no longer called anywhere, delete that lane and `Matchfile` in the same pull request. If other lanes used on developer machines (screenshots, metadata and so on) remain, keep `Fastfile` and `Gemfile` and tell the user. Do not touch the repository that holds the match certificates.
-  </Step>
-  <Step title="Confirm the first upload">
-  After the user merges, the workflow runs on the default branch push or with `gh workflow run box.yml`. Get the user to confirm that the run succeeded and that a new build shows in TestFlight in App Store Connect. If it fails, look up the error code from the log in [Common errors](#errors).
-  </Step>
-  <Step title="Clean up secrets">
-  Only after the first upload is confirmed, show the list of secret names to clean up again, and delete them if the user says so.
-
-  ```bash
-  gh secret delete <name>
-  gh secret delete <name> --env <environment name>
-  ```
-
-  Organization secrets (`gh secret list --org <org>`) may be used by other repositories, so do not delete them; only list them.
-  </Step>
-  <Step title="Report">
-  Tell the user in one message: the pull request link, the changed job, deleted files, deleted secrets and kept secrets (with the reason they were kept).
-  </Step>
-</Steps>
+- Never ask for tokens, passwords, or `.p8` or `.p12` contents in the chat. The user adds secrets in GitHub.
+- Read secret names with `gh secret list`. Do not print values.
+- Do not revoke certificates or profiles on the Apple Developer site. Other people or tools may use them.
+- Work on a branch and open a pull request. The user merges it and starts the first run.
 
 <span id="errors" />
 
 ## Common errors
 
-Look them up by the error code in the job log.
-
-<AccordionGroup>
-  <Accordion title="repo_not_allowed: the repository cannot use signing">
-    The repository is not in the **Repositories that use signing** list of the Apple tab. An organization admin [adds the repository](#repos), then run the workflow again. Also check that the repository name matches the list (including the organization name).
-  </Accordion>
-  <Accordion title="org_no_asc_key: the organization has no App Store Connect key">
-    No `.p8` key is connected to the organization, or it was disconnected. An organization admin [uploads the key](#key).
-  </Accordion>
-  <Accordion title="asc_rejected, certificate_limit: missing key permission or too many certificates">
-    `asc_rejected` means App Store Connect did not accept the key. Check that the Issuer ID and Key ID match that `.p8` file and that the key was not revoked. A key with the Developer role cannot create certificates. Create a new key with the **App Manager** or **Admin** role and upload it with **Replace key**.
-
-    `certificate_limit` means the Apple team already has as many distribution certificates as Apple allows, so a new one cannot be created. Revoke one distribution certificate you no longer use under Certificates on the Apple Developer site, then run again.
-  </Accordion>
-  <Accordion title="pull_request, fork, branch_not_allowed, event_not_allowed: this run is not signed">
-    Signing happens only on the default branch or a tag of an allowed repository, in `push`, `workflow_dispatch`, `release` and `schedule` runs. Runs from pull requests, forks and other branches run without signing. Align `on:` and `if:` as in [Add the workflow](#workflow). If you changed the repository's default branch, remove the repository in the console and add it again.
-  </Accordion>
-  <Accordion title="Do I need id-token: write in permissions?">
-    No. Jobs on XenoBox Mac runners (`runs-on: xenobox-macos-latest`) get signing permission without an OIDC token. If signing does not happen and `runs-on` is a GitHub-hosted label such as `macos-latest`, the job did not run on a XenoBox Mac. Change `runs-on`, and check that the XenoBox app is installed on the organization with access to this repository.
-  </Accordion>
-  <Accordion title="sign_job_used: this job already received signing">
-    A runner job receives signing once. Do not put two signing steps in the same job; with several apps, split them into one job each. A failed job receives signing again as a new job when you re-run it on GitHub.
-  </Accordion>
-  <Accordion title="sign_token_expired, job_not_running: the signing permission ended">
-    The signing permission is used once, only while that job runs and within 10 minutes of receiving it. Long steps before the signing step are fine, but the permission cannot be passed to another job or run. Run the workflow again.
-  </Accordion>
-  <Accordion title="repo_id_changed: not the repository you allowed">
-    After you allowed it, the repository was deleted and recreated with the same name, or another repository took the name. Remove the repository in the console with **Remove** and add it again.
-  </Accordion>
-  <Accordion title="balance_exhausted: billing has stopped">
-    When no card is registered, credit ran out with pay-as-you-go off, or a payment failed more than 3 days ago, signing material is not handed out. Check the credit and card status in the [XenoBox console](https://console.xenobox.dev/), then run again. An organization with free credit left keeps going on it.
-  </Accordion>
-  <Accordion title="signing_busy, sign_state_changed, sign_unavailable: run again shortly">
-    `signing_busy` means another job of the same organization is creating the same profile. `sign_state_changed` means the key or the allowed repositories changed while the job was receiving signing. `sign_unavailable` means XenoBox could not finish its checks and handed nothing over. In all three cases, run again shortly. If it keeps happening, tell [Support](/support).
-  </Accordion>
-  <Accordion title="too_many_repos: no more repositories can be added">
-    One organization can hold up to 100 signing repositories. Remove one you no longer use, then add.
-  </Accordion>
-</AccordionGroup>
+| You see | Next step |
+|---|---|
+| `errSecInternalComponent`, or no matching profile | [Signing errors index](/guides/signing-errors) |
+| Maximum number of certificates | [Certificate limit](/guides/maximum-number-of-certificates) |
+| match cannot clone the certificates repository | Check that the token can read and write that repository and that `MATCH_GIT_BASIC_AUTHORIZATION` is one line |
+| match finds no certificate or profile | Run the workflow once with **Create the certificate and profile** checked |
+| App Store Connect refuses the key | Check the Key ID, Issuer ID and role. A key with the Developer role cannot create certificates |
+| Secrets are empty | Pull requests from forks do not receive secrets |

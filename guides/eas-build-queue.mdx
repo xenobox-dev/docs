@@ -27,14 +27,14 @@ jobs:
           npm ci
           npx expo prebuild --platform ios
           cd ios && pod install && cd ..
-          xcodebuild -workspace ios/*.xcworkspace -scheme $(basename ios/*.xcworkspace .xcworkspace) -destination 'platform=iOS Simulator,name=iPhone 16' build
+          xcodebuild -workspace ios/*.xcworkspace -scheme $(basename ios/*.xcworkspace .xcworkspace) -destination 'platform=iOS Simulator,name=iPhone 17' build
 ```
 
 Use the [simulator screenshots](/guides/agent-simulator-screenshots) workflow for screenshots. Logs stay in GitHub Actions.
 
 ## Let the agent run it
 
-A coding agent can open a PR or run the job above with `gh workflow run`. For an IPA, run an archive script on the Mac job and upload with `actions/upload-artifact`. For TestFlight, see the `xenobox-dev/box-build@v1` `command: ship` workflow in [Apple signing](/apple-signing) on an org repo. See [Ship an iOS app from Linux](/guides/ship-ios-from-linux).
+A coding agent can open a PR or run the job above with `gh workflow run`. For an IPA, run an archive script on the Mac job and upload with `actions/upload-artifact`. For TestFlight, use the workflow in [Apple signing](/apple-signing). See [Ship an iOS app from Linux](/guides/ship-ios-from-linux).
 
 ## Check pricing before you run
 
