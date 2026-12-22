@@ -10,7 +10,7 @@ With a workflow in the repo, XenoBox Mac runners read the framework from your pr
 | Framework | Detected by | iOS project to build |
 | --- | --- | --- |
 | Flutter | `pubspec.yaml` containing `sdk: flutter` | `ios/Runner.xcworkspace` |
-| Capacitor | `capacitor.config.ts`, `.js`, or `.json` | `ios/App/App.xcworkspace` |
+| Capacitor | `capacitor.config.ts`, `.js`, or `.json` | `ios/App/App.xcodeproj`, or `ios/App/App.xcworkspace` with CocoaPods |
 | Kotlin Multiplatform | Multiplatform plugin in `build.gradle.kts` or `iosApp/*.xcodeproj` | `iosApp` |
 
 If you have multiple workspaces or schemes, set the matching path and `-scheme` in workflow steps.
@@ -53,10 +53,10 @@ jobs:
           npm ci
           npm run build --if-present
           npx cap sync ios
-          xcodebuild -workspace ios/App/App.xcworkspace -scheme App -destination 'platform=iOS Simulator,name=iPhone 17' build
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -destination 'platform=iOS Simulator,name=iPhone 17' build
 ```
 
-Include `@capacitor/cli` in `package.json` dependencies. Use `npm ci`, `pnpm install`, or whatever matches your lockfile.
+Include `@capacitor/cli` and `@capacitor/ios` in `package.json` dependencies. If `ios/App` has a `Podfile`, build with `-workspace ios/App/App.xcworkspace` instead of `-project`. Use `npm ci`, `pnpm install`, or whatever matches your lockfile.
 
 ## Kotlin Multiplatform
 

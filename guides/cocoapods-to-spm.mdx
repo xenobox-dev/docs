@@ -14,6 +14,8 @@ sed -n '/^PODS:/,/^$/p' Podfile.lock
 
 ## 2. Find a Swift package for each pod
 
+Check each pod's repository for a `Package.swift`, or search the [Swift Package Index](https://swiftpackageindex.com). Do not remove CocoaPods until every pod you still need has a Swift package or another replacement.
+
 ## 3. Remove CocoaPods from the project
 
 ```bash
@@ -26,6 +28,9 @@ rm -rf Pods Podfile.lock YourApp.xcworkspace
 Use Xcode **File > Add Package Dependencies**. Commit `Package.resolved`.
 
 ## 5. Fix build errors
+
+- `No such module`: add the package product to the app target under **General > Frameworks, Libraries, and Embedded Content**. A product name can differ from the pod name.
+- A missing `Pods-...xcconfig` or a `[CP]` script phase: `pod deintegrate` did not finish. Run it again and remove what is left from the target's build settings and build phases.
 
 ## 6. Verify the build in CI
 

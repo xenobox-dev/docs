@@ -21,7 +21,7 @@ jobs:
       - run: xcodebuild test -scheme App -destination 'platform=iOS Simulator,name=iPhone 17'
 ```
 
-If the project has multiple schemes or workspaces, set `-scheme` or `-workspace` in the step. To run on several simulators, split devices with `strategy.matrix` or add per-device `run` steps. See [Testing](/mac-runner#test-diagnostics) and [Test on multiple devices](/runner-setup).
+If the project has multiple schemes or workspaces, set `-scheme` or `-workspace` in the step. To run on several simulators, split devices with `strategy.matrix` or add per-device `run` steps. See [Testing](/mac-runner#test-diagnostics) and [Test on multiple devices](/guides/app-store-screenshots-automation#test-on-multiple-devices).
 
 ```yaml title="Multiple simulators example"
     strategy:
@@ -34,7 +34,7 @@ If the project has multiple schemes or workspaces, set `-scheme` or `-workspace`
 
 ## Check results
 
-Logs and test results stay on the GitHub Actions tab. If build or test fails, the job ends failed and the log shows where. Fix and push again or re-run the workflow. See [Exit codes](/mac-runner#test-diagnostics).
+Logs and test results stay on the GitHub Actions tab. If build or test fails, the job ends failed and the log shows where. Fix and push again or re-run the workflow. See [Test failure diagnostics](/mac-runner#test-diagnostics).
 
 ## Run before every push
 

@@ -20,7 +20,7 @@ Example project: [xenobox-dev/box-examples](https://github.com/xenobox-dev/box-e
 
 ## Before you start
 
-Have a Capacitor project with `capacitor.config.ts`, `.js`, or `.json`, and make sure `@capacitor/cli` is in project dependencies. If the repo has no `ios/`, the workflow can create it with `npx cap add ios`. Install the [xenobox.dev app](https://github.com/apps/xenobox-dev/installations/new) on the repo (shown as xenobox.dev on GitHub). For a personal repo, create a free GitHub org, transfer the repo, and install the app. Before running jobs, register a payment card with Polar in the [XenoBox console](https://console.xenobox.dev/) ($0 verification, no immediate charge): card on file unlocks a one-time $10 free credit (valid 30 days on your first GitHub org; $0.00 charged while pay-as-you-go is OFF).
+Have a Capacitor project with `capacitor.config.ts`, `.js`, or `.json`, and make sure `@capacitor/cli` and `@capacitor/ios` are in project dependencies. If the repo has no `ios/`, the workflow can create it with `npx cap add ios`. Install the [xenobox.dev app](https://github.com/apps/xenobox-dev/installations/new) on the repo (shown as xenobox.dev on GitHub). For a personal repo, create a free GitHub org, transfer the repo, and install the app. Before running jobs, register a payment card with Polar in the [XenoBox console](https://console.xenobox.dev/) ($0 verification, no immediate charge): card on file unlocks a one-time $10 free credit (valid 30 days on your first GitHub org; $0.00 charged while pay-as-you-go is OFF).
 
 ## Build and test
 
@@ -40,14 +40,16 @@ jobs:
           npm run build --if-present
           if [ ! -d ios ]; then npx cap add ios; fi
           npx cap sync ios
-          xcodebuild -workspace ios/App/App.xcworkspace -scheme App -destination 'platform=iOS Simulator,name=iPhone 17' build test
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -destination 'platform=iOS Simulator,name=iPhone 17' build
 ```
+
+Current Capacitor versions create an iOS project that uses Swift Package Manager and has no `App.xcworkspace`. If your `ios/App` has a `Podfile`, use `-workspace ios/App/App.xcworkspace` instead of `-project`. The generated project has no test target; add `test` after `build` once you create one.
 
 To capture simulator screenshots, add `xcrun simctl io booted screenshot app.png` after the build and upload with [upload-artifact](https://github.com/actions/upload-artifact). Check logs and artifacts on the GitHub Actions tab. See [Frameworks](/guides/frameworks) and [Mac runner](/mac-runner).
 
 ## Troubleshooting
 
-Confirm `@capacitor/cli` is in dependencies. If you did not commit `ios/`, start from the `npx cap add ios` line in the log. If you wired native build steps yourself, call a repo script from the workflow `run`, e.g. `bash scripts/ci-ios.sh`. See [Cache](/mac-runner#cache). Package install, sync, or Xcode build errors show in the job log.
+Confirm `@capacitor/cli` and `@capacitor/ios` are in dependencies. If you did not commit `ios/`, start from the `npx cap add ios` line in the log. If you wired native build steps yourself, call a repo script from the workflow `run`, e.g. `bash scripts/ci-ios.sh`. See [Cache](/mac-runner#cache). Package install, sync, or Xcode build errors show in the job log.
 
 Related: [Framework builds](/guides/frameworks), [Build an iOS app on Windows](/guides/build-ios-app-on-windows), [Use Xcode on Windows](/guides/xcode-on-windows), [Build](/mac-runner#migrate).
 

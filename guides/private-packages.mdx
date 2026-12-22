@@ -43,8 +43,7 @@ If a private spec repo needs a token, create `.netrc` inside a step and do not l
           POD_TOKEN: ${{ secrets.POD_TOKEN }}
         run: |
           umask 077
-          printf 'machine pods.example.com login ci password %s
-' "$POD_TOKEN" > "$HOME/.netrc"
+          printf 'machine pods.example.com login ci password %s\n' "$POD_TOKEN" > "$HOME/.netrc"
       - run: pod install
 ```
 
