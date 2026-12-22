@@ -11,7 +11,7 @@ icon: "book-open"
 my-org - https://docs.xenobox.dev/runner-setup
 ```
 
-Or follow [Quickstart](/quickstart) to install the GitHub app and run macOS jobs with `runs-on: xenobox-macos-latest`. Mac time is $0.03 per minute, billed by the second on pay-as-you-go through Polar. A card on file unlocks a one-time $10 free credit, valid 30 days, on your first GitHub organization. After that, add credit or turn on pay-as-you-go.
+Or follow [Quickstart](/quickstart) to install the GitHub app and run macOS jobs with `runs-on: xenobox-macos-latest`. Mac time is $0.03 per minute, billed by the second from credit you add. See [Pricing](/reference/pricing).
 </Note>
 
 Flutter iOS builds need a Mac. Instead of hosted `macos-latest`, you can run the same workflow on XenoBox Mac with `runs-on: xenobox-macos-latest`.
@@ -49,7 +49,7 @@ jobs:
     runs-on: xenobox-macos-latest
 ```
 
-Job usage bills to the GitHub org that owns the repo. Install the [xenobox.dev app](https://github.com/apps/xenobox-dev/installations/new) on the repo (shown as xenobox.dev on GitHub). For a personal repo, create a free GitHub org, transfer the repo, and install the app. Before running jobs, register a payment card with Polar in the [XenoBox console](https://console.xenobox.dev/) ($0 verification, no immediate charge): card on file unlocks a one-time $10 free credit (valid 30 days on your first GitHub org; $0.00 charged while pay-as-you-go is OFF). See [Mac runner setup](/runner-setup).
+Job usage bills to the GitHub org that owns the repo. Install the [xenobox.dev app](https://github.com/apps/xenobox-dev/installations/new) on the repo (shown as xenobox.dev on GitHub). For a personal repo, create a free GitHub org, transfer the repo, and install the app. Before running jobs, add credit in the [XenoBox console](https://console.xenobox.dev/) ([Pricing](/reference/pricing)). See [Mac runner setup](/runner-setup).
 
 ## Check results
 
