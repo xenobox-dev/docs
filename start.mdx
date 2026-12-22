@@ -129,7 +129,13 @@ When it ends, tell the user the pull request link, which jobs ran on XenoBox, ho
 
 ## Optional: the xenobox CLI
 
-The setup above does not need it. It adds job logs, failure causes and usage on the command line. Install it with `curl -fsSL https://xenobox.dev/install.sh | sh` (Windows PowerShell: `irm https://xenobox.dev/install.ps1 | iex`), then sign in with `xenobox login`.
+The setup above does not need it. It adds job logs, failure causes and usage on the command line. Install it and sign in with one line on macOS and Linux:
+
+```bash
+curl -fsSL https://xenobox.dev/install.sh | sh && ~/.local/bin/xenobox login
+```
+
+In Windows PowerShell, run `irm https://xenobox.dev/install.ps1 | iex`, then `xenobox login`. New shells find `xenobox` on `PATH`. In a shell that was already open on macOS or Linux, call it by path: `~/.local/bin/xenobox`.
 
 ## xenobox commands at a glance
 
