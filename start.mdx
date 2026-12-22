@@ -62,6 +62,12 @@ The script puts `xenobox` in `~/.local/bin` and adds that folder to `PATH` for n
 export PATH="$HOME/.local/bin:$PATH"
 ```
 
+If every command runs in a new shell, call it by path instead: `~/.local/bin/xenobox`. To install and sign in with one line on macOS and Linux:
+
+```bash
+curl -fsSL https://xenobox.dev/install.sh | sh && ~/.local/bin/xenobox login
+```
+
 Check: `xenobox --version` prints a version.
 
 ## Stage 2: Sign in
