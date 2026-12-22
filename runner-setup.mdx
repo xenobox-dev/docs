@@ -133,7 +133,7 @@ So PRs only change `runs-on`. In the PR body, describe what turns on after the m
   - Repository disk: the checkout, dependencies and DerivedData come back before the first step
   - Xcode compilation cache for `xcodebuild` on Xcode 26.6 and later
 
-  Billed per GitHub organization. Card on file unlocks a one-time $10 free credit (valid 30 days on your first GitHub org, whole started minutes, one job at a time; $0.00 charged while pay-as-you-go is OFF), then pay-as-you-go at $0.03 per minute billed by the second through Polar. Switching to pay-as-you-go lifts the concurrency limit and forfeits remaining credit; without a switch, jobs pause when the credit ends and the cache is deleted 24 hours later. A sticky disk is deleted 7 days after a job last used it. 25GB of cache and 10GB of sticky disk are free; sticky disk above 10GB is $0.50 per GB-month, prorated. https://docs.xenobox.dev/reference/pricing
+  Billed per GitHub organization. Card on file unlocks a one-time $10 free credit (valid 30 days on your first GitHub org, whole started minutes, one job at a time; $0.00 charged while pay-as-you-go is OFF), then pay-as-you-go at $0.03 per minute billed by the second through Polar. Switching to pay-as-you-go lifts the concurrency limit and forfeits remaining credit; without a switch, jobs pause when the credit ends and only cache and sticky disks are deleted 24 hours later. Otherwise a sticky disk is deleted 7 days after a job last used it. 25GB of cache and 10GB of sticky disk are free; sticky disk above 10GB is $0.50 per GB-month, prorated. https://docs.xenobox.dev/reference/pricing
   ```
 
   If a PR is already open on `xenobox-runners`, use that PR and say so.
