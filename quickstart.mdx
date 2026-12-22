@@ -91,7 +91,7 @@ The first organization's $10 free credit runs these jobs with nothing charged: $
 <Step title="Cache with no extra steps">
 <span id="cache" />
 
-Each job starts on a fresh macOS VM; before the first step, repository disk (checkout, dependencies, `DerivedData`) is restored. `actions/cache` saves to the XenoBox cache server. Production Macs run macOS 27.2.1 with default Xcode 27.2. Xcode 27.1, 26.6, 26.5, and 26.4.1 are available. `xcodebuild` on Xcode 26.6 and later has the Xcode compilation cache on. None of this needs extra steps; every organization gets 25GB Actions cache (entries unused for 7 days are cleaned) and 10GB sticky disk free. Sticky disk above 10GB is $0.50 per GB-month prorated. A disk is deleted 7 days after a job last used it.
+Each job starts on a fresh macOS VM; before the first step, repository disk (checkout, dependencies, `DerivedData`) is restored. `actions/cache` saves to the XenoBox cache server. Production Macs run macOS 27.2.1 with default Xcode 27.2. Xcode 27.1, 26.6, 26.5, and 26.4.1 are available. `xcodebuild` on Xcode 26.6 and later has the Xcode compilation cache on. None of this needs extra steps; every organization gets 25GB Actions cache (entries unused for 7 days are cleaned) and 10GB sticky disk free. Sticky disk above 10GB is $0.50 per GB-month prorated. A disk is deleted 7 days after a job last used it. When credit is $0 and pay-as-you-go is off, cache and sticky disks are deleted after 24 hours.
 
 See [Cache](/mac-runner#cache). Git LFS, submodules, and `fetch-depth` are [here](/mac-runner#lfs).
 </Step>

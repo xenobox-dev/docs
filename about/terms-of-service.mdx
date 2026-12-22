@@ -40,6 +40,8 @@ These terms set the conditions for using XenoBox (xenobox.dev, console.xenobox.d
 
 (4)-3 The Enterprise plan is a custom plan agreed with the company separately. It provides monthly included minutes and included sticky disk capacity set in the contract. Those included amounts stay even if a card is registered. Monthly included minutes reset on the 1st of each month at 00:00 UTC. Whether usage beyond the included amounts is billed is chosen in the organization's overage billing settings. If off, new jobs do not start after included amounts are used up.
 
+(4)-4 Credit an organization adds in the console does not expire and is not refundable once any of it is used. With pay-as-you-go off, credit never goes below $0: a job that is running when the credit reaches $0 runs to its end and the part past $0 is not charged, and sticky disk storage is not charged past $0. Neither is taken later from credit added afterwards or from the card. A job that started while pay-as-you-go was on is billed in full.
+
 (5) Sticky disk works as follows:
 
 | Past 10GB | Pricing |
@@ -72,7 +74,7 @@ These terms set the conditions for using XenoBox (xenobox.dev, console.xenobox.d
 
 (2) The free credit is given only once to a first organization, lasts 30 days, and is not renewed monthly. When the organization switches to pay-as-you-go, remaining credit is forfeited immediately. The amount left is shown in the [XenoBox console](https://console.xenobox.dev/).
 
-(3) Cache entries unused for 7 days are deleted automatically. A sticky disk is deleted automatically 7 days after a job last used it, and each use starts the 7 days again (Article 3 paragraph (5)). A missed payment does not delete a sticky disk sooner. Organizations whose free credit is used up or expires and that do not switch to pay-as-you-go within 24 hours have only cache and sticky disk deleted. The organization and GitHub app installation remain.
+(3) Cache entries unused for 7 days are deleted automatically. A sticky disk is deleted automatically 7 days after a job last used it, and each use starts the 7 days again (Article 3 paragraph (5)). A missed payment does not delete a sticky disk or a cache entry sooner. An organization whose credit is $0 with pay-as-you-go off loses its cache and sticky disks 24 hours after the credit reached $0, unless it adds credit or turns on pay-as-you-go before then. If a job is running at that time, they are deleted after it ends. Organizations whose free credit is used up or expires and that do not switch to pay-as-you-go within 24 hours have only cache and sticky disk deleted. The organization and GitHub app installation remain.
 
 (4) If the company ends the service, cache and sticky disk are kept for the period announced after the end date, then deleted.
 
@@ -138,11 +140,13 @@ These terms set the conditions for using XenoBox (xenobox.dev, console.xenobox.d
 
 (3) Change of December 22, 2026 (xenobox-terms-2026-12-22b): A sticky disk is deleted 7 days after a job last used it (Article 3 paragraph (5), Article 6 paragraph (3)). It was kept without a time limit before.
 
+(3)-2 Change of December 22, 2026 (xenobox-terms-2026-12-22c): An organization whose credit is $0 with pay-as-you-go off loses its cache and sticky disks 24 hours later (Article 6 paragraph (3)). With pay-as-you-go off, credit never goes below $0 (Article 3 paragraph (4)-4).
+
 (4) Transitional measures: Amounts paid before this version took effect are handled under the terms in effect at payment. Refunds of remaining balances may be requested at [help@xenobox.dev](mailto:help@xenobox.dev). After this version takes effect, only postpaid billing applies.
 
 ## Effective date and version
 
-Version xenobox-terms-2026-12-22b, effective date 2026-12-22
+Version xenobox-terms-2026-12-22c, effective date 2026-12-22
 
 ## Customer support
 

@@ -17,8 +17,8 @@ Common questions before billing, collected here. Amounts and billing terms are s
 | Free usage | Card on file ($0 verification, no immediate charge) unlocks a one-time $10 free credit on a first GitHub organization, valid for the first 30 days. During the credit Mac time is $0.03 per minute in whole started minutes, one job at a time, and pay-as-you-go is OFF ($0.00 charged) |
 | Rate on pay-as-you-go | $0.03 per minute, by the second (shown as US$0.03 / 60 sec on Polar checkout). No 1-minute minimum. No base fee |
 | Switch to pay-as-you-go | An organization owner or admin can switch anytime. It lifts the concurrency limit, forfeits remaining free credit, and starts per-second billing. It is irreversible |
-| If you do not switch | When the credit is used up or expires, jobs pause and nothing is charged. 24 hours later only that organization's Actions cache and sticky disk are deleted. The organization and GitHub app stay |
-| Sticky disk overage | $0.50 per GB-month prorated on amount above 10GB. A disk is deleted 7 days after a job last used it |
+| If credit reaches $0 or the free credit expires with pay-as-you-go off | A running job finishes and the part past $0 is not charged, then new jobs pause. Add credit or turn on pay-as-you-go within 24 hours, or only that organization's Actions cache and sticky disk are deleted. The organization and GitHub app stay |
+| Sticky disk overage | $0.50 per GB-month prorated on amount above 10GB. A disk is deleted 7 days after a job last used it. Nothing is charged past $0 while pay-as-you-go is off |
 | Actions cache | 25GB free per organization. Entries unused for 7 days are deleted |
 | Monthly boundary | Pay-as-you-go invoices and Enterprise monthly included minutes split on the 1st at 00:00 UTC |
 | Receipts | Polar invoices. For cash receipts email help@xenobox.dev |
@@ -108,4 +108,4 @@ If it works on a local Mac but fails only on XenoBox jobs, check these in order.
 
 ## Cache and sticky disk
 
-Cache attaches with no setup. Each GitHub organization gets 25GB Actions cache and 10GB sticky disk free. Cache is not billed separately; entries unused for 7 days are deleted. Sticky disk is not trimmed at 10GB; amount above is $0.50 per GB-month prorated. A disk is deleted 7 days after a job last used it. Full table in [Sticky disk on Pricing](/reference/pricing#sticky). Pull requests from forks are cache read-only. Hardware failure can clear cache; keep important files in the repo or artifacts. Rules table in [Cache](/mac-runner#cache).
+Cache attaches with no setup. Each GitHub organization gets 25GB Actions cache and 10GB sticky disk free. Cache is not billed separately; entries unused for 7 days are deleted. Sticky disk is not trimmed at 10GB; amount above is $0.50 per GB-month prorated. A disk is deleted 7 days after a job last used it, or 24 hours after credit reaches $0 with pay-as-you-go off. Full table in [Sticky disk on Pricing](/reference/pricing#sticky). Pull requests from forks are cache read-only. Hardware failure can clear cache; keep important files in the repo or artifacts. Rules table in [Cache](/mac-runner#cache).
