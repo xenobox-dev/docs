@@ -1,0 +1,20 @@
+about/privacy-policy.mdx
+  h_e90f0321dd544b 131,145-147
+about/refund-policy.mdx
+  h_e90f0321dd544b 5,46,68-70
+about/terms-of-service.mdx
+  h_e90f0321dd544b 55,59,153-155
+reference/before-you-pay.mdx
+  h_e90f0321dd544b 26,46
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "c3f1108862d349c203eb2210de6222e68770b510",
+  "prompts": {},
+  "humans": {
+    "h_e90f0321dd544b": {
+      "author": "001005HS <99410048+001005HS@users.noreply.github.com>"
+    }
+  }
+}

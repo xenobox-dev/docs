@@ -1,0 +1,19 @@
+start.mdx
+  s_d895e9f5a7ec4c::t_b9546726137ca1 132-138
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "8102e599bc2b591fe3992bf779fe6a9881a4724c",
+  "prompts": {},
+  "sessions": {
+    "s_d895e9f5a7ec4c": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "9b6d1a8a-48cf-4755-ae9d-5ecef0c707d2",
+        "model": "unknown"
+      },
+      "human_author": "001005HS <99410048+001005HS@users.noreply.github.com>"
+    }
+  }
+}
