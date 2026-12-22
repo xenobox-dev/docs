@@ -27,7 +27,7 @@ Store the certificate and profile as a matched pair in secrets. See [Certificate
 
 ## On GitHub Actions
 
-For organization TestFlight, [Apple signing](/apple-signing) aligns distribution certificates and profiles with an API key. For manual signing, archive on a Mac job with `.p12` and `.mobileprovision` secrets.
+fastlane match keeps the certificate and profile as a pair; see [Apple signing](/apple-signing). To manage them yourself, archive on a Mac job with `.p12` and `.mobileprovision` secrets.
 
 ```yaml title=".github/workflows/ios-archive.yml"
 name: iOS archive

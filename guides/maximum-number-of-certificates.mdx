@@ -24,7 +24,7 @@ security find-identity -v -p codesigning
 
 ## On GitHub Actions
 
-Put the `.p12` in secrets on a `runs-on: xenobox-macos-latest` job and archive. For organization TestFlight, automatic signing and ship with an API key in [Apple signing](/apple-signing) manages certificates. Pin existing keys and profiles in secrets so you do not create a new Distribution certificate every time.
+Put the `.p12` in secrets on a `runs-on: xenobox-macos-latest` job and archive. Or let fastlane match keep one certificate in your private repository, as in [Apple signing](/apple-signing). Pin existing keys and profiles in secrets so you do not create a new Distribution certificate every time.
 
 ```yaml title=".github/workflows/ios-sign.yml"
 name: iOS sign
