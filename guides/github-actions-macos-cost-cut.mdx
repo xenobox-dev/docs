@@ -13,18 +13,18 @@ Official GitHub pricing ([Actions runner pricing](https://docs.github.com/en/bil
 
 | Runner | Per-minute rate | Billing unit | vs XenoBox |
 |---|---|---|---|
-| GitHub macOS 3-core or 4-core (`macos-latest`) | $0.062 | Per minute, partial minutes rounded up | XenoBox is ~52% cheaper |
-| GitHub macOS 12-core (`macos_l`) | $0.077 | Per minute, rounded up | XenoBox is ~61% cheaper |
-| GitHub macOS 5-core M2 Pro (`macos_xl`) | $0.102 | Per minute, rounded up | XenoBox is ~71% cheaper |
-| XenoBox `xenobox-macos-latest` | $0.03 | Per second | Baseline |
+| GitHub macOS 3-core or 4-core (`macos-latest`) | $0.062 | Per minute, partial minutes rounded up | XenoBox is ~60% cheaper |
+| GitHub macOS 12-core (`macos_l`) | $0.077 | Per minute, rounded up | XenoBox is ~68% cheaper |
+| GitHub macOS 5-core M2 Pro (`macos_xl`) | $0.102 | Per minute, rounded up | XenoBox is ~75% cheaper |
+| XenoBox `xenobox-macos-latest` | $0.025 | Per second | Baseline |
 
-Math: $0.03 ÷ $0.062 = 0.484, so the unit rate is ~52% lower. GitHub bills each job in whole minutes; XenoBox bills only the seconds that run, so the gap grows when you have many short jobs. Example: a 70-second job is 2 minutes ($0.124) on GitHub `macos-latest` and 70 seconds ($0.035) on XenoBox.
+Math: $0.025 ÷ $0.062 = 0.403, so the unit rate is ~60% lower. GitHub bills each job in whole minutes; XenoBox bills only the seconds that run, so the gap grows when you have many short jobs. Example: a 70-second job is 2 minutes ($0.124) on GitHub `macos-latest` and 70 seconds ($0.029) on XenoBox.
 
 | macOS minutes per month | GitHub `macos-latest` | XenoBox |
 |---|---|---|
-| 1,000 min | $62 | $30 |
-| 5,000 min | $310 | $150 |
-| 10,000 min | $620 | $300 |
+| 1,000 min | $62 | $25 |
+| 5,000 min | $310 | $125 |
+| 10,000 min | $620 | $250 |
 
 This table does not include free allowances on your GitHub plan or rounding effects.
 
