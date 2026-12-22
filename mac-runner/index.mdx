@@ -128,7 +128,7 @@ Cache is attached with no customer setup. Each GitHub organization gets 10GB sti
 | Xcode compilation cache on non-default-branch PRs | Read only. Writes only on default branch `push`, `schedule`, `workflow_dispatch` |
 | Cache entry unused for 7 days | Deleted automatically |
 | Sticky disk over 10GB | Not deleted. Bill the excess at $0.50 per GB-month prorated |
-| Sticky disk unused for a long time | Not deleted. No retention period, for every organization. Removed only when you delete it (`xenobox disks delete`) or the organization stops using XenoBox |
+| Sticky disk unused for a long time | Not deleted. No retention period, for every organization. Removed only when you delete it in the [XenoBox console](https://xenobox.dev/usage) or the organization stops using XenoBox |
 | Free credit used up or expired and no switch within 24 hours | Delete that org's cache and sticky disk |
 | Branch deleted, PR closed | Clean cache for that scope |
 
@@ -190,7 +190,7 @@ Sticky disk is never deleted for being unused. Orgs whose free credit ends and t
 <span id="cache-limits" />
 
 
-See current usage with `xenobox disks list` (sticky disk) and `xenobox cache list` (cache).
+See the current sticky disk and cache usage in the [XenoBox console](https://xenobox.dev/usage).
 
 Job logs print `[xenobox]` lines with results. For example: `[xenobox] Xcode compilation cache: hits=134 misses=0 errors=0 uploads=0 cas_uploads=0`. After the default branch runs once with the same dependencies, the second run is faster. If a pull request shows `hits=0`, check whether the default branch had a recent `push` run.
 
