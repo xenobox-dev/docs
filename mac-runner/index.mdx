@@ -1,6 +1,6 @@
 ---
 title: "Mac runners for GitHub Actions"
-description: "Change one runs-on line and your macOS GitHub Actions job runs on xenobox Mac. A first organization starts with a one-time $10 free credit, then pay-as-you-go at $0.03 per minute"
+description: "Change one runs-on line and your macOS GitHub Actions job runs on xenobox Mac. A first organization starts with a one-time $10 free credit, then $0.03 per minute"
 icon: "github"
 sidebarTitle: "Mac runner"
 ---
@@ -76,16 +76,16 @@ Change `runs-on: macos-latest` to `runs-on: xenobox-macos-latest` and leave the 
 
 1. Install the [xenobox.dev app](https://github.com/apps/xenobox-dev/installations/new) and pick repos. For personal repos, move to a free GitHub org and install there.
 2. Set macOS jobs to `runs-on: xenobox-macos-latest`. Remove Cirrus-only container or image settings.
-3. Register a card in the console at [console.xenobox.dev](https://console.xenobox.dev/) ($0 verification, no immediate charge) to unlock the one-time $10 free credit ($0.00 charged while pay-as-you-go is OFF), then push or open a PR. An organization that is not on pay-as-you-go after its credit ends waits on jobs until an owner or admin switches to pay-as-you-go in the [XenoBox console](https://console.xenobox.dev/).
+3. Register a card in the console at [console.xenobox.dev](https://console.xenobox.dev/) ($0 verification, no immediate charge) to unlock the one-time $10 free credit ($0.00 charged while pay-as-you-go is OFF), then push or open a PR. When credit runs out with pay-as-you-go off, jobs wait until an owner or admin adds credit or turns on pay-as-you-go in the [XenoBox console](https://console.xenobox.dev/).
 
 
 <span id="pricing" />
 
 ## Pricing
 
-Mac runner jobs bill at one rate for every organization: $0.03 per minute, postpaid by the second on pay-as-you-go (shown as US$0.03 / 60 sec on Polar checkout). Billing for failed, cancelled, and timed-out runs is in [Outcomes](/reference/pricing#outcomes).
+Mac runner jobs bill at one rate for every organization: $0.03 per minute, by the second on credit you add and on pay-as-you-go (shown as US$0.03 / 60 sec on Polar checkout). Billing for failed, cancelled, and timed-out runs is in [Outcomes](/reference/pricing#outcomes).
 
-Card on file ($0 verification, no immediate charge) unlocks a one-time $10 free credit on a first GitHub organization, valid for 30 days. During the credit Mac time is $0.03 per minute in whole started minutes, about 333 minutes, one job runs at a time, and pay-as-you-go is OFF so $0.00 is charged. When you switch to pay-as-you-go, concurrency limits lift at once, any remaining credit goes away, and Polar bills from then on by the second. 100 minutes is 100 x $0.03 = $3. If the credit ends without a switch, jobs pause and nothing is charged, and 24 hours later that org's cache and sticky disk are deleted ([The $10 free credit](/reference/pricing#free)).
+Card on file ($0 verification, no immediate charge) unlocks a one-time $10 free credit on a first GitHub organization, valid for 30 days. During the credit Mac time is $0.03 per minute in whole started minutes, about 333 minutes, one job runs at a time, and pay-as-you-go is OFF so $0.00 is charged. Adding credit or turning on pay-as-you-go lifts the one-job limit at once and keeps the free credit that is left until its 30 days end. Jobs are then counted by the second: 100 minutes is 100 x $0.03 = $3. When credit runs out and pay-as-you-go is off, new jobs stop and nothing is charged; 24 hours later that organization's cache and sticky disks are deleted unless you add credit or turn on pay-as-you-go ([When credit runs out](/reference/pricing#trial-end)).
 
 There is no daily usage cap or per-repo monthly cap. See [Pricing and free credit](/reference/pricing).
 
@@ -98,7 +98,7 @@ We do not bill while a job is waiting. We do not announce how long you wait befo
 | Situation | Behavior |
 |---|---|
 | Waiting for a slot | No charge. Starts when a slot is free |
-| No card registered, free credit used up or expired without a switch, or payment failed | Does not start; waits in GitHub. Check card and credit in the [XenoBox console](https://console.xenobox.dev/) and it starts on the next check. No charge while waiting |
+| No card registered, credit ran out with pay-as-you-go off, or payment failed more than 3 days ago | Does not start; waits in GitHub. Check card and credit in the [XenoBox console](https://console.xenobox.dev/) and it starts on the next check. No charge while waiting |
 | Cancelled while waiting | No charge |
 | Could not start within 24 hours | Removed from queue. No charge |
 | Max run time | 360 minutes (6 hours) per job. Billed only until that point, then the job ends |
@@ -127,8 +127,8 @@ Cache is attached with no customer setup. Each GitHub organization gets 10GB sti
 | Xcode compilation cache on non-default-branch PRs | Read only. Writes only on default branch `push`, `schedule`, `workflow_dispatch` |
 | Cache entry unused for 7 days | Deleted automatically |
 | Sticky disk over 10GB | Not deleted. Bill the excess at $0.50 per GB-month prorated |
-| Sticky disk unused for a long time | Not deleted. No retention period, for every organization. Removed only when you delete it (`xenobox disks delete`) or the organization stops using XenoBox |
-| Free credit used up or expired and no switch within 24 hours | Delete that org's cache and sticky disk |
+| Sticky disk no job used for 7 days | Deleted. Each use starts the 7 days again. You can also delete one yourself (`xenobox disks delete`) |
+| Credit used up or expired, and no added credit or pay-as-you-go within 24 hours | Delete that org's cache and sticky disk. If a job is running, delete after it ends |
 | Branch deleted, PR closed | Clean cache for that scope |
 
 Cache can be cleared by hardware issues and similar events. Keep important files in the repo or artifacts.
@@ -184,7 +184,7 @@ Checkout is your workflow's `actions/checkout` as-is. XenoBox does not separatel
 
 Free allowance is 10GB sticky disk and 25GB cache (25,000,000,000 bytes). Cache entries unused for 7 days are removed and the job itself is not blocked. Sticky disk above 10GB is billed at $0.50 per GB-month prorated without deleting the first 10GB. If the checked-out tree (including LFS and submodules) fits on that job's VM disk, the build runs. These limits are not a per-repo rejection threshold.
 
-Sticky disk is never deleted for being unused. Orgs whose free credit ends and that do not switch within 24 hours lose cache and sticky disk only. Deleting a branch or closing a PR cleans cache for that scope.
+A sticky disk is deleted 7 days after a job last used it, and each use starts the 7 days again. Orgs whose credit reaches $0 or whose free credit expires, and that do not add credit or turn on pay-as-you-go within 24 hours, lose cache and sticky disk only. A missed payment does not delete them sooner than 7 days after their last use. Deleting a branch or closing a PR cleans cache for that scope.
 
 <span id="cache-limits" />
 
@@ -225,7 +225,7 @@ Cancelled runs are billed until cancel finishes and the job stops on Mac. Runs t
 
 Max time per job is 360 minutes. Workflow `timeout-minutes` only accepts 1 through 360. At 360 minutes billing stops at that point and the job ends.
 
-Orgs on the free credit run one job at a time; the next job waits until the previous one ends. Orgs on pay-as-you-go have no concurrency cap and wait only when no Mac is free. Nothing is billed while waiting.
+Orgs on the free credit run one job at a time; the next job waits until the previous one ends. Orgs on pay-as-you-go have no concurrency cap and wait only when no Mac is free. Orgs on credit they added have no fixed cap, but each running job holds up to $1.80 of credit, so a low balance runs fewer at once. Nothing is billed while waiting.
 
 <span id="test-diagnostics" />
 
@@ -250,6 +250,6 @@ If you upload `.xcresult` as an artifact or want failing jobs to finish faster, 
     No. Cache is automatic. Git LFS, submodules, and fetch-depth follow your workflow. See [Git LFS, submodules, fetch-depth](#lfs).
   </Accordion>
   <Accordion title="My job never starts">
-    The app is not installed on that repo, no card is registered yet, the free credit ended without a switch to pay-as-you-go, or payment failed. Nothing is billed while waiting. GitHub cancels jobs that could not start within 24 hours. Check labels too. See [Common blockers](/support#errors).
+    The app is not installed on that repo, no card is registered yet, credit ran out with pay-as-you-go off, or payment failed more than 3 days ago. Nothing is billed while waiting. GitHub cancels jobs that could not start within 24 hours. Check labels too. See [Common blockers](/support#errors).
   </Accordion>
 </AccordionGroup>

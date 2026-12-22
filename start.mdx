@@ -34,7 +34,7 @@ If any of these is missing when you stop, tell the user which one and why.
 
 | Topic | What to do |
 |---|---|
-| Money | Never register a card or switch to pay-as-you-go. Hand the user the link and wait. |
+| Money | Never register a card, add credit, or turn on pay-as-you-go. Hand the user the link and wait. |
 | Secrets | Never ask for passwords, tokens or one-time codes in the chat. Never commit them. |
 | Approvals | Installing the GitHub app, granting repository access, and merging belong to the user. |
 | Branches | Work on a new branch. Never push to the default branch. |
@@ -129,7 +129,7 @@ xenobox billing status
 |---|---|
 | No card registered (`card_required`) | Jobs cannot start yet. Give the user https://console.xenobox.dev/ so an owner or admin can register a card ($0 verification, no immediate charge; unlocks the one-time $10 free credit on a first org with $0.00 charged while pay-as-you-go is off). Never register a card yourself. |
 | Free credit in use | Continue. One job runs at a time, which is enough for this setup. $0.00 is charged while pay-as-you-go is off. |
-| Credit used up or expired, pay-as-you-go off | Jobs are paused. Ask an owner or admin to switch to pay-as-you-go in the console at https://console.xenobox.dev/. Never do this yourself. If they do not, only Actions cache and sticky disk are deleted 24 hours later. |
+| Credit used up or expired, pay-as-you-go off | New jobs do not start. Ask an owner or admin to add credit or turn on pay-as-you-go in the console at https://console.xenobox.dev/. Never do this yourself. If they do not, that organization's Actions cache and sticky disks are deleted 24 hours later. |
 | Pay-as-you-go on, card or payment issue | Tell the user. Only an owner or admin can update the card with `xenobox billing portal` or in the console at https://console.xenobox.dev/. |
 
 Check: `xenobox billing status` no longer reports anything that blocks new jobs.
@@ -231,7 +231,7 @@ Setup is finished when the user has the pull request link and the result of one 
 | `xenobox doctor` | Account, organization, app installation and Mac availability |
 | `xenobox migrate` | Write a XenoBox workflow for this repository (`--print` to preview) |
 | `xenobox jobs`, `xenobox logs`, `xenobox why` | Recent jobs, a job's log, and why a job failed |
-| `xenobox billing status`, `card`, `portal`, `upgrade` | Free credit left, card, invoices, and the switch to pay-as-you-go |
+| `xenobox billing status`, `card`, `portal`, `upgrade` | Credit left, card, invoices, and turning on pay-as-you-go |
 | `xenobox disks list`, `xenobox disks delete` | Sticky disks against the 10GB free amount |
 | `xenobox cache list`, `xenobox cache delete` | Actions cache against the 25GB free amount |
 | `xenobox usage` | Usage for a date range as CSV |
@@ -241,7 +241,7 @@ Setup is finished when the user has the pull request link and the result of one 
 
 | You see | Likely cause | Next step |
 |---|---|---|
-| The job waits and never starts | App not installed for the organization or target repository missing under Repository access, no card registered, free credit ended without a switch to pay-as-you-go, or card/payment issue | `xenobox doctor`, check `https://github.com/organizations/<org>/settings/installations`, then `xenobox billing status` |
+| The job waits and never starts | App not installed for the organization or target repository missing under Repository access, no card registered, credit ran out with pay-as-you-go off, or card/payment issue | `xenobox doctor`, check `https://github.com/organizations/<org>/settings/installations`, then `xenobox billing status` |
 | `xenobox login` times out | The user has not pressed the button yet | Run `xenobox login --wait` again |
 | `refusing to allow ... workflow` on push | The GitHub token lacks the `workflow` scope | `gh auth refresh -h github.com -s workflow` |
 | `xenobox migrate` finds no project | No `.xcodeproj` or `.xcworkspace` near the top of the repository | Run it with `--path` pointing at the app folder |

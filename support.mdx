@@ -38,7 +38,7 @@ For failures unrelated to your app code (runner issues, time limits, connectivit
 
 ## Email
 
-[help@xenobox.dev](mailto:help@xenobox.dev). For billing errors or account deletion, include your GitHub username. Cards and invoices are managed in the Polar customer portal. [Refund policy](/about/refund-policy).
+[help@xenobox.dev](mailto:help@xenobox.dev). For billing errors or account deletion, include your GitHub username. To refund credit you added and have not used at all, include your GitHub organization name. Cards and invoices are managed in the Polar customer portal. [Refund policy](/about/refund-policy).
 
 <span id="errors" />
 
@@ -46,11 +46,11 @@ For failures unrelated to your app code (runner issues, time limits, connectivit
 
 | Symptom | Meaning | Check |
 |---|---|---|
-| Job stays queued | App not installed or repository missing under Repository access, no card registered, free credit ended without a switch to pay-as-you-go, or payment failed | Repository access (`https://github.com/organizations/<org>/settings/installations`), card and credit in the [console](https://console.xenobox.dev/) |
+| Job stays queued | App not installed or repository missing under Repository access, no card registered, credit ran out with pay-as-you-go off, or payment failed more than 3 days ago | Repository access (`https://github.com/organizations/<org>/settings/installations`), card and credit in the [console](https://console.xenobox.dev/) |
 | `runs-on` typo | XenoBox does not pick up the job | `xenobox-macos-latest` [labels](/mac-runner#labels) |
 | Max time exceeded | 360 minutes max per job | `timeout-minutes` 1–360 |
-| Payment failed | New jobs do not start | Change card in Polar customer portal |
-| Credit ended, pay-as-you-go off | Jobs pause, nothing charged | Switch in the [console](https://console.xenobox.dev/); 24 hours later only cache and sticky disk are deleted |
+| Payment failed | New jobs still start for 3 days, then stop | Change card in Polar customer portal |
+| Credit ran out, pay-as-you-go off | New jobs do not start, nothing charged | Add credit or turn on pay-as-you-go in the [console](https://console.xenobox.dev/) within 24 hours, or cache and sticky disks are deleted |
 
 <span id="status" />
 
