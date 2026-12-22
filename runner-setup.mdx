@@ -56,7 +56,7 @@ Jobs on XenoBox get the following without changing the workflow.
 
 - `actions/cache` saves to and restores from the XenoBox cache server like on GitHub.
 - Repository disk (checkout, dependencies, `DerivedData`) is restored before the first step of every job.
-- Production Macs run macOS 27.2.1 and the default Xcode is 27.2. Xcode 27.1, 26.6, 26.5, and 26.4.1 are also available. `xcodebuild` on Xcode 26.6 and later has the Xcode compilation cache enabled.
+- Production Macs run macOS 27.2.1 and the default Xcode is 27.2. Xcode 27.2 and 26.6 are on every Mac. `xcodebuild` on Xcode 26.6 and later has the Xcode compilation cache enabled.
 
 LFS (`lfs: true`), submodules, and `fetch-depth` behave as written in the workflow and stay on repository disk. Cache entries unused for 7 days are removed; the job build is not rejected. Sticky disk above 10GB is billed at $0.50 per GB-month prorated and is never deleted for being unused. The rules table is in [Git LFS, submodules, fetch-depth](/mac-runner#lfs).
 
