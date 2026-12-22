@@ -23,7 +23,7 @@ jobs:
     runs-on: xenobox-macos-latest
     steps:
       - uses: actions/checkout@v4
-      - run: xcodebuild -scheme App -destination 'platform=iOS Simulator,name=iPhone 16' build
+      - run: xcodebuild -scheme App -destination 'platform=iOS Simulator,name=iPhone 17' build
 ```
 
 ```yaml title=".github/workflows/ios-test.yml"
@@ -34,7 +34,7 @@ jobs:
     runs-on: xenobox-macos-latest
     steps:
       - uses: actions/checkout@v4
-      - run: xcodebuild -scheme App -destination 'platform=iOS Simulator,name=iPhone 16' test
+      - run: xcodebuild -scheme App -destination 'platform=iOS Simulator,name=iPhone 17' test
 ```
 
 The same YAML works from Windows too. Logs and artifacts stay on the GitHub job page.

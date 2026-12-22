@@ -18,7 +18,7 @@ jobs:
     runs-on: xenobox-macos-latest
     steps:
       - uses: actions/checkout@v4
-      - run: xcodebuild -scheme App -destination 'platform=iOS Simulator,name=iPhone 16' test
+      - run: xcodebuild -scheme App -destination 'platform=iOS Simulator,name=iPhone 17' test
 ```
 
 You can run Linux unit tests locally and leave iOS to this job. Failures before merge to main use less hosted GitHub macOS and fewer extra jobs.

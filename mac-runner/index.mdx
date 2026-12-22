@@ -36,7 +36,7 @@ jobs:
     runs-on: xenobox-macos-latest
     steps:
       - uses: actions/checkout@v4
-      - run: xcodebuild -scheme App -destination 'platform=iOS Simulator,name=iPhone 16' build
+      - run: xcodebuild -scheme App -destination 'platform=iOS Simulator,name=iPhone 17' build
 ```
 
 The official label is `xenobox-macos-latest`. Legacy names `xenobox`, `xenobox-macos`, and `xenobox-standard` run on the same Mac. You can combine `self-hosted`, `macos`, and `arm64`. Lists that mix in GitHub-hosted labels like `ubuntu-latest` are rejected. Each job starts on a fresh macOS VM and the VM is deleted when the job ends.
@@ -169,6 +169,8 @@ If you set a non-default path with `xcodebuild -derivedDataPath <path>` or fastl
 | Under default `~/Library/Developer/Xcode/DerivedData` | Yes | You can remove `actions/cache` |
 | Elsewhere (`$RUNNER_TEMP`, `/tmp`, `~/dd`, etc.) | No. Full rebuild every job | Move path inside checkout or default location, or keep `actions/cache` for that path |
 
+Default-path `DerivedData` is a symbolic link to the repo disk, and `find` does not follow a link given without a trailing slash. In scripts write `find "$HOME/Library/Developer/Xcode/DerivedData/" -name '*.app'`, with the slash.
+
 When repo disk is full, project folders under default-path `DerivedData` are evicted least-recently-used first. `DerivedData` inside the checkout folder stays as part of the checkout tree.
 
 <span id="lfs" />
@@ -239,7 +241,7 @@ Xcode default collects diagnostics into `.xcresult` when tests fail. In one job 
 If you upload `.xcresult` as an artifact or want failing jobs to finish faster, set the option on the test step yourself.
 
 ```yaml
-      - run: xcodebuild test -scheme App -destination 'platform=iOS Simulator,name=iPhone 16' -collect-test-diagnostics never
+      - run: xcodebuild test -scheme App -destination 'platform=iOS Simulator,name=iPhone 17' -collect-test-diagnostics never
 ```
 
 <span id="faq" />
