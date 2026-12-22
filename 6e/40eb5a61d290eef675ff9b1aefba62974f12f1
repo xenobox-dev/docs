@@ -1,0 +1,20 @@
+about/privacy-policy.mdx
+  h_e90f0321dd544b 5,19-20,43-44,53,57-58,77-78,109-110,119
+about/sub-processors.mdx
+  h_e90f0321dd544b 10
+about/terms-of-service.mdx
+  h_e90f0321dd544b 105
+mac-runner/github-app.mdx
+  h_e90f0321dd544b 90
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "6e40eb5a61d290eef675ff9b1aefba62974f12f1",
+  "prompts": {},
+  "humans": {
+    "h_e90f0321dd544b": {
+      "author": "001005HS <99410048+001005HS@users.noreply.github.com>"
+    }
+  }
+}
