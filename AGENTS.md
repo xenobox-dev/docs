@@ -8,7 +8,7 @@ The legal pages under `about/` are complete in English. They do not point to ano
 
 `start.mdx` is the runbook coding agents read. It is written from XenoBox's own product facts only; never copy wording or structure from another product's documentation.
 
-Words that must not appear on any page: Testbox (the product is Sandbox, `xenobox sandbox`), wallet, prepaid, top up, KRW, PortOne, Toss, PayPal, docs assistant. Keep "sticky disk" and "free credit".
+Words that must not appear on any page: any internal code name of the sandbox (the product is Sandbox, `xenobox sandbox`), wallet, prepaid, top up, KRW, PortOne, Toss, PayPal, docs assistant. Keep "sticky disk" and "free credit".
 
 Facts the pages must match (owner confirmed 2026-12-22):
 - URLs and contact: main site https://xenobox.dev, console https://console.xenobox.dev/ (do not use old /usage links), docs https://docs.xenobox.dev, status https://status.xenobox.dev, contact help@xenobox.dev, install link https://github.com/apps/xenobox-dev/installations/new.
