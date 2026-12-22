@@ -1,0 +1,84 @@
+apple-signing.mdx
+  h_e90f0321dd544b 199
+guides/agent-simulator-screenshots.mdx
+  h_e90f0321dd544b 20-22
+  s_4d891f03c023c6::t_da757f5c2646cb 20-22
+guides/app-store-screenshots-automation.mdx
+  h_e90f0321dd544b 25-27,43,47,50-51,74-75
+  s_4d891f03c023c6::t_e38c70bd2eee9d 25-27,43,47,50-51,74-75
+guides/build-ios-app-on-windows.mdx
+  h_e90f0321dd544b 38,53
+guides/build-ios-from-linux.mdx
+  h_e90f0321dd544b 32
+guides/capacitor-ios-without-mac.mdx
+  h_e90f0321dd544b 43
+guides/cocoapods-trunk-read-only.mdx
+  h_e90f0321dd544b 60
+guides/codemagic-bitrise-alternative.mdx
+  h_e90f0321dd544b 26,37
+guides/cut-macos-minutes.mdx
+  h_e90f0321dd544b 21
+guides/eas-build-queue.mdx
+  h_e90f0321dd544b 30
+guides/expo-ios-without-eas.mdx
+  h_e90f0321dd544b 36
+guides/frameworks.mdx
+  h_e90f0321dd544b 56,73
+guides/github-actions-ios-simulator.mdx
+  h_e90f0321dd544b 21,29
+guides/github-actions-macos-cost-cut.mdx
+  h_e90f0321dd544b 104
+guides/macos-job-not-acquired.mdx
+  h_e90f0321dd544b 65
+guides/private-packages.mdx
+  h_e90f0321dd544b 25
+guides/public-repos.mdx
+  h_e90f0321dd544b 26
+guides/react-native-ios-github-actions.mdx
+  h_e90f0321dd544b 36
+guides/react-native-ios-without-mac.mdx
+  h_e90f0321dd544b 45
+guides/ship-ios-from-linux.mdx
+  h_e90f0321dd544b 33
+guides/upload-ipa-without-xcode.mdx
+  h_e90f0321dd544b 37
+guides/xcode-cloud-alternative.mdx
+  h_e90f0321dd544b 21
+guides/xcode-cloud-without-mac.mdx
+  h_e90f0321dd544b 35
+guides/xcode-on-windows.mdx
+  h_e90f0321dd544b 35
+guides/xcodebuild-not-found.mdx
+  h_e90f0321dd544b 35
+guides/xctest-without-a-mac.mdx
+  h_e90f0321dd544b 29
+mac-runner/index.mdx
+  h_e90f0321dd544b 39,172-173,244
+  s_4d891f03c023c6::t_bd1c4182a0c776 39,172-173,244
+quickstart.mdx
+  h_e90f0321dd544b 59
+reference/before-you-pay.mdx
+  h_e90f0321dd544b 105
+  s_4d891f03c023c6::t_7762fb5761aa30 105
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "9fcff3a9a9b584747c9c62d1d473c9088e8ef50b",
+  "prompts": {},
+  "humans": {
+    "h_e90f0321dd544b": {
+      "author": "001005HS <99410048+001005HS@users.noreply.github.com>"
+    }
+  },
+  "sessions": {
+    "s_4d891f03c023c6": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "a9e78166-9f2c-4477-aa92-286e38231f20",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "001005HS <99410048+001005HS@users.noreply.github.com>"
+    }
+  }
+}
