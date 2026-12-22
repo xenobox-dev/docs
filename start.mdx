@@ -56,13 +56,13 @@ Windows PowerShell:
 irm https://xenobox.dev/install.ps1 | iex
 ```
 
-The script places the binary in `~/.local/bin`. Some releases name it only `box`; give it the `xenobox` name as well when that is missing:
+The script puts `xenobox` in `~/.local/bin` and adds that folder to `PATH` for new shells. A shell that was already open may not have it yet, so add it there on macOS and Linux:
 
 ```bash
-command -v xenobox >/dev/null || ln -s "$HOME/.local/bin/box" "$HOME/.local/bin/xenobox"
+export PATH="$HOME/.local/bin:$PATH"
 ```
 
-Check: `xenobox --version` prints a version. If the shell cannot find it, open a new shell or add `~/.local/bin` to `PATH`.
+Check: `xenobox --version` prints a version.
 
 ## Stage 2: Sign in
 
