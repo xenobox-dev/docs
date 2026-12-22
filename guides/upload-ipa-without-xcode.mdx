@@ -34,7 +34,7 @@ jobs:
     runs-on: xenobox-macos-latest
     steps:
       - uses: actions/checkout@v4
-      - run: xcodebuild -scheme App -destination 'platform=iOS Simulator,name=iPhone 16' build test
+      - run: xcodebuild -scheme App -destination 'platform=iOS Simulator,name=iPhone 17' build test
 ```
 
 Related: [Ship iOS from Linux](/guides/ship-ios-from-linux), [Mac runner](/mac-runner#migrate).

@@ -26,7 +26,7 @@ jobs:
     runs-on: xenobox-macos-latest
     steps:
       - uses: actions/checkout@v4
-      - run: xcodebuild -scheme App -destination 'platform=iOS Simulator,name=iPhone 16' test
+      - run: xcodebuild -scheme App -destination 'platform=iOS Simulator,name=iPhone 17' test
 ```
 
 In the job log you can confirm `** TEST EXECUTE SUCCEEDED **` and the pass count. Upload `.xcresult` with `actions/upload-artifact`.

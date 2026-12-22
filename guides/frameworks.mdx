@@ -53,7 +53,7 @@ jobs:
           npm ci
           npm run build --if-present
           npx cap sync ios
-          xcodebuild -workspace ios/App/App.xcworkspace -scheme App -destination 'platform=iOS Simulator,name=iPhone 16' build
+          xcodebuild -workspace ios/App/App.xcworkspace -scheme App -destination 'platform=iOS Simulator,name=iPhone 17' build
 ```
 
 Include `@capacitor/cli` in `package.json` dependencies. Use `npm ci`, `pnpm install`, or whatever matches your lockfile.
@@ -70,7 +70,7 @@ jobs:
       - uses: actions/checkout@v4
       - run: |
           cd iosApp
-          xcodebuild -scheme iosApp -destination 'platform=iOS Simulator,name=iPhone 16' build
+          xcodebuild -scheme iosApp -destination 'platform=iOS Simulator,name=iPhone 17' build
 ```
 
 Gradle and Kotlin/Native outputs stay on repo disk so the next job runs faster.

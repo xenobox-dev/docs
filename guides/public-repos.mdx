@@ -23,7 +23,7 @@ jobs:
     runs-on: xenobox-macos-latest
     steps:
       - uses: actions/checkout@v4
-      - run: xcodebuild -scheme App -destination 'platform=iOS Simulator,name=iPhone 16' build
+      - run: xcodebuild -scheme App -destination 'platform=iOS Simulator,name=iPhone 17' build
 ```
 
 Do not use `pull_request_target`; it can run fork code with repository secrets. Fork runs only read cache. See [Cache](/mac-runner#cache).

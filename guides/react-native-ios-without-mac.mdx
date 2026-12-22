@@ -42,7 +42,7 @@ jobs:
       - run: |
           npm ci
           cd ios && pod install && cd ..
-          xcodebuild -workspace ios/*.xcworkspace -scheme $(ls ios | grep .xcodeproj | head -1 | sed 's/.xcodeproj//') -destination 'platform=iOS Simulator,name=iPhone 16' build test
+          xcodebuild -workspace ios/*.xcworkspace -scheme $(ls ios | grep .xcodeproj | head -1 | sed 's/.xcodeproj//') -destination 'platform=iOS Simulator,name=iPhone 17' build test
 ```
 
 For screenshots, see the [iOS Simulator screenshots from Claude Code](/guides/agent-simulator-screenshots) workflow or add an `xcrun simctl io booted screenshot` step to a `workflow_dispatch` job. Check logs and artifacts on the GitHub job page.
