@@ -1,0 +1,20 @@
+mac-runner/github-app.mdx
+  h_e90f0321dd544b 87
+mac-runner/index.mdx
+  h_e90f0321dd544b 131,193
+reference/before-you-pay.mdx
+  h_e90f0321dd544b 57
+reference/pricing.mdx
+  h_e90f0321dd544b 72
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "ae3c5f39432511782fe8a24410eb3b18bbde2745",
+  "prompts": {},
+  "humans": {
+    "h_e90f0321dd544b": {
+      "author": "001005HS <99410048+001005HS@users.noreply.github.com>"
+    }
+  }
+}
