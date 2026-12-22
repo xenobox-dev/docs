@@ -100,7 +100,7 @@ So PRs only change `runs-on`. In the PR body, describe what turns on after the m
 
   A job is a macOS job if `runs-on` points at macOS: `macos-latest`, `macos-15`, `macos-26`, `macos-15-xlarge`, other `macos-…` labels, or macOS labels from another provider. For `runs-on: ${{ matrix.os }}` (or another matrix key), only macOS values in that matrix apply.
 
-  Jobs already on `xenobox-macos-latest`, `xenobox`, `xenobox-macos`, or `xenobox-standard` are done. Skip repositories with no macOS jobs.
+  Jobs already on `xenobox-macos-latest` are done. Skip repositories with no macOS jobs.
 
   Do not change reusable workflows (`workflow_call`), jobs that call other workflows with `uses:`, or `runs-on` built from expressions like `${{ inputs.* }}`, `${{ vars.* }}`, `fromJSON(...)`, or YAML anchors; document why. If a matrix label is used outside the matrix block (`if:`, job `name:`), leave that workflow unchanged too.
 

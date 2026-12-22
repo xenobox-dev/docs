@@ -20,7 +20,7 @@ Facts the pages must match (owner confirmed 2026-12-22):
 - Sticky disk: 10GB free per organization, above that $0.50 per GB-month prorated. Kept with no time limit and never deleted for being unused.
 - Actions cache: 25GB free per organization; entries unused for 7 days are deleted. It is not billed.
 - The sticky disk save of about 15 seconds after a job is not billed. Jobs that fail because of XenoBox are charged $0 automatically.
-- Hardware is Apple M4 (10 vCPU, 14-22GB RAM) or Apple M5 Pro (7 vCPU, 11GB RAM), assigned automatically to `runs-on: xenobox-macos-latest`; the rate is the same. Do not publish internal infrastructure (servers, offices, queue positions).
+- Hardware is Apple M4 (10 vCPU, 14-22GB RAM) or Apple M5 Pro (7 vCPU, 11GB RAM), assigned automatically to `runs-on: xenobox-macos-latest`; the rate is the same. That is the only label the pages name; do not list older ones. Do not publish internal infrastructure (servers, offices, queue positions).
 - CLI install commands: macOS/Linux `curl -fsSL https://xenobox.dev/install.sh | sh`; Windows `irm https://xenobox.dev/install.ps1 | iex`.
 - Do not document removed features: spending limits or `xenobox billing spend-limit`, XenoBox Artifact product features, or direct personal-account support.
 
