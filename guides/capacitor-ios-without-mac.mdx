@@ -16,8 +16,6 @@ XenoBox bills through Polar. iOS build and test is $0.03 per minute, billed by t
 
 Capacitor iOS apps use Apple Xcode tooling that runs on macOS. Develop on Windows or Linux and use a `runs-on: xenobox-macos-latest` workflow to build, test, and screenshot the iOS app on a real Mac.
 
-Example project: [xenobox-dev/box-examples](https://github.com/xenobox-dev/box-examples/tree/main/capacitor) is a minimal Capacitor app that can build, test, and capture screenshots the same way.
-
 ## Before you start
 
 Have a Capacitor project with `capacitor.config.ts`, `.js`, or `.json`, and make sure `@capacitor/cli` and `@capacitor/ios` are in project dependencies. If the repo has no `ios/`, the workflow can create it with `npx cap add ios`. Install the [xenobox.dev app](https://github.com/apps/xenobox-dev/installations/new) on the repo (shown as xenobox.dev on GitHub). For a personal repo, create a free GitHub org, transfer the repo, and install the app. Before running jobs, register a payment card with Polar in the [XenoBox console](https://console.xenobox.dev/) ($0 verification, no immediate charge): card on file unlocks a one-time $10 free credit (valid 30 days on your first GitHub org; $0.00 charged while pay-as-you-go is OFF).

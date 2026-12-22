@@ -11,12 +11,12 @@ Each XenoBox Mac runner job runs in a virtual machine on hardware we operate. Cu
 
 ## Hardware in production
 
-| Platform | Chip | vCPU per session | Memory per session | Per-minute rate |
+| Platform | Chip | vCPU per job | Memory per job | Per-minute rate |
 | --- | --- | --- | --- | --- |
 | iOS (macOS VM) | M5 Pro | 7 | 11 GB | $0.03 |
 | iOS (macOS VM) | M4 | 10 | 14–22 GB | $0.03 |
 
-A session is the VM one job uses. vCPU and memory are what the job can use inside the VM, not the whole machine.
+Each job uses one VM. vCPU and memory are what the job can use inside the VM, not the whole machine.
 
 On pay-as-you-go you are billed the per-minute rate for each second the job runs. No 1-minute minimum. A first organization runs on its one-time $10 free credit first. See [Pricing](/reference/pricing).
 
