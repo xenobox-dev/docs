@@ -6,10 +6,10 @@ icon: "github"
 ---
 
 <Tip>
-**For a single repository, use [start.md](/start) first.** Paste only the line below with no repository name and the agent finds the repository in the current folder, checks app installation, shows what will change, gets approval, and opens a PR. This page is the runbook for moving an entire organization at once.
+**For a single repository, use [start.md](/start) first.** Paste only the line below with no repository name and the agent changes `runs-on` in the current folder, asks you once to install the app and register a card, opens a PR, and watches the first run. This page is the runbook for moving an entire organization at once.
 
 ```text
-Read https://docs.xenobox.dev/start.md then set me up on XenoBox.
+Read https://docs.xenobox.dev/start.md and get this repository building on XenoBox.
 ```
 </Tip>
 
@@ -35,7 +35,7 @@ All steps below are `gh` commands. Show the commands you run to the user. If out
 Do not say you're finished until all three are true. If something is missing, say what is missing.
 
 1. The xenobox.dev app (slug `xenobox-dev`) can access the repositories to move.
-2. In the console at [https://console.xenobox.dev/](https://console.xenobox.dev/) the organization has a registered card on file with credit left or pay-as-you-go on, and jobs are not waiting because of a missing card, payment failure, or credit that ran out with pay-as-you-go off.
+2. In the console at [https://console.xenobox.dev/](https://console.xenobox.dev/) the organization has a registered card on file with credit left or pay-as-you-go on, and no payment has failed.
 3. A migration PR is open per repository, or every macOS job already uses `xenobox-macos-latest`.
 
 If app installation is waiting for organization owner approval, you're not done yet. Say so.
@@ -84,7 +84,7 @@ So PRs only change `runs-on`. In the PR body, describe what turns on after the m
   - Error (often 403; only org owners can see installation lists): unknown; ask the user.
   - Waiting for owner approval: the user is not an owner and only submitted an install request. Continue, but tell them PR checks will wait until an owner approves, and put `**Do not merge until an organization owner approves the xenobox.dev GitHub App installation request.**` at the top of the PR body.
 
-  Unless `all`, wait until the user clearly confirms repository access or pending owner approval. Then confirm in the console at [https://console.xenobox.dev/](https://console.xenobox.dev/) that the organization has a registered card on file with credit left or pay-as-you-go on, and jobs are not waiting because of a missing card, credit that ran out with pay-as-you-go off, or payment failure.
+  Unless `all`, wait until the user clearly confirms repository access or pending owner approval. Then confirm in the console at [https://console.xenobox.dev/](https://console.xenobox.dev/) that the organization has a registered card on file with credit left or pay-as-you-go on, and no payment has failed.
   </Step>
   <Step title="Build repository list">
   - For `owner/repo`: run `gh repo view <owner/repo> --json nameWithOwner,defaultBranchRef`.
@@ -106,7 +106,7 @@ So PRs only change `runs-on`. In the PR body, describe what turns on after the m
 
   Changing a matrix label changes check names (`test (macos-latest)` becomes `test (xenobox-macos-latest)`). Read required checks on the default branch first: `gh api repos/<owner>/<repo>/rules/branches/<default branch> --jq '.[] | select(.type == "required_status_checks") | .parameters.required_status_checks[].context'`. If a required check name includes a label you would change, do not change that matrix; note that an admin must fix required checks first.
 
-  Some jobs are left unchanged with a reason in the report. XenoBox Mac is Apple silicon, so leave Intel labels (`macos-15-intel`, labels ending in `-intel` or `-large` like `macos-15-large`) unchanged. XenoBox Mac only runs macOS 27.2.1, so leave jobs pinned to older macOS like `macos-15`, `macos-14` unchanged and suggest moving to `macos-26` first.
+  Some jobs are left unchanged with a reason in the report. XenoBox Mac is Apple silicon, so leave Intel labels (`macos-15-intel`, labels ending in `-intel` or `-large` like `macos-15-large`) unchanged. XenoBox Mac runs macOS 27.2.1 with Xcode 27.2 and 26.6. Change `macos-15` and `macos-14` too, and when such a job selects an older Xcode or simulator, say in the PR that this line may also need to change. The PR runs on XenoBox before anything is merged, so its result shows it.
   </Step>
   <Step title="Show changes and get approval">
   Per repository, show files and jobs, `old label -> xenobox-macos-latest`, required checks whose names change, and jobs left unchanged with reasons. Point to pricing only via [https://console.xenobox.dev/](https://console.xenobox.dev/) and [Pricing](/reference/pricing). Only proceed for repositories the user clearly approves. If there is nothing to change, stop before creating a branch and report "already on XenoBox" or "needs manual review".
@@ -116,7 +116,7 @@ So PRs only change `runs-on`. In the PR body, describe what turns on after the m
   2. Create branch `xenobox-runners` from the default branch.
   3. Change every macOS `runs-on` value to `xenobox-macos-latest`. In matrices, change only macOS entries.
 
-  Change nothing else. Xcode selection, steps, and cache stay as they are. Keep indentation, comments, blank lines, and final newlines so the diff shows only label changes. Cloning without a single-commit upload (`createCommitOnBranch`) and failure recovery are in [start.md](/start).
+  Change nothing else. Xcode selection, steps, and cache stay as they are. Keep indentation, comments, blank lines, and final newlines so the diff shows only label changes. If a job fails, see the troubleshooting table in [start.md](/start).
   </Step>
   <Step title="Open PR">
   1. Commit with `Run macOS jobs on XenoBox runners` and push the branch.
@@ -145,9 +145,9 @@ So PRs only change `runs-on`. In the PR body, describe what turns on after the m
   - Skipped repositories and why
   - One line: if you installed the app with "Only select repositories", add every repository above under Repository access on the app (Settings > GitHub Apps > xenobox.dev > Configure). The org app name on GitHub is xenobox.dev. Repositories not on that list never reach XenoBox and macOS checks keep waiting without error.
 
-  PR checks run on XenoBox Mac. View them with `gh pr checks <number> --repo <owner>/<repo>`. If checks keep waiting, check whether the repo is missing from the app (line above), no card is registered yet, credit ran out with pay-as-you-go off, or payment failed more than 3 days ago (check credit and card in the console at https://console.xenobox.dev/).
+  PR checks run on XenoBox Mac. View them with `gh pr checks <number> --repo <owner>/<repo>`. If checks keep waiting, the repo is missing from the app (line above). If the run was cancelled and a check named **XenoBox** failed, no working card is on file, credit ran out with pay-as-you-go off, or payment failed more than 3 days ago; the user fixes it at https://console.xenobox.dev/ and re-runs the job.
 
-  Ask once if they need help after merge. After merge, confirm with `gh run list --repo <owner>/<repo> --branch <default branch> --limit 5 --json status,conclusion,name,createdAt`; if a macOS job stays `queued` for more than 2 minutes, ask them to check app repository access, owner approval, card registration, or payment failure.
+  Ask once if they need help after merge. After merge, confirm with `gh run list --repo <owner>/<repo> --branch <default branch> --limit 5 --json status,conclusion,name,createdAt`; if a macOS job stays `queued` for more than 2 minutes, ask them to check app repository access and owner approval.
   </Step>
 </Steps>
 
@@ -157,7 +157,7 @@ So PRs only change `runs-on`. In the PR body, describe what turns on after the m
 |---|---|
 | App not installed | Choose org and repositories at [app install](https://github.com/apps/xenobox-dev/installations/new) |
 | App is `selected` but repo missing | Add repository under Settings > GitHub Apps > xenobox.dev > Configure > Repository access |
-| Jobs waiting due to no card registered, a credit that ended, or payment failure | User checks card and credit at [https://console.xenobox.dev/](https://console.xenobox.dev/). Agent does not register cards, add credit, turn on pay-as-you-go, or pay |
+| Run cancelled and a check named **XenoBox** failed (no working card, credit ran out, or payment failure) | User checks card and credit at [https://console.xenobox.dev/](https://console.xenobox.dev/), then re-run the job. Agent does not register cards, add credit, turn on pay-as-you-go, or pay |
 | Intel macOS label (`-intel`, `-large`) | Do not move. XenoBox Mac is Apple silicon |
 | Personal account repo (owner type `User`) | Create a [free organization](https://github.com/organizations/plan) and transfer under Settings > General > Transfer ownership |
 | SSO not authorized | Log into org SSO or run `gh auth refresh -h github.com` and authorize the token for the org |

@@ -43,10 +43,10 @@ For each workflow under `.github/workflows/`, change every macOS job's `runs-on`
 | GitHub-hosted label | XenoBox label |
 |---|---|
 | `macos-latest` | `xenobox-macos-latest` |
-| `macos-15` | `xenobox-macos-latest` |
+| `macos-15`, `macos-14` | `xenobox-macos-latest` (it runs macOS 27.2.1. A step that selects an older Xcode or simulator may need to change too) |
 | `macos-26` | `xenobox-macos-latest` |
 | Other `macos-…` labels like `macos-15-xlarge` | `xenobox-macos-latest` |
-| `macos-14`, `macos-13` | Leave unchanged (XenoBox Mac only runs macOS 27.2.1. Move to `macos-26` first) |
+| `macos-13` | Leave unchanged (Intel. XenoBox Mac is Apple silicon) |
 | `-intel`, `-large` labels like `macos-15-intel` | Leave unchanged (XenoBox Mac is Apple silicon) |
 
 ```yaml .github/workflows/ci.yml
@@ -83,8 +83,10 @@ Push your changes or open a PR. macOS jobs start on XenoBox Mac and logs stay on
 
 The first organization's $10 free credit runs these jobs with nothing charged: $0.03 per minute in whole started minutes, one job at a time, which is about 333 minutes. After that each job is $0.03 per minute by the second, from credit you add or on pay-as-you-go. In the [XenoBox console](https://console.xenobox.dev/) see this month's usage, free credit left, and per-job history. No daily cap or per-repo monthly cap. See [Pricing](/reference/pricing#examples).
 
-<Accordion title="Job stuck queued?">
-  The XenoBox app may not be installed on that repo, no card is registered yet, credit ran out with pay-as-you-go off, or payment failed more than 3 days ago. Add the repo under your organization's GitHub App settings (`https://github.com/organizations/<org>/settings/installations`) or check card and credit status in the [XenoBox console](https://console.xenobox.dev/); jobs usually start within seconds. GitHub cancels jobs queued for 24 hours.
+<Accordion title="Job did not start?">
+  If it stays queued, the XenoBox app may not be installed on that repo. Add the repo under your organization's GitHub App settings (`https://github.com/organizations/<org>/settings/installations`), then cancel and re-run the job. GitHub cancels jobs queued for 24 hours.
+
+  If the run was cancelled and a check named **XenoBox** failed, no working card is on file, credit ran out with pay-as-you-go off, or payment failed more than 3 days ago. Fix it in the [XenoBox console](https://console.xenobox.dev/), then re-run the job on GitHub.
 </Accordion>
 
 </Step>
