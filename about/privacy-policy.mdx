@@ -18,7 +18,7 @@ Feedback: Content sent with the `xenobox feedback` command and job ID.
 
 IP address: Used only in server memory to limit sign-in attempts. Not stored.
 
-Payment: For Polar postpaid billing we receive billing number, amount, billing datetime, payment status, payment result records, and billing email. Card information is entered directly on the Polar checkout. The company does not receive or store full card numbers, expiration dates, passwords, or CVC. Information needed for display is shown by the Polar customer portal. Invoices and payment history are in the Polar customer portal.
+Payment: For credit purchases and pay-as-you-go billing through Polar we receive billing number, amount, billing datetime, payment status, payment result records, and billing email. Card information is entered directly on the Polar checkout. The company does not receive or store full card numbers, expiration dates, passwords, or CVC. Information needed for display is shown by the Polar customer portal. Invoices and payment history are in the Polar customer portal.
 
 Notification records: Send time and type of billing, payment failure, and billing error adjustment emails.
 
@@ -26,9 +26,9 @@ Inquiries: Content sent by email, including attachments.
 
 ## 2. Purposes of use
 
-Run jobs and deliver results, postpaid billing for Mac time used, billing error adjustment, and fixing CLI defects through error reports.
+Run jobs and deliver results, credit purchases and billing for Mac time used, billing error adjustment, and fixing CLI defects through error reports.
 
-Billing and payment results are used only to bill the organization postpaid and guide retry after payment failure.
+Billing and payment results are used only to add credit to the organization, bill it, process refunds, and guide retry after payment failure.
 
 Verified GitHub primary email is used to send payment receipts and transaction notices. GitHub profile name (or login name if absent) is used as the name shown on payment receipts.
 
@@ -64,7 +64,7 @@ Information past its retention period is deleted from the database or made unide
 
 ## 4. Processing entrustment
 
-For payment processing we send billing number, amount, billing email, and organization identifier to Polar and entrust card registration, postpaid billing, delivery of payment results, and invoices and payment history.
+For payment processing we send billing number, amount, billing email, and organization identifier to Polar and entrust card registration, credit purchases, pay-as-you-go billing, delivery of payment results, and invoices and payment history.
 
 For notification email we send recipient email and message body to Resend (United States).
 
@@ -80,15 +80,15 @@ Except as you consent under Section 4-1 below or as required by law (including m
 
 ## 4-1. Provision to third parties
 
-Recipient: Polar (Polar Software, Inc., payment provider that processes card registration and postpaid billing)
+Recipient: Polar (Polar Software, Inc., payment provider that processes card registration, credit purchases, and pay-as-you-go billing)
 
 Items: Billing number, amount, billing email, organization identifier. Card information is entered directly on the Polar checkout and the company does not receive or store full card numbers.
 
-Purpose: Postpaid billing for Mac time used, card registration and changes, invoice issuance, billing error adjustment.
+Purpose: Credit purchases and billing for Mac time used, card registration and changes, invoice issuance, billing error adjustment.
 
 Retention: Until Polar's legally required retention period ends.
 
-You may refuse provision, but if you refuse you cannot register a card, run jobs, or switch to pay-as-you-go.
+You may refuse provision, but if you refuse you cannot register a card, add credit, run jobs, or turn on pay-as-you-go.
 
 ## 5. Cross-border transfer of personal information
 
@@ -132,11 +132,13 @@ Contact: IDEALAB Privacy Team — help@xenobox.dev
 
 ## 10. Change history
 
-Effective date December 22, 2026 (current version, xenobox-privacy-2026-12-22a): Restated for Polar USD postpaid billing. Removed processing items and cookies tied to features we no longer offer from Sections 1 through 8. Database backup retention is 30 days and Section 3 states Polar webhook raw bodies are deleted after 30 days. Job type name for product analytics changed to sandbox. This change reduces information the company processes and took effect immediately. Earlier versions are available on request at help@xenobox.dev.
+Effective date December 22, 2026 (current version, xenobox-privacy-2026-12-22b): Payment sections also name credit purchases and refunds. The items we receive do not change.
+
+Effective date December 22, 2026 (xenobox-privacy-2026-12-22a): Restated for Polar USD postpaid billing. Removed processing items and cookies tied to features we no longer offer from Sections 1 through 8. Database backup retention is 30 days and Section 3 states Polar webhook raw bodies are deleted after 30 days. Job type name for product analytics changed to sandbox. This change reduces information the company processes and took effect immediately. Earlier versions are available on request at help@xenobox.dev.
 
 ## Effective date and version
 
-Version xenobox-privacy-2026-12-22a, effective date 2026-12-22
+Version xenobox-privacy-2026-12-22b, effective date 2026-12-22
 
 ## Customer support
 

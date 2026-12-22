@@ -318,7 +318,7 @@ Look them up by the error code in the job log.
     After you allowed it, the repository was deleted and recreated with the same name, or another repository took the name. Remove the repository in the console with **Remove** and add it again.
   </Accordion>
   <Accordion title="balance_exhausted: billing has stopped">
-    When no card is registered, the free credit ended without a switch to pay-as-you-go, or a payment failed, signing material is not handed out. Check the credit and card status in the [XenoBox console](https://console.xenobox.dev/), then run again. An organization with free credit left keeps going on it.
+    When no card is registered, credit ran out with pay-as-you-go off, or a payment failed more than 3 days ago, signing material is not handed out. Check the credit and card status in the [XenoBox console](https://console.xenobox.dev/), then run again. An organization with free credit left keeps going on it.
   </Accordion>
   <Accordion title="signing_busy, sign_state_changed, sign_unavailable: run again shortly">
     `signing_busy` means another job of the same organization is creating the same profile. `sign_state_changed` means the key or the allowed repositories changed while the job was receiving signing. `sign_unavailable` means XenoBox could not finish its checks and handed nothing over. In all three cases, run again shortly. If it keeps happening, tell [Support](/support).

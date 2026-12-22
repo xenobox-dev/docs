@@ -1,6 +1,6 @@
 ---
 title: "Personal account vs organization: start XenoBox in one minute"
-description: "Whether your repo is on a personal account or a GitHub organization, one app (xenobox.dev), the same runs-on label, the same pricing. A GitHub account's first organization gets a one-time $10 free credit, then pay-as-you-go. For a personal repo, create a free GitHub organization."
+description: "Whether your repo is on a personal account or a GitHub organization, one app (xenobox.dev), the same runs-on label, the same pricing. A GitHub account's first organization gets a one-time $10 free credit, then credit you add or pay-as-you-go. For a personal repo, create a free GitHub organization."
 icon: "user-group"
 sidebarTitle: "Personal vs org one-minute start"
 ---
@@ -14,7 +14,7 @@ If the first part of the repository address is your GitHub username, it is a per
 | App to install | [xenobox.dev](https://github.com/apps/xenobox-dev/installations/new) (after moving the repo to an org) | [xenobox.dev](https://github.com/apps/xenobox-dev/installations/new) |
 | Who can install | Owner of the org you moved to | Organization owner |
 | `runs-on` label | `xenobox-macos-latest` | `xenobox-macos-latest` |
-| Pricing | First org gets a one-time $10 free credit (whole-minute billing, one job at a time), then pay-as-you-go at $0.03/min billed by the second | First org gets a one-time $10 free credit (whole-minute billing, one job at a time), then pay-as-you-go at $0.03/min billed by the second |
+| Pricing | First org gets a one-time $10 free credit (whole-minute billing, one job at a time), then $0.03/min by the second from credit you add or on pay-as-you-go | First org gets a one-time $10 free credit (whole-minute billing, one job at a time), then $0.03/min by the second from credit you add or on pay-as-you-go |
 | Where usage and billing go | The org you moved the repo to. The free credit and pay-as-you-go billing belong to that org | That org. The free credit and pay-as-you-go billing belong to that org |
 | Cache and sticky disk | Every org: 25GB cache + 10GB sticky disk free (sticky overage $0.50 per GB-month) | Every org: 25GB cache + 10GB sticky disk free (sticky overage $0.50 per GB-month) |
 | Apple signing and TestFlight | Use in the organization | Upload the `.p8` key once in the console Apple tab |
@@ -64,7 +64,7 @@ For a personal repository, create a free GitHub organization and transfer the re
 ## If jobs keep waiting
 
 1. If you installed the app with "Only select repositories", confirm the repo appears under Repository access for the app at `https://github.com/organizations/<org>/settings/installations` (xenobox.dev > Configure).
-2. If no card is registered yet, the free credit ended without a switch to pay-as-you-go, or payment failed, jobs wait without starting. Update the card or switch to pay-as-you-go in the [XenoBox console](https://console.xenobox.dev/) and jobs start on the next check; waiting time is not billed.
+2. If no card is registered yet, credit ran out with pay-as-you-go off, or payment failed more than 3 days ago, jobs wait without starting. Update the card, add credit, or turn on pay-as-you-go in the [XenoBox console](https://console.xenobox.dev/) and jobs start on the next check; waiting time is not billed.
 
 <span id="roles" />
 
@@ -76,7 +76,7 @@ Only GitHub organization owners can install the app. Console roles are separate.
 |---|---|---|
 | Install app and select repos | Yes | No |
 | View jobs and usage for that org in the console | Yes | Only workspaces granted to them |
-| Pay-as-you-go switch and card | Org owners and admins only | No. Ask an owner or admin |
+| Credit, pay-as-you-go, and card | Org owners and admins only | No. Ask an owner or admin |
 | Upload Apple signing key | Yes | No |
 
 Admins see jobs and usage for the whole organization like owners. Other members see only workspaces they belong to. Role checks follow organization member roles from the console API (`owner`, `admin`, and others).
