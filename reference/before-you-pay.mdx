@@ -98,7 +98,7 @@ If it works on a local Mac but fails only on XenoBox jobs, check these in order.
 
 | Check | What's different on the runner |
 |---|---|
-| Xcode version | Default Xcode on production Macs is 27.2. With `maxim-lobanov/setup-xcode` you can only pick versions installed on that Mac |
+| Xcode version | Default Xcode on production Macs is 27.2. With `maxim-lobanov/setup-xcode`, pick 27.2 or 26.6, the versions on every Mac |
 | Keychain | Each job gets a new VM; no keychain from previous jobs. Locked keychains show as `errSecInternalComponent`. [Signing errors index](/guides/signing-errors) |
 | Secrets | Pull requests from forks do not receive secrets |
 | Cache | Xcode compilation cache is read-only on PRs from forks and non-default branches |

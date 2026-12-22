@@ -66,7 +66,7 @@ Change `runs-on: macos-latest` to `runs-on: xenobox-macos-latest` and leave the 
 | `actions/cache` | Works as before. Storage is on the xenobox cache server |
 | `actions/upload-artifact`, `actions/download-artifact` | Same GitHub artifacts |
 | `sudo` | `sudo` in job steps behaves like GitHub-hosted macOS |
-| Xcode selection | Pick an Xcode installed on that Mac with `maxim-lobanov/setup-xcode` `xcode-version`. Do not use `xcode-select -s` or `DEVELOPER_DIR=/Applications/Xcode_….app` directly |
+| Xcode selection | Pick Xcode 27.2 or 26.6, the versions on every Mac, with `maxim-lobanov/setup-xcode` `xcode-version`. Do not use `xcode-select -s` or `DEVELOPER_DIR=/Applications/Xcode_….app` directly |
 | Intel, x86 macOS (`macos-*-intel`, `macos-*-large`) | Not supported. Apple silicon only |
 | Linux runners, Android runners | Not supported. Keep those jobs on `ubuntu-latest` |
 | Fixed outbound IP | Not provided. No fixed address for firewall allowlists. [Security and permissions](/mac-runner/github-app) |
@@ -196,7 +196,7 @@ Job logs print `[xenobox]` lines with results. For example: `[xenobox] Xcode com
 
 ### Xcode compilation cache
 
-Production Macs run macOS 27.2.1 and default Xcode is 27.2. Xcode 27.1, 26.6, 26.5, and 26.4.1 are also available. On Xcode 26.6 and newer, when a step runs `xcodebuild`, xenobox sets `XCODE_XCCONFIG_FILE` to a generated config that turns on Xcode compilation cache using the xenobox cache server. It is not attached if the workflow sets `XCODE_XCCONFIG_FILE`, Xcode is older, or the step env has `XENOBOX_XCODE_CACHE_ENABLED=0`.
+Production Macs run macOS 27.2.1 and default Xcode is 27.2. Xcode 27.2 and 26.6 are on every Mac. Some Macs also have other versions, but a job can start on any Mac, so pin only 27.2 or 26.6. For the current list, see Specs in the [console](https://console.xenobox.dev/). On Xcode 26.6 and newer, when a step runs `xcodebuild`, xenobox sets `XCODE_XCCONFIG_FILE` to a generated config that turns on Xcode compilation cache using the xenobox cache server. It is not attached if the workflow sets `XCODE_XCCONFIG_FILE`, Xcode is older, or the step env has `XENOBOX_XCODE_CACHE_ENABLED=0`.
 
 The `[xenobox] Xcode compilation cache` line appears when the job ends.
 
