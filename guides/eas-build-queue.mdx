@@ -27,7 +27,7 @@ jobs:
           npm ci
           npx expo prebuild --platform ios
           cd ios && pod install && cd ..
-          xcodebuild -workspace ios/*.xcworkspace -scheme $(basename ios/*.xcworkspace .xcworkspace) -destination 'platform=iOS Simulator,name=iPhone 16' build
+          xcodebuild -workspace ios/*.xcworkspace -scheme $(basename ios/*.xcworkspace .xcworkspace) -destination 'platform=iOS Simulator,name=iPhone 17' build
 ```
 
 Use the [simulator screenshots](/guides/agent-simulator-screenshots) workflow for screenshots. Logs stay in GitHub Actions.

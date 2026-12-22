@@ -17,9 +17,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: |
-          xcodebuild -scheme App -destination 'platform=iOS Simulator,name=iPhone 16' build
-          APP=$(find "$HOME/Library/Developer/Xcode/DerivedData" -name '*.app' -path '*iphonesimulator*' | head -1)
-          xcrun simctl boot "iPhone 16" 2>/dev/null || true
+          xcodebuild -scheme App -destination 'platform=iOS Simulator,name=iPhone 17' build
+          APP=$(find "$HOME/Library/Developer/Xcode/DerivedData/" -name '*.app' -path '*iphonesimulator*' | head -1)
+          xcrun simctl boot "iPhone 17" 2>/dev/null || true
           xcrun simctl install booted "$APP"
           xcrun simctl launch booted com.example.App || true
           sleep 2

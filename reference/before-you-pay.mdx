@@ -105,7 +105,7 @@ If it works on a local Mac but fails only on XenoBox jobs, check these in order.
 | Keychain | Each job gets a new VM; no keychain from previous jobs. Locked keychains show as `errSecInternalComponent`. [Signing errors index](/guides/signing-errors) |
 | Secrets | Pull requests from forks do not receive secrets |
 | Cache | Xcode compilation cache is read-only on PRs from forks and non-default branches |
-| SSH into that job's Mac | Org debug SSH settings are in the console API (`/v1/organizations/<org>/ssh/settings`, off by default). Only enabled orgs use that path; default is GitHub Actions logs and [Support](/support) email, no SSH |
+| SSH into that job's Mac | Not available. Use the GitHub Actions log, and upload files you need with `actions/upload-artifact`. For more help, email [Support](/support) |
 
 <span id="cache" />
 

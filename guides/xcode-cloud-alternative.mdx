@@ -18,7 +18,7 @@ jobs:
     runs-on: xenobox-macos-latest
     steps:
       - uses: actions/checkout@v4
-      - run: xcodebuild -scheme App -destination 'platform=iOS Simulator,name=iPhone 16' build
+      - run: xcodebuild -scheme App -destination 'platform=iOS Simulator,name=iPhone 17' build
 ```
 
 For tests and screenshots, see [XCTest](/guides/xctest-without-a-mac) and [Simulator screenshots](/guides/agent-simulator-screenshots) workflows.
