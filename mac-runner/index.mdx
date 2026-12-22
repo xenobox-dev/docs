@@ -127,7 +127,7 @@ Cache is attached with no customer setup. Each GitHub organization gets 10GB sti
 | Xcode compilation cache on non-default-branch PRs | Read only. Writes only on default branch `push`, `schedule`, `workflow_dispatch` |
 | Cache entry unused for 7 days | Deleted automatically |
 | Sticky disk over 10GB | Not deleted. Bill the excess at $0.50 per GB-month prorated |
-| Sticky disk no job used for 7 days | Deleted. Each use starts the 7 days again. You can also delete one yourself in the [XenoBox console](https://console.xenobox.dev/) |
+| Sticky disk no job used for 7 days | Deleted. Each use starts the 7 days again. |
 | Credit used up or expired, and no added credit or pay-as-you-go within 24 hours | Delete that org's cache and sticky disk. If a job is running, delete after it ends |
 | Branch deleted, PR closed | Clean cache for that scope |
 
