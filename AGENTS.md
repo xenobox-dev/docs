@@ -8,7 +8,7 @@ The legal pages under `about/` are complete in English. They do not point to ano
 
 `start.mdx` is the runbook coding agents read. It is written from XenoBox's own product facts only; never copy wording or structure from another product's documentation.
 
-Words that must not appear on any page: any internal code name of the sandbox (the product is Sandbox, `xenobox sandbox`), wallet, prepaid, top up (say "credit you add"), KRW, PortOne, Toss, PayPal, docs assistant. Keep "sticky disk" and "free credit".
+Words that must not appear on any page: the removed Mac sandbox or any code name it had, wallet, prepaid, top up (say "credit you add"), KRW, PortOne, Toss, PayPal, docs assistant. Keep "sticky disk" and "free credit".
 
 Facts the pages must match (owner confirmed 2026-12-22):
 - URLs and contact: main site https://xenobox.dev, console https://console.xenobox.dev/ (do not use old /usage links), docs https://docs.xenobox.dev, status https://status.xenobox.dev, contact help@xenobox.dev, install link https://github.com/apps/xenobox-dev/installations/new.
@@ -24,9 +24,9 @@ Facts the pages must match (owner confirmed 2026-12-22):
 - The sticky disk save of about 15 seconds after a job is not billed. Jobs that fail because of XenoBox are charged $0 automatically.
 - Hardware is Apple M4 (10 vCPU, 14-22GB RAM) or Apple M5 Pro (7 vCPU, 11GB RAM), assigned automatically to `runs-on: xenobox-macos-latest`; the rate is the same. That is the only label the pages name; do not list older ones. Do not publish internal infrastructure (servers, offices, queue positions).
 - CLI install commands: macOS/Linux `curl -fsSL https://xenobox.dev/install.sh | sh`; Windows `irm https://xenobox.dev/install.ps1 | iex`.
-- Name only commands that the published CLI has. Install it with the line above and read `xenobox --help` first. 0.2.18 has no `migrate`, `billing`, `disks`, `cache` or `sandbox`; those pages point at the console until a release has them.
+- XenoBox sells GitHub Actions macOS runners only (owner 2026-12-23). The CLI is a thin companion to them: sign in, move workflows, jobs and logs, usage and status. Name only commands that the published CLI has: install it with the line above and read `xenobox --help` first. 0.2.18 has no `init`, `migrate` or `whoami`, so no page names them until a release has them.
 - A job without a working card or credit is refused: its run is cancelled and a failed check named **XenoBox** says why. It does not start by itself later; the user re-runs it.
 - XenoBox does not store Apple keys, certificates or profiles. Customers sign in their own workflow with their own GitHub secrets.
-- Do not document removed features: spending limits or `xenobox billing spend-limit`, the console Apple tab and `command: ship`, XenoBox Artifact product features, or direct personal-account support.
+- Do not document removed features: the remote Mac sandbox and its commands (`run`, `build`, `test`, `exec`, `sync`, `ssh`, `ui`, `web`, `screenshot`, `testflight`), remote simulator control, spending limits or `xenobox billing spend-limit`, the console Apple tab and `command: ship`, XenoBox Artifact product features, or direct personal-account support.
 
 Check before pushing: `npx mint validate` and `npx mint broken-links`.

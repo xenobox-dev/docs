@@ -129,7 +129,7 @@ When it ends, tell the user the pull request link, which jobs ran on XenoBox, ho
 
 ## Optional: the xenobox CLI
 
-The setup above does not need it. It adds job logs, failure causes and usage on the command line. Install it and sign in with one line on macOS and Linux:
+The setup above does not need it. It lists your Mac runner jobs, prints their logs and shows usage on the command line. Install it and sign in with one line on macOS and Linux:
 
 ```bash
 curl -fsSL https://xenobox.dev/install.sh | sh && ~/.local/bin/xenobox login
@@ -143,12 +143,10 @@ On a computer with no browser, `xenobox login --no-browser` prints a link the us
 |---|---|
 | `xenobox login`, `xenobox logout` | Sign in with GitHub or forget the sign-in |
 | `xenobox status` | The signed-in account, running jobs and the last job |
-| `xenobox doctor` | Account, organization, app installation and Mac availability |
-| `xenobox jobs`, `xenobox logs`, `xenobox why` | Recent jobs, a job's log, and why a job failed |
-| `xenobox storage --org <owner>` | Sticky disk and Actions cache in use |
+| `xenobox jobs`, `xenobox logs` | Recent jobs and a job's log |
 | `xenobox usage` | Jobs and their charges for a date range |
 
-Cards, credit, pay-as-you-go and invoices are in the [XenoBox console](https://console.xenobox.dev/), not in the CLI.
+Cards, credit, pay-as-you-go, invoices and storage are in the [XenoBox console](https://console.xenobox.dev/), not in the CLI.
 
 ## Troubleshooting
 
