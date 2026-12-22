@@ -5,7 +5,7 @@ icon: "stamp"
 sidebarTitle: "Notarize Mac apps yourself"
 ---
 
-XenoBox does not Developer ID sign or notarize Mac apps. Unsigned `.app` bundles or zips from Mac jobs are not notarization-ready as-is. Archive in the workflow below. For distribution outside the Mac App Store, do it in the workflow with your own Developer ID Application certificate as below. There is no automatic notarization yet. See [What we do not offer yet](/reference/hardware).
+XenoBox does not Developer ID sign or notarize Mac apps. Unsigned `.app` bundles or zips from Mac jobs are not notarization-ready as-is. Archive in the workflow below. For distribution outside the Mac App Store, do it in the workflow with your own Developer ID Application certificate as below. There is no automatic notarization yet.
 
 <span id="secrets" />
 
@@ -45,7 +45,7 @@ jobs:
       - name: Build and sign
         run: |
           xcodebuild -scheme MyMacApp -destination platform=macOS -archivePath "$RUNNER_TEMP/app.xcarchive" archive
-          codesign --force --options runtime --sign "Developer ID Application" "$RUNNER_TEMP/app.xcarchive/Products/Applications/MyMacApp.app"
+          codesign --force --options runtime --timestamp --sign "Developer ID Application" "$RUNNER_TEMP/app.xcarchive/Products/Applications/MyMacApp.app"
       - name: DMG
         run: hdiutil create -volname MyMacApp -srcfolder "$RUNNER_TEMP/app.xcarchive/Products/Applications/MyMacApp.app" -ov -format UDZO "$RUNNER_TEMP/MyMacApp.dmg"
       - name: Notarize and staple
@@ -105,8 +105,8 @@ The log JSON `issues` array has one entry per rejection reason. `path` is the fi
 Verify signing before submitting for notarization.
 
 ```bash
-codesign --verify --deep --strict --verbose=2 "$RUNNER_TEMP/MyMacApp.app"
-spctl --assess --type execute --verbose=4 "$RUNNER_TEMP/MyMacApp.app"
+codesign --verify --deep --strict --verbose=2 "$RUNNER_TEMP/app.xcarchive/Products/Applications/MyMacApp.app"
+spctl --assess --type execute --verbose=4 "$RUNNER_TEMP/app.xcarchive/Products/Applications/MyMacApp.app"
 ```
 
 <span id="order" />
@@ -138,15 +138,14 @@ When notarization returns `Invalid`, upload the log JSON as a job artifact so yo
         run: |
           set +e
           xcrun notarytool submit "$RUNNER_TEMP/MyMacApp.dmg" --apple-id "$APPLE_ID" --password "$APPLE_PASSWORD" --team-id "$APPLE_TEAM_ID" --wait --output-format json > "$RUNNER_TEMP/notary.json"
-          status=$?
           cat "$RUNNER_TEMP/notary.json"
           id=$(jq -r '.id // empty' "$RUNNER_TEMP/notary.json")
           if [ -n "$id" ]; then
             xcrun notarytool log "$id" --apple-id "$APPLE_ID" --password "$APPLE_PASSWORD" --team-id "$APPLE_TEAM_ID" "$RUNNER_TEMP/notary-log.json" || true
           fi
-          exit $status
+          test "$(jq -r '.status // empty' "$RUNNER_TEMP/notary.json")" = Accepted
       - name: Notarization log
-        if: failure() && hashFiles(format('{0}/notary.json', runner.temp)) != ''
+        if: failure() && steps.notary.outcome == 'failure'
         uses: actions/upload-artifact@v4
         with:
           name: notary-log

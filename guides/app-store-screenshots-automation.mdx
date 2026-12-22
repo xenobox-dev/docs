@@ -79,12 +79,12 @@ jobs:
       - run: xcodebuild test -scheme App -destination "platform=iOS Simulator,name=${{ matrix.device }}"
 ```
 
-Each device shows up separately in GitHub Actions logs. See [Test on multiple devices](/runner-setup).
+Each device shows up separately in GitHub Actions logs.
 
 ## Let the agent refresh screenshots
 
 After UI changes, tell Claude Code, Codex, or Cursor the workflow path and screenshot filenames, and have it run the job. If you fix artifact or commit paths ahead of time, the agent can drop new images in the same place.
 
-Related: [Quickstart](/quickstart), [Test on multiple devices](/runner-setup), [Pricing](/reference/pricing).
+Related: [Quickstart](/quickstart), [Run iOS Simulator tests](/guides/github-actions-ios-simulator), [Pricing](/reference/pricing).
 
 [Set up XenoBox](https://xenobox.dev/?ref=docs-app-store-screenshots-automation).

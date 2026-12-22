@@ -22,7 +22,7 @@ sidebarTitle: "Mac runner"
 | GitHub organization | [xenobox.dev](https://github.com/apps/xenobox-dev/installations/new) (GitHub UI name xenobox.dev) | That org. The $10 free credit goes to the account's first org; usage and pay-as-you-go billing are per org |
 | Your personal account (after moving the repo to a free GitHub org) | [xenobox.dev](https://github.com/apps/xenobox-dev/installations/new) | The org you moved the repo to |
 
-The free credit, usage, and billing are separate per GitHub organization. Charges use the org that owns the repo, and the payment card is registered in that org. Every repo uses the same `runs-on` labels and rates.
+The free credit, usage, and billing are separate per GitHub organization. Charges use the org that owns the repo, and the payment card is registered in that org. Every repo uses the same `runs-on` label and rate.
 
 <span id="runs-on" />
 
@@ -39,7 +39,7 @@ jobs:
       - run: xcodebuild -scheme App -destination 'platform=iOS Simulator,name=iPhone 17' build
 ```
 
-The official label is `xenobox-macos-latest`. You can combine `self-hosted`, `macos`, and `arm64`. Lists that mix in GitHub-hosted labels like `ubuntu-latest` are rejected. Each job starts on a fresh macOS VM and the VM is deleted when the job ends.
+Use `xenobox-macos-latest` on its own. Lists that mix in GitHub-hosted labels like `ubuntu-latest` are rejected. Each job starts on a fresh macOS VM and the VM is deleted when the job ends.
 
 <span id="labels" />
 
