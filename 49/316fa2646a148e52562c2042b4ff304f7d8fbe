@@ -1,0 +1,25 @@
+guides/agent-simulator-screenshots.mdx
+  s_4d891f03c023c6::t_da757f5c2646cb 20-22
+guides/app-store-screenshots-automation.mdx
+  s_4d891f03c023c6::t_e38c70bd2eee9d 25-27,43,47,50-51,74-75
+mac-runner/index.mdx
+  s_4d891f03c023c6::t_bd1c4182a0c776 39,172-173,244
+reference/before-you-pay.mdx
+  s_4d891f03c023c6::t_7762fb5761aa30 105
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "49316fa2646a148e52562c2042b4ff304f7d8fbe",
+  "prompts": {},
+  "sessions": {
+    "s_4d891f03c023c6": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "a9e78166-9f2c-4477-aa92-286e38231f20",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "001005HS <99410048+001005HS@users.noreply.github.com>"
+    }
+  }
+}
