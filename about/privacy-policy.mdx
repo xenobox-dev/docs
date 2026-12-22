@@ -2,7 +2,7 @@
 title: "Privacy Policy"
 ---
 
-IDEALAB (the company) processes only the personal information needed to provide XenoBox (xenobox.dev, console.xenobox.dev, and the `xenobox` command-line tool) and explains the following under the Personal Information Protection Act of Korea.
+IDEALAB (the company) processes only the personal information needed to provide XenoBox (xenobox.dev, console.xenobox.dev, the `xenobox` command-line tool, and the XenoBox iOS app) and explains the following under the Personal Information Protection Act of Korea.
 
 ## 1. Information we collect
 
@@ -15,6 +15,8 @@ Jobs: Repository name, workflow and job name, runner labels, job status, start a
 Error reports: When an `xenobox` command fails, the CLI sends the command name, exit code, step timings, CLI version, operating system and CPU type, error code, error message with paths and secrets removed, and job ID. You can turn off sending with `xenobox telemetry off` or environment variable BOX_TELEMETRY=0 or DO_NOT_TRACK=1.
 
 Feedback: Content sent with the `xenobox feedback` command and job ID.
+
+iOS app: When you sign in to the app we receive the same GitHub information as on console.xenobox.dev. If you allow notifications, we store the Apple push notification token of your iPhone and your notification language (Korean or English). If you ask to delete your account in the app, we store your GitHub login name, your GitHub account number, and the time of the request. Face ID and Touch ID run on your iPhone. We do not receive biometric data.
 
 IP address: Used only in server memory to limit sign-in attempts. Not stored.
 
@@ -38,6 +40,8 @@ Incident response, fraud and crime prevention, and dispute handling.
 
 Notification email and customer support.
 
+iOS app: Send the notifications you allowed (low or used-up credit, failed builds, and GitHub App changes) and carry out an account deletion request.
+
 We do not use information for other purposes.
 
 ## 3. Retention and deletion
@@ -46,9 +50,11 @@ We do not use information for other purposes.
 
 Database backups are stored encrypted in Amazon Web Services (Seoul region) and kept for 30 days. One backup copy may be stored in Cloudflare R2 under Section 4. Raw bodies of webhooks from payment provider Polar are deleted 30 days after receipt.
 
-Job records, error reports, and feedback are kept while the account exists. To delete this information or the whole account, email help@xenobox.dev. We delete within 30 days of the request. Legal retention periods apply to payment records as stated above.
+Job records, error reports, and feedback are kept while the account exists. To delete the whole account, use **Delete account** in the iOS app or email help@xenobox.dev. To delete only some of this information, email help@xenobox.dev. We delete within 30 days of the request. Legal retention periods apply to payment records as stated above.
 
 GitHub primary email and profile name are kept while the account exists and are refreshed from GitHub each time you run `xenobox login`.
+
+iOS app: The push notification token is deleted when you sign out, delete the app data, or turn notifications off and open the app again. A sign-in not used for 60 days expires, and it is removed together with its token the next time someone signs in to the app.
 
 On your computer, `xenobox` keeps sign-in credentials (user-readable only at ~/.config/box/credentials) and error reports not yet sent (up to 20). Remove them with `xenobox logout` or by deleting the files.
 
@@ -67,6 +73,8 @@ Information past its retention period is deleted from the database or made unide
 For payment processing we send billing number, amount, billing email, and organization identifier to Polar and entrust card registration, credit purchases, pay-as-you-go billing, delivery of payment results, and invoices and payment history.
 
 For notification email we send recipient email and message body to Resend (United States).
+
+iOS app notifications: We send the push notification token and the notification text to Apple Inc. (United States) to deliver notifications to your iPhone. The text can include the organization name and the repository name.
 
 Servers: We entrust storage and processing of accounts, job records and execution logs, billing records, and database backups, and delivery of xenobox.dev, console.xenobox.dev, and the API (Amazon CloudFront), to Amazon Web Services (Seoul region).
 
@@ -98,6 +106,8 @@ Backup storage: Recipient is Cloudflare, Inc. (United States, 101 Townsend St, S
 
 Notification email: Recipient is Resend (Plus Five Five, Inc., United States, support@resend.com) and the transfer country is the United States. Items are recipient email and message body, transferred over encrypted connection (HTTPS) each time email is sent. Purpose is sending notification email. Resend keeps email only as long as needed to deliver and meet legal obligations (https://resend.com/legal/privacy-policy). Transaction notices required for the service cannot be opted out. To refuse transfer, do not register a card or run jobs. No information is transferred in that case.
 
+iOS app notifications: Recipient is Apple Inc. (United States, [https://www.apple.com/legal/privacy/](https://www.apple.com/legal/privacy/)). Items are the push notification token and the notification text, which can include the organization name and the repository name. Transferred over encrypted connection (HTTPS) each time a notification is sent. Purpose is delivering notifications to your iPhone. Retention follows Apple's privacy policy. To refuse transfer, do not allow notifications, or turn them off in iPhone Settings and open the app again. The rest of the app keeps working.
+
 Sign-in: Recipient is GitHub, Inc. (United States, [https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement)). Items are the device code for the sign-in request and the approved GitHub access token (used only to read login name, account number, primary email, and profile name). Transferred over encrypted connection (HTTPS) when you run `xenobox login` or sign in on xenobox.dev. Purpose is user identification. Retention follows GitHub's privacy notice (the company does not store the access token). To refuse transfer, do not sign in. No information is transferred but you cannot use the service.
 
 Product analytics: Recipient is Mixpanel, Inc. (United States, [https://mixpanel.com/legal/privacy-policy](https://mixpanel.com/legal/privacy-policy)). Items are numeric ID and login name of the GitHub organization, GitHub App installation ID, job type (runner or sandbox), runner labels, job run time, job success, billed amount, sandbox ready events, event timestamps, and internal account labels (source code, repository content, logs, commands, environment variables, and personal email addresses are not sent). Transferred over encrypted connection (HTTPS) when company servers record usage events. Purpose is product analytics to improve the service. Retention follows Mixpanel's privacy policy (https://mixpanel.com/legal/privacy-policy). To refuse, do not use the service. Events are not sent but you cannot use the service.
@@ -106,7 +116,7 @@ Product analytics: Recipient is Mixpanel, Inc. (United States, [https://mixpanel
 
 You may request access, correction, deletion, or suspension of processing of your personal information at any time. Email help@xenobox.dev and we process without delay and reply by email.
 
-Account deletion: There is no self-service deletion. Email help@xenobox.dev from your GitHub account email or with your GitHub username. We delete the account and personal information within 30 days of the request. Payment and contract records are kept for the period required by law as in Section 3. For billing errors, follow the [Refund Policy](/about/refund-policy).
+Account deletion: In the iOS app, open **Account** and choose **Delete account**. You can also email help@xenobox.dev from your GitHub account email or with your GitHub username. We delete the account and personal information within 30 days of the request. Payment and contract records are kept for the period required by law as in Section 3. For billing errors, follow the [Refund Policy](/about/refund-policy).
 
 ## 6-1. Children under 14
 
