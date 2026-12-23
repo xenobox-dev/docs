@@ -18,7 +18,7 @@ Official GitHub pricing ([Actions runner pricing](https://docs.github.com/en/bil
 | GitHub macOS 5-core M2 Pro (`macos_xl`) | $0.102 | Per minute, rounded up | XenoBox is ~71% cheaper |
 | XenoBox `xenobox-macos-latest` | $0.03 | Per second | Baseline |
 
-Math: $0.03 ÷ $0.062 = 0.484, so the unit rate is ~52% lower. GitHub bills each job in whole minutes; XenoBox bills only the seconds that run, so the gap grows when you have many short jobs. Example: a 70-second job is 2 minutes ($0.124) on GitHub `macos-latest` and 70 seconds ($0.035) on XenoBox.
+Math: $0.03 ÷ $0.062 = 0.484, so the unit rate is ~52% lower. GitHub bills each job in whole minutes; XenoBox bills only the seconds that run, so the gap grows when you have many short jobs. Example: a 70-second `macos-latest` job is 2 minutes ($0.124) on GitHub and 70 seconds ($0.035) on XenoBox.
 
 | macOS minutes per month | GitHub `macos-latest` | XenoBox |
 |---|---|---|
@@ -36,8 +36,8 @@ This table does not include free allowances on your GitHub plan or rounding effe
 
   See [Personal repo vs org in one minute](/guides/personal-vs-org-start) to choose.
   </Step>
-  <Step title="Add credit">
-  Add credit in the [XenoBox console](https://console.xenobox.dev/), from $20. Jobs stop when it reaches $0, and waiting time is not billed. See [Pricing](/reference/pricing).
+  <Step title="Add a card">
+  Add a card in the [XenoBox console](https://console.xenobox.dev/). Your first organization gets $10 of free credit, and waiting time is not billed. See [Pricing](/reference/pricing).
   </Step>
   <Step title="Change one runs-on line">
   Change only `runs-on` on macOS jobs; leave other steps as they are.

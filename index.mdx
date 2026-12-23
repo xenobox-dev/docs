@@ -1,6 +1,6 @@
 ---
 title: "XenoBox docs"
-description: "Mac runners for GitHub Actions. Install the xenobox.dev app on your GitHub organization, change runs-on, and macOS jobs run on XenoBox Mac. $0.03 per minute by the second, from credit you add"
+description: "Mac runners for GitHub Actions. Install the xenobox.dev app on your GitHub organization, change runs-on, and macOS jobs run on XenoBox Mac. $0.03 per minute by the second"
 icon: "house"
 sidebarTitle: "Intro"
 ---
@@ -20,7 +20,7 @@ XenoBox runs macOS jobs from your GitHub Actions workflows on Mac. Install the x
     A coding agent opens one PR per repo for you
   </Card>
   <Card title="Pricing" icon="circle-dollar" href="/reference/pricing">
-    $0.03 per minute, billed by the second. Add credit from $20
+    $0.03 per minute, billed by the second. Your first organization starts with $10 of free credit
   </Card>
 </CardGroup>
 
@@ -30,7 +30,7 @@ XenoBox runs macOS jobs from your GitHub Actions workflows on Mac. Install the x
 
 <Steps>
   <Step title="Install the GitHub app">
-    Sign in to the [XenoBox console](https://console.xenobox.dev/) with GitHub and install the [xenobox.dev app](https://github.com/apps/xenobox-dev/installations/new) (in GitHub Settings > GitHub Apps the name is xenobox.dev). Personal repos work too if you create a free GitHub organization, put the repo there, and install the app. Then add credit in the console, from $20
+    Sign in to the [XenoBox console](https://console.xenobox.dev/) with GitHub and install the [xenobox.dev app](https://github.com/apps/xenobox-dev/installations/new) (in GitHub Settings > GitHub Apps the name is xenobox.dev). Personal repos work too if you create a free GitHub organization, put the repo there, and install the app. Then add a card in the console
   </Step>
   <Step title="Change runs-on">
     Set `runs-on` to `xenobox-macos-latest` on macOS jobs. Leave Linux and Windows jobs as they are
@@ -52,7 +52,8 @@ jobs:
 ## Pricing
 
 - $0.03 per minute, billed by the second. No monthly base fee, no limit on jobs at once
-- Add credit from $20. It never expires, and jobs stop when it reaches $0, so you never pay more than you added
+- Your first organization gets $10 of free credit when it adds a card. Jobs stop when it is used up, and your card is charged only if you choose to continue
+- After that you pay for what you used. Set a monthly limit to cap it
 - 25GB Actions cache and 10GB sticky disk are free per organization
 - We do not bill jobs that fail because of a problem on our side
 

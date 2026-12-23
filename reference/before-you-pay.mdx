@@ -1,32 +1,32 @@
 ---
 title: "Before you pay"
-description: "Common questions before you add credit: what happens at $0, failed jobs, refunds, receipts, tax, concurrency, and cache and sticky disk"
+description: "Common questions before you add a card: free credit, when you are charged, failed jobs, refunds, receipts, tax, concurrency, and cache and sticky disk"
 icon: "circle-question"
 sidebarTitle: "Before you pay"
 ---
 
-Common questions before you add credit. Rates and rules are on [Pricing](/reference/pricing), and the binding terms are the [terms of service](/about/terms-of-service).
+Common questions before you add a card. Rates and rules are on [Pricing](/reference/pricing), and the binding terms are the [terms of service](/about/terms-of-service).
 
 <span id="refund-summary" />
 
 ## The short version
 
-- Add credit from $20, in any amount you enter on the Dodo Payments checkout. Mac time is $0.03 per minute, billed by the second. No monthly base fee and no month-end bill.
-- Credit never expires. An amount you have not used at all can be refunded; once any of it is used, it cannot.
-- At $0, running jobs stop immediately and new jobs do not start. Sticky disks and Actions cache are kept free for 24 hours, then deleted unless you add credit. You are never billed afterwards.
-- Adding credit does not save your card. Nothing is charged automatically unless you turn on [auto top-up](/reference/pricing#auto-top-up).
+- Add a card and pay for what you use. Mac time is $0.03 per minute, billed by the second. The monthly base fee is $0, and tax is added if any.
+- Your first organization gets $10 of free credit when it adds a card. When it is used up, jobs stop and your card is not charged until you select **Continue with pay-as-you-go**.
+- Your card is charged when unpaid usage reaches $25, then $50, then each $100. What is left is charged at the end of the month ([When your card is charged](/reference/pricing#charges)).
+- A new organization can use up to $100 a month in its first 30 days. You can set your own [monthly limit and alerts](/reference/pricing#limits) at any time.
 
 <span id="charge" />
 
 ## Am I charged when a job fails?
 
-You pay for the seconds the job ran on a Mac, so a job that fails because of your code still uses credit. Jobs that end because of XenoBox are not billed. See the table in [Failure, cancel, and time limits](/reference/pricing#outcomes).
+You pay for the seconds the job ran on a Mac, so a job that fails because of your code is still charged. Jobs that end because of XenoBox are not billed. See the table in [Failure, cancel, and time limits](/reference/pricing#outcomes).
 
 <span id="outage" />
 
 ## Jobs stopped by an outage?
 
-Jobs that end because of XenoBox are not billed. That includes VM setup failure, runner errors, disconnects, disk I/O errors, and network proxy outages. Credit already taken is returned. If it looks like our side, send the failed GitHub workflow run link and description to [support@xenobox.dev](mailto:support@xenobox.dev) and report a billing error via [Support](/support#refund).
+Jobs that end because of XenoBox are not billed. That includes VM setup failure, runner errors, disconnects, disk I/O errors, and network proxy outages. If already charged, the amount is returned. If it looks like our side, send the failed GitHub workflow run link and description to [support@xenobox.dev](mailto:support@xenobox.dev) and report a billing error via [Support](/support#refund).
 
 <span id="receipt" />
 
@@ -38,13 +38,13 @@ Dodo Payments is the Merchant of Record and issues an invoice for every payment.
 
 ## VAT
 
-Dodo Payments works out sales tax or VAT from your billing address and shows it at checkout before you pay. Tax is added to the payment and does not reduce your credit: $20 of credit is $20 to spend.
+Dodo Payments works out sales tax or VAT from your billing address and adds it to each charge. The invoice shows it. Tax does not count toward the usage amounts on this page.
 
 <span id="concurrency" />
 
 ## How many jobs run at once?
 
-There is no limit. Jobs wait only when no Mac is free, and waiting is not billed. All running jobs draw on the same credit, so more jobs at once use it up faster. Repeated pushes on the same branch start separate runs and use one Mac each. For keeping only the latest run per branch with `concurrency`, see [One run per branch](/mac-runner#concurrency).
+There is no limit. Jobs wait only when no Mac is free, and waiting is not billed. Every running job adds to the same organization's usage. Repeated pushes on the same branch start separate runs and use one Mac each. For keeping only the latest run per branch with `concurrency`, see [One run per branch](/mac-runner#concurrency).
 
 <span id="monthly" />
 
@@ -66,9 +66,9 @@ Public repositories use the same rate.
 
 ## Can I keep spending from running away?
 
-Yes. The credit you add is the limit: jobs stop at $0 and the balance never goes below $0. If you turn on auto top-up, set a monthly limit as well.
+Yes. Set a monthly limit in the console and turn on stopping jobs at the limit. You can also get email or Slack alerts at percentages of it. A new organization has a $100 limit in its first 30 days. Running jobs get 10 more minutes at the limit, so the total can be slightly above it. See [Monthly limit and alerts](/reference/pricing#limits).
 
-To use less credit, add `concurrency` (`cancel-in-progress: true`) and `timeout-minutes` to your workflows. The [XenoBox console](https://console.xenobox.dev/) shows the charge for each job.
+To use fewer minutes, add `concurrency` (`cancel-in-progress: true`) and `timeout-minutes` to your workflows. The [XenoBox console](https://console.xenobox.dev/) shows the charge for each job.
 
 <span id="reinstall" />
 
@@ -76,7 +76,7 @@ To use less credit, add `concurrency` (`cancel-in-progress: true`) and `timeout-
 
 | Item | After uninstalling the app |
 |---|---|
-| Credit and usage | Unchanged. They stay on the GitHub organization, separate from app installation |
+| Card and usage | Unchanged. They stay on the GitHub organization, separate from app installation. Unpaid usage is still charged at the end of the month. To stop paid use, [remove your card](/reference/pricing#leave) |
 | Cache and sticky disk | Org-scoped. Reinstall, pick the same org's repos, and existing data is still there. Cleanup rules match [Cache and sticky disk](#cache) below |
 
 <span id="runner-or-local" />

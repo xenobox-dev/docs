@@ -12,7 +12,7 @@ icon: "robot"
 Read https://docs.xenobox.dev/start.md and get this repository building on XenoBox.
 ```
 
-The agent does the rest and stops once, to give you two links: install the GitHub app, and add credit (from $20). At the end you review and merge the pull request.
+The agent does the rest and stops once, to give you two links: install the GitHub app, and add a card. At the end you review and merge the pull request.
 </Note>
 
 # XenoBox setup for coding agents
@@ -28,7 +28,7 @@ You are finished when the user has a pull request link and the result of one run
 | Topic | What to do |
 |---|---|
 | Asking | The user asked for this change, so make the branch, the commit and the pull request without asking again. Stop only in step 3. |
-| Money | Never add credit, change auto top-up or pay. Hand the user the link. |
+| Money | Never add a card, continue to paid use, change limits or pay. Hand the user the link. |
 | Secrets | Never ask for passwords, tokens or one-time codes in the chat. Never commit them. |
 | Approvals | Installing the GitHub app and merging belong to the user. |
 | Branches | Work on a new branch. Never push to the default branch. |
@@ -98,17 +98,17 @@ See whether the app is already there:
 gh api --paginate "orgs/<owner>/installations" --jq '.installations[] | select(.app_slug == "xenobox-dev") | .repository_selection'
 ```
 
-- `all`: the app is connected. Go to step 4. If the run is then cancelled with a failed check named **XenoBox**, the organization needs credit: see Troubleshooting.
+- `all`: the app is connected. Go to step 4. If the run is then cancelled with a failed check named **XenoBox**, billing needs attention: see Troubleshooting.
 - `selected`: go to step 4. If the job then stays queued, this repository is missing from the app's list.
 - Nothing, or a `403` or `404` (only organization owners can read this): send the user one message with both links, the ids from step 1 filled in, and wait for the answer.
 
 > Two things only you can do, about a minute each:
 > 1. Install the GitHub app. The organization and this repository are already selected: `https://github.com/apps/xenobox-dev/installations/new/permissions?suggested_target_id=<owner_id>&repository_ids[]=<repo_id>`
-> 2. Add credit at https://console.xenobox.dev/ (from $20, one-time payment). Jobs use $0.03 per minute and stop when it reaches $0.
+> 2. Add a card at https://console.xenobox.dev/. Your first organization gets $10 of free credit, and the card is not charged until you choose to continue. Jobs are $0.03 per minute, billed by the second.
 >
 > Tell me when both are done, or if they already were.
 
-An organization owner has to install the app. When the user is not one, GitHub sends the owner a request, and jobs start after the owner approves it. An owner or admin adds the credit.
+An organization owner has to install the app. When the user is not one, GitHub sends the owner a request, and jobs start after the owner approves it. An owner or admin adds the card.
 
 ## Step 4: Open the pull request and watch the run
 
@@ -146,15 +146,15 @@ On a computer with no browser, `xenobox login --no-browser` prints a link the us
 | `xenobox jobs`, `xenobox logs` | Recent jobs and a job's log |
 | `xenobox usage` | Jobs and their charges for a date range |
 
-Credit, auto top-up, invoices and storage are in the [XenoBox console](https://console.xenobox.dev/), not in the CLI.
+Card, limits, invoices and storage are in the [XenoBox console](https://console.xenobox.dev/), not in the CLI.
 
 ## Troubleshooting
 
 | You see | Likely cause | Next step |
 |---|---|---|
 | The macOS job stays queued | The app is not installed, or this repository is not in its list | The user adds it at `https://github.com/organizations/<owner>/settings/installations` (**Configure** next to **xenobox.dev**). Then `gh run cancel <run-id>` and `gh run rerun <run-id>` |
-| The run is cancelled and a check named **XenoBox** failed | The organization has no credit. The check says why | An owner or admin adds credit at https://console.xenobox.dev/. Then `gh run rerun <run-id>` |
-| A running job stops partway and the organization's credit is $0 | Jobs stop when credit reaches $0 | An owner or admin adds credit at https://console.xenobox.dev/. Then `gh run rerun <run-id>` |
+| The run is cancelled and a check named **XenoBox** failed | No card, free credit used up, a failed or disputed payment, or a monthly limit. The check says which | An owner or admin fixes it at https://console.xenobox.dev/. Then `gh run rerun <run-id>` |
+| A running job stops partway | The free credit was used up, a payment failed, or a monthly limit was reached | An owner or admin continues to paid use, changes the card or raises the limit at https://console.xenobox.dev/. Then `gh run rerun <run-id>` |
 | `xcode-select` or `setup-xcode` cannot find a version | The job pins an Xcode the Macs do not have | Use 27.2 or 26.6, the versions on every Mac |
 | The job fails at code signing | The job has no certificate or profile. XenoBox does not store Apple keys | See [Apple signing](/apple-signing) |
 | The job stops at 360 minutes | The maximum job length | Split the job or lower `timeout-minutes` |

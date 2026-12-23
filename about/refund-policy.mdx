@@ -2,7 +2,7 @@
 title: "Refund Policy"
 ---
 
-This policy covers refunds of XenoBox credit, canceling auto top-up, billing errors, and related inquiries. It explains Articles 3, 4, 7, and 13 of the [Terms of Service](/about/terms-of-service) in detail. [Dodo Payments](https://dodopayments.com) (Dodo Payments Inc.) is the Merchant of Record. The company decides on refund requests and Dodo Payments returns the money. Rates are on [Pricing](/reference/pricing).
+This policy covers refunds of XenoBox usage charges, the free credit, ending paid use, billing errors, and related inquiries. It explains Articles 3, 4, 7, 9, and 13 of the [Terms of Service](/about/terms-of-service) in detail. [Dodo Payments](https://dodopayments.com) (Dodo Payments Inc.) is the Merchant of Record. The company decides on refund requests and Dodo Payments returns the money. Rates are on [Pricing](/reference/pricing).
 
 <span id="summary" />
 
@@ -10,27 +10,25 @@ This policy covers refunds of XenoBox credit, canceling auto top-up, billing err
 
 | Situation | What happens | Basis |
 |---|---|---|
-| None of an amount you added was used | Refunded on request | Section 1 |
-| Any of the amount was used | Not refundable, including the part that is left. The credit does not expire | Section 1 |
-| Mac time already used | Not refundable, except when we charged it by mistake | Sections 1 and 2 |
-| Job ended because of XenoBox | Charged $0. Credit already taken is returned | Section 2 |
+| Usage already charged | Not refundable, except when we charged it by mistake | Sections 1 and 2 |
+| Job ended because of XenoBox | Charged $0. If already charged, the amount is returned | Section 2 |
 | Wrong charge | We check usage records and correct it | Section 2 |
-| Auto top-up charge | Same rules as credit you add yourself | Section 1 |
-| Stopping auto top-up | At any time, in the console or the Dodo Payments customer portal | Section 1 |
+| Free credit | Not money, so it is not refunded | Section 1 |
+| Ending paid use | At any time, with **Remove card** in the console. Usage that is still unpaid is charged to the saved card | Section 1 |
 
 To ask for a refund, an organization owner or admin emails [support@xenobox.dev](mailto:support@xenobox.dev) or [help@xenobox.dev](mailto:help@xenobox.dev) with the GitHub organization name and the invoice number, or the payment date and amount. We reply within three business days.
 
-## 1. Credit
+## 1. Usage charges and free credit
 
-(1) Credit does not expire and carries over from month to month.
+(1) Usage is charged after it happens, to the card the organization saved on the Dodo Payments checkout. The saved card is charged automatically when unpaid usage reaches $25, then $50, and then each time it reaches $100. Usage that is still unpaid at the end of the month is charged then. Months follow Pacific Standard Time (UTC-8). Each charge covers all unpaid usage recorded by then, so it can be slightly above these amounts.
 
-(2) Credit is not refundable once any of it is used, including the part that is left. If none of the amount you added was used, an owner or admin can ask for a refund by email. It is returned through Dodo Payments to the payment method used, and the credit is removed. Mac time already used is not refunded, except for billing errors under Section 2.
+(2) Mac time and sticky disk storage already used are not refunded, except for billing errors under Section 2.
 
-(3) Credit never goes below $0. Usage past $0 is not charged and is not taken later from credit you add or from your card.
+(3) The one-time $10 free credit is not money and is not refunded. It is valid for 1 year. When it is used up, nothing is charged until an owner or admin selects **Continue with pay-as-you-go** in the [XenoBox console](https://console.xenobox.dev/).
 
-(4) Credit added by auto top-up follows the same rules. An owner or admin can change auto top-up or turn it off at any time in the [XenoBox console](https://console.xenobox.dev/), or cancel it in the Dodo Payments customer portal. That stops later charges and does not refund credit already added. There is no other recurring charge to cancel.
+(4) An owner or admin can end paid use at any time with **Remove card** in the console. Usage that is still unpaid is charged to the saved card first, except an amount under $1. After that nothing more is charged. Removing the card does not refund usage already charged. There is no monthly base fee to cancel.
 
-(5) When a payment is refunded, or a dispute over it is lost, the credit it added is removed. A refund or an open dispute also turns auto top-up off. An owner or admin can turn it on again once no dispute is open.
+(5) If a payment is disputed with the card issuer, all jobs and further charges for that organization are stopped until the dispute is settled. If a charge looks wrong, email us first and we check it under Section 2.
 
 (6) This policy does not limit rights you have under the law that applies to you.
 
@@ -38,15 +36,15 @@ To ask for a refund, an organization owner or admin emails [support@xenobox.dev]
 
 (1) If a charge does not look right, email support@xenobox.dev with the GitHub organization name, repository, and a link to the workflow run.
 
-(2) The company checks usage records (job start and end times, seconds run, job status). Amounts confirmed as the company's error are returned as credit. If a payment itself was wrong, it is returned through Dodo Payments to the payment method used.
+(2) The company checks usage records (job start and end times, seconds run, job status). Amounts confirmed as the company's error are taken off if not yet charged. If already charged, they are returned through Dodo Payments to the payment method used.
 
-(3) Jobs that fail because of company problems (VM preparation failure, runner error, disconnection, disk I/O error, network proxy outage) are automatically charged $0. If credit was already taken, it is returned.
+(3) Jobs that fail because of company problems (VM preparation failure, runner error, disconnection, disk I/O error, network proxy outage) are automatically charged $0. If already charged, the amount is returned.
 
-(4) Jobs that fail because of user code, such as compile errors or failed tests, are charged for the time run. So are jobs stopped because credit reached $0, up to the credit that was left.
+(4) Jobs that fail because of user code, such as compile errors or failed tests, are charged for the time run. So are jobs stopped because a monthly limit was reached.
 
 ## 3. Invoices and receipts
 
-(1) Dodo Payments issues an invoice for each payment. Invoices, payment history, and saved cards are in the Dodo Payments customer portal, for organization owners and admins.
+(1) Dodo Payments issues an invoice for each payment. Invoices, receipts, and saved cards are in the Dodo Payments customer portal, for organization owners and admins.
 
 (2) For a cash receipt, contact customer support. Because Dodo Payments is the Merchant of Record, the company does not issue tax invoices.
 
@@ -56,11 +54,11 @@ For payments, refunds, complaints, or disputes, contact [support@xenobox.dev](ma
 
 ## Change history
 
-Version xenobox-refund-2026-12-23a (current version): Restated for prepaid credit paid through Dodo Payments. Usage, credit, and payments from before this version takes effect are handled under the policy in effect at that time. Refunds of remaining balances may be requested at support@xenobox.dev. Earlier versions are available on request at the same address.
+Version xenobox-refund-2026-12-24a (current version): Restated for usage charged after use through Dodo Payments and the one-time $10 free credit. Usage, credit, and payments from before this version takes effect are handled under the policy in effect at that time. Refunds of remaining balances may be requested at support@xenobox.dev. Earlier versions are available on request at the same address.
 
 ## Effective date and version
 
-Version xenobox-refund-2026-12-23a, effective on the date announced under Article 11 of the Terms of Service, when payments through Dodo Payments begin
+Version xenobox-refund-2026-12-24a, effective [POSTPAID EFFECTIVE DATE]
 
 ## Customer support
 

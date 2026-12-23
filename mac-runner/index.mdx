@@ -1,6 +1,6 @@
 ---
 title: "Mac runners for GitHub Actions"
-description: "Change one runs-on line and your macOS GitHub Actions job runs on XenoBox Mac. $0.03 per minute by the second, from credit you add"
+description: "Change one runs-on line and your macOS GitHub Actions job runs on XenoBox Mac. $0.03 per minute by the second"
 icon: "github"
 sidebarTitle: "Mac runner"
 ---
@@ -11,7 +11,7 @@ sidebarTitle: "Mac runner"
 
 1. Sign in to the [XenoBox console](https://console.xenobox.dev/) with GitHub
 2. Open the [xenobox.dev app](https://github.com/apps/xenobox-dev/installations/new) and choose repos to run on xenobox Mac. In GitHub Settings > GitHub Apps the app name is xenobox.dev. Installing on an organization requires org owner. For personal repos, create a free GitHub organization, move the repo there, and install the app.
-3. Add credit in the console at [console.xenobox.dev](https://console.xenobox.dev/), from $20. No OIDC, secrets, or token setup. The console shows install status, recent runner jobs, credit left, this month's usage, and the charge for each job. What each app permission does and which repo content it reads or writes is in [GitHub app permissions](/mac-runner/github-app).
+3. Add a card in the console at [console.xenobox.dev](https://console.xenobox.dev/). No OIDC, secrets, or token setup. The console shows install status, recent runner jobs, free credit left, this month's usage, and the charge for each job. What each app permission does and which repo content it reads or writes is in [GitHub app permissions](/mac-runner/github-app).
 
 <span id="accounts" />
 
@@ -19,10 +19,10 @@ sidebarTitle: "Mac runner"
 
 | Repo owner | App | Where job charges go |
 |---|---|---|
-| GitHub organization | [xenobox.dev](https://github.com/apps/xenobox-dev/installations/new) (GitHub UI name xenobox.dev) | That org's credit |
+| GitHub organization | [xenobox.dev](https://github.com/apps/xenobox-dev/installations/new) (GitHub UI name xenobox.dev) | That org's card |
 | Your personal account (after moving the repo to a free GitHub org) | [xenobox.dev](https://github.com/apps/xenobox-dev/installations/new) | The org you moved the repo to |
 
-Credit and usage are separate per GitHub organization. Charges use the credit of the org that owns the repo. Every repo uses the same `runs-on` label and rate.
+Usage and charges are separate per GitHub organization. Charges go to the org that owns the repo. Every repo uses the same `runs-on` label and rate.
 
 <span id="runs-on" />
 
@@ -76,14 +76,14 @@ Change `runs-on: macos-latest` to `runs-on: xenobox-macos-latest` and leave the 
 
 1. Install the [xenobox.dev app](https://github.com/apps/xenobox-dev/installations/new) and pick repos. For personal repos, move to a free GitHub org and install there.
 2. Set macOS jobs to `runs-on: xenobox-macos-latest`. Remove Cirrus-only container or image settings.
-3. Add credit in the console at [console.xenobox.dev](https://console.xenobox.dev/), then push or open a PR.
+3. Add a card in the console at [console.xenobox.dev](https://console.xenobox.dev/), then push or open a PR.
 
 
 <span id="pricing" />
 
 ## Pricing
 
-Mac runner jobs are $0.03 per minute for every organization, billed by the second from credit you add. 100 minutes is 100 x $0.03 = $3. When credit reaches $0, running jobs stop immediately and new jobs do not start. See [Pricing](/reference/pricing), and [Outcomes](/reference/pricing#outcomes) for failed, cancelled, and timed-out runs.
+Mac runner jobs are $0.03 per minute for every organization, billed by the second. 100 minutes is 100 x $0.03 = $3. Your first organization starts with $10 of free credit. See [Pricing](/reference/pricing) for when your card is charged, and [Outcomes](/reference/pricing#outcomes) for failed, cancelled, and timed-out runs.
 
 <span id="queue" />
 
@@ -94,8 +94,10 @@ We do not bill while a job is waiting. We do not announce how long you wait befo
 | Situation | Behavior |
 |---|---|
 | Waiting for a slot | No charge. Starts when a slot is free |
-| No credit | The run is cancelled and a failed check named **XenoBox** says why. Add credit in the [XenoBox console](https://console.xenobox.dev/), then re-run the job on GitHub. No charge |
-| Credit reaches $0 while a job runs | The job is stopped immediately. Nothing is billed past $0 |
+| No card, or free credit used up | The run is cancelled and a failed check named **XenoBox** says why. An owner or admin adds a card or selects **Continue with pay-as-you-go** in the [XenoBox console](https://console.xenobox.dev/), then you re-run the job on GitHub. No charge |
+| Payment failed or disputed | All jobs stop until it is settled. See [If a payment fails or is disputed](/reference/pricing#failed) |
+| Free credit is used up while a job runs | The job is stopped immediately. Your card is not charged |
+| Monthly limit reached while a job runs | New jobs do not start. Running jobs stop 10 minutes later |
 | Cancelled while waiting | No charge |
 | Could not start within 24 hours | Removed from queue. No charge |
 | Max run time | 360 minutes (6 hours) per job. Billed only until that point, then the job ends |
@@ -123,9 +125,9 @@ Cache is attached with no customer setup. Each GitHub organization gets 10GB sti
 | Pull requests from forks | Read cache only, no writes. Code outside the repo cannot change what the next job restores |
 | Xcode compilation cache on non-default-branch PRs | Read only. Writes only on default branch `push`, `schedule`, `workflow_dispatch` |
 | Cache entry unused for 7 days | Deleted automatically |
-| Sticky disk over 10GB | Not deleted for its size. The excess is paid from credit at $0.50 per GB-month, prorated |
+| Sticky disk over 10GB | Not deleted for its size. The excess is billed at $0.50 per GB-month, prorated |
 | Sticky disk no job used for 7 days | Deleted. Each use starts the 7 days again. |
-| Credit at $0 for 24 hours | Kept free for those 24 hours, then that org's cache and sticky disks are deleted unless credit is added first |
+| Free credit used up without continuing, or card removed | Kept free for 24 hours, then that org's cache and sticky disks are deleted |
 | Branch deleted, PR closed | Clean cache for that scope |
 
 Cache can be cleared by hardware issues and similar events. Keep important files in the repo or artifacts.
@@ -183,7 +185,7 @@ Checkout is your workflow's `actions/checkout` as-is. XenoBox does not separatel
 
 Free allowance is 10GB sticky disk and 25GB cache (25,000,000,000 bytes). Cache entries unused for 7 days are removed and the job itself is not blocked. Going past 10GB of sticky disk does not delete anything; the part above it is charged ([Pricing](/reference/pricing#sticky)). If the checked-out tree (including LFS and submodules) fits on that job's VM disk, the build runs. These limits are not a per-repo rejection threshold.
 
-A sticky disk is deleted 7 days after a job last used it, and each use starts the 7 days again. When an org's credit reaches $0, its cache and sticky disks are kept free for 24 hours, then deleted unless credit is added ([When credit reaches $0](/reference/pricing#zero)). Deleting a branch or closing a PR cleans cache for that scope.
+A sticky disk is deleted 7 days after a job last used it, and each use starts the 7 days again. When an org uses up its free credit without continuing, or removes its card, its cache and sticky disks are kept free for 24 hours, then deleted ([When cache and sticky disks are deleted](/reference/pricing#zero)). Deleting a branch or closing a PR cleans cache for that scope.
 
 <span id="cache-limits" />
 
@@ -249,6 +251,6 @@ If you upload `.xcresult` as an artifact or want failing jobs to finish faster, 
     No. Cache is automatic. Git LFS, submodules, and fetch-depth follow your workflow. See [Git LFS, submodules, fetch-depth](#lfs).
   </Accordion>
   <Accordion title="My job never starts">
-    If it stays queued, the app is not installed on that repo or the label is wrong. If the run was cancelled and a check named **XenoBox** failed, the organization has no credit; add credit in the console and re-run the job. Nothing is billed in either case. GitHub cancels jobs that could not start within 24 hours. See [Common blockers](/support#errors).
+    If it stays queued, the app is not installed on that repo or the label is wrong. If the run was cancelled and a check named **XenoBox** failed, the check says what to fix in the console, such as adding a card. Fix it and re-run the job. Nothing is billed in either case. GitHub cancels jobs that could not start within 24 hours. See [Common blockers](/support#errors).
   </Accordion>
 </AccordionGroup>

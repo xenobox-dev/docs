@@ -1,17 +1,17 @@
 ---
 title: "Public repositories and fork pull requests"
-description: "Public repos are billed the same at $0.03 per minute. An example of keeping fork pull requests from using the organization's credit."
+description: "Public repos are billed the same at $0.03 per minute. An example of keeping fork pull requests from adding to the organization's bill."
 icon: "code-branch"
 sidebarTitle: "Public repos and forks"
 ---
 
-Public and private repositories cost the same: $0.03 per minute, billed by the second from credit you add ([Pricing](/reference/pricing)). Public does not mean free or discounted. There is no open-source support program.
+Public and private repositories cost the same: $0.03 per minute, billed by the second ([Pricing](/reference/pricing)). Public does not mean free or discounted. There is no open-source support program.
 
 <span id="fork" />
 
-## Keep fork pull requests off your credit
+## Keep fork pull requests off your bill
 
-Pull requests from forks arrive as `pull_request` events. Running macOS jobs on that event uses the credit of the organization that owns the repository. To run only pull requests within the same repository, add a condition:
+Pull requests from forks arrive as `pull_request` events. Running macOS jobs on that event is billed to the organization that owns the repository. To run only pull requests within the same repository, add a condition:
 
 ```yaml
 on:

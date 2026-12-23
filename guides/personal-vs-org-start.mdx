@@ -14,8 +14,8 @@ If the first part of the repository address is your GitHub username, it is a per
 | App to install | [xenobox.dev](https://github.com/apps/xenobox-dev/installations/new) (after moving the repo to an org) | [xenobox.dev](https://github.com/apps/xenobox-dev/installations/new) |
 | Who can install | Owner of the org you moved to | Organization owner |
 | `runs-on` label | `xenobox-macos-latest` | `xenobox-macos-latest` |
-| Pricing | $0.03/min by the second, from credit you add ([Pricing](/reference/pricing)) | Same |
-| Whose credit pays | The org you moved the repo to | That org |
+| Pricing | $0.03/min by the second ([Pricing](/reference/pricing)) | Same |
+| Whose card pays | The org you moved the repo to | That org |
 | Cache and sticky disk | Every org: 25GB cache + 10GB sticky disk free (sticky overage $0.50 per GB-month) | Every org: 25GB cache + 10GB sticky disk free (sticky overage $0.50 per GB-month) |
 | Apple signing and TestFlight | Your workflow and GitHub secrets, after the move | Your workflow and GitHub secrets |
 
@@ -36,8 +36,8 @@ For a personal repository, create a free GitHub organization and transfer the re
   <Step title="Install the app">
   Install the [xenobox.dev app](https://github.com/apps/xenobox-dev/installations/new) on the organization you moved to and select repositories.
   </Step>
-  <Step title="Add credit">
-  Open the [XenoBox console](https://console.xenobox.dev/) for the organization you moved to and add credit, from $20.
+  <Step title="Add a card">
+  Open the [XenoBox console](https://console.xenobox.dev/) for the organization you moved to and add a card.
   </Step>
   <Step title="Change runs-on">
   Set macOS jobs to `runs-on: xenobox-macos-latest` and push.
@@ -53,8 +53,8 @@ For a personal repository, create a free GitHub organization and transfer the re
   <Step title="Install the app">
   Install the [xenobox.dev app](https://github.com/apps/xenobox-dev/installations/new) on the organization and select repositories. The name in GitHub Settings > GitHub Apps is xenobox.dev.
   </Step>
-  <Step title="Add credit">
-  An owner or admin adds credit in the [XenoBox console](https://console.xenobox.dev/), from $20.
+  <Step title="Add a card">
+  An owner or admin adds a card in the [XenoBox console](https://console.xenobox.dev/).
   </Step>
   <Step title="Change runs-on">
   Set macOS jobs to `runs-on: xenobox-macos-latest` and push. For many repositories, paste `my-org - https://docs.xenobox.dev/runner-setup` into your coding agent.
@@ -64,7 +64,7 @@ For a personal repository, create a free GitHub organization and transfer the re
 ## If jobs do not start
 
 1. If you installed the app with "Only select repositories", confirm the repo appears under Repository access for the app at `https://github.com/organizations/<org>/settings/installations` (xenobox.dev > Configure).
-2. If the run was cancelled and a check named **XenoBox** failed, the organization has no credit. Add credit in the [XenoBox console](https://console.xenobox.dev/), then re-run the job on GitHub. Nothing is billed.
+2. If the run was cancelled and a check named **XenoBox** failed, billing needs attention: no card, used-up free credit, a failed payment, or a monthly limit. The check says why. An owner or admin fixes it in the [XenoBox console](https://console.xenobox.dev/), then you re-run the job on GitHub. Nothing is billed for the refused run.
 
 <span id="roles" />
 
@@ -76,7 +76,7 @@ Only GitHub organization owners can install the app. Console roles are separate.
 |---|---|---|
 | Install app and select repos | Yes | No |
 | View jobs and usage for that org in the console | Yes | Only workspaces granted to them |
-| Add credit, set auto top-up, see invoices | Org owners and admins only | No. Ask an owner or admin |
+| Add a card, set the monthly limit, open invoices | Org owners and admins only | No. Ask an owner or admin |
 
 Admins see jobs and usage for the whole organization like owners. Other members see only workspaces they belong to. Role checks follow organization member roles from the console API (`owner`, `admin`, and others).
 
