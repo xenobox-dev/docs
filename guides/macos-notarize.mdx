@@ -113,7 +113,7 @@ spctl --assess --type execute --verbose=4 "$RUNNER_TEMP/app.xcarchive/Products/A
 
 ## Signing order
 
-About half of notarization rejections are signing order. Sign from the inside out.
+[Notarization fails if the app bundle changes after you sign it](https://developer.apple.com/documentation/security/resolving-common-notarization-issues). Sign from the inside out, so that signing a framework or helper never changes a bundle you already signed.
 
 1. Sign frameworks and dylibs under `Contents/Frameworks` and helper executables under `Contents/MacOS`
 2. Sign the app bundle `.app` with `--options runtime --timestamp`
