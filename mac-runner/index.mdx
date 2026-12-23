@@ -125,7 +125,7 @@ Cache is attached with no customer setup. Each GitHub organization gets 10GB sti
 | Cache entry unused for 7 days | Deleted automatically |
 | Sticky disk over 10GB | Not deleted for its size. The excess is paid from credit at $0.50 per GB-month, prorated |
 | Sticky disk no job used for 7 days | Deleted. Each use starts the 7 days again. |
-| Credit at $0 for 24 hours | Delete that org's cache and sticky disk, unless credit is added first |
+| Credit at $0 for 24 hours | Kept free for those 24 hours, then that org's cache and sticky disks are deleted unless credit is added first |
 | Branch deleted, PR closed | Clean cache for that scope |
 
 Cache can be cleared by hardware issues and similar events. Keep important files in the repo or artifacts.
@@ -183,7 +183,7 @@ Checkout is your workflow's `actions/checkout` as-is. XenoBox does not separatel
 
 Free allowance is 10GB sticky disk and 25GB cache (25,000,000,000 bytes). Cache entries unused for 7 days are removed and the job itself is not blocked. Going past 10GB of sticky disk does not delete anything; the part above it is charged ([Pricing](/reference/pricing#sticky)). If the checked-out tree (including LFS and submodules) fits on that job's VM disk, the build runs. These limits are not a per-repo rejection threshold.
 
-A sticky disk is deleted 7 days after a job last used it, and each use starts the 7 days again. An org whose credit stays at $0 for 24 hours loses its cache and sticky disks ([When credit reaches $0](/reference/pricing#zero)). Deleting a branch or closing a PR cleans cache for that scope.
+A sticky disk is deleted 7 days after a job last used it, and each use starts the 7 days again. When an org's credit reaches $0, its cache and sticky disks are kept free for 24 hours, then deleted unless credit is added ([When credit reaches $0](/reference/pricing#zero)). Deleting a branch or closing a PR cleans cache for that scope.
 
 <span id="cache-limits" />
 
