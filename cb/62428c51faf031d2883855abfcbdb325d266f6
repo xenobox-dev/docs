@@ -1,0 +1,28 @@
+AGENTS.md
+  h_e90f0321dd544b 14-15,18
+about/box-terms.mdx
+  h_e90f0321dd544b 25-26,35,73-75
+about/privacy-policy.mdx
+  h_e90f0321dd544b 133,151,153
+about/refund-policy.mdx
+  h_e90f0321dd544b 5,15,19,21,27,31,33,55,67,69
+about/terms-of-service.mdx
+  h_e90f0321dd544b 5,29,88,102,132,150,152
+docs.json
+  h_e90f0321dd544b 459-468
+reference/pricing.mdx
+  h_e90f0321dd544b 16-17,36,52,175
+support.mdx
+  h_e90f0321dd544b 18,41
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "cb62428c51faf031d2883855abfcbdb325d266f6",
+  "prompts": {},
+  "humans": {
+    "h_e90f0321dd544b": {
+      "author": "001005HS <99410048+001005HS@users.noreply.github.com>"
+    }
+  }
+}
