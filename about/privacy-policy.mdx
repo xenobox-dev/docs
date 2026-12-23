@@ -74,7 +74,7 @@ Backup storage and DNS: We entrust storage of database backup copies on Cloudfla
 
 Documentation site: docs.xenobox.dev is hosted by Mintlify, Inc. (United States), which receives visitor access information.
 
-Product analytics: We entrust server-side product analytics for XenoBox to Mixpanel, Inc. (United States) (no browser tracking or cookies). Mixpanel receives numeric ID and login name of the GitHub organization, GitHub App installation ID, job type (runner or sandbox), runner labels, job run time, job success, billed amount, sandbox ready events, event timestamps, and internal account labels. It does not receive source code, repository content, logs, commands, environment variables, or personal email addresses.
+Product analytics: We entrust server-side product analytics for XenoBox to Mixpanel, Inc. (United States) (no browser tracking or cookies). Mixpanel receives the numeric ID of the GitHub organization, amount of credit added, a hash of the payment ID, event timestamps, and an internal account flag. It does not receive source code, repository content, logs, commands, environment variables, or personal email addresses.
 
 Except as you consent under Section 4-1 below or as required by law (including materials provided to card issuers and payment providers in payment disputes), we do not provide personal information to third parties.
 
@@ -100,7 +100,7 @@ Notification email: Recipient is Resend (Plus Five Five, Inc., United States, su
 
 Sign-in: Recipient is GitHub, Inc. (United States, [https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement)). Items are the device code for the sign-in request and the approved GitHub access token (used only to read login name, account number, primary email, and profile name). Transferred over encrypted connection (HTTPS) when you run `xenobox login` or sign in on xenobox.dev. Purpose is user identification. Retention follows GitHub's privacy notice (the company does not store the access token). To refuse transfer, do not sign in. No information is transferred but you cannot use the service.
 
-Product analytics: Recipient is Mixpanel, Inc. (United States, [https://mixpanel.com/legal/privacy-policy](https://mixpanel.com/legal/privacy-policy)). Items are numeric ID and login name of the GitHub organization, GitHub App installation ID, job type (runner or sandbox), runner labels, job run time, job success, billed amount, sandbox ready events, event timestamps, and internal account labels (source code, repository content, logs, commands, environment variables, and personal email addresses are not sent). Transferred over encrypted connection (HTTPS) when company servers record usage events. Purpose is product analytics to improve the service. Retention follows Mixpanel's privacy policy (https://mixpanel.com/legal/privacy-policy). To refuse, do not use the service. Events are not sent but you cannot use the service.
+Product analytics: Recipient is Mixpanel, Inc. (United States, [https://mixpanel.com/legal/privacy-policy](https://mixpanel.com/legal/privacy-policy)). Items are the numeric ID of the GitHub organization, amount of credit added, a hash of the payment ID, event timestamps, and an internal account flag (source code, repository content, logs, commands, environment variables, and personal email addresses are not sent). Transferred over encrypted connection (HTTPS) when company servers record a credit payment. Purpose is product analytics to improve the service. Retention follows Mixpanel's privacy policy (https://mixpanel.com/legal/privacy-policy). To refuse, do not use the service. Events are not sent but you cannot use the service.
 
 ## 6. Rights of data subjects and how to exercise them
 
@@ -132,13 +132,15 @@ Contact: IDEALAB Privacy Team — help@xenobox.dev
 
 ## 10. Change history
 
-Effective date December 22, 2026 (current version, xenobox-privacy-2026-12-22b): Payment sections also name credit purchases and refunds. The items we receive do not change.
+Effective date December 23, 2026 (current version, xenobox-privacy-2026-12-23b): The product analytics items in Sections 4 and 5 now match what we send to Mixpanel. We no longer send the organization login name, GitHub App installation ID, job type, runner labels, job run time, job success, billed amount, or any other job event. The list now names the amount of credit added and the hash of the payment ID, and Section 5 states that events are sent when a credit payment is recorded. This change reduces the information we send.
+
+Effective date December 22, 2026 (xenobox-privacy-2026-12-22b): Payment sections also name credit purchases and refunds. The items we receive do not change.
 
 Effective date December 22, 2026 (xenobox-privacy-2026-12-22a): Restated for Polar USD postpaid billing. Removed processing items and cookies tied to features we no longer offer from Sections 1 through 8. Database backup retention is 30 days and Section 3 states Polar webhook raw bodies are deleted after 30 days. Job type name for product analytics changed to sandbox. This change reduces information the company processes and took effect immediately. Earlier versions are available on request at help@xenobox.dev.
 
 ## Effective date and version
 
-Version xenobox-privacy-2026-12-22b, effective date 2026-12-22
+Version xenobox-privacy-2026-12-23b, effective date 2026-12-23
 
 ## Customer support
 
