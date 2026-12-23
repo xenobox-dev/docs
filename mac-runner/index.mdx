@@ -194,7 +194,7 @@ Job logs print `[xenobox]` lines with results. For example: `[xenobox] Xcode com
 
 ### Xcode compilation cache
 
-Production Macs run macOS 27.2.1 and default Xcode is 27.2. Xcode 27.2 and 26.6 are on every Mac. Some Macs also have other versions, but a job can start on any Mac, so pin only 27.2 or 26.6. For the current list, see Specs in the [console](https://console.xenobox.dev/). On Xcode 26.6 and newer, when a step runs `xcodebuild`, xenobox sets `XCODE_XCCONFIG_FILE` to a generated config that turns on Xcode compilation cache using the xenobox cache server. It is not attached if the workflow sets `XCODE_XCCONFIG_FILE`, Xcode is older, or the step env has `XENOBOX_XCODE_CACHE_ENABLED=0`.
+Production Macs run macOS 27.2.1 and default Xcode is 27.2. Xcode 27.2 and 26.6 are on every Mac. For the current list, see Specs in the [console](https://console.xenobox.dev/). On Xcode 26.6 and newer, when a step runs `xcodebuild`, xenobox sets `XCODE_XCCONFIG_FILE` to a generated config that turns on Xcode compilation cache using the xenobox cache server. It is not attached if the workflow sets `XCODE_XCCONFIG_FILE`, Xcode is older, or the step env has `XENOBOX_XCODE_CACHE_ENABLED=0`.
 
 The `[xenobox] Xcode compilation cache` line appears when the job ends.
 
