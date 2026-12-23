@@ -18,22 +18,15 @@ Each XenoBox Mac runner job runs in a virtual machine on hardware we operate. Cu
 
 Each job uses one VM. vCPU and memory are what the job can use inside the VM, not the whole machine.
 
-On pay-as-you-go you are billed the per-minute rate for each second the job runs. No 1-minute minimum. A first organization runs on its one-time $10 free credit first. See [Pricing](/reference/pricing).
-
-<span id="new" />
-
-## New capacity
-
-New capacity we add is M5 Pro class or better. We only add Macs at that tier and above; M4 machines stay in the pool.
+You are billed the per-minute rate for each second the job runs. No 1-minute minimum. See [Pricing](/reference/pricing).
 
 <span id="assignment" />
 
 ## Which machine runs a job
 
-XenoBox has no extra `runs-on` labels to pick machine size. When a macOS job arrives on [`xenobox-macos-latest`](/mac-runner#labels), we run each job on the least busy machine with a free slot for that platform.
+XenoBox has one label, [`xenobox-macos-latest`](/mac-runner#labels), and no labels to pick machine size.
 
 - iOS workflow steps like `xcodebuild`, `flutter`, and `npx expo` run on one of the Macs above. Any Mac can take a job, so one run might use 10 vCPUs and the next 7. An M5 Pro core is faster than an M4 core, so for most builds 7 vCPUs on M5 Pro is not slower than the alternative.
-- Mac runner jobs (`runs-on: xenobox-macos-latest`) are assigned the same way. The label does not pick size; a job can land on any of these Macs.
 - The first lines of the job log show chip, vCPU, and memory for that job's machine.
 
 All iOS machines cost the same, so the Mac that runs the job does not change the rate. See [Pricing](/reference/pricing).
