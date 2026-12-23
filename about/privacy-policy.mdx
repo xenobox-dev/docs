@@ -6,7 +6,7 @@ IDEALAB (the company) processes only the personal information needed to provide 
 
 ## 1. Information we collect
 
-Sign-in: With `xenobox login` or GitHub sign-in on console.xenobox.dev, we receive your GitHub login name, unique account number, verified GitHub primary email, and GitHub profile name (if there is no profile name, we use the login name). If you deny email scope or have no verified email, you may sign in without email. You use the service by installing the xenobox.dev app (xenobox-dev) on the GitHub organization where your repositories live. Usage, payment cards, and billing are managed separately per GitHub organization.
+Sign-in: With `xenobox login` or GitHub sign-in on console.xenobox.dev, we receive your GitHub login name, unique account number, verified GitHub primary email, and GitHub profile name (if there is no profile name, we use the login name). If you deny email scope or have no verified email, you may sign in without email. You use the service by installing the xenobox.dev app (xenobox-dev) on the GitHub organization where your repositories live. Usage, credit, and payments are managed separately per GitHub organization.
 
 GitHub organizations: At sign-in we also read the list of GitHub organizations you belong to (read:org scope). We use this list only to guide installation of the xenobox.dev app on organizations with repositories, bill job usage to that organization, and check your role in the organization (owner, admin, or other member) to decide whether to enable billing features.
 
@@ -18,17 +18,17 @@ Feedback: Content sent with the `xenobox feedback` command and job ID.
 
 IP address: Used only in server memory to limit sign-in attempts. Not stored.
 
-Payment: For credit purchases and pay-as-you-go billing through Polar we receive billing number, amount, billing datetime, payment status, payment result records, and billing email. Card information is entered directly on the Polar checkout. The company does not receive or store full card numbers, expiration dates, passwords, or CVC. Information needed for display is shown by the Polar customer portal. Invoices and payment history are in the Polar customer portal.
+Payment: For credit purchases and auto top-up through Dodo Payments we receive payment and customer identifiers, amount, payment datetime, payment status, and payment result records, and we keep the organization's billing email. When someone changes auto top-up settings, we record their email, the settings, and the time as proof of consent. Card information is entered directly on the Dodo Payments checkout. The company does not receive or store full card numbers, expiration dates, passwords, or CVC. Invoices, payment history, and saved cards are in the Dodo Payments customer portal.
 
-Notification records: Send time and type of billing, payment failure, and billing error adjustment emails.
+Notification records: Send time and type of receipt, low-credit, and auto top-up emails.
 
 Inquiries: Content sent by email, including attachments.
 
 ## 2. Purposes of use
 
-Run jobs and deliver results, credit purchases and billing for Mac time used, billing error adjustment, and fixing CLI defects through error reports.
+Run jobs and deliver results, credit purchases and charges for Mac time used, billing error adjustment, and fixing CLI defects through error reports.
 
-Billing and payment results are used only to add credit to the organization, bill it, process refunds, and guide retry after payment failure.
+Billing and payment results are used only to add credit to the organization, charge usage to it, process refunds, and send receipts and low-credit alerts.
 
 Verified GitHub primary email is used to send payment receipts and transaction notices. GitHub profile name (or login name if absent) is used as the name shown on payment receipts.
 
@@ -44,7 +44,7 @@ We do not use information for other purposes.
 
 `xenobox` login tokens expire after 90 days. Raw execution logs are kept for 7 days after a job ends, then deleted.
 
-Database backups are stored encrypted in Amazon Web Services (Seoul region) and kept for 30 days. One backup copy may be stored in Cloudflare R2 under Section 4. Raw bodies of webhooks from payment provider Polar are deleted 30 days after receipt.
+Database backups are stored encrypted in Amazon Web Services (Seoul region) and kept for 30 days. One backup copy may be stored in Cloudflare R2 under Section 4. From payment notices sent by Dodo Payments we keep only the event ID, type, time, and the payment records above, not the raw message.
 
 Job records, error reports, and feedback are kept while the account exists. To delete this information or the whole account, email help@xenobox.dev. We delete within 30 days of the request. Legal retention periods apply to payment records as stated above.
 
@@ -56,7 +56,7 @@ Payment and contract records required by Article 6 of the Enforcement Decree of 
 
 Legal retention periods apply to billing records as above.
 
-Payment identifiers needed for billing are deleted without delay when the organization changes cards or billing ends, and we request deletion of card information from Polar as well.
+Saved cards are held by Dodo Payments. You can change the saved card in the Dodo Payments customer portal, or ask us and we request its deletion from Dodo Payments.
 
 Sticky disk and cache for organizations whose service has ended are kept for the announced period, then deleted.
 
@@ -64,7 +64,7 @@ Information past its retention period is deleted from the database or made unide
 
 ## 4. Processing entrustment
 
-For payment processing we send billing number, amount, billing email, and organization identifier to Polar and entrust card registration, credit purchases, pay-as-you-go billing, delivery of payment results, and invoices and payment history.
+For payment processing we send billing email, organization identifier, amounts of credit added and used, and a billing reference for each charge to Dodo Payments. Dodo Payments handles credit purchases, saved cards, auto top-up, credit balance records, invoices, payment history, and refunds.
 
 For notification email we send recipient email and message body to Resend (United States).
 
@@ -80,15 +80,17 @@ Except as you consent under Section 4-1 below or as required by law (including m
 
 ## 4-1. Provision to third parties
 
-Recipient: Polar (Polar Software, Inc., payment provider that processes card registration, credit purchases, and pay-as-you-go billing)
+Recipient: Dodo Payments Inc. (United States, privacy@dodopayments.com), the Merchant of Record for credit purchases
 
-Items: Billing number, amount, billing email, organization identifier. Card information is entered directly on the Polar checkout and the company does not receive or store full card numbers.
+Items: Billing email, organization identifier, amounts of credit added and used, and a billing reference for each charge. Card information and billing address are entered directly on the Dodo Payments checkout, and the company does not receive or store full card numbers.
 
-Purpose: Credit purchases and billing for Mac time used, card registration and changes, invoice issuance, billing error adjustment.
+Purpose: Credit purchases, auto top-up, credit balance records, invoice issuance, refunds, and correction of billing errors.
 
-Retention: Until Polar's legally required retention period ends.
+Retention: As stated in the [Dodo Payments Privacy Policy](https://dodopayments.com/legal/privacy-policy).
 
-You may refuse provision, but if you refuse you cannot register a card, add credit, run jobs, or turn on pay-as-you-go.
+Country and transfer: United States, over encrypted connection (HTTPS), when you add credit and when usage is charged. Dodo Payments may transfer data to other countries as stated in its privacy policy.
+
+You may refuse provision, but if you refuse you cannot add credit or run jobs.
 
 ## 5. Cross-border transfer of personal information
 
@@ -96,7 +98,7 @@ The transfers below are processing entrustment and storage needed to provide Xen
 
 Backup storage: Recipient is Cloudflare, Inc. (United States, 101 Townsend St, San Francisco, CA 94107, dpo@cloudflare.com). Country: stored on Cloudflare R2 with Asia-Pacific location hint. Cloudflare follows location hints on a best-effort basis and does not guarantee country (https://developers.cloudflare.com/r2/reference/data-location/). Items are database backup copies. Transferred over encrypted connection (HTTPS) when backing up. Purpose is backup retention for disaster recovery. Deleted after the backup retention period in Section 3 (Cloudflare encrypts stored objects with AES-256). To refuse, do not use the service. No information is transferred but you cannot run jobs.
 
-Notification email: Recipient is Resend (Plus Five Five, Inc., United States, support@resend.com) and the transfer country is the United States. Items are recipient email and message body, transferred over encrypted connection (HTTPS) each time email is sent. Purpose is sending notification email. Resend keeps email only as long as needed to deliver and meet legal obligations (https://resend.com/legal/privacy-policy). Transaction notices required for the service cannot be opted out. To refuse transfer, do not register a card or run jobs. No information is transferred in that case.
+Notification email: Recipient is Resend (Plus Five Five, Inc., United States, support@resend.com) and the transfer country is the United States. Items are recipient email and message body, transferred over encrypted connection (HTTPS) each time email is sent. Purpose is sending notification email. Resend keeps email only as long as needed to deliver and meet legal obligations (https://resend.com/legal/privacy-policy). Transaction notices required for the service cannot be opted out. To refuse transfer, do not add credit or run jobs. No information is transferred in that case.
 
 Sign-in: Recipient is GitHub, Inc. (United States, [https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement)). Items are the device code for the sign-in request and the approved GitHub access token (used only to read login name, account number, primary email, and profile name). Transferred over encrypted connection (HTTPS) when you run `xenobox login` or sign in on xenobox.dev. Purpose is user identification. Retention follows GitHub's privacy notice (the company does not store the access token). To refuse transfer, do not sign in. No information is transferred but you cannot use the service.
 
@@ -132,15 +134,17 @@ Contact: IDEALAB Privacy Team — help@xenobox.dev
 
 ## 10. Change history
 
-Effective date December 23, 2026 (current version, xenobox-privacy-2026-12-23b): The product analytics items in Sections 4 and 5 now match what we send to Mixpanel. We no longer send the organization login name, GitHub App installation ID, job type, runner labels, job run time, job success, billed amount, or any other job event. The list now names the amount of credit added and the hash of the payment ID, and Section 5 states that events are sent when a credit payment is recorded. This change reduces the information we send.
+Version xenobox-privacy-2026-12-23c (current version): The payment provider is Dodo Payments in place of the earlier provider, and Dodo Payments also keeps credit balance records. Consent records for auto top-up are added. Raw payment notices are no longer kept. It takes effect on the date payments through Dodo Payments begin.
+
+Effective date December 23, 2026 (xenobox-privacy-2026-12-23b): The product analytics items in Sections 4 and 5 now match what we send to Mixpanel. We no longer send the organization login name, GitHub App installation ID, job type, runner labels, job run time, job success, billed amount, or any other job event. The list now names the amount of credit added and the hash of the payment ID, and Section 5 states that events are sent when a credit payment is recorded. This change reduces the information we send.
 
 Effective date December 22, 2026 (xenobox-privacy-2026-12-22b): Payment sections also name credit purchases and refunds. The items we receive do not change.
 
-Effective date December 22, 2026 (xenobox-privacy-2026-12-22a): Restated for Polar USD postpaid billing. Removed processing items and cookies tied to features we no longer offer from Sections 1 through 8. Database backup retention is 30 days and Section 3 states Polar webhook raw bodies are deleted after 30 days. Job type name for product analytics changed to sandbox. This change reduces information the company processes and took effect immediately. Earlier versions are available on request at help@xenobox.dev.
+Earlier versions are available on request at help@xenobox.dev.
 
 ## Effective date and version
 
-Version xenobox-privacy-2026-12-23b, effective date 2026-12-23
+Version xenobox-privacy-2026-12-23c, effective on the date payments through Dodo Payments begin
 
 ## Customer support
 
@@ -148,4 +152,4 @@ Version xenobox-privacy-2026-12-23b, effective date 2026-12-23
 
 Operated by IDEALAB (XenoBox). Support: help@xenobox.dev
 
-Payments, invoicing, sales tax/VAT, and refunds are handled by Polar Software Inc. as Merchant of Record.
+Payments, invoicing, sales tax/VAT, and refunds are handled by Dodo Payments Inc. as Merchant of Record.

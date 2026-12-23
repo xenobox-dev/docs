@@ -1,17 +1,17 @@
 ---
 title: "Public repositories and fork pull requests"
-description: "Public repos are billed the same at $0.03 per minute. An example of keeping fork pull requests from using the organization's free credit and pay-as-you-go billing."
+description: "Public repos are billed the same at $0.03 per minute. An example of keeping fork pull requests from using the organization's credit."
 icon: "code-branch"
 sidebarTitle: "Public repos and forks"
 ---
 
-Public and private repositories cost the same: $0.03 per minute, billed by the second on pay-as-you-go, with no minimum minute charge. A first GitHub organization with a card on file uses its one-time $10 free credit on public repos too, then pays the same rate from credit it adds or on pay-as-you-go. Public does not mean free or discounted. There is no open-source support program.
+Public and private repositories cost the same: $0.03 per minute, billed by the second from credit you add ([Pricing](/reference/pricing)). Public does not mean free or discounted. There is no open-source support program.
 
 <span id="fork" />
 
-## Keep fork pull requests off the free credit and billing
+## Keep fork pull requests off your credit
 
-Pull requests from forks arrive as `pull_request` events. Running macOS jobs on that event bills the organization that owns the repository. To run only pull requests within the same repository, add a condition:
+Pull requests from forks arrive as `pull_request` events. Running macOS jobs on that event uses the credit of the organization that owns the repository. To run only pull requests within the same repository, add a condition:
 
 ```yaml
 on:
@@ -32,4 +32,4 @@ Do not use `pull_request_target`; it can run fork code with repository secrets. 
 
 ## Pricing
 
-A 5-minute job is $0.15. It costs nothing while the organization's $10 free credit covers it. Calculations and free allowances are in [Pricing](/reference/pricing).
+A 5-minute job is $0.15. More examples are in [Pricing](/reference/pricing#examples).

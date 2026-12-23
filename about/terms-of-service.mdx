@@ -2,7 +2,7 @@
 title: "Terms of Service"
 ---
 
-These terms set the conditions for using XenoBox (xenobox.dev, console.xenobox.dev, and the `xenobox` command-line tool) operated by IDEALAB (the company). The service runs app builds, tests, screenshots, and debugging jobs on Macs the company operates (the service). They also cover credit, pay-as-you-go billing, free allowances, inquiries, and disputes. Details on jobs and pricing are in the [box terms](/about/box-terms) and apply together with these terms.
+These terms set the conditions for using XenoBox (xenobox.dev, console.xenobox.dev, and the `xenobox` command-line tool) operated by IDEALAB (the company). The service runs app builds, tests, screenshots, and debugging jobs on Macs the company operates (the service). They also cover prepaid credit, free storage allowances, inquiries, and disputes. Details on jobs and pricing are in the [box terms](/about/box-terms) and apply together with these terms.
 
 ## Article 1 (Service)
 
@@ -12,81 +12,80 @@ These terms set the conditions for using XenoBox (xenobox.dev, console.xenobox.d
 
 ## Article 2 (Accounts and organizations)
 
-(1) You sign in with a GitHub account and use the service by installing the xenobox.dev app on the GitHub organization where your repositories live. Usage, payment cards, and billing are managed separately for each GitHub organization (organization).
+(1) You sign in with a GitHub account and use the service by installing the xenobox.dev app on the GitHub organization where your repositories live. Usage, credit, and payments are managed separately for each GitHub organization (organization).
 
 (2) One person may use only one account. Every action run with a `xenobox` login token counts toward usage and billing for the organization that owns the repository.
 
 (3) Only people aged 14 or older may use the service. Those under 14 may not. If the company learns an account belongs to someone under 14, it deletes the account and information as described in the [Privacy Policy](/about/privacy-policy).
 
-(4) Only an organization's owner and admins may register or change payment methods, add credit, turn pay-as-you-go on or off, and view billing and invoices. Other members may view usage such as organization usage, the remaining free credit, and storage usage, but may not view payment methods, billed amounts, or invoices.
+(4) Only an organization's owner and admins may add credit, set auto top-up and alerts, change the saved card, and view invoices. Other members may view usage, the credit left, and storage usage, but not payment methods or invoices.
 
 (5) Payment methods and billing settings that an owner or admin configures on behalf of the organization are treated as that organization's billing. Granting and revoking permissions inside the organization follows GitHub organization settings.
 
-## Article 3 (Pricing and free allowances)
+## Article 3 (Pricing and credit)
 
-(1) The service charges for Mac time used. Before jobs start, an organization registers a payment card with Polar ($0 verification, no immediate charge) or adds credit. On a GitHub account's first organization, a card on file unlocks a one-time $10 free credit (valid 30 days; $0.00 charged while pay-as-you-go is off). An organization can also pay in advance by adding credit (paragraph (4)-4), pay after use with pay-as-you-go (paragraph (4)-5), or use both. On pay-as-you-go, usage that credit did not cover in a month is billed the next month.
+(1) The service is prepaid. An organization adds credit before jobs start, and charges for Mac time and for sticky disk above the free amount are taken from that credit. There is no monthly base fee and no bill after use.
 
-(2) On the free credit, Mac jobs are $0.03 per minute and each started minute is charged as a whole minute. On added credit and on pay-as-you-go, Mac jobs are $0.03 per minute billed for each second the Mac runs (shown as US$0.03 / 60 sec on Polar checkout). There is no one-minute minimum and no base fee. Queue time, Mac startup time, and time to save sticky disk after a job ends (about 15 seconds) are not billed. Amounts are in United States dollars (USD).
+(2) Mac jobs are $0.03 per minute, charged for each second the Mac runs, with no one-minute minimum. Queue time, Mac startup time, and time to save sticky disk after a job ends (about 15 seconds) are not billed. Amounts are in United States dollars (USD).
 
 (3) Each GitHub organization receives the following for free:
 
 | Free allowance | Per organization | Conditions |
 |---|---|---|
-| Free credit | One-time $10 | Unlocked once a card is registered on file for a GitHub account's first organization. Valid for the first 30 days after it is received. Not renewed monthly and no carryover. Paid from this credit: Mac time at $0.03 per started whole minute, and sticky disk above 10GB at $0.50 per GB-month |
 | Actions Cache | 25GB | For every organization. Entries unused for 7 days are deleted automatically |
 | Sticky Disk | 10GB | For every organization. Behavior past 10GB is under paragraph (5) |
 
-(4) Except on the Enterprise plan, a job starts only when the organization has credit or has pay-as-you-go on with a registered card. During the free credit, only one job runs at a time, a job is stopped when the credit runs out, and nothing is charged automatically. When credit is used up, or the 30 days of the free credit end with no other credit left, and pay-as-you-go is off, new jobs do not start and $0.00 is charged; 24 hours later only that organization's cache and sticky disks are deleted (Article 6 paragraph (3)). Cache is not billed separately. An organization created after the first one is not a first organization and gets no free credit; it starts with credit it adds or on pay-as-you-go with a registered card.
+(4) An owner or admin adds credit in the console as a one-time payment through Dodo Payments, in an amount from $20 to $1,000 plus any tax shown at checkout. Credit does not expire, can be used only for the service by that organization, and carries over from month to month. Refunds follow the [Refund Policy](/about/refund-policy).
 
-(4)-3 The Enterprise plan is a custom plan agreed with the company separately. It provides monthly included minutes and included sticky disk capacity set in the contract. Those included amounts stay even if a card is registered. Monthly included minutes reset on the 1st of each month at 00:00 UTC. Whether usage beyond the included amounts is billed is chosen in the organization's overage billing settings. If off, new jobs do not start after included amounts are used up.
+(4)-1 The Enterprise plan is a custom plan agreed with the company separately. It provides monthly included minutes and included sticky disk capacity set in the contract. Monthly included minutes reset on the 1st of each month at 00:00 UTC. What happens past the included amounts is set in the contract.
 
-(4)-4 An owner or admin may add credit in the console, paid in advance through Polar. Added credit does not expire and carries over from month to month. It pays for Mac time by the second and for sticky disk above 10GB, and it lifts the one-job limit. With pay-as-you-go off, credit never goes below $0: a job on added credit that is running when the credit reaches $0 runs to its end and the part past $0 is not charged, and sticky disk storage is not charged past $0. Neither is taken later from credit added afterwards or from the card. Refunds of added credit follow the [Refund Policy](/about/refund-policy).
+(4)-2 When credit reaches $0, jobs that are running are stopped immediately and new jobs do not start, unless auto top-up adds credit. Credit never goes below $0. Usage past $0 is not charged and is not taken later from credit added afterwards or from a card. A stopped job is not resumed; the user runs it again after adding credit.
 
-(4)-5 An owner or admin may turn pay-as-you-go on or off at any time. Turning it on requires a registered card and lifts the one-job limit. Credit is used first, and only usage past the credit is billed to the card. Turning it on does not end the free credit: what is left stays usable until its 30 days end and is used before added credit. Adding credit does not turn pay-as-you-go on or off. A job that started while pay-as-you-go was on is billed in full even if it is turned off before the job ends.
+(4)-3 Auto top-up is optional and off by default. It charges the saved card only after an owner or admin turns it on in the console and sets the credit level that triggers it, the amount to add (from $20 to $1,000, plus any tax), and, if wanted, a monthly limit. The settings and the time of consent are recorded. An owner or admin may turn it off at any time, and it then stops for later charges. While it is off, nothing is charged automatically and the credit level is used only to send a low-credit alert. The Dodo Payments checkout and customer portal may show the saved-card agreement as an on-demand subscription. Its monthly fee is $0, and canceling it stops auto top-up.
 
 (5) Sticky disk works as follows:
 
 | Past 10GB | Pricing |
 |---|---|
-| We keep the excess; going past 10GB does not delete a disk. A sticky disk is deleted automatically 7 days after a job last used it, and each use starts the 7 days again | For amounts over 10GB, $0.50 per GB per month, billed in proportion to time stored. While the organization has credit it is paid from the credit |
+| We keep the excess; going past 10GB does not delete a disk. A sticky disk is deleted automatically 7 days after a job last used it, and each use starts the 7 days again | For amounts over 10GB, $0.50 per GB per month, in proportion to time stored, paid from credit. Not charged past $0 |
 
-(6) Jobs that fail due to a problem on the company's side are not billed. If already billed, the amount is removed.
+(6) Jobs that fail due to a problem on the company's side are not billed. If credit was already taken, it is returned.
 
-(7) If pricing changes, the company notifies users under Article 11. Price increases are announced on this site and by email at least 30 days before the effective date. If you do not agree, you may remove your card and stop using the service before then.
+(7) If pricing changes, the company notifies users under Article 11. Price increases are announced on this site and by email at least 30 days before the effective date. If you do not agree, you may turn off auto top-up and stop using the service before then.
 
-## Article 4 (Payment methods and billing)
+## Article 4 (Payment)
 
-(1) The payment method is a card registered on the [Polar](https://polar.sh) checkout ($0 verification, no immediate charge). A card on file is required for the free credit and for pay-as-you-go. While pay-as-you-go is off, the registered card is not charged for usage. Credit you add is paid for at the Polar checkout, and pay-as-you-go usage is billed through Polar. Polar Software Inc. is the Merchant of Record: it is the seller of record for each charge and handles payments, invoicing, sales tax/VAT, and refunds.
+(1) Credit is paid for at the [Dodo Payments](https://dodopayments.com) checkout. Dodo Payments Inc. (United States) is the Merchant of Record: it is the seller of record for each payment and handles payment, invoicing, sales tax/VAT, and refunds. The [Dodo Payments Buyer Terms](https://dodopayments.com/legal/buyer-terms) also apply to each payment.
 
-(2) The company does not receive or store full card numbers, expiration dates, passwords, or CVC. Polar processes card data. The company receives only payment identifiers needed for billing and settlement.
+(2) The company does not receive or store full card numbers, expiration dates, passwords, or CVC. Dodo Payments processes card data. The company receives only payment identifiers needed to add credit and settle payments.
 
-(3) Payment history, invoices, usage, and card changes are done in the Polar customer portal. Polar issues invoices and receipts. For a cash receipt, request at [help@xenobox.dev](mailto:help@xenobox.dev). Because Polar is the Merchant of Record, the company does not issue tax invoices (except under a separate Enterprise contract).
+(3) Payment history, invoices, and saved cards are in the Dodo Payments customer portal. Dodo Payments issues invoices and receipts. For a cash receipt, request at [help@xenobox.dev](mailto:help@xenobox.dev). Because Dodo Payments is the Merchant of Record, the company does not issue tax invoices (except under a separate Enterprise contract).
 
-(4) If you dispute an invoice, notify us under Article 13. The company checks usage records and removes amounts confirmed as the company's error.
+(4) If you dispute a payment or a charge against credit, notify us under Article 13. The company checks usage records and returns amounts confirmed as the company's error.
 
-## Article 5 (Billing cycle and usage records)
+## Article 5 (Usage records)
 
-(1) On pay-as-you-go, charges for Mac time and sticky disk overage past the organization's credit are calculated per calendar month in UTC and invoiced on the 1st of each month at 00:00 UTC through Polar.
+(1) Mac time is taken from credit while a job runs and settled to the second when it ends. Sticky disk above the free amount is taken from credit in proportion to time stored.
 
-(2) Organization members may view current usage, remaining credit, and per-job records in the [XenoBox console](https://console.xenobox.dev/). Organization owners and admins may review invoices and payment history in the Polar customer portal.
+(2) Organization members may view usage, remaining credit, and per-job records in the [XenoBox console](https://console.xenobox.dev/). Organization owners and admins may review invoices and payment history in the Dodo Payments customer portal.
 
 ## Article 6 (Free allowances and stored data)
 
-(1) Free allowances are as follows. The $10 free credit goes once to a GitHub account's first organization and lasts 30 days. 25GB of cache and 10GB of sticky disk are free for every organization. Included amounts on the Enterprise plan follow Article 3 paragraph (4)-3.
+(1) 25GB of cache and 10GB of sticky disk are free for every organization. Included amounts on the Enterprise plan follow Article 3 paragraph (4)-1.
 
-(2) The free credit is given only once to a first organization, lasts 30 days, and is not renewed monthly. Turning on pay-as-you-go or adding credit does not remove what is left of it or extend its 30 days. Added credit does not expire. The amount left is shown in the [XenoBox console](https://console.xenobox.dev/).
+(2) The credit left is shown in the [XenoBox console](https://console.xenobox.dev/).
 
-(3) Cache entries unused for 7 days are deleted automatically. A sticky disk is deleted automatically 7 days after a job last used it, and each use starts the 7 days again (Article 3 paragraph (5)). A missed payment does not delete a sticky disk or a cache entry sooner. With pay-as-you-go off, an organization whose credit is $0, or whose free credit expires with no added credit left, has its cache and sticky disks deleted 24 hours later, unless it adds credit or turns on pay-as-you-go before then. If a job is running at that time, they are deleted after it ends. The organization and GitHub app installation remain.
+(3) Cache entries unused for 7 days are deleted automatically. A sticky disk is deleted automatically 7 days after a job last used it, and each use starts the 7 days again (Article 3 paragraph (5)). An organization whose credit is $0 has its cache and sticky disks deleted 24 hours later, unless it adds credit before then. The organization and GitHub app installation remain.
 
 (4) If the company ends the service, cache and sticky disk are kept for the period announced after the end date, then deleted.
 
-## Article 7 (Payment failure)
+## Article 7 (Failed and reversed payments)
 
-(1) If payment of a billed amount fails, the organization enters payment-failure status. New jobs can still start for 3 days after the first failure; after that paragraph (3) applies. The company notifies you by email and in the [XenoBox console](https://console.xenobox.dev/).
+(1) If a payment fails, no credit is added. Jobs keep running on the credit that is left and stop when it reaches $0.
 
-(2) In payment-failure status, changing the card in the Polar customer portal retries payment immediately. If payment succeeds, the plan is unlocked at once and jobs can run again.
+(2) If the saved card is declined, auto top-up may be paused. An owner or admin can add credit in the console, or change the card in the Dodo Payments customer portal.
 
-(3) Once the 3 days have passed, new jobs run only while the organization has added credit, until the payment card is updated and payment succeeds.
+(3) If a payment is refunded or disputed, the credit it added is removed and auto top-up is turned off until an owner or admin turns it on again.
 
 ## Article 8 (Records and retention)
 
@@ -100,11 +99,11 @@ These terms set the conditions for using XenoBox (xenobox.dev, console.xenobox.d
 
 ## Article 9 (Ending use and account deletion)
 
-(1) You may stop using the service at any time. On pay-as-you-go, removing the card in the Polar customer portal stops billing for new jobs from that point; new jobs then run only while the organization has added credit.
+(1) You may stop using the service at any time. Turning off auto top-up stops automatic charges.
 
 (2) There is no self-service account deletion. To delete your account and records, email [help@xenobox.dev](mailto:help@xenobox.dev) with your GitHub username. The company deletes within 30 days of the request. Payment and contract records are kept for the period required by law (Article 8 paragraph (2)).
 
-(3) Handling of amounts already billed and billing errors follows the [Refund Policy](/about/refund-policy) and Article 13.
+(3) Handling of remaining credit and billing errors follows the [Refund Policy](/about/refund-policy) and Article 13.
 
 ## Article 10 (Prohibited conduct and suspension)
 
@@ -112,19 +111,19 @@ These terms set the conditions for using XenoBox (xenobox.dev, console.xenobox.d
 
 (2) Downloading dependencies needed for a build and deploying or testing on your own servers is allowed.
 
-(3) If prohibited conduct is confirmed, the company may stop jobs and suspend the account. It will state the reason and give you a chance to explain. Billing is not adjusted for periods suspended for violations. Mac time already used is billed.
+(3) If prohibited conduct is confirmed, the company may stop jobs and suspend the account. It will state the reason and give you a chance to explain. Billing is not adjusted for periods suspended for violations. Mac time already used is charged.
 
 ## Article 11 (Changes to these terms)
 
 (1) If the company changes these terms, it announces on this site and by email at least 7 days before the effective date. Changes unfavorable to users and price increases are announced at least 30 days in advance.
 
-(2) If you do not agree to a change, you may remove your card and stop using the service before the effective date under Article 9.
+(2) If you do not agree to a change, you may turn off auto top-up and stop using the service before the effective date under Article 9.
 
 ## Article 12 (Company liability)
 
 (1) The company works to run the service reliably and does not charge for jobs that fail due to the company's problems.
 
-(2) If jobs could not run for more than 24 consecutive hours in a month due to the company's problems, upon request the company adjusts billing for that period or credits the same amount on the next monthly invoice.
+(2) If jobs could not run for more than 24 consecutive hours in a month due to the company's problems, upon request the company adds credit to make up for that period.
 
 (3) The company is not liable for damage caused by the user's intent or negligence.
 
@@ -132,21 +131,19 @@ These terms set the conditions for using XenoBox (xenobox.dev, console.xenobox.d
 
 (1) For questions about the service, payment, billing errors, complaints, or disputes, contact [help@xenobox.dev](mailto:help@xenobox.dev). We reply by email within three business days.
 
-(2) Questions about cards, invoices, and payment methods may also be sent to the company email along with the Polar customer portal.
+(2) Questions about cards, invoices, and payment methods may also be sent to the company email along with the Dodo Payments customer portal.
 
 ## Supplementary provisions
 
 (1) These terms take effect on December 1, 2026.
 
-(2) Change of December 22, 2026 (xenobox-terms-2026-12-22a): The service is described as USD usage through Polar (checkout rate display US$0.03 / 60 sec) with console URL https://console.xenobox.dev/. Card on file unlocks a one-time $10 free credit valid for 30 days on a first GitHub organization, charged in whole started minutes at $0.03 per minute, one job at a time, with pay-as-you-go off so $0.00 is charged. Pay-as-you-go is $0.03 per minute billed by the second, with no base fee and no concurrency limit; switching is done by an owner or admin, is irreversible, and forfeits remaining credit. Time to save sticky disk after a job (about 15 seconds) is not billed. 25GB of cache and 10GB of sticky disk are free for every organization. Removed discontinued monthly cap provisions. Custom included amounts are only on the Enterprise plan. Monthly included minutes and monthly billing periods use UTC. Payment methods and plans from earlier versions are fully replaced by this version.
+(2) Version xenobox-terms-2026-12-23a: The service is prepaid credit paid through Dodo Payments (Articles 3 and 4). Organizations add credit from $20, and auto top-up is optional. Running jobs are stopped when credit reaches $0; earlier, jobs on added credit ran to their end. Billing after use and introductory credit are no longer offered. This version takes effect on the date announced under Article 11, when payments through Dodo Payments begin.
 
-(3) Change of December 22, 2026 (xenobox-terms-2026-12-22b): Organizations can add credit in advance; added credit does not expire (Article 3 paragraph (4)-4). Pay-as-you-go can be turned on and off at any time and no longer ends the free credit, which replaces what paragraph (2) says about switching (Article 3 paragraph (4)-5). A sticky disk is deleted 7 days after a job last used it; it was kept without a time limit before. Cache and sticky disks are deleted 24 hours after credit ends with pay-as-you-go off (Article 6 paragraph (3)). New jobs can start for 3 days after a failed payment (Article 7).
-
-(4) Transitional measures: Amounts paid before this version took effect are handled under the terms in effect at payment. Refunds of remaining balances may be requested at [help@xenobox.dev](mailto:help@xenobox.dev). After this version takes effect, usage is paid from the organization's credit or billed through pay-as-you-go.
+(3) Transitional measures: Usage, credit, and payments from before this version takes effect are handled under the terms in effect at that time. Refunds of remaining balances may be requested at [help@xenobox.dev](mailto:help@xenobox.dev). Earlier versions of these terms are available on request at the same address.
 
 ## Effective date and version
 
-Version xenobox-terms-2026-12-22b, effective date 2026-12-22
+Version xenobox-terms-2026-12-23a, effective on the date announced under Article 11, when payments through Dodo Payments begin
 
 ## Customer support
 
@@ -154,4 +151,4 @@ Version xenobox-terms-2026-12-22b, effective date 2026-12-22
 
 Operated by IDEALAB (XenoBox). Support: help@xenobox.dev
 
-Payments, invoicing, sales tax/VAT, and refunds are handled by Polar Software Inc. as Merchant of Record.
+Payments, invoicing, sales tax/VAT, and refunds are handled by Dodo Payments Inc. as Merchant of Record.

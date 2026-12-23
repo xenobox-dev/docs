@@ -11,7 +11,7 @@ icon: "book-open"
 owner/repo - https://docs.xenobox.dev/runner-setup
 ```
 
-Mac time is $0.03 per minute, billed by the second on pay-as-you-go through Polar. A card on file unlocks a one-time $10 free credit, valid 30 days, on your first GitHub organization. After that, add credit or turn on pay-as-you-go. See [Quickstart](/quickstart).
+Mac time is $0.03 per minute, billed by the second from credit you add. See [Pricing](/reference/pricing). See [Quickstart](/quickstart).
 </Note>
 
 React Native iOS builds need a Mac. Instead of GitHub hosted macOS jobs, you can run app install, CocoaPods, and Xcode steps on Mac with a `runs-on: xenobox-macos-latest` workflow.
@@ -48,7 +48,7 @@ jobs:
     runs-on: xenobox-macos-latest
 ```
 
-Install the [xenobox.dev app](https://github.com/apps/xenobox-dev/installations/new) on the repository (the name in GitHub Settings > GitHub Apps is xenobox.dev). For a personal repo, create a free GitHub organization, move the repo there, then install the app. Before running jobs, register a payment card with Polar in the [XenoBox console](https://console.xenobox.dev/) ($0 verification, no immediate charge): card on file unlocks a one-time $10 free credit (valid 30 days on your first GitHub org; $0.00 charged while pay-as-you-go is OFF). See [Mac runner setup](/runner-setup).
+Install the [xenobox.dev app](https://github.com/apps/xenobox-dev/installations/new) on the repository (the name in GitHub Settings > GitHub Apps is xenobox.dev). For a personal repo, create a free GitHub organization, move the repo there, then install the app. Before running jobs, add credit in the [XenoBox console](https://console.xenobox.dev/) ([Pricing](/reference/pricing)). See [Mac runner setup](/runner-setup).
 
 ## Check results
 

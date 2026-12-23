@@ -1,11 +1,11 @@
 ---
-title: "Move off GitHub Actions macos-latest in one minute and cut cost ~60%"
+title: "Move off GitHub Actions macos-latest in one minute and pay less than half"
 description: "Change one line from runs-on: macos-latest to xenobox-macos-latest on iOS, Flutter, and React Native workflows and pay less than half per minute, billed by the second. Comparison from GitHub's official pricing and migration steps."
 icon: "piggy-bank"
-sidebarTitle: "Cut macos-latest cost ~60%"
+sidebarTitle: "Cut macos-latest cost by half"
 ---
 
-On GitHub Actions macOS jobs you change one line: `runs-on`. Install the app and edit that line; the next push runs on XenoBox Mac. A card on file ($0 verification) unlocks a one-time $10 free credit on your first GitHub org, so you can start with nothing charged.
+On GitHub Actions macOS jobs you change one line: `runs-on`. Install the app and edit that line; the next push runs on XenoBox Mac.
 
 ## Price comparison
 
@@ -16,7 +16,7 @@ Official GitHub pricing ([Actions runner pricing](https://docs.github.com/en/bil
 | GitHub macOS 3-core or 4-core (`macos-latest`) | $0.062 | Per minute, partial minutes rounded up | XenoBox is ~52% cheaper |
 | GitHub macOS 12-core (`macos_l`) | $0.077 | Per minute, rounded up | XenoBox is ~61% cheaper |
 | GitHub macOS 5-core M2 Pro (`macos_xl`) | $0.102 | Per minute, rounded up | XenoBox is ~71% cheaper |
-| XenoBox `xenobox-macos-latest` | $0.03 | Per second on pay-as-you-go; whole started minutes on the free credit | Baseline |
+| XenoBox `xenobox-macos-latest` | $0.03 | Per second | Baseline |
 
 Math: $0.03 ÷ $0.062 = 0.484, so the unit rate is ~52% lower. GitHub bills each job in whole minutes; XenoBox bills only the seconds that run, so the gap grows when you have many short jobs. Example: a 70-second job is 2 minutes ($0.124) on GitHub `macos-latest` and 70 seconds ($0.035) on XenoBox.
 
@@ -26,7 +26,7 @@ Math: $0.03 ÷ $0.062 = 0.484, so the unit rate is ~52% lower. GitHub bills each
 | 5,000 min | $310 | $150 |
 | 10,000 min | $620 | $300 |
 
-This table does not include free allowances on your GitHub plan or rounding effects. A card on file unlocks a one-time $10 free credit on a first GitHub org; on pay-as-you-go Polar bills monthly on the 1st for the previous month. Amounts above are estimates on pay-as-you-go.
+This table does not include free allowances on your GitHub plan or rounding effects.
 
 ## Migration steps
 
@@ -36,8 +36,8 @@ This table does not include free allowances on your GitHub plan or rounding effe
 
   See [Personal repo vs org in one minute](/guides/personal-vs-org-start) to choose.
   </Step>
-  <Step title="Start on the $10 free credit">
-  Register a payment card with Polar in the [XenoBox console](https://console.xenobox.dev/) ($0 verification, no immediate charge). It unlocks a one-time $10 free credit on your first GitHub org, valid 30 days, and jobs run with nothing charged. After that, add credit or turn on pay-as-you-go, which Polar bills monthly on the 1st for the previous month. Waiting time is not billed.
+  <Step title="Add credit">
+  Add credit in the [XenoBox console](https://console.xenobox.dev/), from $20. Jobs stop when it reaches $0, and waiting time is not billed. See [Pricing](/reference/pricing).
   </Step>
   <Step title="Change one runs-on line">
   Change only `runs-on` on macOS jobs; leave other steps as they are.

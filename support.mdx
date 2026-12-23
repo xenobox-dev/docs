@@ -32,13 +32,13 @@ Fastest option. Copy a failed run link from the [XenoBox console](https://consol
 
 ## Job failed on XenoBox's side
 
-For failures unrelated to your app code (runner issues, time limits, connectivity) or wrong billing, email [help@xenobox.dev](mailto:help@xenobox.dev) with your GitHub username, repository, workflow run link, and description. Jobs that fail because of us are not billed; we remove charges if already billed. Jobs that fail because of compile errors or tests are not eligible for billing adjustments. See [Failure causes](/mac-runner#test-diagnostics).
+For failures unrelated to your app code (runner issues, time limits, connectivity) or wrong billing, email [help@xenobox.dev](mailto:help@xenobox.dev) with your GitHub username, repository, workflow run link, and description. Jobs that fail because of us are not billed; credit already taken is returned. Jobs that fail because of compile errors or tests are not eligible for billing adjustments. See [Failure causes](/mac-runner#test-diagnostics).
 
 <span id="mail" />
 
 ## Email
 
-[help@xenobox.dev](mailto:help@xenobox.dev). For billing errors or account deletion, include your GitHub username. To refund credit you added and have not used at all, include your GitHub organization name. Cards and invoices are managed in the Polar customer portal. [Refund policy](/about/refund-policy).
+[help@xenobox.dev](mailto:help@xenobox.dev). For billing errors or account deletion, include your GitHub username. To refund credit you added and have not used at all, include your GitHub organization name. Saved cards and invoices are in the Dodo Payments customer portal, opened from the console. [Refund policy](/about/refund-policy).
 
 <span id="errors" />
 
@@ -47,11 +47,11 @@ For failures unrelated to your app code (runner issues, time limits, connectivit
 | Symptom | Meaning | Check |
 |---|---|---|
 | Job stays queued | App not installed, or repository missing under Repository access | Repository access (`https://github.com/organizations/<org>/settings/installations`) |
-| Run cancelled, and a check named **XenoBox** failed | No working card on file, credit ran out with pay-as-you-go off, or payment failed more than 3 days ago. Nothing charged | Card and credit in the [console](https://console.xenobox.dev/), then re-run the job on GitHub |
+| Run cancelled, and a check named **XenoBox** failed | The organization has no credit. Nothing charged | Add credit in the [console](https://console.xenobox.dev/), then re-run the job on GitHub |
 | `runs-on` typo | XenoBox does not pick up the job | `xenobox-macos-latest` [labels](/mac-runner#labels) |
 | Max time exceeded | 360 minutes max per job | `timeout-minutes` 1–360 |
-| Payment failed | New jobs still start for 3 days, then stop | Change card in Polar customer portal |
-| Credit ran out, pay-as-you-go off | New jobs do not start, nothing charged | Add credit or turn on pay-as-you-go in the [console](https://console.xenobox.dev/) within 24 hours, or cache and sticky disks are deleted |
+| Running job stopped partway, credit is $0 | Jobs stop when credit reaches $0. Nothing is billed past it | Add credit within 24 hours, or cache and sticky disks are deleted. Then re-run the job |
+| Payment failed | No credit was added. Jobs keep running on the credit that is left | Try again in the [console](https://console.xenobox.dev/), or change the saved card in the Dodo Payments customer portal |
 
 <span id="status" />
 

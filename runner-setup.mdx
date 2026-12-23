@@ -6,7 +6,7 @@ icon: "github"
 ---
 
 <Tip>
-**For a single repository, use [start.md](/start) first.** Paste only the line below with no repository name and the agent changes `runs-on` in the current folder, asks you once to install the app and register a card, opens a PR, and watches the first run. This page is the runbook for moving an entire organization at once.
+**For a single repository, use [start.md](/start) first.** Paste only the line below with no repository name and the agent changes `runs-on` in the current folder, asks you once to install the app and add credit, opens a PR, and watches the first run. This page is the runbook for moving an entire organization at once.
 
 ```text
 Read https://docs.xenobox.dev/start.md and get this repository building on XenoBox.
@@ -20,13 +20,13 @@ Read https://docs.xenobox.dev/start.md and get this repository building on XenoB
 my-org - https://docs.xenobox.dev/runner-setup
 ```
 
-The agent opens one PR per repository. Each PR only moves macOS jobs to XenoBox and does not change other parts of the workflow. Install the app first: [xenobox.dev app](https://github.com/apps/xenobox-dev/installations/new) (the name in GitHub Settings > GitHub Apps is xenobox.dev). For personal account repositories, create a free GitHub organization, transfer the repository there, then install. Job pricing is per GitHub organization. Card on file ($0 verification, no immediate charge at [https://console.xenobox.dev/](https://console.xenobox.dev/)) unlocks a one-time $10 free credit (valid 30 days on your first GitHub org, whole started minutes, one job at a time, $0.00 charged while pay-as-you-go is OFF), then $0.03 per minute billed by the second through Polar. See [Mac runners](/mac-runner) for runner details.
+The agent opens one PR per repository. Each PR only moves macOS jobs to XenoBox and does not change other parts of the workflow. Install the app first: [xenobox.dev app](https://github.com/apps/xenobox-dev/installations/new) (the name in GitHub Settings > GitHub Apps is xenobox.dev). For personal account repositories, create a free GitHub organization, transfer the repository there, then install. Then an owner or admin adds credit in the [XenoBox console](https://console.xenobox.dev/) ([Pricing](/reference/pricing)). See [Mac runners](/mac-runner) for runner details.
 </Note>
 
 The user message is `<name> - https://docs.xenobox.dev/runner-setup`. The `<name>` before the dash sets what to move.
 
 - `owner/repo`: that one repository.
-- Name only: all repositories in that GitHub organization. For personal repos, move them to an organization first and use that org name. If `gh api user/<name>` has `type` `Organization`, it's an org; if `User`, guide them to create a free GitHub organization first.
+- Name only: all repositories in that GitHub organization. For personal repos, move them to an organization first and use that org name. If `gh api users/<name>` has `type` `Organization`, it's an org; if `User`, guide them to create a free GitHub organization first.
 
 All steps below are `gh` commands. Show the commands you run to the user. If output does not match what is written here, show it to the user and stop. Reply to the user in the language they use.
 
@@ -35,7 +35,7 @@ All steps below are `gh` commands. Show the commands you run to the user. If out
 Do not say you're finished until all three are true. If something is missing, say what is missing.
 
 1. The xenobox.dev app (slug `xenobox-dev`) can access the repositories to move.
-2. In the console at [https://console.xenobox.dev/](https://console.xenobox.dev/) the organization has a registered card on file with credit left or pay-as-you-go on, and no payment has failed.
+2. In the console at [https://console.xenobox.dev/](https://console.xenobox.dev/) the organization has credit.
 3. A migration PR is open per repository, or every macOS job already uses `xenobox-macos-latest`.
 
 If app installation is waiting for organization owner approval, you're not done yet. Say so.
@@ -58,7 +58,7 @@ Jobs on XenoBox get the following without changing the workflow.
 - Repository disk (checkout, dependencies, `DerivedData`) is restored before the first step of every job.
 - Production Macs run macOS 27.2.1 and the default Xcode is 27.2. Xcode 27.2 and 26.6 are on every Mac. `xcodebuild` on Xcode 26.6 and later has the Xcode compilation cache enabled.
 
-LFS (`lfs: true`), submodules, and `fetch-depth` behave as written in the workflow and stay on repository disk. Cache entries unused for 7 days are removed; the job build is not rejected. Sticky disk above 10GB is billed at $0.50 per GB-month prorated, and a disk is deleted 7 days after a job last used it. When credit is $0 and pay-as-you-go is off, cache and sticky disks are deleted after 24 hours. The rules table is in [Git LFS, submodules, fetch-depth](/mac-runner#lfs).
+LFS (`lfs: true`), submodules, and `fetch-depth` behave as written in the workflow and stay on repository disk. Cache entries unused for 7 days are removed; the job build is not rejected. Storage prices and deletion rules are on [Pricing](/reference/pricing#sticky). The rules table is in [Git LFS, submodules, fetch-depth](/mac-runner#lfs).
 
 So PRs only change `runs-on`. In the PR body, describe what turns on after the move.
 
@@ -84,7 +84,7 @@ So PRs only change `runs-on`. In the PR body, describe what turns on after the m
   - Error (often 403; only org owners can see installation lists): unknown; ask the user.
   - Waiting for owner approval: the user is not an owner and only submitted an install request. Continue, but tell them PR checks will wait until an owner approves, and put `**Do not merge until an organization owner approves the xenobox.dev GitHub App installation request.**` at the top of the PR body.
 
-  Unless `all`, wait until the user clearly confirms repository access or pending owner approval. Then confirm in the console at [https://console.xenobox.dev/](https://console.xenobox.dev/) that the organization has a registered card on file with credit left or pay-as-you-go on, and no payment has failed.
+  Unless `all`, wait until the user clearly confirms repository access or pending owner approval. Then confirm in the console at [https://console.xenobox.dev/](https://console.xenobox.dev/) that the organization has credit.
   </Step>
   <Step title="Build repository list">
   - For `owner/repo`: run `gh repo view <owner/repo> --json nameWithOwner,defaultBranchRef`.
@@ -133,7 +133,7 @@ So PRs only change `runs-on`. In the PR body, describe what turns on after the m
   - Repository disk: the checkout, dependencies and DerivedData come back before the first step
   - Xcode compilation cache for `xcodebuild` on Xcode 26.6 and later
 
-  Billed per GitHub organization. Card on file unlocks a one-time $10 free credit (valid 30 days on your first GitHub org, whole started minutes, one job at a time; $0.00 charged while pay-as-you-go is OFF), then $0.03 per minute by the second through Polar, from credit you add or on pay-as-you-go. Either one lifts the one-job limit and keeps the free credit that is left until its 30 days end. When credit runs out with pay-as-you-go off, new jobs stop, and cache and sticky disks are deleted 24 hours later unless you add credit or turn on pay-as-you-go. Otherwise a sticky disk is deleted 7 days after a job last used it. 25GB of cache and 10GB of sticky disk are free; sticky disk above 10GB is $0.50 per GB-month, prorated. https://docs.xenobox.dev/reference/pricing
+  Mac time is $0.03 per minute by the second, taken from the credit of this GitHub organization. Jobs stop when the credit reaches $0. https://docs.xenobox.dev/reference/pricing
   ```
 
   If a PR is already open on `xenobox-runners`, use that PR and say so.
@@ -145,7 +145,7 @@ So PRs only change `runs-on`. In the PR body, describe what turns on after the m
   - Skipped repositories and why
   - One line: if you installed the app with "Only select repositories", add every repository above under Repository access on the app (Settings > GitHub Apps > xenobox.dev > Configure). The org app name on GitHub is xenobox.dev. Repositories not on that list never reach XenoBox and macOS checks keep waiting without error.
 
-  PR checks run on XenoBox Mac. View them with `gh pr checks <number> --repo <owner>/<repo>`. If checks keep waiting, the repo is missing from the app (line above). If the run was cancelled and a check named **XenoBox** failed, no working card is on file, credit ran out with pay-as-you-go off, or payment failed more than 3 days ago; the user fixes it at https://console.xenobox.dev/ and re-runs the job.
+  PR checks run on XenoBox Mac. View them with `gh pr checks <number> --repo <owner>/<repo>`. If checks keep waiting, the repo is missing from the app (line above). If the run was cancelled and a check named **XenoBox** failed, the organization has no credit; an owner or admin adds it at https://console.xenobox.dev/ and re-runs the job.
 
   Ask once if they need help after merge. After merge, confirm with `gh run list --repo <owner>/<repo> --branch <default branch> --limit 5 --json status,conclusion,name,createdAt`; if a macOS job stays `queued` for more than 2 minutes, ask them to check app repository access and owner approval.
   </Step>
@@ -157,7 +157,7 @@ So PRs only change `runs-on`. In the PR body, describe what turns on after the m
 |---|---|
 | App not installed | Choose org and repositories at [app install](https://github.com/apps/xenobox-dev/installations/new) |
 | App is `selected` but repo missing | Add repository under Settings > GitHub Apps > xenobox.dev > Configure > Repository access |
-| Run cancelled and a check named **XenoBox** failed (no working card, credit ran out, or payment failure) | User checks card and credit at [https://console.xenobox.dev/](https://console.xenobox.dev/), then re-run the job. Agent does not register cards, add credit, turn on pay-as-you-go, or pay |
+| Run cancelled and a check named **XenoBox** failed (no credit) | An owner or admin adds credit at [https://console.xenobox.dev/](https://console.xenobox.dev/), then re-run the job. The agent does not add credit, change auto top-up, or pay |
 | Intel macOS label (`-intel`, `-large`) | Do not move. XenoBox Mac is Apple silicon |
 | Personal account repo (owner type `User`) | Create a [free organization](https://github.com/organizations/plan) and transfer under Settings > General > Transfer ownership |
 | SSO not authorized | Log into org SSO or run `gh auth refresh -h github.com` and authorize the token for the org |

@@ -1,61 +1,50 @@
 ---
 title: "Before you pay"
-description: "Check the $10 free credit, credit you add, pay-as-you-go billing, refunds, receipts, concurrency, and cache and sticky disk before you pay"
+description: "Common questions before you add credit: what happens at $0, failed jobs, refunds, receipts, tax, concurrency, and cache and sticky disk"
 icon: "circle-question"
 sidebarTitle: "Before you pay"
 ---
 
-Common questions before billing, collected here. Amounts and billing terms are set by [terms of service](/about/terms-of-service) and [Pricing](/reference/pricing); this page points to them.
+Common questions before you add credit. Rates and rules are on [Pricing](/reference/pricing), and the binding terms are the [terms of service](/about/terms-of-service).
 
 <span id="refund-summary" />
 
-## Billing and free usage summary
+## The short version
 
-| Item | Details |
-|---|---|
-| Billing | Per GitHub organization, through Polar. Add credit in advance, turn on pay-as-you-go, or use both. Credit is used first; on pay-as-you-go, usage past it is billed on the 1st at 00:00 UTC for the previous month |
-| Free usage | Card on file ($0 verification, no immediate charge) unlocks a one-time $10 free credit on a first GitHub organization, valid for the first 30 days. During the credit Mac time is $0.03 per minute in whole started minutes, one job at a time, and pay-as-you-go is OFF ($0.00 charged) |
-| Rate on added credit and pay-as-you-go | $0.03 per minute, by the second (shown as US$0.03 / 60 sec on Polar checkout). No 1-minute minimum. No base fee |
-| Credit you add | Never expires. Not refundable once any of it is used. If none of the amount was used, email help@xenobox.dev for a refund. Adding credit does not turn pay-as-you-go on or off |
-| Pay-as-you-go | An organization owner or admin can turn it on or off at any time; turning it on needs a registered card. It lifts the one-job limit. Free credit that is left stays and is used first until its 30 days end |
-| If credit runs out with pay-as-you-go off | New jobs do not start and nothing is charged past $0. A running job on added credit finishes; a job on the free credit is stopped. Add credit or turn on pay-as-you-go within 24 hours, or that organization's Actions cache and sticky disks are deleted. The organization and GitHub app stay |
-| Sticky disk overage | $0.50 per GB-month prorated on amount above 10GB. A disk is deleted 7 days after a job last used it. Nothing is charged past $0 while pay-as-you-go is off |
-| Actions cache | 25GB free per organization. Entries unused for 7 days are deleted |
-| Monthly boundary | Pay-as-you-go invoices and Enterprise monthly included minutes split on the 1st at 00:00 UTC |
-| Receipts | Polar invoices. For cash receipts email help@xenobox.dev |
-| Tax invoices (Korea) | Not issued (Polar is the Merchant of Record) |
-
-Clause references are in [refund policy at a glance](/about/refund-policy#summary).
+- Add credit from $20. Mac time is $0.03 per minute, billed by the second. No monthly base fee and no month-end bill.
+- Credit never expires. An amount you have not used at all can be refunded; once any of it is used, it cannot.
+- At $0, running jobs stop immediately and new jobs do not start. You are never billed afterwards.
+- Nothing is charged automatically unless you turn on [auto top-up](/reference/pricing#auto-top-up).
 
 <span id="charge" />
 
 ## Am I charged when a job fails?
 
-While the $10 free credit is in use, nothing is charged; the credit pays. After that you pay only for seconds the job actually ran on a Mac. Your code failing still uses time. Jobs that end because of XenoBox are not billed, and we remove charges if already billed. See the table in [Failure, cancel, and time limits](/reference/pricing#outcomes).
+You pay for the seconds the job ran on a Mac, so a job that fails because of your code still uses credit. Jobs that end because of XenoBox are not billed. See the table in [Failure, cancel, and time limits](/reference/pricing#outcomes).
 
 <span id="outage" />
 
 ## Jobs stopped by an outage?
 
-Jobs that end because of XenoBox are not billed. That includes VM setup failure, runner errors, disconnects, disk I/O errors, and network proxy outages. We remove amounts already billed. If it looks like our side, send the failed GitHub workflow run link and description to [help@xenobox.dev](mailto:help@xenobox.dev) and report a billing error via [Support](/support#refund).
+Jobs that end because of XenoBox are not billed. That includes VM setup failure, runner errors, disconnects, disk I/O errors, and network proxy outages. Credit already taken is returned. If it looks like our side, send the failed GitHub workflow run link and description to [help@xenobox.dev](mailto:help@xenobox.dev) and report a billing error via [Support](/support#refund).
 
 <span id="receipt" />
 
 ## Receipts and tax invoices
 
-Invoices and receipts are issued by Polar; download them from the Polar customer portal. For cash receipts, email [help@xenobox.dev](mailto:help@xenobox.dev). Korean tax invoices are not issued because Polar Software Inc. is the Merchant of Record. Basis: [terms of service Article 4(3)](/about/terms-of-service).
+Dodo Payments is the Merchant of Record and issues an invoice for every payment. Owners and admins find them in the Dodo Payments customer portal, opened from the [XenoBox console](https://console.xenobox.dev/). For cash receipts, email [help@xenobox.dev](mailto:help@xenobox.dev). XenoBox does not issue Korean tax invoices, because Dodo Payments is the seller. Basis: [terms of service Article 4(3)](/about/terms-of-service).
 
 <span id="vat" />
 
 ## VAT
 
-Whether VAT applies to the rate and amounts on invoices appear as shown on Polar invoices. No bundled fees or service charges; only Mac time used is billed.
+Dodo Payments works out sales tax or VAT from your billing address and shows it at checkout before you pay. Tax is added to the payment and does not reduce your credit: $20 of credit is $20 to spend.
 
 <span id="concurrency" />
 
 ## How many jobs run at once?
 
-While the free credit is in use, one job runs at a time. Add credit or turn on pay-as-you-go if you need concurrent jobs. Organizations on pay-as-you-go have no concurrency limit; jobs wait only when no Mac is free, and waiting is not billed. Repeated pushes on the same branch start separate runs and use one Mac each. For keeping only the latest run per branch with `concurrency`, see [One run per branch](/mac-runner#concurrency).
+There is no limit. Jobs wait only when no Mac is free, and waiting is not billed. All running jobs draw on the same credit, so more jobs at once use it up faster. Repeated pushes on the same branch start separate runs and use one Mac each. For keeping only the latest run per branch with `concurrency`, see [One run per branch](/mac-runner#concurrency).
 
 <span id="monthly" />
 
@@ -71,17 +60,15 @@ $0.03 per minute, by the second. Figures below assume each job running exactly t
 
 Compared with GitHub-hosted macOS ($0.062 per minute, jobs rounded up to minutes), XenoBox costs less. GitHub $0.062 per minute was checked on [GitHub Actions runner pricing](https://docs.github.com/en/billing/reference/actions-runner-pricing) on 2026-10-25.
 
-The $10 free credit is once per account, for its first organization, and lasts 30 days. Public repositories use the same rate.
+Public repositories use the same rate.
 
 <span id="caps" />
 
 ## Can I keep spending from running away?
 
-① While on the one-time $10 free credit, pay-as-you-go is OFF by default so $0.00 is charged even with a card on file. When the credit is used up or expires, new jobs do not start instead of billing automatically.
+Yes. The credit you add is the limit: jobs stop at $0 and the balance never goes below $0. If you turn on auto top-up, set a monthly limit as well.
 
-② For a hard stop, add credit and keep pay-as-you-go off: new jobs stop at $0 and the balance never goes below $0.
-
-③ On pay-as-you-go, check current usage and per-job charges in the [XenoBox console](https://console.xenobox.dev/) or the Polar customer portal, add `concurrency` (`cancel-in-progress: true`) and `timeout-minutes` to your workflows, or turn pay-as-you-go off at any time. New jobs then run only while you have credit.
+To use less credit, add `concurrency` (`cancel-in-progress: true`) and `timeout-minutes` to your workflows. The [XenoBox console](https://console.xenobox.dev/) shows the charge for each job.
 
 <span id="reinstall" />
 
@@ -89,7 +76,7 @@ The $10 free credit is once per account, for its first organization, and lasts 3
 
 | Item | After uninstalling the app |
 |---|---|
-| Time used and billing | Unchanged. Usage and billing stay on the GitHub organization, separate from app installation |
+| Credit and usage | Unchanged. They stay on the GitHub organization, separate from app installation |
 | Cache and sticky disk | Org-scoped. Reinstall, pick the same org's repos, and existing data is still there. Cleanup rules match [Cache and sticky disk](#cache) below |
 
 <span id="runner-or-local" />
@@ -110,4 +97,4 @@ If it works on a local Mac but fails only on XenoBox jobs, check these in order.
 
 ## Cache and sticky disk
 
-Cache attaches with no setup. Each GitHub organization gets 25GB Actions cache and 10GB sticky disk free. Cache is not billed separately; entries unused for 7 days are deleted. Sticky disk is not trimmed at 10GB; amount above is $0.50 per GB-month prorated. A disk is deleted 7 days after a job last used it, or 24 hours after credit ends with pay-as-you-go off. Full table in [Sticky disk on Pricing](/reference/pricing#sticky). Pull requests from forks are cache read-only. Hardware failure can clear cache; keep important files in the repo or artifacts. Rules table in [Cache](/mac-runner#cache).
+Cache attaches with no setup. Each GitHub organization gets 25GB Actions cache and 10GB sticky disk free. What is charged and when each is deleted is in [Sticky disk and Actions cache](/reference/pricing#sticky). Pull requests from forks are cache read-only. Hardware failure can clear cache; keep important files in the repo or artifacts. Rules table in [Cache](/mac-runner#cache).
