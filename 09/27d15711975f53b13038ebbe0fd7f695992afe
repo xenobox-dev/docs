@@ -1,0 +1,20 @@
+about/privacy-policy.mdx
+  h_e90f0321dd544b 77,105,137-143,147
+about/sub-processors.mdx
+  h_e90f0321dd544b 15
+guides/index.mdx
+  h_e90f0321dd544b 9-10,20-24,32
+guides/macos-notarize.mdx
+  h_e90f0321dd544b 116
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "0927d15711975f53b13038ebbe0fd7f695992afe",
+  "prompts": {},
+  "humans": {
+    "h_e90f0321dd544b": {
+      "author": "001005HS <99410048+001005HS@users.noreply.github.com>"
+    }
+  }
+}
