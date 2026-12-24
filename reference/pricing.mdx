@@ -48,10 +48,10 @@ $10 is about 333 minutes of Mac time.
 
 You never pay in advance. As usage adds up, Dodo Payments charges the saved card for what is still unpaid, plus any tax, and issues an invoice for each payment. Usage covered by the free credit is not charged.
 
-To see what is not yet charged, an owner or admin runs `xenobox status`. Past payments and invoices are behind **Manage billing** in the [XenoBox console](https://console.xenobox.dev/).
+To see what is not yet charged, an owner or admin runs `xenobox status`. Past payments and receipts are under **Billing history** in the [XenoBox console](https://console.xenobox.dev/).
 
 <Note>
-  The Dodo Payments checkout and customer portal may show your saved card as a subscription. Its monthly fee is $0, and only usage is charged.
+  The Dodo Payments checkout may show your saved card as a subscription. Its monthly fee is $0, and only usage is charged.
 </Note>
 
 <span id="limits" />
@@ -69,14 +69,18 @@ To use fewer minutes, set `timeout-minutes` on each job and [keep one run per br
 
 | Situation | What happens |
 |---|---|
-| Payment fails | All jobs stop. An owner or admin selects **Manage billing** in the console, changes the card if needed and pays the unpaid amount. Then re-run your jobs |
+| Payment fails | All jobs stop. An owner or admin selects **Update card** in the console and saves a card. The unpaid amount is charged to it. Then re-run your jobs |
 | Payment is disputed | All jobs stop until the dispute is settled. Email [support@xenobox.dev](mailto:support@xenobox.dev) |
 
 <span id="leave" />
 
 ## Remove your card
 
-To stop using XenoBox, an owner or admin emails [support@xenobox.dev](mailto:support@xenobox.dev) with the GitHub organization name. Jobs stop, and usage that is still unpaid is charged to the saved card. The card is removed after that payment succeeds. An unpaid amount under $1 is not charged.
+To stop using XenoBox, an owner or admin selects **Cancel billing** in the [XenoBox console](https://console.xenobox.dev/). Jobs stop, and usage that is still unpaid is charged to the saved card. The card is removed after that payment succeeds. An unpaid amount under $1 is not charged.
+
+Changed your mind? Select **Resume billing** before the card is removed. After that, use **Add card**. Jobs that stopped do not start again by themselves, so re-run them.
+
+If a payment failed or is disputed, [settle it first](#failed).
 
 Uninstalling the GitHub app does not remove the card. Usage that is still unpaid is charged to it later.
 
@@ -181,8 +185,10 @@ Sign in to the [XenoBox console](https://console.xenobox.dev/) with GitHub and s
 | What | Where | Who |
 |---|---|---|
 | Add a card | **Add card** in the console | Owners and admins |
-| Change the card, see payments, invoices and receipts | Dodo Payments customer portal, opened with **Manage billing** in the console | Owners and admins |
-| Billing state and free credit left | Console | Every member |
+| Change the card | **Change card** in the console. The card number is entered on the Dodo Payments checkout | Owners and admins |
+| End or resume paid use | **Cancel billing** and **Resume billing** in the console | Owners and admins |
+| Past payments and receipt PDFs | **Billing history** in the console | Owners and admins |
+| This month's cost, billing state and free credit left | Console | Every member |
 | Minutes and cost by day, and this month's sticky disk cost | `xenobox usage` | Every member |
 
 <span id="plans" />
@@ -191,4 +197,4 @@ Sign in to the [XenoBox console](https://console.xenobox.dev/) with GitHub and s
 
 Usage and charges are separate per GitHub organization, and charges go to the organization that owns the repository. For a personal account, create a free GitHub organization, transfer the repository there, and install the app. 25GB of Actions cache and 10GB of sticky disk are free for every organization.
 
-For invoices, payments, and refund questions, email [support@xenobox.dev](mailto:support@xenobox.dev) or [help@xenobox.dev](mailto:help@xenobox.dev). Terms are in [terms of service](/about/terms-of-service), [runner terms](/about/box-terms), and [refund policy](/about/refund-policy). See [Before you pay](/reference/before-you-pay) for common questions.
+For billing errors, disputes, and refund questions, email [support@xenobox.dev](mailto:support@xenobox.dev) or [help@xenobox.dev](mailto:help@xenobox.dev). Terms are in [terms of service](/about/terms-of-service), [runner terms](/about/box-terms), and [refund policy](/about/refund-policy). See [Before you pay](/reference/before-you-pay) for common questions.

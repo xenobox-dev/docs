@@ -18,7 +18,7 @@ These terms set the conditions for using XenoBox (xenobox.dev, console.xenobox.d
 
 (3) Only people aged 14 or older may use the service. Those under 14 may not. If the company learns an account belongs to someone under 14, it deletes the account and information as described in the [Privacy Policy](/about/privacy-policy).
 
-(4) Only an organization's owner and admins may add or change the payment card, ask for it to be removed, and open the Dodo Payments customer portal, where payments, invoices, and receipts are. Every member may view usage and cost with `xenobox usage`. Other members may not change billing settings or open the portal.
+(4) Only an organization's owner and admins may add or change the payment card, cancel or resume billing, and open payment history and receipts in the console. Every member may view usage and cost in the console and with `xenobox usage`. Other members may not change billing settings or open payment history and receipts.
 
 (5) Payment methods and billing settings that an owner or admin configures on behalf of the organization are treated as that organization's billing. Granting and revoking permissions inside the organization follows GitHub organization settings.
 
@@ -42,7 +42,7 @@ These terms set the conditions for using XenoBox (xenobox.dev, console.xenobox.d
 
 (4)-2 Nothing is charged to the card while the free credit lasts. When it is used up, paid use starts by itself: running jobs keep going and only the seconds past the free credit are charged.
 
-(4)-3 By adding a card, the owner or admin authorizes automatic charges for usage after the free credit, plus any tax. An organization without free credit authorizes charges from its first job. The Dodo Payments checkout and customer portal may show the saved-card agreement as a subscription with a $0 monthly fee.
+(4)-3 By adding a card, the owner or admin authorizes automatic charges for usage after the free credit, plus any tax. An organization without free credit authorizes charges from its first job. The Dodo Payments checkout may show the saved-card agreement as a subscription with a $0 monthly fee.
 
 (5) Sticky disk works as follows:
 
@@ -58,9 +58,9 @@ These terms set the conditions for using XenoBox (xenobox.dev, console.xenobox.d
 
 (1) The payment method is a card saved on the [Dodo Payments](https://dodopayments.com) checkout. Dodo Payments Inc. (United States) is the Merchant of Record: it is the seller of record for each payment and handles payment, invoicing, sales tax/VAT, and refunds. The [Dodo Payments Buyer Terms](https://dodopayments.com/legal/buyer-terms) also apply to each payment.
 
-(2) The company does not receive or store full card numbers, expiration dates, passwords, or CVC. Dodo Payments processes card data. The company receives only payment identifiers needed to charge usage and settle payments.
+(2) The company does not receive or store full card numbers, passwords, or CVC. Dodo Payments processes card data. The company receives payment identifiers needed to charge usage and settle payments, and reads the card brand, last four digits, and expiration month and year to show the saved card in the console.
 
-(3) Payment history, invoices, and saved cards are in the Dodo Payments customer portal. Dodo Payments issues invoices and receipts. For a cash receipt, request at [support@xenobox.dev](mailto:support@xenobox.dev). Because Dodo Payments is the Merchant of Record, the company does not issue tax invoices (except under a separate Enterprise contract).
+(3) Dodo Payments issues invoices and receipts. Payment history, receipts, and the saved card are shown in the [XenoBox console](https://console.xenobox.dev/) to organization owners and admins. For a cash receipt, request at [support@xenobox.dev](mailto:support@xenobox.dev). Because Dodo Payments is the Merchant of Record, the company does not issue tax invoices (except under a separate Enterprise contract).
 
 (4) If you think a payment or usage charge is wrong, notify us under Article 13. The company checks usage records and returns amounts confirmed as the company's error.
 
@@ -68,7 +68,7 @@ These terms set the conditions for using XenoBox (xenobox.dev, console.xenobox.d
 
 (1) Mac time is recorded while a job runs and settled to the second when it ends. Sticky disk above the free amount is recorded in proportion to time stored, by the hour.
 
-(2) Organization members may view usage and cost with `xenobox usage`. The [XenoBox console](https://console.xenobox.dev/) shows billing state and the free credit left. Organization owners and admins may open invoices and receipts in the Dodo Payments customer portal.
+(2) Organization members may view usage and cost with `xenobox usage`. The [XenoBox console](https://console.xenobox.dev/) shows the current month's usage and cost, billing state, and the free credit left. Organization owners and admins may also open payment history and receipts there.
 
 ## Article 6 (Free allowances and stored data)
 
@@ -82,7 +82,7 @@ These terms set the conditions for using XenoBox (xenobox.dev, console.xenobox.d
 
 ## Article 7 (Failed and disputed payments)
 
-(1) If a payment fails, all jobs are stopped and new jobs do not start until the unpaid amount is paid. An owner or admin selects **Manage billing** in the console, changes the card if needed, and pays the unpaid amount. Jobs can run again once the payment succeeds. Stopped jobs are not resumed; the user runs them again.
+(1) If a payment fails, all jobs are stopped and new jobs do not start until the unpaid amount is paid. An owner or admin selects **Update card** in the console and saves a card on the Dodo Payments checkout, and the unpaid amount is charged to it. Jobs can run again once the payment succeeds. Stopped jobs are not resumed; the user runs them again.
 
 (2) If a payment is disputed with the card issuer, all jobs and further charges for that organization are stopped until the dispute is settled. Changing the card does not lift this. Contact [support@xenobox.dev](mailto:support@xenobox.dev) to settle it.
 
@@ -100,7 +100,7 @@ These terms set the conditions for using XenoBox (xenobox.dev, console.xenobox.d
 
 ## Article 9 (Ending use and account deletion)
 
-(1) You may stop using the service at any time. To end paid use, an owner or admin emails [support@xenobox.dev](mailto:support@xenobox.dev) with the GitHub organization name. Jobs stop, and the usage that is still unpaid is charged to the saved card. An unpaid amount under $1 is not charged. The card is removed and the saved-card agreement ends once that payment succeeds. If it fails, the card stays and Article 7 applies.
+(1) You may stop using the service at any time. To end paid use, an owner or admin selects **Cancel billing** in the [XenoBox console](https://console.xenobox.dev/). A failed or disputed payment has to be settled first (Article 7). Jobs stop, and the usage that is still unpaid is charged to the saved card. An unpaid amount under $1 is not charged. The card is removed and the saved-card agreement ends once that payment succeeds. If it fails, the card stays and Article 7 applies. Until the card is removed, an owner or admin may select **Resume billing** to keep it.
 
 (1)-1 Uninstalling the GitHub app stops new jobs but does not remove the card. Usage that is still unpaid is charged to it later.
 
@@ -134,7 +134,7 @@ These terms set the conditions for using XenoBox (xenobox.dev, console.xenobox.d
 
 (1) For questions about the service, payment, billing errors, complaints, or disputes, contact [support@xenobox.dev](mailto:support@xenobox.dev) or [help@xenobox.dev](mailto:help@xenobox.dev). We reply by email within three business days.
 
-(2) Questions about cards, invoices, and payment methods may also be sent to the company email along with the Dodo Payments customer portal.
+(2) Organization owners and admins manage the card, billing, and receipts in the [XenoBox console](https://console.xenobox.dev/).
 
 ## Supplementary provisions
 
