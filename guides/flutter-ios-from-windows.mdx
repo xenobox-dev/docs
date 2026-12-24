@@ -18,7 +18,7 @@ Mac time is $0.03 per minute, billed by the second from credit you add. See [Pri
 
 ## Run it
 
-A Flutter iOS job on `runs-on: xenobox-macos-latest` installs the SDK with `flutter-action`, then builds. Once the SDK and dependencies sit on repo disk, the next job runs faster. See [Flutter, Capacitor, Kotlin Multiplatform](/guides/frameworks).
+A Flutter iOS job on `runs-on: xenobox-macos-latest` installs the SDK with `flutter-action`, then builds. Set `cache: true` on `flutter-action` to store the SDK and Dart packages with `actions/cache`, so the next job runs faster. See [Flutter, Capacitor, Kotlin Multiplatform](/guides/frameworks).
 
 ```yaml title=".github/workflows/flutter-ios.yml"
 name: Flutter iOS
