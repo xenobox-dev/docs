@@ -11,14 +11,42 @@ Each XenoBox Mac runner job runs in a virtual machine on hardware we operate. Cu
 
 ## Hardware in production
 
-| Platform | Chip | vCPU per job | Memory per job | Per-minute rate |
+| Chip | vCPU per job | Memory per job | Free VM disk at job start | Per-minute rate |
 | --- | --- | --- | --- | --- |
-| iOS (macOS VM) | M5 Pro | 7 | 11 GB | $0.03 |
-| iOS (macOS VM) | M4 | 10 | 14–22 GB | $0.03 |
+| M5 Pro | 7 | 11 GB | 97 GB | $0.03 |
+| M4 | 10 | 14–22 GB | 71 GB or more | $0.03 |
 
-Each job uses one VM. vCPU and memory are what the job can use inside the VM, not the whole machine.
+Each job uses one VM. vCPU, memory and free disk are what the job gets inside the VM, not the whole machine.
 
 You are billed the per-minute rate for each second the job runs. No 1-minute minimum. See [Pricing](/reference/pricing).
+
+<span id="disk" />
+
+## Disk space in a job
+
+Any Mac can take a job, so plan for 71 GB of free VM disk. macOS, Xcode and the simulators are already installed and are not part of that number. It is the free space when a job starts on the current macOS 27.2.1 image, in decimal GB, and it can change when the image is updated.
+
+The VM disk is separate from the storage that stays between jobs:
+
+| Storage | Size | Shared by | Kept after the job |
+| --- | --- | --- | --- |
+| VM disk | 71 GB or more free at job start | One job | No. Deleted with the VM |
+| Sticky disk | 10GB free, then $0.50 per GB-month | The organization | Yes. Deleted 7 days after a job last used it |
+| Actions cache | 25GB free | The organization | Yes. Entries unused for 7 days are deleted |
+
+The sticky disk and the cache do not add to the free VM disk. The default `DerivedData` folder is on the sticky disk, which is mounted as its own volume, so `df` shows a different size there. That size is not your included storage. Storage rules are on [Pricing](/reference/pricing#sticky).
+
+To see the free space in your own job, add this step:
+
+```yaml
+- run: df -H "$GITHUB_WORKSPACE"
+```
+
+<span id="upcoming" />
+
+## Upcoming: Apple M6
+
+We plan to add Apple M6 VMs to `xenobox-macos-latest`, with 6 vCPU and 11 GB of memory per job. They are not available yet. You will not need to change `runs-on`.
 
 <span id="assignment" />
 

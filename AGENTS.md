@@ -26,6 +26,8 @@ Facts the pages must match (owner confirmed 2026-12-23, Dodo Payments prepaid bi
 - XenoBox sells GitHub Actions macOS runners only (owner 2026-12-23). The CLI is a thin companion to them: sign in, move workflows, jobs and logs, usage and status. Name only commands that the published CLI has: install it with the line above and read `xenobox --help` first. 0.2.18 has no `init`, `migrate` or `whoami`, so no page names them until a release has them.
 - A job without credit is refused: its run is cancelled and a failed check named **XenoBox** says why. It does not start by itself later; the user re-runs it.
 - XenoBox does not store Apple keys, certificates or profiles. Customers sign in their own workflow with their own GitHub secrets.
+- Free VM disk at job start, measured with `df` in jobs on the macOS 27.2.1 image on 2026-12-25: 97GB on M5 Pro, 71GB or more on M4. Measure it again when the image changes. It is separate from the 10GB sticky disk and the 25GB cache.
+- The one plan for new Macs the pages may state (owner 2026-12-25): Apple M6 VMs with 6 vCPU and 11GB RAM are planned for `xenobox-macos-latest`, without a date.
 - Do not document removed features: the remote Mac sandbox and its commands (`run`, `build`, `test`, `exec`, `sync`, `ssh`, `ui`, `web`, `screenshot`, `testflight`), remote simulator control, spending limits or `xenobox billing spend-limit`, the console Apple tab and `command: ship`, XenoBox Artifact product features, or direct personal-account support.
 
 Check before pushing: `npx mint validate` and `npx mint broken-links`. Put at most one `$` amount in a page `description`: Mintlify renders the text between two as a formula.
