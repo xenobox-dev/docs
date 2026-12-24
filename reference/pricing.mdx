@@ -117,6 +117,20 @@ Pricing is the same whichever Mac takes the job. Each job uses one VM from the l
 | M5 Pro | 7 | 11 GB | $0.03 |
 | M4 | 10 | 14–22 GB | $0.03 |
 
+<span id="compare" />
+
+## What to compare besides the per-minute rate
+
+Two Mac runners with the same rate can cost you different amounts. Check these points with any provider:
+
+| What to check | On XenoBox |
+|---|---|
+| Monthly fee | $0. There is no monthly plan to buy |
+| Rate | $0.03 per minute |
+| How a partial minute is charged | By the second. A job that runs for 61 seconds is charged for 61 seconds, not 2 minutes |
+| Time before a job starts | $0 for queue time and Mac startup |
+| An older pull request run after you push a new commit | Cancelled by XenoBox. Its XenoBox jobs that are still waiting or running cost $0, and jobs that already ended are charged as usual. This covers workflows started by `pull_request` that do not set `concurrency`. See [when an older run is cancelled](/mac-runner#concurrency) |
+
 <span id="examples" />
 
 ## What it costs
