@@ -25,7 +25,39 @@ rm -rf Pods Podfile.lock YourApp.xcworkspace
 
 ## 4. Add packages
 
-Use Xcode **File > Add Package Dependencies**. Commit `Package.resolved`.
+With Xcode, use **File > Add Package Dependencies**.
+
+Without a Mac, add the package with the `xcodeproj` Ruby gem, which runs on any computer with Ruby. Change the names, address and version below, then run the script once for each package.
+
+```ruby title="add_package.rb"
+require 'xcodeproj'
+
+project = Xcodeproj::Project.open('YourApp.xcodeproj')
+target = project.targets.find { |t| t.name == 'YourApp' }
+
+package = project.new(Xcodeproj::Project::Object::XCRemoteSwiftPackageReference)
+package.repositoryURL = 'https://github.com/apple/swift-collections.git'
+package.requirement = { 'kind' => 'upToNextMajorVersion', 'minimumVersion' => '1.1.0' }
+project.root_object.package_references << package
+
+product = project.new(Xcodeproj::Project::Object::XCSwiftPackageProductDependency)
+product.package = package
+product.product_name = 'Collections'
+target.package_product_dependencies << product
+
+build_file = project.new(Xcodeproj::Project::Object::PBXBuildFile)
+build_file.product_ref = product
+target.frameworks_build_phase.files << build_file
+
+project.save
+```
+
+```bash
+gem install xcodeproj
+ruby add_package.rb
+```
+
+The first build in step 6 writes the exact versions to `YourApp.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved`. Commit that file. If the build runs in CI, save it from the job with [upload-artifact](https://github.com/actions/upload-artifact).
 
 ## 5. Fix build errors
 

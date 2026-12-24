@@ -33,7 +33,7 @@ jobs:
           npm ci
           if [ ! -d ios ]; then npx expo prebuild --platform ios; fi
           (cd ios && pod install)
-          xcodebuild -workspace ios/*.xcworkspace -scheme $(ls ios | grep xcworkspace | sed 's/.xcworkspace//') -destination 'platform=iOS Simulator,name=iPhone 17' build test
+          xcodebuild -workspace ios/*.xcworkspace -scheme "$(basename ios/*.xcworkspace .xcworkspace)" -destination 'platform=iOS Simulator,name=iPhone 17' build test
 ```
 
 Adjust scheme and workspace paths for your repo. Use `npm ci`, `yarn install`, `pnpm install`, or `bun install` to match the lockfile in `package.json`. You do not need `node_modules` and Pods in git; install them in the job after checkout. If you defined steps yourself, call repo scripts from `run`. See [Cache](/mac-runner#cache) and [Build](/mac-runner#migrate).
