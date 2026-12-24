@@ -57,29 +57,6 @@ jobs:
 
 For screenshots, see a `workflow_dispatch` job and the [simulator screenshots guide](/guides/agent-simulator-screenshots).
 
-<span id="windows-shells" />
-
-## Optional: install the CLI on Windows
-
-The workflow needs nothing installed on your PC. The `xenobox` CLI lists your Mac jobs and prints their logs in a terminal. How you install it depends on the shell.
-
-**PowerShell**
-
-```powershell
-irm https://xenobox.dev/install.ps1 | iex
-xenobox login
-```
-
-**Git Bash** uses the same Windows program. Run the install line in PowerShell, open a new Git Bash window, then run `xenobox login`. `install.sh` does not install in Git Bash: it stops and shows the PowerShell line.
-
-**WSL** is Linux, so it needs its own install and sign-in. Run this inside WSL:
-
-```bash
-curl -fsSL https://xenobox.dev/install.sh | sh && ~/.local/bin/xenobox login
-```
-
-The commands are on the [Agent setup](/start) page.
-
 ## Troubleshooting
 
 If the workflow does not start, check that the XenoBox app is installed on the repo and the organization has credit. Run `xcodebuild` from the root (or `working-directory`) that has `.xcodeproj` or `.xcworkspace`, and align scheme and paths. See [Why jobs fail](/mac-runner#test-diagnostics).
