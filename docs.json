@@ -92,13 +92,13 @@
               "guides/capacitor-ios-without-mac",
               "guides/cut-macos-minutes",
               "guides/estimate-macos-ci-cost",
-              "guides/expo-ios-without-eas",
+              "guides/expo-ios-github-actions",
               "guides/flutter-ios-from-windows",
               "guides/frameworks",
               "guides/unity-ios-macos",
               "guides/app-store-screenshots-automation",
               "guides/hosted-ci-to-github-actions",
-              "guides/eas-build-queue",
+              "guides/expo-build-queue",
               "guides/macos-job-not-acquired",
               "guides/github-macos-runner-queue",
               "guides/github-actions-ios-simulator",
@@ -110,11 +110,11 @@
               "guides/ios-toolchain-after-switching",
               "guides/cocoapods-trunk-read-only",
               "guides/cocoapods-to-spm",
-              "guides/xcode-cloud-without-mac",
+              "guides/apple-hosted-ci-without-mac",
               "guides/maximum-number-of-certificates",
               "guides/provisioning-profile-missing-certificate",
               "guides/rotate-mobile-ci-secrets",
-              "guides/xcode-cloud-alternative",
+              "guides/ios-builds-github-actions",
               "guides/xcodebuild-not-found",
               "guides/xcode-on-windows",
               "guides/xctest-without-a-mac",
@@ -180,6 +180,26 @@
     }
   },
   "redirects": [
+    {
+      "source": "/guides/eas-build-queue",
+      "destination": "/guides/expo-build-queue",
+      "permanent": true
+    },
+    {
+      "source": "/guides/expo-ios-without-eas",
+      "destination": "/guides/expo-ios-github-actions",
+      "permanent": true
+    },
+    {
+      "source": "/guides/xcode-cloud-alternative",
+      "destination": "/guides/ios-builds-github-actions",
+      "permanent": true
+    },
+    {
+      "source": "/guides/xcode-cloud-without-mac",
+      "destination": "/guides/apple-hosted-ci-without-mac",
+      "permanent": true
+    },
     {
       "source": "/guides/codemagic-bitrise-alternative",
       "destination": "/guides/hosted-ci-to-github-actions",
