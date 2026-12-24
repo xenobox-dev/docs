@@ -9,7 +9,7 @@ sidebarTitle: "Pricing"
 
 ## How billing works
 
-Add a card, run jobs, and pay for what you used. Mac time is $0.03 per minute, billed by the second. Your first organization starts with $10 of free credit, and your card is not charged until you choose to continue.
+Add a card, run jobs, and pay for what you used. Mac time is $0.03 per minute, billed by the second. Your first organization starts with $10 of free credit, and your card pays only for what you use after that.
 
 | Item | Details |
 |---|---|
@@ -17,10 +17,9 @@ Add a card, run jobs, and pay for what you used. Mac time is $0.03 per minute, b
 | Monthly base fee | $0 |
 | Before the first job | An owner or admin adds a card in the console. Adding it costs $0 |
 | Free credit | $10 once, for your first organization |
-| When you pay | When unpaid usage reaches $25, then $50, then each $100, and at the end of the month |
+| When you pay | After use. Your saved card is charged automatically |
 | Tax | Added to each charge, if any |
-| Spending limit | $100 a month for a new organization's first 30 days. You can set your own monthly limit |
-| Jobs at once | No limit. A job waits only when no Mac is free |
+| Jobs at once | One during the free credit, then no limit. After that a job waits only when no Mac is free |
 
 Usage and charges belong to one GitHub organization and are in US dollars. Payments go through [Dodo Payments](https://dodopayments.com), the Merchant of Record: Dodo Payments charges your card, handles sales tax and VAT, and issues the invoice.
 
@@ -38,8 +37,8 @@ An organization owner or admin opens the [XenoBox console](https://console.xenob
 | Who gets it | Your first organization, once, when it adds a card. Other organizations start with paid use |
 | What it pays for | Mac time, by the second, and sticky disk above 10GB |
 | How long it lasts | 1 year |
-| When it is used up | Running jobs stop immediately and new jobs do not start. Your card is not charged |
-| To keep going | An owner or admin selects **Continue with pay-as-you-go** in the console, then you re-run the stopped jobs |
+| Jobs at once | One. The next job waits until the running one ends |
+| When it is used up | Paid use starts by itself. A running job keeps going, and only the seconds past the free credit are charged |
 
 $10 is about 333 minutes of Mac time.
 
@@ -47,16 +46,9 @@ $10 is about 333 minutes of Mac time.
 
 ## When your card is charged
 
-| When | What is charged |
-|---|---|
-| Unpaid usage reaches $25 | The first charge |
-| Unpaid usage reaches $50 | The second charge |
-| Each time unpaid usage reaches $100 | Every charge after that |
-| End of the month, Pacific Standard Time (UTC-8) | Usage that is still unpaid |
+You never pay in advance. As usage adds up, Dodo Payments charges the saved card for what is still unpaid, plus any tax, and issues an invoice for each payment. Usage covered by the free credit is not charged.
 
-Each charge covers all unpaid usage recorded by then, so it can be slightly above these amounts. The steps do not start over in a new month. After a failed payment is paid, they start again from $25.
-
-Example: an organization on paid use runs $90 of jobs in a month. It pays $25, then $50, then the last $15 at the end of the month, plus any tax.
+To see what is not yet charged, run `xenobox status`. Past payments and invoices are behind **Manage billing** in the [XenoBox console](https://console.xenobox.dev/).
 
 <Note>
   The Dodo Payments checkout and customer portal may show your saved card as a subscription. Its monthly fee is $0, and only usage is charged.
@@ -65,19 +57,11 @@ Example: an organization on paid use runs $90 of jobs in a month. It pays $25, t
 <span id="limits" />
 <span id="auto-top-up" />
 
-## Monthly limit and alerts
+## Keep track of cost
 
-A new organization can use up to $100 a month, free credit included, for the first 30 days after it adds its first card. To raise it, email [support@xenobox.dev](mailto:support@xenobox.dev).
+XenoBox has no spending limit that stops jobs, so check usage yourself. `xenobox usage` shows minutes and cost for each day, and `xenobox usage --month YYYY-MM` shows a whole month. See [the xenobox CLI](/start#cli).
 
-Owners and admins can also set these in the [XenoBox console](https://console.xenobox.dev/):
-
-| Setting | What it does |
-|---|---|
-| Monthly limit | One amount for everything the organization uses in a month |
-| Stop jobs at the limit | New jobs do not start, and running jobs stop 10 minutes later. When this is off, you only get alerts |
-| Alerts | Email, Slack, or both, at percentages of the limit that you choose |
-
-Usage during those 10 minutes is charged, so the total can be slightly above the limit. Jobs can start again when you raise the limit or the next month begins.
+To use fewer minutes, set `timeout-minutes` on each job and [keep one run per branch](/mac-runner#concurrency).
 
 <span id="failed" />
 
@@ -85,16 +69,16 @@ Usage during those 10 minutes is charged, so the total can be slightly above the
 
 | Situation | What happens |
 |---|---|
-| Payment fails | All jobs stop. Change the card in the console and pay the unpaid amount, then re-run your jobs |
+| Payment fails | All jobs stop. An owner or admin selects **Manage billing** in the console, changes the card if needed and pays the unpaid amount. Then re-run your jobs |
 | Payment is disputed | All jobs stop until the dispute is settled. Email [support@xenobox.dev](mailto:support@xenobox.dev) |
 
 <span id="leave" />
 
 ## Remove your card
 
-An owner or admin selects **Remove card** in the console. Jobs stop, and usage that is still unpaid is charged to the saved card. The card is removed after that payment succeeds. An unpaid amount under $1 is not charged.
+To stop using XenoBox, an owner or admin emails [support@xenobox.dev](mailto:support@xenobox.dev) with the GitHub organization name. Jobs stop, and usage that is still unpaid is charged to the saved card. The card is removed after that payment succeeds. An unpaid amount under $1 is not charged.
 
-Uninstalling the GitHub app does not remove the card. Unpaid usage is still charged at the end of the month.
+Uninstalling the GitHub app does not remove the card. Usage that is still unpaid is charged to it later.
 
 <span id="sticky" />
 <span id="storage" />
@@ -114,10 +98,7 @@ Example: 14GB of sticky disk all month is 4GB over at 4 x $0.50 = $2. Half a mon
 
 ## When cache and sticky disks are deleted
 
-Sticky disks and Actions cache are kept free of charge for 24 hours, then deleted, in two cases:
-
-- The free credit is used up and nobody selects **Continue with pay-as-you-go**.
-- The card is removed and no card is added.
+When the card is removed and no other card is added, sticky disks and Actions cache are kept free of charge for 24 hours, then deleted.
 
 The organization and the GitHub app stay installed. While jobs are stopped, a new run is cancelled with a failed check named **XenoBox**. Stopped and refused jobs do not start again by themselves. Re-run them on GitHub.
 
@@ -139,8 +120,7 @@ Jobs are charged only for run time. Time waiting before start, Mac setup, and th
 | Cancelled while running | Charged until cancel is accepted |
 | Cancelled while queued (before Mac start) | No charge |
 | XenoBox side (VM setup failure, runner error, disconnect, disk I/O error, network proxy outage) | Automatic $0. Returned if already charged |
-| Free credit is used up while running | The job is stopped. Your card is not charged |
-| Monthly limit is reached while running | Charged until the job ends or is stopped 10 minutes later |
+| Free credit is used up while running | The job keeps going. Only the seconds past the free credit are charged |
 | Waiting for a Mac | No charge while waiting |
 | Max run time (6 hours per job, 360 minutes) | Charged until that moment, then the job ends |
 | Could not start within 24 hours | Cancelled from queue. No charge |
@@ -200,10 +180,10 @@ Sign in to the [XenoBox console](https://console.xenobox.dev/) with GitHub and s
 
 | What | Where | Who |
 |---|---|---|
-| Add, change, or remove the card, monthly limit, alerts | Console | Owners and admins |
-| Usage, charges, free credit left, monthly limit, list of payments, storage | Console | Every member |
-| Run seconds and charges per job | Console | Every member |
-| Invoices and receipts | Dodo Payments customer portal, opened from the console | Owners and admins |
+| Add a card | **Add card** in the console | Owners and admins |
+| Change the card, see payments, invoices and receipts | Dodo Payments customer portal, opened with **Manage billing** in the console | Owners and admins |
+| Billing state and free credit left | Console | Every member |
+| Minutes and cost by day, and this month's sticky disk cost | `xenobox usage` | Every member |
 
 <span id="plans" />
 

@@ -1,6 +1,6 @@
 ---
-title: "Build an Expo iOS app without waiting in the build queue"
-description: "Expo's free tier puts iOS apps in a low-priority queue. Build directly on XenoBox Mac runners in GitHub Actions to skip that queue."
+title: "Build an Expo iOS app in GitHub Actions"
+description: "Generate the iOS project from your Expo app and build it on a XenoBox Mac runner in GitHub Actions. No local Mac needed."
 icon: "book-open"
 ---
 
@@ -42,7 +42,7 @@ iOS build and test time is $0.03 per minute, billed by the second.
 
 ## Alternatives
 
-Expo's free tier includes 15 iOS builds per month in a low-priority queue. The Starter plan is $19/month plus usage, and includes $45 of high-priority queue builds ([https://expo.dev/pricing](https://expo.dev/pricing)). Builds still need a Mac, which XenoBox Mac runners provide.
+A hosted build service for Expo apps keeps the build outside your repository's workflows. A rented Mac or your own Mac works too, if you keep Xcode and Node.js updated on it. See [Hosted CI, a rented Mac, or your own Mac](/guides/compare).
 
 Set up via [Quickstart](/quickstart) or `owner/repo - https://docs.xenobox.dev/runner-setup`.
 

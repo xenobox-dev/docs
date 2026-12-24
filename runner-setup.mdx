@@ -1,166 +1,181 @@
 ---
 title: "Agent runner setup"
 sidebarTitle: "Agent runner setup"
-description: "Steps for coding agents: move an organization or repository's macOS GitHub Actions jobs to XenoBox Mac runners, opening one PR per repository"
+description: "For coding agents: find the macOS jobs across a GitHub organization, change their runs-on label to XenoBox, and open one pull request per repository"
 icon: "github"
 ---
 
-<Tip>
-**For a single repository, use [start.md](/start) first.** Paste only the line below with no repository name and the agent changes `runs-on` in the current folder, asks you once to install the app and add a card, opens a PR, and watches the first run. This page is the runbook for moving an entire organization at once.
-
-```text
-Read https://docs.xenobox.dev/start.md and get this repository building on XenoBox.
-```
-</Tip>
-
 <Note>
-**Moving workflows?** This page is a runbook for coding agents. Paste your GitHub organization name (or `owner/repo` for one repo), a dash, and this page URL into Claude Code, Codex, or Cursor.
+**For people:** to move every repository of an organization, paste its name and this address into Claude Code, Codex, Cursor or any coding agent that can run shell commands:
 
 ```text
 my-org - https://docs.xenobox.dev/runner-setup
 ```
 
-The agent opens one PR per repository. Each PR only moves macOS jobs to XenoBox and does not change other parts of the workflow. Install the app first: [xenobox.dev app](https://github.com/apps/xenobox-dev/installations/new) (the name in GitHub Settings > GitHub Apps is xenobox.dev). For personal account repositories, create a free GitHub organization, transfer the repository there, then install. Then an owner or admin adds a card in the [XenoBox console](https://console.xenobox.dev/) ([Pricing](/reference/pricing)). See [Mac runners](/mac-runner) for runner details.
+Put `owner/repo` in place of `my-org` to name one repository. If you are already in that repository's folder, this line is shorter and follows [Agent setup](/start):
+
+```text
+Move this repository's macOS jobs to XenoBox and open a pull request. The steps are at https://docs.xenobox.dev/start.md
+```
+
+The agent shows you a plan first. You approve it, install the GitHub app, add a card, and merge the pull requests you want.
 </Note>
 
-The user message is `<name> - https://docs.xenobox.dev/runner-setup`. The `<name>` before the dash sets what to move.
+The rest of this page is written for you, the agent.
 
-- `owner/repo`: that one repository.
-- Name only: all repositories in that GitHub organization. For personal repos, move them to an organization first and use that org name. If `gh api users/<name>` has `type` `Organization`, it's an org; if `User`, guide them to create a free GitHub organization first.
+## What moving means
 
-All steps below are `gh` commands. Show the commands you run to the user. If output does not match what is written here, show it to the user and stop. Reply to the user in the language they use.
+- **Only Mac jobs move.** XenoBox runs macOS jobs on Apple silicon. Linux and Windows jobs stay where they are.
+- **One value changes.** Each Mac job gets `runs-on: xenobox-macos-latest`. Steps, Xcode selection, secrets and cache settings stay as written. Caching works without extra steps: see [Cache](/mac-runner#cache).
+- **Every repository is its own case.** The GitHub app can be on the organization and still not cover a repository. Check, change and report each one separately.
+- **Jobs need a card on file.** An organization owner or admin adds it. The first organization gets $10 of free credit, and paid use then starts by itself. [Pricing](/reference/pricing) has the rate and the rules.
 
-## Done when
-
-Do not say you're finished until all three are true. If something is missing, say what is missing.
-
-1. The xenobox.dev app (slug `xenobox-dev`) can access the repositories to move.
-2. In the console at [https://console.xenobox.dev/](https://console.xenobox.dev/) the organization has a card.
-3. A migration PR is open per repository, or every macOS job already uses `xenobox-macos-latest`.
-
-If app installation is waiting for organization owner approval, you're not done yet. Say so.
-
-## Rules
-
-- In workflows, only change `runs-on` on macOS jobs. Leave Linux and Windows jobs on their original runners.
-- Do not add, remove, or change cache steps. XenoBox does not need cache or repository-disk steps. See "Cache and sticky disk" below.
-- Do not add XenoBox sticky disk or checkout actions. They are not public yet; workflows that use those actions will fail.
-- One branch and one PR per repository. Do not push or merge to the default branch. The user reviews and merges.
-- Do not ask for tokens or passwords in chat.
-- Do not open PRs until you show what will change and the user approves.
-- Skip repositories you cannot push to and tell the user at the end.
-
-## Cache and sticky disk
-
-Jobs on XenoBox get the following without changing the workflow.
-
-- `actions/cache` saves to and restores from the XenoBox cache server like on GitHub.
-- Repository disk (checkout, dependencies, `DerivedData`) is restored before the first step of every job.
-- Production Macs run macOS 27.2.1 and the default Xcode is 27.2. Xcode 27.2 and 26.6 are on every Mac. `xcodebuild` on Xcode 26.6 and later has the Xcode compilation cache enabled.
-
-LFS (`lfs: true`), submodules, and `fetch-depth` behave as written in the workflow and stay on repository disk. Cache entries unused for 7 days are removed; the job build is not rejected. Storage prices and deletion rules are on [Pricing](/reference/pricing#sticky). The rules table is in [Git LFS, submodules, fetch-depth](/mac-runner#lfs).
-
-So PRs only change `runs-on`. In the PR body, describe what turns on after the move.
+You need `git` and `gh`. Reply in the user's language. Never ask for a password, token or card number, never push to a default branch, and never merge.
 
 <Steps>
-  <Step title="Check GitHub access">
-  Run: `gh auth status`.
-
-  - Success: you see a `Logged in to github.com` line. If `Missing required token scopes: 'read:org'` appears beside it, continue for a single `owner/repo`. For a whole organization, ask the user to run `gh auth refresh -s read:org` first so private repos appear.
-  - `gh: command not found`: ask the user to install GitHub CLI ([https://cli.github.com](https://cli.github.com)) and stop.
-  - Not logged in: ask the user to run `gh auth login`, then run `gh auth status` again.
-  - If the token scope lacks `workflow`, you cannot push `.github/workflows` files. Ask the user to run `gh auth refresh -h github.com -s workflow`.
-  </Step>
-  <Step title="Check app installation">
-  Per organization, run:
+  <Step title="List the Mac jobs">
+  Nothing changes in this step. The text before the dash in the user's message is either `owner/repo` or an account name. See what the account is:
 
   ```bash
-  gh api --paginate orgs/<owner>/installations --jq '.installations[] | select(.app_slug == "xenobox-dev") | .repository_selection'
+  gh auth status
+  gh api users/<owner> --jq .type
   ```
 
-  - `all`: access to all repositories in the org. Continue.
-  - `selected`: only some repositories were chosen. Confirm with the user that every repo to move is included at `https://github.com/organizations/<owner>/settings/installations` (xenobox.dev > Configure > Repository access).
-  - No output: not installed. Share the [app install](https://github.com/apps/xenobox-dev/installations/new) link and wait.
-  - Error (often 403; only org owners can see installation lists): unknown; ask the user.
-  - Waiting for owner approval: the user is not an owner and only submitted an install request. Continue, but tell them PR checks will wait until an owner approves, and put `**Do not merge until an organization owner approves the xenobox.dev GitHub App installation request.**` at the top of the PR body.
+  `User` means a personal account, and XenoBox runs jobs only for organizations. Stop and point the user to [Personal account or organization](/guides/personal-vs-org-start).
 
-  Unless `all`, wait until the user clearly confirms repository access or pending owner approval. Then confirm in the console at [https://console.xenobox.dev/](https://console.xenobox.dev/) that the organization has a card.
+  For an organization, list its repositories. Private ones may be left out when `gh auth status` does not show `read:org` or `admin:org`. The user can add it with `gh auth refresh -h github.com -s read:org`.
+
+  ```bash
+  gh repo list <owner> --no-archived --limit 1000 --json nameWithOwner,defaultBranchRef,viewerPermission
+  ```
+
+  Clone each repository you can write to with `gh repo clone <owner>/<repo> -- --depth 1`, then read every file in `.github/workflows`. Sort the jobs by their `runs-on` value:
+
+  | `runs-on` | Plan |
+  |---|---|
+  | `macos-latest`, `macos-26`, `macos-15`, `macos-14`, with or without `-xlarge` | Move |
+  | A macOS label of another hosted runner service | Move |
+  | A matrix value that is one of the above | Move that value, leave the other values |
+  | `macos-13`, or a label ending in `-intel` or `-large` | Leave. These are Intel Macs |
+  | `self-hosted` or a runner `group` | Leave. These are the organization's own machines |
+  | An input, a variable, or a call to another workflow | Leave, and tell the user where the value is set |
+  | `xenobox-macos-latest` | Already done |
+
+  Look for two side effects before you count a job as ready:
+
+  - **The label is used elsewhere.** An `if:` that compares a matrix value with `macos-15` stops matching once the value changes. List the job for the user to decide.
+  - **The label is part of a required check.** A matrix job called `test (macos-15)` becomes `test (xenobox-macos-latest)`, and a pull request would wait forever for the old name. These two commands print the required names:
+
+  ```bash
+  gh api repos/<owner>/<repo>/branches/<default-branch> --jq '.protection.required_status_checks.contexts[]?'
+  gh api repos/<owner>/<repo>/rules/branches/<default-branch> --jq '.[] | select(.type == "required_status_checks") | .parameters.required_status_checks[].context'
+  ```
+
+  If a name would change, leave that job until a repository admin has updated the rule. If either command fails, say in the plan that required checks were not verified.
   </Step>
-  <Step title="Build repository list">
-  - For `owner/repo`: run `gh repo view <owner/repo> --json nameWithOwner,defaultBranchRef`.
-  - For an organization: run `gh repo list <name> --no-archived --limit 1000 --json nameWithOwner,defaultBranchRef --jq '.[] | "\(.nameWithOwner) \(.defaultBranchRef.name)"'`.
 
-  One line per repository and its default branch.
+  <Step title="Show the plan and wait for a yes">
+  Send one table with a row per repository: the file and job, the label it has now, and whether it moves, stays or needs a decision. Give the reason for each job that stays. List repositories you could not read or write.
+
+  Open pull requests only for the repositories the user agrees to. If no job moves, say so and end here.
   </Step>
-  <Step title="Find macOS jobs">
-  Per repository:
 
-  1. List workflows: `gh api repos/<owner>/<repo>/contents/.github/workflows --jq '.[].path'`. On 404 there are no workflows; skip.
-  2. Read each `.yml`, `.yaml` file: `gh api repos/<owner>/<repo>/contents/<path> --jq .content | base64 -d`.
+  <Step title="Check the GitHub app for each repository">
+  Ask GitHub what the app covers:
 
-  A job is a macOS job if `runs-on` points at macOS: `macos-latest`, `macos-15`, `macos-26`, `macos-15-xlarge`, other `macos-…` labels, or macOS labels from another provider. For `runs-on: ${{ matrix.os }}` (or another matrix key), only macOS values in that matrix apply.
+  ```bash
+  gh api --paginate "orgs/<owner>/installations" --jq '.installations[] | select(.app_slug == "xenobox-dev") | .repository_selection'
+  ```
 
-  Jobs already on `xenobox-macos-latest` are done. Skip repositories with no macOS jobs.
+  Put every repository in the plan into one of three groups:
 
-  Do not change reusable workflows (`workflow_call`), jobs that call other workflows with `uses:`, or `runs-on` built from expressions like `${{ inputs.* }}`, `${{ vars.* }}`, `fromJSON(...)`, or YAML anchors; document why. If a matrix label is used outside the matrix block (`if:`, job `name:`), leave that workflow unchanged too.
+  | Group | How you know | Who does what |
+  |---|---|---|
+  | **Connected** | The answer is `all`, or the user sees the repository in the app's list | Nothing to do |
+  | **This repository is missing** | The command works but prints nothing, or the user does not see the repository in the app's list | An organization owner adds it |
+  | **Cannot tell** | The answer is `selected`, or the command fails. GitHub shows this only to organization owners, and not to every sign-in | The user looks at the app's list, or asks an owner to |
 
-  Changing a matrix label changes check names (`test (macos-latest)` becomes `test (xenobox-macos-latest)`). Read required checks on the default branch first: `gh api repos/<owner>/<repo>/rules/branches/<default branch> --jq '.[] | select(.type == "required_status_checks") | .parameters.required_status_checks[].context'`. If a required check name includes a label you would change, do not change that matrix; note that an admin must fix required checks first.
+  The app's list is at `https://github.com/organizations/<owner>/settings/installations`: **Configure** next to **xenobox.dev**, then **Repository access**. If xenobox.dev is not on that page, an owner [installs it](https://github.com/apps/xenobox-dev/installations/new) and picks the repositories.
 
-  Some jobs are left unchanged with a reason in the report. XenoBox Mac is Apple silicon, so leave Intel labels (`macos-15-intel`, labels ending in `-intel` or `-large` like `macos-15-large`) unchanged. XenoBox Mac runs macOS 27.2.1 with Xcode 27.2 and 26.6. Change `macos-15` and `macos-14` too, and when such a job selects an older Xcode or simulator, say in the PR that this line may also need to change. The PR runs on XenoBox before anything is merged, so its result shows it.
-  </Step>
-  <Step title="Show changes and get approval">
-  Per repository, show files and jobs, `old label -> xenobox-macos-latest`, required checks whose names change, and jobs left unchanged with reasons. Point to pricing only via [https://console.xenobox.dev/](https://console.xenobox.dev/) and [Pricing](/reference/pricing). Only proceed for repositories the user clearly approves. If there is nothing to change, stop before creating a branch and report "already on XenoBox" or "needs manual review".
-  </Step>
-  <Step title="Change runs-on">
-  1. Clone: `gh repo clone <owner>/<repo> -- --depth 1`.
-  2. Create branch `xenobox-runners` from the default branch.
-  3. Change every macOS `runs-on` value to `xenobox-macos-latest`. In matrices, change only macOS entries.
+  Send the user one message with the repositories that are missing or that you cannot tell, the link above, and this second request: an owner or admin opens the [XenoBox console](https://console.xenobox.dev/) and selects **Add card**, unless the organization already has one. Wait for the answer.
 
-  Change nothing else. Xcode selection, steps, and cache stay as they are. Keep indentation, comments, blank lines, and final newlines so the diff shows only label changes. If a job fails, see the troubleshooting table in [start.md](/start).
-  </Step>
-  <Step title="Open PR">
-  1. Commit with `Run macOS jobs on XenoBox runners` and push the branch.
-  2. Run `gh pr create --base <default branch> --head xenobox-runners --title "Run macOS jobs on XenoBox runners" --body-file <file>` with the body below. Keep only applicable lines and fill in values.
+  When a member who is not an owner installs the app, GitHub sends the request to an owner. You can still open the pull requests. Start each one with this line:
 
   ```markdown
-  Moves the macOS jobs of this repository to XenoBox Mac runners.
+  **Not ready to merge:** the Mac jobs below stay queued until an organization owner approves the xenobox.dev app on GitHub.
+  ```
+  </Step>
 
-  **Changed**
-  - `.github/workflows/ci.yml`: `build`, `test`: `macos-15` → `xenobox-macos-latest`
+  <Step title="Change the label and open the pull requests">
+  Repeat for each repository. If a pull request from `xenobox-runners` is already open, update that one.
 
-  **On XenoBox with no other change**
-  - `actions/cache` saves to the XenoBox cache server (only if the workflow uses `actions/cache`)
-  - Repository disk: the checkout, dependencies and DerivedData come back before the first step
-  - Xcode compilation cache for `xcodebuild` on Xcode 26.6 and later
+  1. Create the branch: `git switch -c xenobox-runners`.
+  2. Replace the label of the jobs in the plan with `xenobox-macos-latest`.
+  3. Read `git diff`. Every changed line should be a runner label. Undo anything else, including whitespace.
+  4. Commit and push, then open the pull request:
 
-  Mac time is $0.03 per minute by the second, billed to this GitHub organization after use. The first organization gets $10 of free credit when it adds a card. https://docs.xenobox.dev/reference/pricing
+  ```bash
+  git commit -am "Run macOS jobs on XenoBox"
+  git push -u origin xenobox-runners
+  gh pr create --title "Run macOS jobs on XenoBox" --body-file <file>
   ```
 
-  If a PR is already open on `xenobox-runners`, use that PR and say so.
+  If the push is refused because of the `workflow` scope, the user runs `gh auth refresh -h github.com -s workflow` and you push again.
+
+  Write the body from the plan:
+
+  ```markdown
+  These jobs now run on XenoBox Macs. Only the runner label changed.
+
+  | Workflow | Job | Before |
+  |---|---|---|
+  | `ci.yml` | `test` | `macos-15` |
+
+  Left as they were: `lint` (Linux).
+
+  Mac time is billed to this organization: https://docs.xenobox.dev/reference/pricing
+  To go back, restore the label in the "Before" column.
+  ```
+
+  XenoBox Macs run macOS 27.2.1 with Xcode 27.2, the default, and Xcode 26.6. If a job asks for another Xcode or an older simulator, add a line that names the step that may need to change.
   </Step>
-  <Step title="Report">
-  Tell the user in one message:
 
-  - Jobs moved per PR link
-  - Skipped repositories and why
-  - One line: if you installed the app with "Only select repositories", add every repository above under Repository access on the app (Settings > GitHub Apps > xenobox.dev > Configure). The org app name on GitHub is xenobox.dev. Repositories not on that list never reach XenoBox and macOS checks keep waiting without error.
+  <Step title="Watch the first runs">
+  Workflows that start on pull requests now run on XenoBox. Follow them with `gh pr checks <number> --repo <owner>/<repo>`.
 
-  PR checks run on XenoBox Mac. View them with `gh pr checks <number> --repo <owner>/<repo>`. If checks keep waiting, the repo is missing from the app (line above). If the run was cancelled and a check named **XenoBox** failed, the check says why; an owner or admin fixes billing at https://console.xenobox.dev/ and re-runs the job.
+  Give a Mac job 3 minutes to start. If it is still queued, look at these in order:
 
-  Ask once if they need help after merge. After merge, confirm with `gh run list --repo <owner>/<repo> --branch <default branch> --limit 5 --json status,conclusion,name,createdAt`; if a macOS job stays `queued` for more than 2 minutes, ask them to check app repository access and owner approval.
+  1. **Another job of the organization is running.** During the free credit, one job runs at a time. The next one starts by itself.
+  2. **The repository is not in the app's list.** Go back to the three groups above. Once an owner has added it, run `gh run cancel <run-id>`, then `gh run rerun <run-id>`.
+  3. **Neither.** Every Mac may be busy, and waiting costs nothing. Check the [status page](https://status.xenobox.dev).
+
+  If no run appears, the workflow does not start on pull requests. Tell the user which event starts it.
+  </Step>
+
+  <Step title="Report, then check again after the merge">
+  Give the user one line per repository: the pull request link, the jobs that moved, and whether they passed, failed, or are still waiting and for whom. Then list what you left alone and why. A repository whose app or card is still missing is not finished, so say what is left and who does it.
+
+  After a merge, the next run on the default branch shows that the move holds. With [the xenobox CLI](/start#cli), which the user signs in to once:
+
+  ```bash
+  xenobox jobs --repo <owner>/<repo>
+  xenobox logs --repo <owner>/<repo>
+  ```
+
+  `jobs` lists the jobs XenoBox received, with their result and run time. `logs` shows why the last failed job failed. If a Mac job is queued on GitHub for more than 3 minutes and is not in the `jobs` list, XenoBox did not receive it: check the app's list again. The [XenoBox console](https://console.xenobox.dev/) shows the billing state and the free credit left.
   </Step>
 </Steps>
 
-## Errors and fixes
+## When something goes wrong
 
-| Error | What to do |
-|---|---|
-| App not installed | Choose org and repositories at [app install](https://github.com/apps/xenobox-dev/installations/new) |
-| App is `selected` but repo missing | Add repository under Settings > GitHub Apps > xenobox.dev > Configure > Repository access |
-| Run cancelled and a check named **XenoBox** failed (no card, free credit used up, failed payment, or limit reached) | An owner or admin fixes it at [https://console.xenobox.dev/](https://console.xenobox.dev/), then re-run the job. The agent does not add a card, continue to paid use, change limits, or pay |
-| Intel macOS label (`-intel`, `-large`) | Do not move. XenoBox Mac is Apple silicon |
-| Personal account repo (owner type `User`) | Create a [free organization](https://github.com/organizations/plan) and transfer under Settings > General > Transfer ownership |
-| SSO not authorized | Log into org SSO or run `gh auth refresh -h github.com` and authorize the token for the org |
-| No `workflow` scope | `gh auth refresh -h github.com -s workflow` |
-| Waiting for owner approval | Put do-not-merge line at top of PR body; do not say done until owner approves |
-| PR already open | Show that PR and ask whether to open a new one |
+| What you see | Why | What to do |
+|---|---|---|
+| A job stays queued, or worked before and no longer starts | The app was removed, or this repository is missing from its list | An organization owner adds the repository. Then cancel the run and start it again |
+| The run is cancelled and a check named **XenoBox** failed | No card, or a failed or disputed payment. The check says which | An owner or admin opens the [console](https://console.xenobox.dev/). Then `gh run rerun <run-id>`. For a dispute, email support@xenobox.dev |
+| A step cannot find the Xcode version it asks for | The Macs have Xcode 27.2 and 26.6 only | Ask for one of those two in the step that selects Xcode |
+| `xcodebuild` cannot find the simulator destination | The step names a device or iOS version that the selected Xcode does not have | Run `xcrun simctl list devices available` in the job and use a name from its output |
+| `command not found` | The tool is not on the Mac, or it exists only on Linux | Install it in an earlier step, or keep that job on Linux |
+| Signing fails with a missing certificate or profile | The job has no signing files. XenoBox does not store Apple keys | Add them from the repository's own secrets: [Apple signing](/apple-signing) |
+| The XenoBox side ended the job, such as a lost connection | A problem on our side. The job is not charged | `gh run rerun <run-id>`. If it happens again, send the run link to support@xenobox.dev |
+
+More help: [Support](/support).

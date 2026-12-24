@@ -9,7 +9,7 @@ icon: "robot"
 **For people:** paste this one line into Claude Code, Codex, Cursor or any coding agent that can run shell commands, from inside your repository folder:
 
 ```text
-Read https://docs.xenobox.dev/start.md and get this repository building on XenoBox.
+Move this repository's macOS jobs to XenoBox and open a pull request. The steps are at https://docs.xenobox.dev/start.md
 ```
 
 The agent does the rest and stops once, to give you two links: install the GitHub app, and add a card. At the end you review and merge the pull request.
@@ -28,7 +28,7 @@ You are finished when the user has a pull request link and the result of one run
 | Topic | What to do |
 |---|---|
 | Asking | The user asked for this change, so make the branch, the commit and the pull request without asking again. Stop only in step 3. |
-| Money | Never add a card, continue to paid use, change limits or pay. Hand the user the link. |
+| Money | Never add a card or pay. Hand the user the link. |
 | Secrets | Never ask for passwords, tokens or one-time codes in the chat. Never commit them. |
 | Approvals | Installing the GitHub app and merging belong to the user. |
 | Branches | Work on a new branch. Never push to the default branch. |
@@ -92,23 +92,27 @@ git diff --stat HEAD~1
 
 ## Step 3: Let the user connect XenoBox
 
-See whether the app is already there:
+Ask GitHub what the app covers:
 
 ```bash
 gh api --paginate "orgs/<owner>/installations" --jq '.installations[] | select(.app_slug == "xenobox-dev") | .repository_selection'
 ```
 
-- `all`: the app is connected. Go to step 4. If the run is then cancelled with a failed check named **XenoBox**, billing needs attention: see Troubleshooting.
-- `selected`: go to step 4. If the job then stays queued, this repository is missing from the app's list.
-- Nothing, or a `403` or `404` (only organization owners can read this): send the user one message with both links, the ids from step 1 filled in, and wait for the answer.
+| Group | How you know | What to do |
+|---|---|---|
+| **Connected** | The answer is `all` | Go to step 4. If the run is then cancelled with a failed check named **XenoBox**, billing needs attention: see Troubleshooting |
+| **This repository is missing** | The command works but prints nothing | Send the message below and wait for the answer |
+| **Cannot tell** | The answer is `selected`, or the command fails. GitHub shows this only to organization owners, and not to every sign-in | Send the message below and wait for the answer |
+
+Fill in the ids from step 1:
 
 > Two things only you can do, about a minute each:
 > 1. Install the GitHub app. The organization and this repository are already selected: `https://github.com/apps/xenobox-dev/installations/new/permissions?suggested_target_id=<owner_id>&repository_ids[]=<repo_id>`
-> 2. Add a card at https://console.xenobox.dev/. Your first organization gets $10 of free credit, and the card is not charged until you choose to continue. Jobs are $0.03 per minute, billed by the second.
+> 2. Add a card at https://console.xenobox.dev/. Adding it costs nothing. Your first organization gets $10 of free credit, and after that the card pays for what you use: $0.03 per minute, billed by the second.
 >
 > Tell me when both are done, or if they already were.
 
-An organization owner has to install the app. When the user is not one, GitHub sends the owner a request, and jobs start after the owner approves it. An owner or admin adds the card.
+An organization owner has to install the app. When the user is not one, GitHub sends the request to an owner, and the Mac jobs stay queued until an owner approves the app. An owner or admin adds the card.
 
 ## Step 4: Open the pull request and watch the run
 
@@ -127,9 +131,11 @@ gh run watch <run-id> --exit-status
 
 When it ends, tell the user the pull request link, which jobs ran on XenoBox, how long they took and whether they passed, and which jobs you left on their old runner and why. For a failure, read `gh run view <run-id> --log-failed` and say what to fix. Compile errors, failing tests and missing secrets belong to the project. To go back, the user closes the pull request or restores the old `runs-on` value.
 
+<span id="cli" />
+
 ## Optional: the xenobox CLI
 
-The setup above does not need it. It lists your Mac runner jobs, prints their logs and shows usage on the command line. Install it and sign in with one line on macOS and Linux:
+The setup above does not need it. The CLI answers questions about jobs that already ran on XenoBox: which ones failed, why, and what they cost. Install it and sign in with one line on macOS and Linux:
 
 ```bash
 curl -fsSL https://xenobox.dev/install.sh | sh && ~/.local/bin/xenobox login
@@ -137,24 +143,68 @@ curl -fsSL https://xenobox.dev/install.sh | sh && ~/.local/bin/xenobox login
 
 In Windows PowerShell, run `irm https://xenobox.dev/install.ps1 | iex`, then `xenobox login`. New shells find `xenobox` on `PATH`. In a shell that was already open on macOS or Linux, call it by path: `~/.local/bin/xenobox`.
 
-On a computer with no browser, `xenobox login --no-browser` prints a link the user can open anywhere. Then run `xenobox login --no-browser --wait` until it says signed in.
+On a computer with no browser, sign in with two commands:
 
-| Command | Use it for |
+1. `xenobox login --no-browser --no-wait` prints a link that works for 15 minutes. The user opens it in any browser and approves.
+2. The browser then goes to an address that starts with `http://127.0.0.1`. The page may not load, which is fine. The user copies the whole address, and you run `xenobox login --callback "<address>"` on the computer where you started.
+
+| Question | Command |
 |---|---|
-| `xenobox login`, `xenobox logout` | Sign in with GitHub or forget the sign-in |
-| `xenobox status` | The signed-in account, running jobs and the last job |
-| `xenobox jobs`, `xenobox logs` | Recent jobs and a job's log |
-| `xenobox usage` | Jobs and their charges for a date range |
+| Can jobs start, and how much free credit is left? | `xenobox status` |
+| Which jobs ran here lately? | `xenobox jobs`. Add `--status failure` for failed ones, or `--all` for every repository of the organization |
+| Why did a job fail? | `xenobox logs` for the last failed job, or `xenobox logs <job-id>`. It shows the failed step, the cause and the end of the log. `--grep <text>` searches the log |
+| How many minutes were used, and what did they cost? | `xenobox usage` for the last 30 days, day by day. `--month YYYY-MM` shows this month or one of the two before it |
 
-Card, limits, invoices and storage are in the [XenoBox console](https://console.xenobox.dev/), not in the CLI.
+Add `--json` to any of them to get one JSON object. The commands use the organization and repository of the current folder. Pass `--org <name>` for another organization. Every command is on the [CLI commands](/reference/cli) page. The CLI never changes billing: the card, payments and invoices are behind **Manage billing** in the [XenoBox console](https://console.xenobox.dev/).
+
+<span id="sandbox" />
+
+### Run a command on a Mac without a commit
+
+`xenobox sandbox` keeps one GitHub Actions job open on a XenoBox Mac, so you can run commands there with the files you are editing. Set it up only when the user asks for it. It needs `git`, the OpenSSH client and this file, `.github/workflows/xenobox-sandbox.yml`, on the default branch:
+
+```yaml
+name: XenoBox Sandbox
+on:
+  workflow_dispatch:
+    inputs:
+      sandbox_id:
+        type: string
+        default: ""
+permissions:
+  contents: read
+  id-token: write
+jobs:
+  sandbox:
+    runs-on: xenobox-macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: xenobox-dev/begin-sandbox@v1
+        with:
+          sandbox_id: ${{ inputs.sandbox_id }}
+      - uses: xenobox-dev/run-sandbox@v1
+        if: always()
+```
+
+Put the project's setup steps between the two `xenobox-dev` steps.
+
+| Command | What it does |
+|---|---|
+| `xenobox sandbox start` | Starts the job and prints the sandbox id |
+| `xenobox sandbox run <id> -- <command>` | Waits until the sandbox is ready, sends your changed files and runs the command. It exits with the command's exit code |
+| `xenobox sandbox status` | Lists your sandboxes. Add an id to see one, and `--wait` to wait until it is ready |
+| `xenobox sandbox stop <id>` | Ends the job |
+
+A sandbox is billed like any other job until you stop it. It also stops after 30 minutes with no command running. While the organization is on free credit, only one job runs at a time, so an open sandbox makes other jobs wait. Files that look like secrets, such as `.env`, are not sent.
 
 ## Troubleshooting
 
 | You see | Likely cause | Next step |
 |---|---|---|
-| The macOS job stays queued | The app is not installed, or this repository is not in its list | The user adds it at `https://github.com/organizations/<owner>/settings/installations` (**Configure** next to **xenobox.dev**). Then `gh run cancel <run-id>` and `gh run rerun <run-id>` |
-| The run is cancelled and a check named **XenoBox** failed | No card, free credit used up, a failed or disputed payment, or a monthly limit. The check says which | An owner or admin fixes it at https://console.xenobox.dev/. Then `gh run rerun <run-id>` |
-| A running job stops partway | The free credit was used up, a payment failed, or a monthly limit was reached | An owner or admin continues to paid use, changes the card or raises the limit at https://console.xenobox.dev/. Then `gh run rerun <run-id>` |
+| The macOS job stays queued | The app is not installed, or this repository is missing from its list | The user adds it at `https://github.com/organizations/<owner>/settings/installations` (**Configure** next to **xenobox.dev**). Then `gh run cancel <run-id>` and `gh run rerun <run-id>` |
+| The run is cancelled and a check named **XenoBox** failed | No card, or a failed or disputed payment. The check says which | An owner or admin fixes it at https://console.xenobox.dev/. Then `gh run rerun <run-id>` |
+| A second macOS job waits while the first one runs | The organization is on free credit, which runs one job at a time | Nothing to fix. The next job starts when the first one ends |
+| A running job stops partway for billing | A payment failed or is disputed | For a failed payment, an owner or admin pays through **Manage billing** at https://console.xenobox.dev/. For a dispute, email support@xenobox.dev. Then `gh run rerun <run-id>` |
 | `xcode-select` or `setup-xcode` cannot find a version | The job pins an Xcode the Macs do not have | Use 27.2 or 26.6, the versions on every Mac |
 | The job fails at code signing | The job has no certificate or profile. XenoBox does not store Apple keys | See [Apple signing](/apple-signing) |
 | The job stops at 360 minutes | The maximum job length | Split the job or lower `timeout-minutes` |
