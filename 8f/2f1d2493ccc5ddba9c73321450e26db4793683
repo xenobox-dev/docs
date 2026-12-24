@@ -1,0 +1,14 @@
+mac-runner/github-app.mdx
+  h_e90f0321dd544b 21,26,31,33-35,39-41,45,47,70
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "8f2f1d2493ccc5ddba9c73321450e26db4793683",
+  "prompts": {},
+  "humans": {
+    "h_e90f0321dd544b": {
+      "author": "001005HS <99410048+001005HS@users.noreply.github.com>"
+    }
+  }
+}
