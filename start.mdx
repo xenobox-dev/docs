@@ -61,9 +61,12 @@ git switch -c xenobox-setup
 | macOS labels of another runner provider | Yes |
 | `macos-13`, and labels with `-intel` or `-large` | No. Those are Intel Macs, XenoBox has Apple silicon only |
 | `self-hosted` lists or `group:` objects | No. Those are the organization's own machines |
+| Any macOS label on a job that builds or tests for tvOS, visionOS or watchOS, including their simulators | No. XenoBox does not support these now. Leave the job on its GitHub-hosted runner. In a shared matrix, change only the other entries |
 | `ubuntu-*`, `windows-*` | No |
 
-XenoBox Macs run macOS 27.2.1. Xcode 27.2 is the default, and Xcode 26.6 is also on every Mac. If a job selects another Xcode version, or a simulator that comes with one, tell the user in the pull request that this line may need to change too. Do not hold the change back for it: the pull request runs on XenoBox before anything is merged, so its result is the answer.
+XenoBox Macs run macOS 27.2.1. Xcode 27.2 is the default, and Xcode 26.6 is also on every Mac. A job that pins a 26.x version the Mac does not have does not fail for that reason: it runs on the nearest 26.x installed on that Mac, such as 26.5 or 26.6, and the job log names the version used. Jobs pinned to 26.0 and 26.2 can therefore run on the same Xcode. A simulator pinned to an exact OS version is not replaced and can still fail.
+
+If a job pins an Xcode version other than 27.2 or 26.6, or an exact simulator version, tell the user in the pull request that this line may need to change too. Do not hold the change back for it: the pull request runs on XenoBox before anything is merged, so its result is the answer.
 
 **The repository has no macOS job.** Write `.github/workflows/xenobox.yml` with one job that builds and tests the app the way its README or scripts do:
 
@@ -121,12 +124,13 @@ Push only now. A job queued before the app is installed may never reach XenoBox.
 ```bash
 git push -u origin xenobox-setup
 gh pr create --title "Run macOS jobs on XenoBox" --body "Points the macOS jobs at xenobox-macos-latest. Pricing: https://docs.xenobox.dev/reference/pricing"
-gh run list --branch xenobox-setup --limit 5
+gh run list --branch xenobox-setup --commit "$(git rev-parse HEAD)"
 gh run watch <run-id> --exit-status
 ```
 
 - The push is refused with a message about the `workflow` scope: the user runs `gh auth refresh -h github.com -s workflow`, then push again.
-- No run appears: the workflow does not start on pull requests. If it has `workflow_dispatch`, run `gh workflow run <file> --ref xenobox-setup`. Otherwise tell the user which event starts it.
+- The list is empty: GitHub can take a few seconds to create the run. Wait 5 seconds and run the same `gh run list` command again, for up to a minute. Keep `--commit`: without it, the list can show an older run from the same branch. Watch and report only runs of the current commit.
+- Still no run after a minute: the workflow does not start on pull requests. If it has `workflow_dispatch`, run `gh workflow run <file> --ref xenobox-setup`. Otherwise tell the user which event starts it.
 - The macOS job is still queued after 3 minutes: see Troubleshooting.
 
 When it ends, tell the user the pull request link, which jobs ran on XenoBox, how long they took and whether they passed, and which jobs you left on their old runner and why. For a failure, read `gh run view <run-id> --log-failed` and say what to fix. Compile errors, failing tests and missing secrets belong to the project. To go back, the user closes the pull request or restores the old `runs-on` value.
@@ -205,7 +209,7 @@ A sandbox is billed like any other job until you stop it. It also stops after 30
 | The run is cancelled and a check named **XenoBox** failed | No card, or a failed or disputed payment. The check says which | An owner or admin fixes it at https://console.xenobox.dev/. Then `gh run rerun <run-id>` |
 | A second macOS job waits while the first one runs | The organization is on free credit, which runs one job at a time | Nothing to fix. The next job starts when the first one ends |
 | A running job stops partway for billing | A payment failed or is disputed | For a failed payment, an owner or admin selects **Manage billing** at https://console.xenobox.dev/ and updates the payment method, and the unpaid amount is charged to it. For a dispute, email support@xenobox.dev. Then `gh run rerun <run-id>` |
-| `xcode-select` or `setup-xcode` cannot find a version | The job pins an Xcode the Macs do not have | Use 27.2 or 26.6, the versions on every Mac |
+| `xcode-select` or `setup-xcode` cannot find a version | The job pins an Xcode the Mac does not have and does not replace. A missing 26.x normally runs on the nearest installed 26.x | Use 27.2 or 26.6, the versions on every Mac |
 | The job fails at code signing | The job has no certificate or profile. XenoBox does not store Apple keys | See [Apple signing](/apple-signing) |
 | The job stops at 360 minutes | The maximum job length | Split the job or lower `timeout-minutes` |
 
