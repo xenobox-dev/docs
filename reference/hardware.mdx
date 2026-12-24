@@ -1,6 +1,6 @@
 ---
 title: "Hardware in production"
-description: "Chips, vCPU and memory per job, and per-minute rate for jobs XenoBox runs"
+description: "Chips, vCPU and memory per job, Xcode and iOS Simulator versions, preinstalled tools, and per-minute rate"
 icon: "microchip"
 sidebarTitle: "Hardware in production"
 ---
@@ -30,3 +30,97 @@ XenoBox has one label, [`xenobox-macos-latest`](/mac-runner#labels), and no labe
 - The first lines of the job log show chip, vCPU, and memory for that job's machine.
 
 All iOS machines cost the same, so the Mac that runs the job does not change the rate. See [Pricing](/reference/pricing).
+
+<span id="xcode" />
+
+## Xcode and iOS Simulator versions
+
+Jobs run on macOS 27.2.1 (26B131). These versions are on every Mac:
+
+| Xcode | Build | iOS Simulator SDK | iOS Simulator runtime | Runtime build |
+| --- | --- | --- | --- | --- |
+| 27.2 (default) | 27B52 | 27.2 | iOS 27.2 | 24B8117 |
+| 26.6 | 17F113 | 26.5 | iOS 26.5 | 23F77 |
+
+Xcode 26.6 comes with the iOS 26.5 simulator, so write `OS=26.5` in the destination, not `OS=26.6`.
+
+A job may also find other Xcode or iOS versions. Do not rely on them: only the versions in this table are there for every job. To use Xcode 26.6, see [Xcode selection](/mac-runner#migrate).
+
+<span id="simulators" />
+
+### Simulator devices
+
+These simulators exist before your first step. Use the names exactly as written.
+
+| Device | iOS 27.2 | iOS 26.5 |
+| --- | --- | --- |
+| iPhone 18 Pro | Yes | No |
+| iPhone 18 Pro Max | Yes | No |
+| iPhone 17 Pro | No | Yes |
+| iPhone 17 Pro Max | No | Yes |
+| iPhone 17 | Yes | Yes |
+| iPhone 17e | Yes | Yes |
+| iPhone Air | Yes | Yes |
+| iPad Pro 13-inch (M5) | Yes | Yes |
+| iPad Pro 11-inch (M5) | Yes | Yes |
+| iPad Air 13-inch (M4) | Yes | Yes |
+| iPad Air 11-inch (M4) | Yes | Yes |
+| iPad mini (A20 Pro) | Yes | No |
+| iPad mini (A17 Pro) | No | Yes |
+| iPad (A16) | Yes | Yes |
+
+`iPhone 17` is on both versions, so it is the safest name for a workflow that builds with both.
+
+<span id="simulator-check" />
+
+### Check the simulator before tests
+
+Add this step before the build. It stops the job in seconds if the device or iOS version is missing, instead of after a long build. If the device is there, the step boots it and saves its ID for later steps.
+
+```yaml title=".github/workflows/ios-test.yml"
+name: iOS test
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: xenobox-macos-latest
+    env:
+      SIM_OS: "27.2"
+      SIM_DEVICE: "iPhone 17"
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check the simulator
+        timeout-minutes: 5
+        run: |
+          xcodebuild -version
+          udid=$(xcrun simctl list devices available -j | jq -r \
+            --arg os "SimRuntime.iOS-${SIM_OS/./-}" --arg name "$SIM_DEVICE" '
+            [.devices | to_entries[] | select(.key | endswith($os))
+              | .value[] | select(.name == $name) | .udid][0] // empty')
+          if [ -z "$udid" ]; then
+            echo "::error::$SIM_DEVICE with iOS $SIM_OS is not on this runner"
+            xcrun simctl list devices available
+            exit 1
+          fi
+          xcrun simctl bootstatus "$udid" -b
+          echo "SIM_UDID=$udid" >> "$GITHUB_ENV"
+      - run: xcodebuild test -scheme App -destination "id=$SIM_UDID"
+```
+
+For Xcode 26.6, select it in a step before the check and set `SIM_OS` to `"26.5"`.
+
+<span id="tools" />
+
+## Preinstalled tools
+
+These command line tools are on every Mac:
+
+| Use | Commands |
+| --- | --- |
+| Swift and Xcode | `xcodebuild`, `swift`, `xcbeautify`, `swiftlint`, `swiftformat`, `mint`, `xcodes`, `xcodegen`, `tuist` |
+| Dependencies and release | `brew`, `pod`, `carthage`, `fastlane`, `bundle` |
+| Languages | `node`, `npm`, `python3`, `ruby`, `java`, `rustc`, `cargo` |
+| Other | `git`, `git-lfs`, `gh`, `jq`, `cmake`, `ninja`, `aws` |
+
+Tool versions change when we update the image. If your build needs an exact version, install or pin it in the workflow.
+
+Install anything not in this table in a step, even if one job already had it. For example, `command -v gradle || brew install gradle`.
