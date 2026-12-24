@@ -91,6 +91,7 @@
               "guides/build-ios-app-on-windows",
               "guides/capacitor-ios-without-mac",
               "guides/cut-macos-minutes",
+              "guides/estimate-macos-ci-cost",
               "guides/expo-ios-without-eas",
               "guides/flutter-ios-from-windows",
               "guides/frameworks",
