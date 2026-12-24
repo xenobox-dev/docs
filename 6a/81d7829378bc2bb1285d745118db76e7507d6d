@@ -1,0 +1,52 @@
+guides/build-ios-app-on-windows.mdx
+  h_e90f0321dd544b 49-52
+guides/capacitor-ios-without-mac.mdx
+  h_e90f0321dd544b 25,29-32
+guides/cocoapods-trunk-read-only.mdx
+  h_e90f0321dd544b 54-57
+guides/codemagic-bitrise-alternative.mdx
+  h_e90f0321dd544b 31-34
+guides/eas-build-queue.mdx
+  h_e90f0321dd544b 13,17-20
+guides/expo-ios-without-eas.mdx
+  h_e90f0321dd544b 21-24
+guides/flutter-build-ios-github-actions.mdx
+  h_e90f0321dd544b 21,25-28
+guides/flutter-ios-from-windows.mdx
+  h_e90f0321dd544b 25-28
+guides/frameworks.mdx
+  h_e90f0321dd544b 22-25,48-51,71-74
+guides/github-actions-ios-simulator.mdx
+  h_e90f0321dd544b 15-18
+guides/macos-job-not-acquired.mdx
+  h_e90f0321dd544b 55,59-62
+guides/react-native-ios-github-actions.mdx
+  h_e90f0321dd544b 21,25-28
+guides/react-native-ios-without-mac.mdx
+  h_e90f0321dd544b 31-34
+guides/ship-ios-from-linux.mdx
+  h_e90f0321dd544b 27-30
+guides/xcode-cloud-alternative.mdx
+  h_e90f0321dd544b 11,15-18
+guides/xcode-cloud-without-mac.mdx
+  h_e90f0321dd544b 29-32
+guides/xcode-on-windows.mdx
+  h_e90f0321dd544b 31-34
+guides/xcodebuild-not-found.mdx
+  h_e90f0321dd544b 29-32
+guides/xctest-without-a-mac.mdx
+  h_e90f0321dd544b 19,23-26
+reference/hardware.mdx
+  h_e90f0321dd544b 110-113
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "6a81d7829378bc2bb1285d745118db76e7507d6d",
+  "prompts": {},
+  "humans": {
+    "h_e90f0321dd544b": {
+      "author": "001005HS <99410048+001005HS@users.noreply.github.com>"
+    }
+  }
+}
