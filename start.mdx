@@ -92,15 +92,19 @@ git diff --stat HEAD~1
 
 ## Step 3: Let the user connect XenoBox
 
-See whether the app is already there:
+Ask GitHub what the app covers:
 
 ```bash
 gh api --paginate "orgs/<owner>/installations" --jq '.installations[] | select(.app_slug == "xenobox-dev") | .repository_selection'
 ```
 
-- `all`: the app is connected. Go to step 4. If the run is then cancelled with a failed check named **XenoBox**, billing needs attention: see Troubleshooting.
-- `selected`: go to step 4. If the job then stays queued, this repository is missing from the app's list.
-- Nothing, or a `403` or `404` (only organization owners can read this): send the user one message with both links, the ids from step 1 filled in, and wait for the answer.
+| Group | How you know | What to do |
+|---|---|---|
+| **Connected** | The answer is `all` | Go to step 4. If the run is then cancelled with a failed check named **XenoBox**, billing needs attention: see Troubleshooting |
+| **This repository is missing** | The command works but prints nothing | Send the message below and wait for the answer |
+| **Cannot tell** | The answer is `selected`, or the command fails. GitHub shows this only to organization owners, and not to every sign-in | Send the message below and wait for the answer |
+
+Fill in the ids from step 1:
 
 > Two things only you can do, about a minute each:
 > 1. Install the GitHub app. The organization and this repository are already selected: `https://github.com/apps/xenobox-dev/installations/new/permissions?suggested_target_id=<owner_id>&repository_ids[]=<repo_id>`
@@ -108,7 +112,7 @@ gh api --paginate "orgs/<owner>/installations" --jq '.installations[] | select(.
 >
 > Tell me when both are done, or if they already were.
 
-An organization owner has to install the app. When the user is not one, GitHub sends the owner a request, and jobs start after the owner approves it. An owner or admin adds the card.
+An organization owner has to install the app. When the user is not one, GitHub sends the request to an owner, and the Mac jobs stay queued until an owner approves the app. An owner or admin adds the card.
 
 ## Step 4: Open the pull request and watch the run
 
@@ -197,7 +201,7 @@ A sandbox is billed like any other job until you stop it. It also stops after 30
 
 | You see | Likely cause | Next step |
 |---|---|---|
-| The macOS job stays queued | The app is not installed, or this repository is not in its list | The user adds it at `https://github.com/organizations/<owner>/settings/installations` (**Configure** next to **xenobox.dev**). Then `gh run cancel <run-id>` and `gh run rerun <run-id>` |
+| The macOS job stays queued | The app is not installed, or this repository is missing from its list | The user adds it at `https://github.com/organizations/<owner>/settings/installations` (**Configure** next to **xenobox.dev**). Then `gh run cancel <run-id>` and `gh run rerun <run-id>` |
 | The run is cancelled and a check named **XenoBox** failed | No card, or a failed or disputed payment. The check says which | An owner or admin fixes it at https://console.xenobox.dev/. Then `gh run rerun <run-id>` |
 | A second macOS job waits while the first one runs | The organization is on free credit, which runs one job at a time | Nothing to fix. The next job starts when the first one ends |
 | A running job stops partway for billing | A payment failed or is disputed | For a failed payment, an owner or admin pays through **Manage billing** at https://console.xenobox.dev/. For a dispute, email support@xenobox.dev. Then `gh run rerun <run-id>` |
