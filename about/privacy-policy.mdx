@@ -32,7 +32,7 @@ Inquiries: Content sent by email, including attachments.
 
 Run jobs and deliver results, charges for Mac time and storage used, billing error adjustment, and fixing install and CLI defects through the reports described in Section 1.
 
-Billing and payment results are used only to give the free credit, charge usage to the organization, collect unpaid amounts, process refunds, and send receipts and payment notices.
+Billing and payment results are used only to apply credit, charge usage to the organization, collect unpaid amounts, process refunds, and send receipts and payment notices.
 
 Verified GitHub primary email is used to send payment receipts and transaction notices.
 
@@ -74,7 +74,7 @@ Information past its retention period is deleted from the database or made unide
 
 ## 4. Processing entrustment
 
-For payment processing we send billing email, organization identifier, the GitHub account number and IP address of the person who adds a card, usage amounts, and a billing reference for each usage record to Dodo Payments. Dodo Payments handles saved cards, usage charges, usage and free credit records, invoices, payment history, and refunds.
+For payment processing we send billing email, organization identifier, the GitHub account number and IP address of the person who adds a card, usage amounts, and a billing reference for each usage record to Dodo Payments. Dodo Payments handles saved cards, usage charges, usage and credit records, invoices, payment history, and refunds.
 
 For notification email we send recipient email and message body to Resend (United States).
 
@@ -94,7 +94,7 @@ Recipient: Dodo Payments, Inc. (United States, privacy@dodopayments.com), the Me
 
 Items: Billing email, organization identifier, GitHub account number and IP address of the person who adds a card, usage amounts, and a billing reference for each usage record. Card information and billing address are entered directly on the Dodo Payments checkout, and the company does not receive or store full card numbers.
 
-Purpose: Saved cards, usage charges, usage and free credit records, invoice issuance, refunds, and correction of billing errors.
+Purpose: Saved cards, usage charges, usage and credit records, invoice issuance, refunds, and correction of billing errors.
 
 Retention: As stated in the [Dodo Payments Privacy Policy](https://dodopayments.com/legal/privacy-policy).
 
@@ -146,7 +146,7 @@ Contact: IDEALAB Privacy Team — support@xenobox.dev or help@xenobox.dev
 
 ## 10. Change history
 
-Version xenobox-privacy-2026-12-24a (current version): Payments are usage charges through Dodo Payments, which takes the place of the earlier provider and also keeps usage and free credit records. Records of adding a card and ending paid use are added. Raw payment notices are no longer kept. From version 0.3.0 the CLI no longer sends error reports or feedback. The policy now describes the failure reports that the install scripts send, and states where IP addresses are stored and for how long. It also states that Cloudflare delivers xenobox.dev and console.xenobox.dev, lists the sign-in cookies and browser storage values in use, adds the GitHub account number and IP address of the person who adds a card to the items sent to Dodo Payments, and describes the records of blocked or limited job network connections and the audit records of web sign-ins and Dodo Payments pages.
+Version xenobox-privacy-2026-12-24a (current version): Payments are usage charges through Dodo Payments, which takes the place of the earlier provider and also keeps usage and credit records. Records of adding a card and ending paid use are added. Raw payment notices are no longer kept. From version 0.3.0 the CLI no longer sends error reports or feedback. The policy now describes the failure reports that the install scripts send, and states where IP addresses are stored and for how long. It also states that Cloudflare delivers xenobox.dev and console.xenobox.dev, lists the sign-in cookies and browser storage values in use, adds the GitHub account number and IP address of the person who adds a card to the items sent to Dodo Payments, and describes the records of blocked or limited job network connections and the audit records of web sign-ins and Dodo Payments pages.
 
 Effective date December 23, 2026 (xenobox-privacy-2026-12-23b): The product analytics items in Sections 4 and 5 now match what we send to Mixpanel. We no longer send the organization login name, GitHub App installation ID, job type, runner labels, job run time, job success, billed amount, or any other job event. The list now names the amount of credit added and the hash of the payment ID, and Section 5 states that events are sent when a credit payment is recorded. This change reduces the information we send.
 

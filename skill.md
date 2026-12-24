@@ -39,7 +39,7 @@ Read the page that fits the request and follow its steps in order.
 ## Billing in short
 
 - Payment comes after use, through Dodo Payments. Mac time is $0.03 per minute, with no monthly base fee.
-- The first organization gets $10 of free credit once, when it adds a card. It is valid for 30 days after that card is added, and one job runs at a time during it. After it, the card pays for what is used.
+- The card pays for what is used, starting with the first job. There is no limit on how many jobs run at once.
 - Each organization has 25GB of Actions cache and 10GB of sticky disk free. Sticky disk above that is $0.50 per GB-month.
 - A failed or disputed payment stops all jobs until it is settled.
 
@@ -68,7 +68,7 @@ Moving a repository does not need the CLI. Use it to answer questions about jobs
 | Question | Command |
 |---|---|
 | Is this computer signed in? | `xenobox status --json`. Exit code 4 means it is not: run `xenobox login` and let the user approve |
-| Can jobs start, and how much free credit is left? | `xenobox status --json`. Organization owners and admins see both. Other members see their role and whether jobs can start, without amounts |
+| Can jobs start, and what is not yet charged? | `xenobox status --json`. Organization owners and admins see both. Other members see their role and whether jobs can start, without amounts |
 | Which jobs failed? | `xenobox jobs --status failure --json` |
 | Did the jobs of this commit pass? | `xenobox jobs --commit "$(git rev-parse HEAD)" --wait --json`. It waits up to 30 minutes, or `--timeout <seconds>`. Exit code 0 means they all passed, 1 means a job did not pass, and 3 means time ran out or the server could not answer. For one run, use `xenobox runs <run-id> --wait --json` |
 | Why did it fail? | `xenobox logs <job-id> --json`. Without an id it reads the last failed job that has not passed since |

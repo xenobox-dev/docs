@@ -28,7 +28,7 @@ The rest of this page is written for you, the agent.
 - **Only Mac jobs move.** XenoBox runs macOS jobs on Apple silicon. Linux and Windows jobs stay where they are.
 - **One value changes.** Each Mac job gets `runs-on: xenobox-macos-latest`. Steps, Xcode selection, secrets and cache settings stay as written. Caching works without extra steps: see [Cache](/mac-runner#cache).
 - **Every repository is its own case.** The GitHub app can be on the organization and still not cover a repository. Check, change and report each one separately.
-- **Jobs need a card on file.** An organization owner or admin adds it. The first organization gets $10 of free credit, valid for 30 days after that card is added. Paid use then starts by itself. [Pricing](/reference/pricing) has the rate and the rules.
+- **Jobs need a card on file.** An organization owner or admin adds it. The card pays for what is used after that. [Pricing](/reference/pricing) has the rate and the rules.
 
 You need `git` and `gh`. Reply in the user's language. Never ask for a password, token or card number, never push to a default branch, and never merge.
 
@@ -145,9 +145,8 @@ You need `git` and `gh`. Reply in the user's language. Never ask for a password,
 
   Give a Mac job 3 minutes to start. If it is still queued, look at these in order:
 
-  1. **Another job of the organization is running.** During the free credit, one job runs at a time. The next one starts by itself.
-  2. **The repository is not in the app's list.** Go back to the three groups above. Once an owner has added it, run `gh run cancel <run-id>`, then `gh run rerun <run-id>`.
-  3. **Neither.** Every Mac may be busy, and waiting costs nothing. Check the [status page](https://status.xenobox.dev).
+  1. **The repository is not in the app's list.** Go back to the three groups above. Once an owner has added it, run `gh run cancel <run-id>`, then `gh run rerun <run-id>`.
+  2. **The repository is in the list.** Every Mac may be busy, and waiting costs nothing. Check the [status page](https://status.xenobox.dev).
 
   If no run appears, the workflow does not start on pull requests. Tell the user which event starts it.
   </Step>
@@ -162,7 +161,7 @@ You need `git` and `gh`. Reply in the user's language. Never ask for a password,
   xenobox logs --repo <owner>/<repo>
   ```
 
-  `jobs` lists the jobs XenoBox received, with their result and run time. `logs` shows the last failed job that has not passed since, and why it failed. If a Mac job is queued on GitHub for more than 3 minutes and is not in the `jobs` list, XenoBox did not receive it: check the app's list again. The [XenoBox console](https://console.xenobox.dev/) shows the billing state and the free credit left.
+  `jobs` lists the jobs XenoBox received, with their result and run time. `logs` shows the last failed job that has not passed since, and why it failed. If a Mac job is queued on GitHub for more than 3 minutes and is not in the `jobs` list, XenoBox did not receive it: check the app's list again. The [XenoBox console](https://console.xenobox.dev/) shows the billing state.
   </Step>
 </Steps>
 

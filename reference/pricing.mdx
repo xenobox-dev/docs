@@ -1,6 +1,6 @@
 ---
 title: "Pricing"
-description: "Mac builds are $0.03 per minute, billed after use, with no monthly base fee. Add a card to start with free credit. 10GB of sticky disk and 25GB of Actions cache are free"
+description: "Mac builds are $0.03 per minute, billed after use, with no monthly base fee. 10GB of sticky disk and 25GB of Actions cache are free"
 icon: "circle-dollar"
 sidebarTitle: "Pricing"
 ---
@@ -9,17 +9,16 @@ sidebarTitle: "Pricing"
 
 ## How billing works
 
-Add a card, run jobs, and pay for what you used. Mac time is $0.03 per minute. Your first organization starts with $10 of free credit, and your card pays only for what you use after that.
+Add a card, run jobs, and pay for what you used. Mac time is $0.03 per minute.
 
 | Item | Details |
 |---|---|
 | Rate | `xenobox-macos-latest` is $0.03 per minute. If another runner label has a different rate, it is listed on this page |
 | Monthly base fee | $0 |
 | Before the first job | An owner or admin adds a card in the console. Adding it costs $0 |
-| Free credit | $10 once, for your first organization |
 | When you pay | After use. Your saved card is charged automatically |
 | Tax | Added to each charge, if any |
-| Jobs at once | One during the free credit, then no limit. After that a job waits only when no Mac is free |
+| Jobs at once | No limit. A job waits only when no Mac is free |
 
 Usage and charges belong to one GitHub organization and are in US dollars. Payments go through [Dodo Payments](https://dodopayments.com), the Merchant of Record: Dodo Payments charges your card, handles sales tax and VAT, and issues the invoice.
 
@@ -28,25 +27,15 @@ Queue time, Mac startup, and the sticky disk save after a job (about 15 seconds)
 <span id="free" />
 <span id="credit" />
 
-## Add a card and get $10 of free credit
+## Add a card
 
-An organization owner or admin opens the [XenoBox console](https://console.xenobox.dev/), selects **Add card**, and saves a card on the Dodo Payments checkout. Jobs can start once the console says the card is saved.
-
-| Item | Details |
-|---|---|
-| Who gets it | Your first organization, once, when it adds a card, unless it already had a trial or credit. Other organizations start with paid use |
-| What it pays for | Mac time and sticky disk above 10GB |
-| How long it lasts | 30 days after you add your first card. Any credit left then expires, and paid use starts |
-| Jobs at once | One. The next job waits until the running one ends |
-| When it is used up | Paid use starts by itself. A running job keeps going, and only usage past the free credit is charged |
-
-$10 is about 333 minutes of Mac time.
+An organization owner or admin opens the [XenoBox console](https://console.xenobox.dev/), selects **Add card**, and saves a card on the Dodo Payments checkout. Jobs can start once the console says the card is saved, and paid use starts with the first one.
 
 <span id="charges" />
 
 ## When your card is charged
 
-You never pay in advance. As usage adds up, Dodo Payments charges the saved card for what is still unpaid, plus any tax, and issues an invoice for each payment. Usage covered by the free credit is not charged.
+You never pay in advance. As usage adds up, Dodo Payments charges the saved card for what is still unpaid, plus any tax, and issues an invoice for each payment.
 
 Charges appear on your card statement as `DODOPAY_XENOBOX`.
 
@@ -126,7 +115,6 @@ Jobs are charged only for run time. Time waiting before start, Mac setup, and th
 | Cancelled while running | Charged until cancel is accepted |
 | Cancelled while queued (before Mac start) | No charge |
 | XenoBox side (VM setup failure, runner error, disconnect, disk I/O error, network proxy outage) | Automatic $0. Returned if already charged |
-| Free credit is used up while running | The job keeps going. Only usage past the free credit is charged |
 | Waiting for a Mac | No charge while waiting |
 | Max run time (6 hours per job, 360 minutes) | Charged until that moment, then the job ends |
 | Could not start within 24 hours | Cancelled from queue. No charge |
@@ -187,7 +175,7 @@ Sign in to the [XenoBox console](https://console.xenobox.dev/) with GitHub and f
 | Add a card | **Add card** in the console | Owners and admins |
 | Change the card, see past payments, download invoices and receipts | **Manage billing** in the console, which opens the Dodo Payments customer portal | Owners and admins |
 | End paid use | **Cancel billing** in the console, or email [support@xenobox.dev](mailto:support@xenobox.dev). Email if the GitHub app is already uninstalled | Owners and admins |
-| Billing state and free credit left | Console | Every member |
+| Billing state | Console | Every member |
 | Minutes and cost by day, and this month's sticky disk cost | `xenobox usage` | Owners and admins |
 | One month's bill, and the list of card payments | `xenobox bill`, `xenobox bill payments` | Owners and admins |
 

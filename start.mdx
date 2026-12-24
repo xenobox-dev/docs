@@ -111,7 +111,7 @@ Fill in the ids from step 1:
 
 > Two things only you can do, about a minute each:
 > 1. Install the GitHub app. The organization and this repository are already selected: `https://github.com/apps/xenobox-dev/installations/new/permissions?suggested_target_id=<owner_id>&repository_ids[]=<repo_id>`
-> 2. Add a card at https://console.xenobox.dev/. Adding it costs nothing. Your first organization gets $10 of free credit, valid for 30 days after that card is added. After that the card pays for what you use: $0.03 per minute.
+> 2. Add a card at https://console.xenobox.dev/. Adding it costs nothing. The card pays for what you use: $0.03 per minute.
 >
 > Tell me when both are done, or if they already were.
 
@@ -154,7 +154,7 @@ On a computer with no browser, sign in with two commands:
 
 | Question | Command |
 |---|---|
-| Can jobs start, and how much free credit is left? | `xenobox status`. Organization owners and admins see both. Other members see their role and whether jobs can start, without amounts |
+| Can jobs start, and what is not yet charged? | `xenobox status`. Organization owners and admins see both. Other members see their role and whether jobs can start, without amounts |
 | Which jobs ran here lately? | `xenobox jobs`. Add `--status failure` for failed ones, `--all` for every repository of the organization, or `--commit <sha>` or `--pr <number>` for one commit or pull request |
 | Did the jobs of this commit pass? | `xenobox jobs --commit "$(git rev-parse HEAD)" --wait`, or `xenobox runs <run-id> --wait` for one run. It waits until every job has finished, for up to 30 minutes unless you set `--timeout <seconds>`. Exit code 0 means they all passed, 1 means a job did not pass, and 3 means time ran out or the server could not answer |
 | Why did a job fail? | `xenobox logs` for the last failed job that has not passed since, or `xenobox logs <job-id>`. It shows the failed step, the cause and the end of the log. `--grep <text>` searches the log |
@@ -200,7 +200,7 @@ Put the project's setup steps between the two `xenobox-dev` steps.
 | `xenobox sandbox status` | Lists your sandboxes. Add an id to see one, and `--wait` to wait until it is ready |
 | `xenobox sandbox stop <id>` | Ends the job |
 
-A sandbox is billed like any other job until you stop it. It also stops after 30 minutes with no command running. While the organization is on free credit, only one job runs at a time, so an open sandbox makes other jobs wait. Files that look like secrets, such as `.env`, are not sent.
+A sandbox is billed like any other job until you stop it. It also stops after 30 minutes with no command running. Files that look like secrets, such as `.env`, are not sent.
 
 ## Troubleshooting
 
@@ -208,7 +208,6 @@ A sandbox is billed like any other job until you stop it. It also stops after 30
 |---|---|---|
 | The macOS job stays queued | The app is not installed, or this repository is missing from its list | The user adds it at `https://github.com/organizations/<owner>/settings/installations` (**Configure** next to **xenobox.dev**). Then `gh run cancel <run-id>` and `gh run rerun <run-id>` |
 | The run is cancelled and a check named **XenoBox** failed | No card, or a failed or disputed payment. The check says which | An owner or admin fixes it at https://console.xenobox.dev/. Then `gh run rerun <run-id>` |
-| A second macOS job waits while the first one runs | The organization is on free credit, which runs one job at a time | Nothing to fix. The next job starts when the first one ends |
 | A running job stops partway for billing | A payment failed or is disputed | For a failed payment, an owner or admin selects **Manage billing** at https://console.xenobox.dev/ and updates the payment method, and the unpaid amount is charged to it. For a dispute, email support@xenobox.dev. Then `gh run rerun <run-id>` |
 | `xcode-select` or `setup-xcode` cannot find a version | The job pins an Xcode the Mac does not have and does not replace. A missing 26.x normally runs on the nearest installed 26.x | Use 27.2 or 26.6, the versions on every Mac |
 | The job fails at code signing | The job has no certificate or profile. XenoBox does not store Apple keys | See [Apple signing](/apple-signing) |

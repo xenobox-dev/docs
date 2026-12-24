@@ -1,6 +1,6 @@
 ---
 title: "Before you pay"
-description: "Common questions before you add a card: free credit, when you are charged, failed jobs, refunds, receipts, tax, concurrency, and cache and sticky disk"
+description: "Common questions before you add a card: when you are charged, failed jobs, refunds, receipts, tax, concurrency, and cache and sticky disk"
 icon: "circle-question"
 sidebarTitle: "Before you pay"
 ---
@@ -12,7 +12,6 @@ Common questions before you add a card. Rates and rules are on [Pricing](/refere
 ## The short version
 
 - Add a card and pay for what you use. Mac time is $0.03 per minute. The monthly base fee is $0, and tax is added if any.
-- Your first organization gets $10 of free credit when it adds a card, unless it already had a trial or credit. The free credit is valid for 30 days after that card is added. When it is used up or expires, paid use starts by itself and jobs keep running.
 - Your saved card is charged automatically after use ([When your card is charged](/reference/pricing#charges)).
 - There is no spending limit that stops jobs. Organization owners and admins check cost with `xenobox usage` ([Keep track of cost](/reference/pricing#limits)).
 
@@ -44,7 +43,7 @@ Dodo Payments works out sales tax or VAT from your billing address and adds it t
 
 ## How many jobs run at once?
 
-During the free credit, one job runs at a time and the next one waits. After that there is no limit, and jobs wait only when no Mac is free. Waiting is not billed. Every running job adds to the same organization's usage. Repeated pushes on the same branch start separate runs and use one Mac each. For keeping only the latest run per branch with `concurrency`, see [One run per branch](/mac-runner#concurrency).
+There is no limit. Jobs wait only when no Mac is free. Waiting is not billed. Every running job adds to the same organization's usage. Repeated pushes on the same branch start separate runs and use one Mac each. For keeping only the latest run per branch with `concurrency`, see [One run per branch](/mac-runner#concurrency).
 
 <span id="monthly" />
 

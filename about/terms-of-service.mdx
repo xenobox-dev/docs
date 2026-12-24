@@ -2,7 +2,7 @@
 title: "Terms of Service"
 ---
 
-These terms set the conditions for using XenoBox (xenobox.dev, console.xenobox.dev, and the `xenobox` command-line tool) operated by IDEALAB (the company). The service runs app builds, tests, screenshots, and debugging jobs on Macs the company operates (the service). They also cover free credit, usage charges, free storage allowances, inquiries, and disputes. Details on jobs and pricing are in the [runner terms](/about/box-terms) and apply together with these terms.
+These terms set the conditions for using XenoBox (xenobox.dev, console.xenobox.dev, and the `xenobox` command-line tool) operated by IDEALAB (the company). The service runs app builds, tests, screenshots, and debugging jobs on Macs the company operates (the service). They also cover usage charges, free storage allowances, inquiries, and disputes. Details on jobs and pricing are in the [runner terms](/about/box-terms) and apply together with these terms.
 
 ## Article 1 (Service)
 
@@ -22,7 +22,7 @@ These terms set the conditions for using XenoBox (xenobox.dev, console.xenobox.d
 
 (5) Payment methods and billing settings that an owner or admin configures on behalf of the organization are treated as that organization's billing. Granting and revoking permissions inside the organization follows GitHub organization settings.
 
-## Article 3 (Pricing, free credit, and charges)
+## Article 3 (Pricing and charges)
 
 (1) The service is billed after use. An organization adds a payment card before jobs start, and Mac time and sticky disk above the free amount are charged to that card as they are used. There is no monthly base fee. Tax, if any, is added to each charge.
 
@@ -32,23 +32,20 @@ These terms set the conditions for using XenoBox (xenobox.dev, console.xenobox.d
 
 | Free allowance | Per organization | Conditions |
 |---|---|---|
-| Free credit | One-time $10 | For an account's first organization, when it adds a card. Used for Mac time by the second and for sticky disk above 10GB. Valid for 30 days after that card is added. Behavior after it is used up or expires is under paragraph (4)-2 |
 | Actions Cache | 25GB | For every organization. Entries unused for 7 days are deleted automatically |
 | Sticky Disk | 10GB | For every organization. Behavior past 10GB is under paragraph (5) |
 
-(4) An owner or admin adds the card on the Dodo Payments checkout, opened from the console. Adding a card costs $0. An account's first organization receives a one-time $10 free credit when it adds a card, unless that organization already had a trial or credit. One job runs at a time during the free credit. Other organizations start with paid use. Ending paid use and adding a card again does not give the free credit a second time. The free credit is not money, cannot be transferred, and is not refunded.
+(4) An owner or admin adds the card on the Dodo Payments checkout, opened from the console. Adding a card costs $0. Paid use starts when the card is added.
 
 (4)-1 The Enterprise plan is a custom plan agreed with the company separately. It provides monthly included minutes and included sticky disk capacity set in the contract. Monthly included minutes reset on the 1st of each month at 00:00 UTC. What happens past the included amounts is set in the contract.
 
-(4)-2 Nothing is charged to the card while the free credit lasts. When it is used up or expires after 30 days, paid use starts by itself: running jobs keep going and only usage not covered by the free credit is charged.
-
-(4)-3 By adding a card, the owner or admin authorizes automatic charges for usage after the free credit, plus any tax. An organization without free credit authorizes charges from its first job. The Dodo Payments checkout and customer portal may show the saved-card agreement as a subscription with a $0 monthly fee.
+(4)-2 By adding a card, the owner or admin authorizes automatic charges for the organization's usage from its first job, plus any tax. The Dodo Payments checkout and customer portal may show the saved-card agreement as a subscription with a $0 monthly fee.
 
 (5) Sticky disk works as follows:
 
 | Past 10GB | Pricing |
 |---|---|
-| We keep the excess; going past 10GB does not delete a disk. A sticky disk is deleted automatically 7 days after a job last used it, and each use starts the 7 days again | For amounts over 10GB, $0.50 per GB per month, in proportion to time stored, by the hour. Paid from the free credit first |
+| We keep the excess; going past 10GB does not delete a disk. A sticky disk is deleted automatically 7 days after a job last used it, and each use starts the 7 days again | For amounts over 10GB, $0.50 per GB per month, in proportion to time stored, by the hour |
 
 (6) Jobs that fail due to a problem on the company's side are not billed. If already charged, the amount is returned.
 
@@ -68,17 +65,15 @@ These terms set the conditions for using XenoBox (xenobox.dev, console.xenobox.d
 
 (1) Mac time is recorded while a job runs and settled to the second when it ends. Sticky disk above the free amount is recorded in proportion to time stored, by the hour.
 
-(2) An organization's owner and admins may view usage and cost with `xenobox usage`. The [XenoBox console](https://console.xenobox.dev/) shows billing state and the free credit left.
+(2) An organization's owner and admins may view usage and cost with `xenobox usage`. The [XenoBox console](https://console.xenobox.dev/) shows billing state.
 
 ## Article 6 (Free allowances and stored data)
 
 (1) 25GB of cache and 10GB of sticky disk are free for every organization. Included amounts on the Enterprise plan follow Article 3 paragraph (4)-1.
 
-(2) The free credit left is shown in the [XenoBox console](https://console.xenobox.dev/).
+(2) Cache entries unused for 7 days are deleted automatically. A sticky disk is deleted automatically 7 days after a job last used it, and each use starts the 7 days again (Article 3 paragraph (5)). When paid use ends and no card is added again within 24 hours, the organization's cache and sticky disks are deleted. They are kept at no charge during those 24 hours. The organization and GitHub app installation remain.
 
-(3) Cache entries unused for 7 days are deleted automatically. A sticky disk is deleted automatically 7 days after a job last used it, and each use starts the 7 days again (Article 3 paragraph (5)). When paid use ends and no card is added again within 24 hours, the organization's cache and sticky disks are deleted. They are kept at no charge during those 24 hours. The organization and GitHub app installation remain.
-
-(4) If the company ends the service, cache and sticky disk are kept for the period announced after the end date, then deleted.
+(3) If the company ends the service, cache and sticky disk are kept for the period announced after the end date, then deleted.
 
 ## Article 7 (Failed and disputed payments)
 
@@ -140,7 +135,7 @@ These terms set the conditions for using XenoBox (xenobox.dev, console.xenobox.d
 
 (1) This version takes effect on the date under [Effective date and version](#effective-date-and-version). That is the only effective date of these terms.
 
-(2) Changes in this version (xenobox-terms-2026-12-24a): The service is billed after use through Dodo Payments instead of from credit added in advance (Articles 3 and 4). An account's first organization receives a one-time $10 free credit when it adds a card, one job runs at a time during it, and paid use starts by itself after it. The saved card is charged automatically for usage that is still unpaid. Jobs stop when a payment fails or is disputed (Article 7), and unpaid usage is charged when paid use ends (Article 9).
+(2) Changes in this version (xenobox-terms-2026-12-24a): The service is billed after use through Dodo Payments instead of from credit added in advance (Articles 3 and 4). Paid use starts when a card is added. The saved card is charged automatically for usage that is still unpaid. Jobs stop when a payment fails or is disputed (Article 7), and unpaid usage is charged when paid use ends (Article 9).
 
 (3) Transitional measures: Usage, credit, and payments from before this version takes effect are handled under the terms in effect at that time. Refunds of remaining balances may be requested at [support@xenobox.dev](mailto:support@xenobox.dev). Earlier versions of these terms are available on request at the same address.
 
