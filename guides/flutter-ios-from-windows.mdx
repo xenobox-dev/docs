@@ -30,7 +30,7 @@ jobs:
       - run: |
           flutter pub get
           flutter precache --ios
-          cd ios && pod install && cd ..
+          if [ -f ios/Podfile ]; then (cd ios && pod install); fi
           flutter build ios --simulator --no-codesign
 ```
 
