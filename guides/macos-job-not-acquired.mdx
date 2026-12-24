@@ -52,11 +52,14 @@ jobs:
 
 **Use your own Mac.** A self-hosted runner on your Mac avoids the hosted queue, but on public repos fork pull request code can run on that machine, so be careful. You also need a plan for when the machine is offline.
 
-**Build and test on a Mac before you push.** With a workflow using `runs-on: xenobox-macos-latest` in the repo, each push or pull request can run iOS build and test on XenoBox Mac. You can catch breaking changes before they enter the GitHub hosted macOS queue:
+**Build and test on a Mac before you merge.** With a workflow using `runs-on: xenobox-macos-latest` in the repo, each pull request and each push to `main` can run iOS build and test on XenoBox Mac. You can catch breaking changes before they enter the GitHub hosted macOS queue:
 
 ```yaml title=".github/workflows/ios-ci.yml"
 name: iOS CI
-on: [pull_request, push]
+on:
+  push:
+    branches: [main]
+  pull_request:
 jobs:
   mac:
     runs-on: xenobox-macos-latest

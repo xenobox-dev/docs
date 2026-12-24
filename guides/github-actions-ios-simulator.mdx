@@ -12,7 +12,10 @@ Install the app per [Quickstart](/quickstart) and put a workflow in the repo.
 
 ```yaml title=".github/workflows/ios-test.yml"
 name: iOS test
-on: [push, pull_request]
+on:
+  push:
+    branches: [main]
+  pull_request:
 jobs:
   test:
     runs-on: xenobox-macos-latest

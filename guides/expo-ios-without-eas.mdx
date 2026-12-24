@@ -18,7 +18,10 @@ Or follow [Quickstart](/quickstart) to install the GitHub app and run macOS jobs
 
 ```yaml title=".github/workflows/expo-ios.yml"
 name: Expo iOS
-on: [push, pull_request]
+on:
+  push:
+    branches: [main]
+  pull_request:
 jobs:
   ios:
     runs-on: xenobox-macos-latest

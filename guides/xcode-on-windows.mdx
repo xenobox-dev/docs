@@ -28,7 +28,10 @@ Install the app via [Quickstart](/quickstart).
 
 ```yaml title=".github/workflows/ios.yml"
 name: iOS
-on: [push, pull_request]
+on:
+  push:
+    branches: [main]
+  pull_request:
 jobs:
   build:
     runs-on: xenobox-macos-latest

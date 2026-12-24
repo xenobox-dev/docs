@@ -107,7 +107,10 @@ Add this step before the build. It stops the job in seconds if the device or iOS
 
 ```yaml title=".github/workflows/ios-test.yml"
 name: iOS test
-on: [push, pull_request]
+on:
+  push:
+    branches: [main]
+  pull_request:
 jobs:
   test:
     runs-on: xenobox-macos-latest
