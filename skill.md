@@ -36,6 +36,17 @@ Read the page that fits the request and follow its steps in order.
 - The xenobox.dev GitHub app installed on that organization, with the repository in its list: https://github.com/apps/xenobox-dev/installations/new
 - A card, added by an organization owner or admin in the console: https://console.xenobox.dev/. Adding it costs nothing.
 
+## What one job gets
+
+Each job runs in its own VM. XenoBox assigns the Mac, and the rate is the same.
+
+| Chip | vCPU | Memory | Free VM disk at job start |
+|---|---|---|---|
+| M5 Pro | 7 | 11 GB | 97 GB |
+| M4 | 10 | 14–22 GB | 71 GB or more |
+
+Plan for 71 GB of free VM disk. The sticky disk and the Actions cache are separate from it. Apple M6 VMs (6 vCPU, 11 GB of memory) are planned for the same label and are not available yet. Details: https://docs.xenobox.dev/reference/hardware.md
+
 ## Billing in short
 
 - Payment comes after use, through Dodo Payments. Mac time is $0.03 per minute, with no monthly base fee.
