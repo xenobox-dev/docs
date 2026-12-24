@@ -1,6 +1,6 @@
 ---
 title: "Quickstart"
-description: "Run macOS GitHub Actions jobs on XenoBox Mac. Install the xenobox.dev app on your GitHub organization, add credit from $20, change runs-on, and run"
+description: "Run macOS GitHub Actions jobs on XenoBox Mac. Install the xenobox.dev app on your GitHub organization, add a card, change runs-on, and run"
 icon: "rocket"
 sidebarTitle: "Quickstart"
 ---
@@ -17,10 +17,10 @@ Sign in to the [XenoBox console](https://console.xenobox.dev/) with GitHub, then
 
 For personal repositories, create a free GitHub organization, transfer the repo there, and install the app. Create a free org at [github.com/organizations/plan](https://github.com/organizations/plan) on the Free plan and transfer personal repos under Settings > General > Transfer ownership.
 
-Then add credit in the [XenoBox console](https://console.xenobox.dev/), from $20. Mac time is $0.03 per minute, billed by the second, and jobs stop when credit reaches $0. See [Pricing](/reference/pricing) and [Before you pay](/reference/before-you-pay). Permissions the app requests are in [GitHub app permissions](/mac-runner/github-app).
+Then an owner or admin adds a card in the [XenoBox console](https://console.xenobox.dev/). Your first organization gets $10 of free credit. Mac time is $0.03 per minute, billed by the second. See [Pricing](/reference/pricing) and [Before you pay](/reference/before-you-pay). Permissions the app requests are in [GitHub app permissions](/mac-runner/github-app).
 
 <Note>
-  Personal repos work like org repos with the xenobox.dev app. Create a free GitHub organization, transfer the repo, and install the app. Credit and usage are per organization. See [Personal and organization accounts](/mac-runner#accounts).
+  Personal repos work like org repos with the xenobox.dev app. Create a free GitHub organization, transfer the repo, and install the app. Usage and charges are per organization. See [Personal and organization accounts](/mac-runner#accounts).
 </Note>
 
 <Accordion title="Organization not showing in the console?">
@@ -81,12 +81,12 @@ jobs:
 
 Push your changes or open a PR. macOS jobs start on XenoBox Mac and logs stay on GitHub as before. The first lines of the job log show which Mac the job got.
 
-Each job is $0.03 per minute by the second, taken from your credit. The [XenoBox console](https://console.xenobox.dev/) shows credit left, this month's usage, and per-job history. See [Pricing](/reference/pricing#examples).
+Each job is $0.03 per minute by the second. The [XenoBox console](https://console.xenobox.dev/) shows free credit left, this month's usage, and per-job history. See [Pricing](/reference/pricing#examples).
 
 <Accordion title="Job did not start?">
   If it stays queued, the XenoBox app may not be installed on that repo. Add the repo under your organization's GitHub App settings (`https://github.com/organizations/<org>/settings/installations`), then cancel and re-run the job. GitHub cancels jobs queued for 24 hours.
 
-  If the run was cancelled and a check named **XenoBox** failed, the organization has no credit. Add credit in the [XenoBox console](https://console.xenobox.dev/), then re-run the job on GitHub.
+  If the run was cancelled and a check named **XenoBox** failed, billing needs attention, such as a missing card. The check says why. Fix it in the [XenoBox console](https://console.xenobox.dev/), then re-run the job on GitHub.
 </Accordion>
 
 </Step>

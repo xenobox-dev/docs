@@ -32,13 +32,13 @@ Fastest option. Copy a failed run link from the [XenoBox console](https://consol
 
 ## Job failed on XenoBox's side
 
-For failures unrelated to your app code (runner issues, time limits, connectivity) or wrong billing, email [support@xenobox.dev](mailto:support@xenobox.dev) with your GitHub username, repository, workflow run link, and description. Jobs that fail because of us are not billed; credit already taken is returned. Jobs that fail because of compile errors or tests are not eligible for billing adjustments. See [Failure causes](/mac-runner#test-diagnostics).
+For failures unrelated to your app code (runner issues, time limits, connectivity) or wrong billing, email [support@xenobox.dev](mailto:support@xenobox.dev) with your GitHub username, repository, workflow run link, and description. Jobs that fail because of us are not billed; if already charged, the amount is returned. Jobs that fail because of compile errors or tests are not eligible for billing adjustments. See [Failure causes](/mac-runner#test-diagnostics).
 
 <span id="mail" />
 
 ## Email
 
-[support@xenobox.dev](mailto:support@xenobox.dev) or [help@xenobox.dev](mailto:help@xenobox.dev). Both reach the same team. For billing errors or account deletion, include your GitHub username. To refund credit you added and have not used at all, include your GitHub organization name. Saved cards and invoices are in the Dodo Payments customer portal, opened from the console. [Refund policy](/about/refund-policy).
+[support@xenobox.dev](mailto:support@xenobox.dev) or [help@xenobox.dev](mailto:help@xenobox.dev). Both reach the same team. For billing errors or account deletion, include your GitHub username. For a refund question, include your GitHub organization name and the invoice number. Invoices and receipts are in the Dodo Payments customer portal, opened from the console. [Refund policy](/about/refund-policy).
 
 <span id="errors" />
 
@@ -47,11 +47,12 @@ For failures unrelated to your app code (runner issues, time limits, connectivit
 | Symptom | Meaning | Check |
 |---|---|---|
 | Job stays queued | App not installed, or repository missing under Repository access | Repository access (`https://github.com/organizations/<org>/settings/installations`) |
-| Run cancelled, and a check named **XenoBox** failed | The organization has no credit. Nothing charged | Add credit in the [console](https://console.xenobox.dev/), then re-run the job on GitHub |
+| Run cancelled, and a check named **XenoBox** failed | No card, free credit used up, or a monthly limit. The check says which. Nothing charged | Fix it in the [console](https://console.xenobox.dev/), then re-run the job on GitHub |
 | `runs-on` typo | XenoBox does not pick up the job | `xenobox-macos-latest` [labels](/mac-runner#labels) |
 | Max time exceeded | 360 minutes max per job | `timeout-minutes` 1–360 |
-| Running job stopped partway, credit is $0 | Jobs stop when credit reaches $0. Nothing is billed past it | Cache and sticky disks are kept free for 24 hours. Add credit within that time, or they are deleted. Then re-run the job |
-| Payment failed | No credit was added. Jobs keep running on the credit that is left | Try again in the [console](https://console.xenobox.dev/), or pay with another card. If an auto top-up failed, change the saved card in the Dodo Payments customer portal |
+| Running job stopped partway | The free credit was used up or a monthly limit was reached | Select **Continue with pay-as-you-go** or raise the limit in the console, then re-run the job. Without continuing, cache and sticky disks are deleted after 24 hours |
+| Payment failed | All jobs stop until the unpaid amount is paid | Change the card in the [console](https://console.xenobox.dev/) and pay, then re-run the job |
+| Payment disputed | All jobs stop until the dispute is settled | Email [support@xenobox.dev](mailto:support@xenobox.dev) |
 
 <span id="status" />
 
