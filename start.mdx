@@ -19,7 +19,7 @@ The agent does the rest and stops once, to give you two links: install the GitHu
 
 This page is written for you, the agent. Work through the steps in order.
 
-XenoBox gives GitHub organizations Apple silicon Macs for GitHub Actions. A job asks for one with `runs-on: xenobox-macos-latest`. You need only `git` and `gh`. Do not install the `xenobox` CLI and do not ask the user to sign in to it: this setup does not use it. The user does not need a Mac or Xcode.
+XenoBox gives GitHub organizations Apple silicon Macs for GitHub Actions. A job asks for one with `runs-on: xenobox-macos-latest`. You need only `git` and `gh`. The user does not need a Mac or Xcode.
 
 You are finished when the user has a pull request link and the result of one run on a XenoBox Mac.
 
@@ -126,27 +126,6 @@ gh run watch <run-id> --exit-status
 - The macOS job is still queued after 3 minutes: see Troubleshooting.
 
 When it ends, tell the user the pull request link, which jobs ran on XenoBox, how long they took and whether they passed, and which jobs you left on their old runner and why. For a failure, read `gh run view <run-id> --log-failed` and say what to fix. Compile errors, failing tests and missing secrets belong to the project. To go back, the user closes the pull request or restores the old `runs-on` value.
-
-## Optional: the xenobox CLI
-
-The setup above does not need it. It lists your Mac runner jobs, prints their logs and shows usage on the command line. Install it and sign in with one line on macOS and Linux:
-
-```bash
-curl -fsSL https://xenobox.dev/install.sh | sh && ~/.local/bin/xenobox login
-```
-
-In Windows PowerShell, run `irm https://xenobox.dev/install.ps1 | iex`, then `xenobox login`. New shells find `xenobox` on `PATH`. In a shell that was already open on macOS or Linux, call it by path: `~/.local/bin/xenobox`.
-
-On a computer with no browser, `xenobox login --no-browser` prints a link the user can open anywhere. Then run `xenobox login --no-browser --wait` until it says signed in.
-
-| Command | Use it for |
-|---|---|
-| `xenobox login`, `xenobox logout` | Sign in with GitHub or forget the sign-in |
-| `xenobox status` | The signed-in account, running jobs and the last job |
-| `xenobox jobs`, `xenobox logs` | Recent jobs and a job's log |
-| `xenobox usage` | Jobs and their charges for a date range |
-
-Credit, auto top-up, invoices and storage are in the [XenoBox console](https://console.xenobox.dev/), not in the CLI.
 
 ## Troubleshooting
 
