@@ -18,11 +18,14 @@ Flutter iOS builds need a Mac. Instead of hosted `macos-latest`, you can run the
 
 ## Build and test
 
-After [Quickstart](/quickstart), add the workflow below to the repo and push.
+After [Quickstart](/quickstart), add the workflow below to the repo, then push to `main` or open a pull request.
 
 ```yaml title=".github/workflows/flutter-ios.yml"
 name: Flutter iOS
-on: [push, pull_request]
+on:
+  push:
+    branches: [main]
+  pull_request:
 jobs:
   ios:
     runs-on: xenobox-macos-latest

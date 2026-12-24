@@ -10,11 +10,14 @@ Full Expo setup and workflow steps are in [Build an Expo iOS app without waiting
 
 ## Build from the project
 
-Install the GitHub app via [Quickstart](/quickstart), then push.
+Install the GitHub app via [Quickstart](/quickstart), then push to `main` or open a pull request.
 
 ```yaml title=".github/workflows/expo-ios.yml"
 name: Expo iOS
-on: [push, pull_request]
+on:
+  push:
+    branches: [main]
+  pull_request:
 jobs:
   ios:
     runs-on: xenobox-macos-latest

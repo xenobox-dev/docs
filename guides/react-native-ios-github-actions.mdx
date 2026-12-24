@@ -18,11 +18,14 @@ React Native iOS builds need a Mac. Instead of GitHub hosted macOS jobs, you can
 
 ## Run the iOS build
 
-Add the workflow to the repository and push.
+Add the workflow to the repository, then push to `main` or open a pull request.
 
 ```yaml title=".github/workflows/react-native-ios.yml"
 name: React Native iOS
-on: [push, pull_request]
+on:
+  push:
+    branches: [main]
+  pull_request:
 jobs:
   ios:
     runs-on: xenobox-macos-latest

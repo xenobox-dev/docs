@@ -51,7 +51,10 @@ The checks above need an iOS build. Verify with `runs-on: xenobox-macos-latest` 
 
 ```yaml title=".github/workflows/ios-build.yml"
 name: iOS build
-on: [push, pull_request]
+on:
+  push:
+    branches: [main]
+  pull_request:
 jobs:
   build:
     runs-on: xenobox-macos-latest
