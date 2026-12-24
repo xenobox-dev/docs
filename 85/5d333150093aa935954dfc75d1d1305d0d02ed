@@ -1,0 +1,26 @@
+docs.json
+  h_e90f0321dd544b 95,101,113,117,183-202
+guides/apple-hosted-ci-without-mac.mdx
+  h_e90f0321dd544b 24
+guides/compare.mdx
+  h_e90f0321dd544b 31-32
+guides/expo-build-queue.mdx
+  h_e90f0321dd544b 9,46,48
+guides/expo-ios-github-actions.mdx
+  h_e90f0321dd544b 55
+guides/index.mdx
+  h_e90f0321dd544b 19,25,35-36
+guides/ios-builds-github-actions.mdx
+  h_e90f0321dd544b 39
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "855d333150093aa935954dfc75d1d1305d0d02ed",
+  "prompts": {},
+  "humans": {
+    "h_e90f0321dd544b": {
+      "author": "001005HS <99410048+001005HS@users.noreply.github.com>"
+    }
+  }
+}
