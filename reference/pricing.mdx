@@ -30,7 +30,7 @@ Queue time, Mac startup, and the sticky disk save after a job (about 15 seconds)
 
 ## Add a card and get $10 of free credit
 
-An organization owner or admin opens the [XenoBox console](https://console.xenobox.dev/), selects **Add card**, and saves a card on the Dodo Payments checkout. Jobs can start once the card shows in the console.
+An organization owner or admin opens the [XenoBox console](https://console.xenobox.dev/), selects **Add card**, and saves a card on the Dodo Payments checkout. Jobs can start once the console says the card is saved.
 
 | Item | Details |
 |---|---|
@@ -48,10 +48,10 @@ $10 is about 333 minutes of Mac time.
 
 You never pay in advance. As usage adds up, Dodo Payments charges the saved card for what is still unpaid, plus any tax, and issues an invoice for each payment. Usage covered by the free credit is not charged.
 
-To see what is not yet charged, an owner or admin runs `xenobox status`. Past payments and receipts are under **Billing history** in the [XenoBox console](https://console.xenobox.dev/).
+To see what is not yet charged, an owner or admin runs `xenobox status`. Past payments and receipts are behind **Manage billing** in the [XenoBox console](https://console.xenobox.dev/), which opens the Dodo Payments customer portal.
 
 <Note>
-  The Dodo Payments checkout may show your saved card as a subscription. Its monthly fee is $0, and only usage is charged.
+  The Dodo Payments checkout and customer portal may show your saved card as a subscription. Its monthly fee is $0, and only usage is charged.
 </Note>
 
 <span id="limits" />
@@ -69,16 +69,16 @@ To use fewer minutes, set `timeout-minutes` on each job and [keep one run per br
 
 | Situation | What happens |
 |---|---|
-| Payment fails | All jobs stop. An owner or admin selects **Update card** in the console and saves a card. The unpaid amount is charged to it. Then re-run your jobs |
+| Payment fails | All jobs stop. An owner or admin selects **Manage billing** in the console and updates the payment method. The unpaid amount is charged to it. Then re-run your jobs |
 | Payment is disputed | All jobs stop until the dispute is settled. Email [support@xenobox.dev](mailto:support@xenobox.dev) |
 
 <span id="leave" />
 
 ## Remove your card
 
-To stop using XenoBox, an owner or admin selects **Cancel billing** in the [XenoBox console](https://console.xenobox.dev/). Jobs stop, and usage that is still unpaid is charged to the saved card. The card is removed after that payment succeeds. An unpaid amount under $1 is not charged.
+To stop using XenoBox, an owner or admin emails [support@xenobox.dev](mailto:support@xenobox.dev) with the GitHub organization name. Jobs stop, and usage that is still unpaid is charged to the saved card. The card is removed after that.
 
-Changed your mind? Select **Resume billing** before the card is removed. After that, use **Add card**. Jobs that stopped do not start again by themselves, so re-run them.
+To start again later, use **Add card**. Jobs that stopped do not start again by themselves, so re-run them.
 
 If a payment failed or is disputed, [settle it first](#failed).
 
@@ -178,17 +178,16 @@ Mac time is counted by the second.
 <span id="card" />
 <span id="console" />
 
-## Usage, payments, and invoices in the console
+## Where to find usage, payments, and invoices
 
-Sign in to the [XenoBox console](https://console.xenobox.dev/) with GitHub and select an organization.
+Sign in to the [XenoBox console](https://console.xenobox.dev/) with GitHub and find your organization in the list. Minutes and cost are in the CLI.
 
 | What | Where | Who |
 |---|---|---|
 | Add a card | **Add card** in the console | Owners and admins |
-| Change the card | **Change card** in the console. The card number is entered on the Dodo Payments checkout | Owners and admins |
-| End or resume paid use | **Cancel billing** and **Resume billing** in the console | Owners and admins |
-| Past payments and receipt PDFs | **Billing history** in the console | Owners and admins |
-| This month's cost, billing state and free credit left | Console | Every member |
+| Change the card, see past payments, download invoices and receipts | **Manage billing** in the console, which opens the Dodo Payments customer portal | Owners and admins |
+| End paid use | Email [support@xenobox.dev](mailto:support@xenobox.dev) | Owners and admins |
+| Billing state and free credit left | Console | Every member |
 | Minutes and cost by day, and this month's sticky disk cost | `xenobox usage` | Every member |
 
 <span id="plans" />

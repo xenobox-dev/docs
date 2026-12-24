@@ -1,10 +1,10 @@
 ---
-title: "An Xcode Cloud alternative for iOS builds"
-description: "When Xcode Cloud compute runs out or builds queue, run iOS builds, tests, and Simulator screenshots on XenoBox Mac runners in GitHub Actions."
+title: "Run iOS builds and tests in GitHub Actions"
+description: "When your hosted CI runs out of compute time or builds queue, run iOS builds, tests, and Simulator screenshots on XenoBox Mac runners in GitHub Actions."
 icon: "book-open"
 ---
 
-Xcode Cloud is integrated with Xcode and App Store Connect. When you have used all compute time or builds are queued, you can run Xcode jobs on Mac with a `runs-on: xenobox-macos-latest` workflow.
+When your hosted CI has used all its compute time or builds are queued, you can run Xcode jobs on a Mac with a `runs-on: xenobox-macos-latest` workflow.
 
 ## Run builds from your project
 
@@ -27,7 +27,7 @@ For tests and screenshots, see [XCTest](/guides/xctest-without-a-mac) and [Simul
 
 A coding agent can open a PR or run jobs with `gh workflow run`. Get IPAs from an archive script on a Mac job plus `actions/upload-artifact`. For TestFlight, use the workflow in [Apple signing](/apple-signing). See [Ship an iOS app from Linux](/guides/ship-ios-from-linux).
 
-## Compare billing models
+## Cost
 
 XenoBox Mac runners cost $0.03 per minute, billed by the second, and you are not billed while waiting. See [Pricing](/reference/pricing).
 

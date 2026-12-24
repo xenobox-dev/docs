@@ -1,10 +1,10 @@
 ---
-title: "Can you use Xcode Cloud without a Mac?"
-description: "Initial Xcode Cloud setup needs Xcode on a Mac. After that, much work is possible from App Store Connect and the API."
+title: "Can you set up Apple's hosted CI without a Mac?"
+description: "The first setup of Apple's hosted CI needs Xcode on a Mac. After that, much work is possible from App Store Connect and the API."
 icon: "book-open"
 ---
 
-The first Xcode Cloud setup must be done in Xcode on a Mac ([Apple documentation](https://developer.apple.com/documentation/xcode/configuring-your-first-xcode-cloud-workflow)).
+The first setup of Apple's hosted CI must be done in Xcode on a Mac ([Apple documentation](https://developer.apple.com/documentation/xcode/configuring-your-first-xcode-cloud-workflow)).
 
 ## Tasks that need a Mac
 
@@ -16,13 +16,13 @@ App Store Connect web, App Store Connect API, Git push and PR.
 
 ## Compute time
 
-See [Xcode Cloud overview](https://developer.apple.com/xcode-cloud/).
+See [Apple's overview](https://developer.apple.com/xcode-cloud/).
 
 ## If you have no Mac for the first step
 
 - Borrow a Mac for initial setup
-- Use GitHub Actions like the [Xcode Cloud alternative](/guides/xcode-cloud-alternative)
-- XenoBox Mac runners: they cannot replace Xcode Cloud UI setup, but you can handle build and test with `runs-on: xenobox-macos-latest`. TestFlight via [Apple signing](/apple-signing) or [Ship from Linux](/guides/ship-ios-from-linux).
+- [Run iOS builds and tests in GitHub Actions](/guides/xcode-cloud-alternative)
+- XenoBox Mac runners: they cannot do that first setup, but you can handle build and test with `runs-on: xenobox-macos-latest`. TestFlight via [Apple signing](/apple-signing) or [Ship from Linux](/guides/ship-ios-from-linux).
 
 ```yaml title=".github/workflows/ios.yml"
 name: iOS

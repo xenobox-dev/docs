@@ -155,7 +155,7 @@ On a computer with no browser, sign in with two commands:
 | Why did a job fail? | `xenobox logs` for the last failed job, or `xenobox logs <job-id>`. It shows the failed step, the cause and the end of the log. `--grep <text>` searches the log |
 | How many minutes were used, and what did they cost? | `xenobox usage` for the last 30 days, day by day. `--month YYYY-MM` shows this month or one of the two before it |
 
-Add `--json` to any of them to get one JSON object. The commands use the organization and repository of the current folder. Pass `--org <name>` for another organization. Every command is on the [CLI commands](/reference/cli) page. The CLI never changes billing: an owner or admin changes the card, cancels billing and downloads receipts in the [XenoBox console](https://console.xenobox.dev/).
+Add `--json` to any of them to get one JSON object. The commands use the organization and repository of the current folder. Pass `--org <name>` for another organization. Every command is on the [CLI commands](/reference/cli) page. The CLI never changes billing: an owner or admin changes the card and downloads receipts with **Manage billing** in the [XenoBox console](https://console.xenobox.dev/), and emails support@xenobox.dev to end paid use.
 
 <span id="sandbox" />
 
@@ -204,7 +204,7 @@ A sandbox is billed like any other job until you stop it. It also stops after 30
 | The macOS job stays queued | The app is not installed, or this repository is missing from its list | The user adds it at `https://github.com/organizations/<owner>/settings/installations` (**Configure** next to **xenobox.dev**). Then `gh run cancel <run-id>` and `gh run rerun <run-id>` |
 | The run is cancelled and a check named **XenoBox** failed | No card, or a failed or disputed payment. The check says which | An owner or admin fixes it at https://console.xenobox.dev/. Then `gh run rerun <run-id>` |
 | A second macOS job waits while the first one runs | The organization is on free credit, which runs one job at a time | Nothing to fix. The next job starts when the first one ends |
-| A running job stops partway for billing | A payment failed or is disputed | For a failed payment, an owner or admin selects **Update card** at https://console.xenobox.dev/, and the unpaid amount is charged to that card. For a dispute, email support@xenobox.dev. Then `gh run rerun <run-id>` |
+| A running job stops partway for billing | A payment failed or is disputed | For a failed payment, an owner or admin selects **Manage billing** at https://console.xenobox.dev/ and updates the payment method, and the unpaid amount is charged to it. For a dispute, email support@xenobox.dev. Then `gh run rerun <run-id>` |
 | `xcode-select` or `setup-xcode` cannot find a version | The job pins an Xcode the Macs do not have | Use 27.2 or 26.6, the versions on every Mac |
 | The job fails at code signing | The job has no certificate or profile. XenoBox does not store Apple keys | See [Apple signing](/apple-signing) |
 | The job stops at 360 minutes | The maximum job length | Split the job or lower `timeout-minutes` |
