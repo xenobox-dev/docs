@@ -70,6 +70,7 @@ Moving a repository does not need the CLI. Use it to answer questions about jobs
 | Is this computer signed in? | `xenobox status --json`. Exit code 4 means it is not: run `xenobox login` and let the user approve |
 | Can jobs start, and how much free credit is left? | `xenobox status --json`. Organization owners and admins see both. Other members see their role and whether jobs can start, without amounts |
 | Which jobs failed? | `xenobox jobs --status failure --json` |
+| Did the jobs of this commit pass? | `xenobox jobs --commit "$(git rev-parse HEAD)" --wait --json`. It waits up to 30 minutes, or `--timeout <seconds>`. Exit code 0 means they all passed, 1 means a job did not pass, and 3 means time ran out or the server could not answer. For one run, use `xenobox runs <run-id> --wait --json` |
 | Why did it fail? | `xenobox logs <job-id> --json`. Without an id it reads the last failed job that has not passed since |
 | What did this month cost? | `xenobox usage --json` (an organization owner or admin) |
 | Does this command work on a Mac before I commit? | `xenobox sandbox start`, `run`, `status`, `stop`. A sandbox is billed until you stop it |

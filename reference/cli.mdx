@@ -14,8 +14,8 @@ The `xenobox` CLI is optional. Your jobs run from GitHub Actions without it. Use
 | `xenobox whoami` | Shows who is signed in and the current organization |
 | `xenobox init` | Signs in if needed, then does what `migrate` does |
 | [`xenobox migrate`](#migrate) | Changes the macOS jobs in `.github/workflows` to run on XenoBox |
-| `xenobox jobs` | Lists recent jobs |
-| [`xenobox runs`](#runs) | Lists recent workflow runs, or shows every attempt of one run |
+| [`xenobox jobs`](#jobs) | Lists recent jobs, or [waits](#wait) for the jobs of a commit or pull request |
+| [`xenobox runs`](#runs) | Lists recent workflow runs, or shows every attempt of one run. Can [wait](#wait) for that run |
 | `xenobox logs` | Shows why a job failed and its log |
 | `xenobox usage` | For organization owners and admins: shows jobs, minutes and cost by day |
 | `xenobox usage --month YYYY-MM --by repo` | For organization owners and admins: splits one month by repository. Use `--by workflow` or `--by job` to split it another way |
@@ -26,7 +26,7 @@ The `xenobox` CLI is optional. Your jobs run from GitHub Actions without it. Use
 
 Add `--json` to get one JSON object, and `--help` to see every option of a command. `sandbox ssh` opens a terminal, so it has no `--json`.
 
-`runs`, `bill` and `storage` use the organization that owns the current folder's repository. Pass `--org <name>` to choose another one.
+`jobs`, `runs`, `bill` and `storage` use the organization that owns the current folder's repository. Pass `--org <name>` to choose another one.
 
 <span id="migrate" />
 
@@ -59,6 +59,30 @@ These are left for you to change by hand:
 
 At the end it checks that the GitHub app is installed and can see the repository, and shows the first job. This check needs a sign-in. The label changes do not.
 
+<span id="jobs" />
+
+## See jobs: xenobox jobs
+
+```bash
+xenobox jobs
+xenobox jobs --commit "$(git rev-parse HEAD)"
+xenobox jobs --pr <number>
+```
+
+The list covers the current repository and the last 7 days. Outside a repository, it covers the whole organization.
+
+| Option | What it does |
+|---|---|
+| `--commit <sha>` | Only jobs of this commit. Give the full SHA or at least its first 7 characters |
+| `--pr <number>` | Only jobs of this pull request |
+| `--repo <owner/name>` | Lists the jobs of another repository |
+| `--all` | Lists the jobs of every repository of the organization. Not together with `--repo` |
+| `--status <status>` | `failure`, `success`, `cancelled`, `in_progress` or `queued` |
+| `--range <days>` | `1d`, `2d`, `7d`, `14d` or `30d` |
+| `--limit <number>` | How many jobs to show, from 1 to 100. The default is 20 |
+| `--wait` | [Waits](#wait) until the jobs have finished. Needs `--commit` or `--pr`. Not together with `--status` or `--limit` |
+| `--timeout <seconds>` | How long `--wait` waits, from 1 to 21600. The default is 1800 |
+
 <span id="runs" />
 
 ## See workflow runs: xenobox runs
@@ -89,6 +113,32 @@ xenobox runs https://github.com/<owner>/<repo>/actions/runs/<run-id>
 ```
 
 When a job failed, the last line is the `xenobox logs <job-id>` command that shows why.
+
+Add `--wait` to [wait](#wait) until the jobs of the run have finished. To look up one commit or pull request, use [`xenobox jobs`](#jobs).
+
+<span id="wait" />
+
+## Wait for jobs to finish
+
+```bash
+xenobox jobs --commit "$(git rev-parse HEAD)" --wait
+xenobox jobs --pr <number> --wait --timeout 3600
+xenobox runs <run-id> --wait
+```
+
+The command checks every 10 seconds and shows how many jobs have finished. It waits for 30 minutes unless you set `--timeout`, in seconds, up to 6 hours.
+
+| Exit code | Meaning |
+|---|---|
+| 0 | Every job ended with `success`, `neutral` or `skipped` |
+| 1 | A job ended another way, such as `failure`, `cancelled` or `timed_out`. The command still waits for the other jobs first |
+| 3 | Time ran out, or the server could not be reached or refused the request. With `--json`, the error code is `wait_timeout` when time ran out |
+
+- A commit, pull request or run with no job yet is waited for. It does not count as finished.
+- A job that ran again counts by its newest attempt.
+- `--pr` waits for the newest commit of the pull request that has a job. Right after a push, that can still be the commit before. Use `--commit` then.
+- `--pr` with `--wait` needs one repository: the current folder's, or the one you name with `--repo`.
+- Only jobs that XenoBox received are counted. A job that starts after another one through `needs` can appear a moment after the first one ends, so the wait can finish before it.
 
 <span id="bill" />
 
@@ -159,9 +209,9 @@ Unused disks and cache are also deleted automatically. See [Sticky disk and Acti
 | Code | Meaning |
 |---|---|
 | 0 | The command worked |
-| 1 | `migrate` or `init` could not read or change some workflow files |
+| 1 | For `jobs` or `runs` with `--wait`, a job did not pass. For `migrate` or `init`, some workflow files could not be read or changed |
 | 2 | An option is wrong, or there is a problem on this computer |
-| 3 | The server refused the request or could not answer |
+| 3 | The server refused the request or could not be reached, or time ran out with `--wait` |
 | 4 | You are not signed in. Run `xenobox login` |
 
 `xenobox sandbox run` exits with the exit code of your command, or 255 if the command did not run.
