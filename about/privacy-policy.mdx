@@ -12,7 +12,7 @@ GitHub organizations: At sign-in we also read the list of GitHub organizations y
 
 Jobs: Repository name, workflow and job name, runner labels, job status, start and end times, billed time and amount, and execution logs for GitHub Actions workflow jobs.
 
-Job network connections: When our network protection blocks or limits a connection from a job, we record its destination (host, IP address, and port), the time, and the reason with that job. We use these records to prevent abuse and to explain failed connections.
+Job network connections: When our network protection blocks or limits a connection from a job, we record its destination (host, IP address, and port), the time, and the reason with that job. We use these records to prevent abuse and to explain failed connections. We also keep the list of destinations each job connected to (host, IP address, port, and amount of data) with the job's run result.
 
 CLI error reports and feedback: From version 0.3.0, the `xenobox` command-line tool does not send error reports, usage analytics, or feedback. Versions before 0.3.0 send an error report when a command fails: the command name, exit code, step timings, CLI version, operating system and CPU type, error code, error message with paths and secrets removed, and job ID. They can also send feedback you write, with a job ID. To stop error reports from those versions, update the CLI, or set the environment variable BOX_TELEMETRY=0 or DO_NOT_TRACK=1.
 
@@ -50,7 +50,7 @@ Database backups are stored encrypted in Amazon Web Services (Seoul region) and 
 
 Install failure reports are kept in server logs for 14 days, then deleted.
 
-The network destinations recorded for a job (host, IP address, and port) are kept for 30 days, then deleted. The security event for a blocked or limited connection, which includes its host and port, is kept for 365 days, then deleted.
+The network destinations recorded for a job (host, IP address, and port) are kept for 30 days, then deleted. The security event for a blocked or limited connection, which includes its host and port, is kept for 365 days, then deleted. The list of destinations in a job's run result is kept for 2 days after the job ends, then deleted.
 
 IP addresses in sign-in and security records are kept while the account exists. In job records and records of settings changes, the IP address is removed after 5 years. Service request logs, including the IP address, are kept for up to 400 days, then deleted.
 
@@ -128,7 +128,7 @@ For reports and counseling on personal information violations, you may contact t
 
 ## 7. Cookies
 
-xenobox.dev and console.xenobox.dev use first-party HttpOnly cookies to keep you signed in (xci_hub_sess, 7 days; xci_console, 14 days), to complete GitHub sign-in (xci_hub_req and xci_hub_login, 10 minutes; __Host-xci_hub_bind, 5 minutes; box_login_state, 15 minutes), to approve access for a connected tool (box_oauth_consent, 10 minutes), and to connect the GitHub app (xci_gh_install, 1 hour). Browser storage (localStorage and sessionStorage) holds the organizations you opened or pinned, the last billing state shown, and short-lived values for returning to a page, sign-in, and checkout. We do not use advertising or visitor analytics tools. The full list is in the [Cookie Policy](/about/cookie-policy).
+xenobox.dev and console.xenobox.dev use first-party HttpOnly cookies to keep you signed in (xci_hub_sess, 7 days; xci_console, 14 days; box_live on live job pages, 24 hours), to complete GitHub sign-in (xci_hub_req and xci_hub_login, 10 minutes; __Host-xci_hub_bind, 5 minutes; box_login_state, 15 minutes), to approve access for a connected tool (box_oauth_consent, 10 minutes), and to connect the GitHub app (xci_gh_install, 1 hour). Browser storage (localStorage and sessionStorage) holds the organizations you opened or pinned, the last billing state shown, and short-lived values for returning to a page, sign-in, and checkout. We do not use advertising or visitor analytics tools. The full list is in the [Cookie Policy](/about/cookie-policy).
 
 ## 8. Security measures
 
