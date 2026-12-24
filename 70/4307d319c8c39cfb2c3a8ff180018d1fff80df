@@ -1,0 +1,38 @@
+AGENTS.md
+  h_e90f0321dd544b 11,15,18,21
+about/box-terms.mdx
+  h_e90f0321dd544b 35,37-38
+about/privacy-policy.mdx
+  h_e90f0321dd544b 21,63
+about/refund-policy.mdx
+  h_e90f0321dd544b 17,29,47
+about/terms-of-service.mdx
+  h_e90f0321dd544b 21,45,61,63,71,85,103,137
+docs.json
+  h_e90f0321dd544b 153
+guides/personal-vs-org-start.mdx
+  h_e90f0321dd544b 79,83
+mac-runner/index.mdx
+  h_e90f0321dd544b 14
+reference/before-you-pay.mdx
+  h_e90f0321dd544b 35
+reference/cli.mdx
+  h_e90f0321dd544b 96,110
+reference/pricing.mdx
+  h_e90f0321dd544b 51,54,72,79-83,188-191,200
+start.mdx
+  h_e90f0321dd544b 158,207
+support.mdx
+  h_e90f0321dd544b 41,54
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "704307d319c8c39cfb2c3a8ff180018d1fff80df",
+  "prompts": {},
+  "humans": {
+    "h_e90f0321dd544b": {
+      "author": "001005HS <99410048+001005HS@users.noreply.github.com>"
+    }
+  }
+}
