@@ -11,7 +11,7 @@ sidebarTitle: "Mac runner"
 
 1. Sign in to the [XenoBox console](https://console.xenobox.dev/) with GitHub
 2. Open the [xenobox.dev app](https://github.com/apps/xenobox-dev/installations/new) and choose repos to run on xenobox Mac. In GitHub Settings > GitHub Apps the app name is xenobox.dev. Installing on an organization requires org owner. For personal repos, create a free GitHub organization, move the repo there, and install the app.
-3. Add a card in the console at [console.xenobox.dev](https://console.xenobox.dev/). No OIDC, secrets, or token setup. The console shows install status, recent runner jobs, free credit left, this month's usage, and the charge for each job. What each app permission does and which repo content it reads or writes is in [GitHub app permissions](/mac-runner/github-app).
+3. Add a card in the console at [console.xenobox.dev](https://console.xenobox.dev/). No OIDC, secrets, or token setup. The console shows each organization's billing state and free credit left. Jobs, logs and cost are in [the xenobox CLI](/start#cli). What each app permission does and which repo content it reads or writes is in [GitHub app permissions](/mac-runner/github-app).
 
 <span id="accounts" />
 
@@ -94,10 +94,10 @@ We do not bill while a job is waiting. We do not announce how long you wait befo
 | Situation | Behavior |
 |---|---|
 | Waiting for a slot | No charge. Starts when a slot is free |
-| No card, or free credit used up | The run is cancelled and a failed check named **XenoBox** says why. An owner or admin adds a card or selects **Continue with pay-as-you-go** in the [XenoBox console](https://console.xenobox.dev/), then you re-run the job on GitHub. No charge |
+| No card | The run is cancelled and a failed check named **XenoBox** says why. An owner or admin adds a card in the [XenoBox console](https://console.xenobox.dev/), then you re-run the job on GitHub. No charge |
 | Payment failed or disputed | All jobs stop until it is settled. See [If a payment fails or is disputed](/reference/pricing#failed) |
-| Free credit is used up while a job runs | The job is stopped immediately. Your card is not charged |
-| Monthly limit reached while a job runs | New jobs do not start. Running jobs stop 10 minutes later |
+| Another job is running on free credit | The job waits until that one ends. During the free credit, one job runs at a time. No charge while waiting |
+| Free credit is used up while a job runs | The job keeps going. Only the seconds past the free credit are charged |
 | Cancelled while waiting | No charge |
 | Could not start within 24 hours | Removed from queue. No charge |
 | Max run time | 360 minutes (6 hours) per job. Billed only until that point, then the job ends |
@@ -127,7 +127,7 @@ Cache is attached with no customer setup. Each GitHub organization gets 10GB sti
 | Cache entry unused for 7 days | Deleted automatically |
 | Sticky disk over 10GB | Not deleted for its size. The excess is billed at $0.50 per GB-month, prorated |
 | Sticky disk no job used for 7 days | Deleted. Each use starts the 7 days again. |
-| Free credit used up without continuing, or card removed | Kept free for 24 hours, then that org's cache and sticky disks are deleted |
+| Card removed and no other card added | Kept free for 24 hours, then that org's cache and sticky disks are deleted |
 | Branch deleted, PR closed | Clean cache for that scope |
 
 Cache can be cleared by hardware issues and similar events. Keep important files in the repo or artifacts.
@@ -185,18 +185,18 @@ Checkout is your workflow's `actions/checkout` as-is. XenoBox does not separatel
 
 Free allowance is 10GB sticky disk and 25GB cache (25,000,000,000 bytes). Cache entries unused for 7 days are removed and the job itself is not blocked. Going past 10GB of sticky disk does not delete anything; the part above it is charged ([Pricing](/reference/pricing#sticky)). If the checked-out tree (including LFS and submodules) fits on that job's VM disk, the build runs. These limits are not a per-repo rejection threshold.
 
-A sticky disk is deleted 7 days after a job last used it, and each use starts the 7 days again. When an org uses up its free credit without continuing, or removes its card, its cache and sticky disks are kept free for 24 hours, then deleted ([When cache and sticky disks are deleted](/reference/pricing#zero)). Deleting a branch or closing a PR cleans cache for that scope.
+A sticky disk is deleted 7 days after a job last used it, and each use starts the 7 days again. When an org's card is removed and no other card is added, its cache and sticky disks are kept free for 24 hours, then deleted ([When cache and sticky disks are deleted](/reference/pricing#zero)). Deleting a branch or closing a PR cleans cache for that scope.
 
 <span id="cache-limits" />
 
 
-See the sticky disk and cache in use in the [XenoBox console](https://console.xenobox.dev/).
+`xenobox usage` shows what the organization's sticky disks cost this month.
 
 Job logs print `[xenobox]` lines with results. For example: `[xenobox] Xcode compilation cache: hits=134 misses=0 errors=0 uploads=0 cas_uploads=0`. After the default branch runs once with the same dependencies, the second run is faster. If a pull request shows `hits=0`, check whether the default branch had a recent `push` run.
 
 ### Xcode compilation cache
 
-Production Macs run macOS 27.2.1 and default Xcode is 27.2. Xcode 27.2 and 26.6 are on every Mac. For the current list, see Specs in the [console](https://console.xenobox.dev/). On Xcode 26.6 and newer, when a step runs `xcodebuild`, xenobox sets `XCODE_XCCONFIG_FILE` to a generated config that turns on Xcode compilation cache using the xenobox cache server. It is not attached if the workflow sets `XCODE_XCCONFIG_FILE`, Xcode is older, or the step env has `XENOBOX_XCODE_CACHE_ENABLED=0`.
+Production Macs run macOS 27.2.1 and default Xcode is 27.2. Xcode 27.2 and 26.6 are on every Mac. On Xcode 26.6 and newer, when a step runs `xcodebuild`, xenobox sets `XCODE_XCCONFIG_FILE` to a generated config that turns on Xcode compilation cache using the xenobox cache server. It is not attached if the workflow sets `XCODE_XCCONFIG_FILE`, Xcode is older, or the step env has `XENOBOX_XCODE_CACHE_ENABLED=0`.
 
 The `[xenobox] Xcode compilation cache` line appears when the job ends.
 
@@ -226,7 +226,7 @@ Cancelled runs are billed until cancel finishes and the job stops on Mac. Runs t
 
 Max time per job is 360 minutes. Workflow `timeout-minutes` only accepts 1 through 360. At 360 minutes billing stops at that point and the job ends.
 
-There is no limit on how many jobs an org runs at once. A job waits only when no Mac is free, and nothing is billed while it waits.
+During the free credit, an org runs one job at a time. After that there is no limit, and a job waits only when no Mac is free. Nothing is billed while a job waits.
 
 <span id="test-diagnostics" />
 

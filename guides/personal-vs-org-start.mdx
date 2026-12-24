@@ -64,19 +64,19 @@ For a personal repository, create a free GitHub organization and transfer the re
 ## If jobs do not start
 
 1. If you installed the app with "Only select repositories", confirm the repo appears under Repository access for the app at `https://github.com/organizations/<org>/settings/installations` (xenobox.dev > Configure).
-2. If the run was cancelled and a check named **XenoBox** failed, billing needs attention: no card, used-up free credit, a failed payment, or a monthly limit. The check says why. An owner or admin fixes it in the [XenoBox console](https://console.xenobox.dev/), then you re-run the job on GitHub. Nothing is billed for the refused run.
+2. If the run was cancelled and a check named **XenoBox** failed, billing needs attention: no card, or a failed or disputed payment. The check says why. An owner or admin fixes it in the [XenoBox console](https://console.xenobox.dev/), then you re-run the job on GitHub. Nothing is billed for the refused run.
 
 <span id="roles" />
 
-## Owners and members in the console
+## Owners and members
 
 Only GitHub organization owners can install the app. Console roles are separate.
 
 | | Organization owner | Member |
 |---|---|---|
 | Install app and select repos | Yes | No |
-| View jobs and usage for that org in the console | Yes | Only workspaces granted to them |
-| Add a card, set the monthly limit, open invoices | Org owners and admins only | No. Ask an owner or admin |
+| View jobs and usage for that org | Yes | Only workspaces granted to them |
+| Add a card, open **Manage billing** | Org owners and admins only | No. Ask an owner or admin |
 
 Admins see jobs and usage for the whole organization like owners. Other members see only workspaces they belong to. Role checks follow organization member roles from the console API (`owner`, `admin`, and others).
 

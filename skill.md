@@ -1,10 +1,10 @@
 ---
 name: xenobox
-description: Move macOS and iOS GitHub Actions jobs to XenoBox Apple silicon Macs by setting runs-on to xenobox-macos-latest. Use when a user wants to run a macOS job on XenoBox, build or test an iOS app without owning a Mac, fix a XenoBox job that is queued or cancelled, or set up Apple signing in a workflow that runs on XenoBox.
+description: Move macOS and iOS GitHub Actions jobs to XenoBox Apple silicon Macs by setting runs-on to xenobox-macos-latest. Use when a user wants to run a macOS job on XenoBox, build or test an iOS app without owning a Mac, fix a XenoBox job that is queued, cancelled or failed, check XenoBox minutes and cost, or set up Apple signing in a workflow that runs on XenoBox.
 compatibility: Requires git, the GitHub CLI (gh) and network access. The repository must belong to a GitHub organization.
 metadata:
   author: xenobox
-  version: "1.0"
+  version: "1.1"
 ---
 
 # XenoBox
@@ -34,7 +34,14 @@ Read the page that fits the request and follow its steps in order.
 
 - A GitHub organization that owns the repository. A repository on a personal account has to move to an organization first. A free one is enough.
 - The xenobox.dev GitHub app installed on that organization, with the repository in its list: https://github.com/apps/xenobox-dev/installations/new
-- Billing set up for the organization by an owner or admin in the console: https://console.xenobox.dev/
+- A card, added by an organization owner or admin in the console: https://console.xenobox.dev/. Adding it costs nothing.
+
+## Billing in short
+
+- Payment comes after use, through Dodo Payments. Mac time is $0.03 per minute, billed by the second, with no monthly base fee.
+- The first organization gets $10 of free credit once, when it adds a card. During the free credit one job runs at a time. After it, the card pays for what is used.
+- Each organization has 25GB of Actions cache and 10GB of sticky disk free. Sticky disk above that is $0.50 per GB-month.
+- A failed or disputed payment stops all jobs until it is settled.
 
 ## Which jobs to change
 
@@ -50,9 +57,22 @@ Read the page that fits the request and follow its steps in order.
 - Work on a new branch and open a pull request. Never push to the default branch. The user reviews and merges.
 - In an existing workflow, change only the `runs-on` value of macOS jobs or the matrix entries that feed it.
 - Do not add XenoBox cache, sticky disk or checkout steps. Cache and repository disk work without them.
-- Never pay or change billing settings. Give the user the console link.
+- Never add a card, pay or change billing. Give the user the console link.
 - Never ask for passwords, tokens, certificates or one-time codes in the chat. XenoBox does not store Apple keys, certificates or profiles. The workflow reads them from the user's own GitHub secrets.
-- Do not quote prices or billing terms from memory. Link to https://docs.xenobox.dev/reference/pricing.
+- Do not quote prices or billing terms from memory. Use "Billing in short" above, and link to https://docs.xenobox.dev/reference/pricing for the rest.
+
+## Look things up with the xenobox CLI
+
+Moving a repository does not need the CLI. Use it to answer questions about jobs that ran on XenoBox. Install and sign-in steps are at https://docs.xenobox.dev/start.md.
+
+| Question | Command |
+|---|---|
+| Is this computer signed in? | `xenobox status --json`. Exit code 4 means it is not: run `xenobox login` and let the user approve |
+| Can jobs start, and how much free credit is left? | `xenobox status --json` |
+| Which jobs failed? | `xenobox jobs --status failure --json` |
+| Why did it fail? | `xenobox logs <job-id> --json`. Without an id it reads the last failed job |
+| What did this month cost? | `xenobox usage --json` |
+| Does this command work on a Mac before I commit? | `xenobox sandbox start`, `run`, `status`, `stop`. A sandbox is billed until you stop it |
 
 ## When a job does not run
 

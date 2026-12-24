@@ -12,9 +12,9 @@ Common questions before you add a card. Rates and rules are on [Pricing](/refere
 ## The short version
 
 - Add a card and pay for what you use. Mac time is $0.03 per minute, billed by the second. The monthly base fee is $0, and tax is added if any.
-- Your first organization gets $10 of free credit when it adds a card. When it is used up, jobs stop and your card is not charged until you select **Continue with pay-as-you-go**.
-- Your card is charged when unpaid usage reaches $25, then $50, then each $100. What is left is charged at the end of the month ([When your card is charged](/reference/pricing#charges)).
-- A new organization can use up to $100 a month in its first 30 days. You can set your own [monthly limit and alerts](/reference/pricing#limits) at any time.
+- Your first organization gets $10 of free credit when it adds a card. When it is used up, paid use starts by itself and jobs keep running.
+- Your saved card is charged automatically after use ([When your card is charged](/reference/pricing#charges)).
+- There is no spending limit that stops jobs. Check cost with `xenobox usage` ([Keep track of cost](/reference/pricing#limits)).
 
 <span id="charge" />
 
@@ -44,7 +44,7 @@ Dodo Payments works out sales tax or VAT from your billing address and adds it t
 
 ## How many jobs run at once?
 
-There is no limit. Jobs wait only when no Mac is free, and waiting is not billed. Every running job adds to the same organization's usage. Repeated pushes on the same branch start separate runs and use one Mac each. For keeping only the latest run per branch with `concurrency`, see [One run per branch](/mac-runner#concurrency).
+During the free credit, one job runs at a time and the next one waits. After that there is no limit, and jobs wait only when no Mac is free. Waiting is not billed. Every running job adds to the same organization's usage. Repeated pushes on the same branch start separate runs and use one Mac each. For keeping only the latest run per branch with `concurrency`, see [One run per branch](/mac-runner#concurrency).
 
 <span id="monthly" />
 
@@ -66,9 +66,9 @@ Public repositories use the same rate.
 
 ## Can I keep spending from running away?
 
-Yes. Set a monthly limit in the console and turn on stopping jobs at the limit. You can also get email or Slack alerts at percentages of it. A new organization has a $100 limit in its first 30 days. Running jobs get 10 more minutes at the limit, so the total can be slightly above it. See [Monthly limit and alerts](/reference/pricing#limits).
+Yes, in your workflows. XenoBox has no spending limit that stops jobs. Add `timeout-minutes` so a stuck job ends early, and `concurrency` with `cancel-in-progress: true` so old runs stop when you push again.
 
-To use fewer minutes, add `concurrency` (`cancel-in-progress: true`) and `timeout-minutes` to your workflows. The [XenoBox console](https://console.xenobox.dev/) shows the charge for each job.
+Run `xenobox usage` to see minutes and cost for each day. See [Keep track of cost](/reference/pricing#limits).
 
 <span id="reinstall" />
 
@@ -76,7 +76,7 @@ To use fewer minutes, add `concurrency` (`cancel-in-progress: true`) and `timeou
 
 | Item | After uninstalling the app |
 |---|---|
-| Card and usage | Unchanged. They stay on the GitHub organization, separate from app installation. Unpaid usage is still charged at the end of the month. To stop paid use, [remove your card](/reference/pricing#leave) |
+| Card and usage | Unchanged. They stay on the GitHub organization, separate from app installation. Usage that is still unpaid is charged later. To stop paid use, [remove your card](/reference/pricing#leave) |
 | Cache and sticky disk | Org-scoped. Reinstall, pick the same org's repos, and existing data is still there. Cleanup rules match [Cache and sticky disk](#cache) below |
 
 <span id="runner-or-local" />

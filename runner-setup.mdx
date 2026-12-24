@@ -66,10 +66,10 @@ So PRs only change `runs-on`. In the PR body, describe what turns on after the m
   <Step title="Check GitHub access">
   Run: `gh auth status`.
 
-  - Success: you see a `Logged in to github.com` line. If `Missing required token scopes: 'read:org'` appears beside it, continue for a single `owner/repo`. For a whole organization, ask the user to run `gh auth refresh -s read:org` first so private repos appear.
+  - Success: you see a `Logged in to github.com` line. A `Missing required token scopes: 'read:org'` warning does not matter for a single `owner/repo`. For a whole organization the list would come back without its private repositories, so have the user run `gh auth refresh -s read:org` before you go on.
   - `gh: command not found`: ask the user to install GitHub CLI ([https://cli.github.com](https://cli.github.com)) and stop.
   - Not logged in: ask the user to run `gh auth login`, then run `gh auth status` again.
-  - If the token scope lacks `workflow`, you cannot push `.github/workflows` files. Ask the user to run `gh auth refresh -h github.com -s workflow`.
+  - Look for `workflow` in the `Token scopes` line. GitHub rejects a push that edits files in `.github/workflows` when it is not there. In that case, give the user this command and wait until they have run it: `gh auth refresh -h github.com -s workflow`.
   </Step>
   <Step title="Check app installation">
   Per organization, run:
@@ -82,7 +82,7 @@ So PRs only change `runs-on`. In the PR body, describe what turns on after the m
   - `selected`: only some repositories were chosen. Confirm with the user that every repo to move is included at `https://github.com/organizations/<owner>/settings/installations` (xenobox.dev > Configure > Repository access).
   - No output: not installed. Share the [app install](https://github.com/apps/xenobox-dev/installations/new) link and wait.
   - Error (often 403; only org owners can see installation lists): unknown; ask the user.
-  - Waiting for owner approval: the user is not an owner and only submitted an install request. Continue, but tell them PR checks will wait until an owner approves, and put `**Do not merge until an organization owner approves the xenobox.dev GitHub App installation request.**` at the top of the PR body.
+  - Waiting for owner approval: the user is not an owner and only submitted an install request. Continue, but tell them the macOS checks stay queued until then, and start the PR body with this line: `**The macOS checks here cannot start yet. The xenobox.dev app is waiting for an owner of this organization to accept it on GitHub. Merge after that, once the checks are green.**`
 
   Unless `all`, wait until the user clearly confirms repository access or pending owner approval. Then confirm in the console at [https://console.xenobox.dev/](https://console.xenobox.dev/) that the organization has a card.
   </Step>
@@ -157,10 +157,10 @@ So PRs only change `runs-on`. In the PR body, describe what turns on after the m
 |---|---|
 | App not installed | Choose org and repositories at [app install](https://github.com/apps/xenobox-dev/installations/new) |
 | App is `selected` but repo missing | Add repository under Settings > GitHub Apps > xenobox.dev > Configure > Repository access |
-| Run cancelled and a check named **XenoBox** failed (no card, free credit used up, failed payment, or limit reached) | An owner or admin fixes it at [https://console.xenobox.dev/](https://console.xenobox.dev/), then re-run the job. The agent does not add a card, continue to paid use, change limits, or pay |
+| Run cancelled and a check named **XenoBox** failed (no card, a failed payment, or a disputed payment) | An owner or admin fixes it at [https://console.xenobox.dev/](https://console.xenobox.dev/), then re-run the job. The agent does not add a card or pay |
 | Intel macOS label (`-intel`, `-large`) | Do not move. XenoBox Mac is Apple silicon |
 | Personal account repo (owner type `User`) | Create a [free organization](https://github.com/organizations/plan) and transfer under Settings > General > Transfer ownership |
 | SSO not authorized | Log into org SSO or run `gh auth refresh -h github.com` and authorize the token for the org |
 | No `workflow` scope | `gh auth refresh -h github.com -s workflow` |
-| Waiting for owner approval | Put do-not-merge line at top of PR body; do not say done until owner approves |
+| App waiting for an owner to accept it | Start the PR body with the line from "Check app installation". The move is not done until the owner accepts |
 | PR already open | Show that PR and ask whether to open a new one |
