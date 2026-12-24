@@ -1,0 +1,26 @@
+apple-signing.mdx
+  h_e90f0321dd544b 22,135-335,352
+guides/macos-notarize.mdx
+  h_e90f0321dd544b 42,69-86,115,174
+guides/maximum-number-of-certificates.mdx
+  h_e90f0321dd544b 19-26
+guides/provisioning-profile-missing-certificate.mdx
+  h_e90f0321dd544b 30
+guides/ship-ios-from-linux.mdx
+  h_e90f0321dd544b 57
+guides/signing-errors.mdx
+  h_e90f0321dd544b 3,8-12,19-29,32-47
+guides/upload-ipa-without-xcode.mdx
+  h_e90f0321dd544b 27-43,46-49
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "76fe607c50e2cc6f9745380d20198f3704f811cd",
+  "prompts": {},
+  "humans": {
+    "h_e90f0321dd544b": {
+      "author": "001005HS <99410048+001005HS@users.noreply.github.com>"
+    }
+  }
+}

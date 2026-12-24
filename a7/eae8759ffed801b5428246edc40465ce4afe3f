@@ -1,0 +1,66 @@
+AGENTS.md
+  h_e90f0321dd544b 23
+about/privacy-policy.mdx
+  h_e90f0321dd544b 101
+guides/build-ios-app-on-windows.mdx
+  h_e90f0321dd544b 14
+guides/build-ios-from-linux.mdx
+  h_e90f0321dd544b 14
+guides/capacitor-ios-without-mac.mdx
+  h_e90f0321dd544b 14
+guides/codemagic-bitrise-alternative.mdx
+  h_e90f0321dd544b 50
+guides/compare.mdx
+  h_e90f0321dd544b 13,18
+guides/cut-macos-minutes.mdx
+  h_e90f0321dd544b 28
+guides/eas-build-queue.mdx
+  h_e90f0321dd544b 41
+guides/expo-ios-without-eas.mdx
+  h_e90f0321dd544b 14
+guides/flutter-build-ios-github-actions.mdx
+  h_e90f0321dd544b 14
+guides/flutter-ios-from-windows.mdx
+  h_e90f0321dd544b 14
+guides/github-actions-macos-cost-cut.mdx
+  h_e90f0321dd544b 8,29,40
+guides/macos-job-not-acquired.mdx
+  h_e90f0321dd544b 14,72
+guides/public-repos.mdx
+  h_e90f0321dd544b 8
+guides/react-native-ios-github-actions.mdx
+  h_e90f0321dd544b 14
+guides/react-native-ios-without-mac.mdx
+  h_e90f0321dd544b 14
+guides/rotate-mobile-ci-secrets.mdx
+  h_e90f0321dd544b 72,77
+guides/xcode-cloud-alternative.mdx
+  h_e90f0321dd544b 32
+guides/xcodebuild-not-found.mdx
+  h_e90f0321dd544b 14
+guides/xctest-without-a-mac.mdx
+  h_e90f0321dd544b 14
+mac-runner/index.mdx
+  h_e90f0321dd544b 42,50,52
+quickstart.mdx
+  h_e90f0321dd544b 66
+reference/hardware.mdx
+  h_e90f0321dd544b 16-17,33,36
+reference/pricing.mdx
+  h_e90f0321dd544b 126-127
+runner-setup.mdx
+  h_e90f0321dd544b 103
+start.mdx
+  h_e90f0321dd544b 163
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "a7eae8759ffed801b5428246edc40465ce4afe3f",
+  "prompts": {},
+  "humans": {
+    "h_e90f0321dd544b": {
+      "author": "001005HS <99410048+001005HS@users.noreply.github.com>"
+    }
+  }
+}

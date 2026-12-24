@@ -1,0 +1,22 @@
+guides/build-ios-from-linux.mdx
+  h_e90f0321dd544b 43
+guides/cut-macos-minutes.mdx
+  h_e90f0321dd544b 32
+guides/flutter-ios-from-windows.mdx
+  h_e90f0321dd544b 45
+guides/xcodebuild-not-found.mdx
+  h_e90f0321dd544b 54
+guides/xctest-without-a-mac.mdx
+  h_e90f0321dd544b 40
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "ff45f999be227a96fe07d24418d15dd919344c2f",
+  "prompts": {},
+  "humans": {
+    "h_e90f0321dd544b": {
+      "author": "001005HS <99410048+001005HS@users.noreply.github.com>"
+    }
+  }
+}

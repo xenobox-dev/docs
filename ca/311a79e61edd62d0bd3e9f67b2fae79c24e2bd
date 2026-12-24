@@ -1,0 +1,62 @@
+AGENTS.md
+  h_e90f0321dd544b 11,15,17-18,21
+about/box-terms.mdx
+  h_e90f0321dd544b 35,37-38
+about/privacy-policy.mdx
+  h_e90f0321dd544b 21,63
+about/refund-policy.mdx
+  h_e90f0321dd544b 17,29,47
+about/terms-of-service.mdx
+  h_e90f0321dd544b 21,45,61,63,71,85,103,137
+docs.json
+  h_e90f0321dd544b 153
+guides/agent-simulator-screenshots.mdx
+  h_e90f0321dd544b 39
+guides/build-ios-from-linux.mdx
+  h_e90f0321dd544b 41
+guides/compare.mdx
+  h_e90f0321dd544b 32
+guides/cut-macos-minutes.mdx
+  h_e90f0321dd544b 30
+guides/expo-ios-without-eas.mdx
+  h_e90f0321dd544b 43
+guides/flutter-ios-from-windows.mdx
+  h_e90f0321dd544b 43
+guides/index.mdx
+  h_e90f0321dd544b 31-32
+guides/personal-vs-org-start.mdx
+  h_e90f0321dd544b 79
+guides/upload-ipa-without-xcode.mdx
+  h_e90f0321dd544b 23
+guides/xcode-cloud-alternative.mdx
+  h_e90f0321dd544b 2-3,7,30
+guides/xcode-cloud-without-mac.mdx
+  h_e90f0321dd544b 2-3,7,19,24-25
+guides/xctest-without-a-mac.mdx
+  h_e90f0321dd544b 40
+index.mdx
+  h_e90f0321dd544b 55
+mac-runner/index.mdx
+  h_e90f0321dd544b 14
+reference/before-you-pay.mdx
+  h_e90f0321dd544b 35
+reference/cli.mdx
+  h_e90f0321dd544b 110
+reference/pricing.mdx
+  h_e90f0321dd544b 33,51,54,72,79,81,181,183,188-190
+start.mdx
+  h_e90f0321dd544b 158,207
+support.mdx
+  h_e90f0321dd544b 41,54
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "ca311a79e61edd62d0bd3e9f67b2fae79c24e2bd",
+  "prompts": {},
+  "humans": {
+    "h_e90f0321dd544b": {
+      "author": "001005HS <99410048+001005HS@users.noreply.github.com>"
+    }
+  }
+}

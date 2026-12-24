@@ -1,0 +1,60 @@
+AGENTS.md
+  h_e90f0321dd544b 15-16
+about/box-terms.mdx
+  h_e90f0321dd544b 7,20,24,33
+about/privacy-policy.mdx
+  h_e90f0321dd544b 91
+about/refund-policy.mdx
+  h_e90f0321dd544b 14
+about/terms-of-service.mdx
+  h_e90f0321dd544b 27,35,39,55,141
+apple-signing.mdx
+  h_e90f0321dd544b 321
+docs.json
+  h_e90f0321dd544b 152
+guides/build-ios-app-on-windows.mdx
+  h_e90f0321dd544b 21
+guides/capacitor-ios-without-mac.mdx
+  h_e90f0321dd544b 23
+guides/flutter-build-ios-github-actions.mdx
+  h_e90f0321dd544b 52
+guides/personal-vs-org-start.mdx
+  h_e90f0321dd544b 40,57,67
+guides/react-native-ios-github-actions.mdx
+  h_e90f0321dd544b 51
+guides/react-native-ios-without-mac.mdx
+  h_e90f0321dd544b 23
+guides/ship-ios-from-linux.mdx
+  h_e90f0321dd544b 21
+guides/xcode-on-windows.mdx
+  h_e90f0321dd544b 21
+index.mdx
+  h_e90f0321dd544b 33,54-55
+mac-runner/github-app.mdx
+  h_e90f0321dd544b 74
+mac-runner/index.mdx
+  h_e90f0321dd544b 14,80,89,102,254
+quickstart.mdx
+  h_e90f0321dd544b 20,87
+reference/before-you-pay.mdx
+  h_e90f0321dd544b 17
+reference/pricing.mdx
+  h_e90f0321dd544b 16,19,27,36,178-179
+runner-setup.mdx
+  h_e90f0321dd544b 23,38,87,136,148,150,160
+start.mdx
+  h_e90f0321dd544b 15,117-118,231
+support.mdx
+  h_e90f0321dd544b 49
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "28829fa202189554e48360a067d5ce78551e1692",
+  "prompts": {},
+  "humans": {
+    "h_e90f0321dd544b": {
+      "author": "001005HS <99410048+001005HS@users.noreply.github.com>"
+    }
+  }
+}

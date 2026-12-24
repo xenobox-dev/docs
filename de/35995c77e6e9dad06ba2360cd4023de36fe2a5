@@ -1,0 +1,37 @@
+about/privacy-policy.mdx
+  s_74cd48212641c6::t_14887d9ac9619c 21,29,31,67,83,87,91,135-137
+about/refund-policy.mdx
+  s_74cd48212641c6::t_fa042d68ea63d8 13-15,19-21,24,26,28-34,45,63-65,69
+guides/github-actions-macos-cost-cut.mdx
+  s_74cd48212641c6::t_80ce8537fed199 40
+guides/personal-vs-org-start.mdx
+  s_74cd48212641c6::t_f38798f3ae2013 3,17,67,79
+guides/public-repos.mdx
+  s_74cd48212641c6::t_6c59b18905a21c 8
+index.mdx
+  s_74cd48212641c6::t_eaee58e8ba0de6 3,55-57
+mac-runner/index.mdx
+  s_74cd48212641c6::t_237b72570c5707 3,79,86,88,101,130-131,187,228,253
+quickstart.mdx
+  s_74cd48212641c6::t_01aa2b5a66bb56 3,20,84,87,94
+reference/pricing.mdx
+  s_74cd48212641c6::t_ae90b46095ae0e 3,12,14,17-18,20-22,39-40,42,50-62,67,69,72,74-75,77,79,90,97,99,103-106,117,129,152,165,173,203,207,217
+runner-setup.mdx
+  s_74cd48212641c6::t_2c1b0eb1042dc4 23,38,61,87,136,148,160
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "de35995c77e6e9dad06ba2360cd4023de36fe2a5",
+  "prompts": {},
+  "sessions": {
+    "s_74cd48212641c6": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "a18bb933-54d3-4788-a7ac-3c35f8ca2fd9",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "001005HS <99410048+001005HS@users.noreply.github.com>"
+    }
+  }
+}

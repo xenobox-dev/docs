@@ -1,0 +1,94 @@
+AGENTS.md
+  h_e90f0321dd544b 11,13,15-18,20-21,24,27,31
+about/box-terms.mdx
+  h_e90f0321dd544b 5,7,20,24-28,30,35-36,43-44,59,63,65,69
+about/privacy-policy.mdx
+  h_e90f0321dd544b 9,21,23,29,31,47,59,67,83,85,87,89,91-93,101,137-139,143,147,155
+about/refund-policy.mdx
+  h_e90f0321dd544b 5,11,13-17,19,21,23,25,27,29,31,33,35,37,39,41,43,45,47,49,53,57,61,69
+about/sub-processors.mdx
+  h_e90f0321dd544b 5,9
+about/terms-of-service.mdx
+  h_e90f0321dd544b 5,15,21,25,27,29,38,40,42,44,50,52,54,56,58,60,62,64,66,68,70,74,76,78,82,84,86,88,102,106,114,120,126,134,140,142,146,154
+docs.json
+  h_e90f0321dd544b 5,152
+guides/build-ios-app-on-windows.mdx
+  h_e90f0321dd544b 14,21,60
+guides/build-ios-from-linux.mdx
+  h_e90f0321dd544b 14
+guides/capacitor-ios-without-mac.mdx
+  h_e90f0321dd544b 14,21
+guides/codemagic-bitrise-alternative.mdx
+  h_e90f0321dd544b 50
+guides/compare.mdx
+  h_e90f0321dd544b 13,18
+guides/cut-macos-minutes.mdx
+  h_e90f0321dd544b 28
+guides/eas-build-queue.mdx
+  h_e90f0321dd544b 41
+guides/expo-ios-without-eas.mdx
+  h_e90f0321dd544b 14
+guides/flutter-build-ios-github-actions.mdx
+  h_e90f0321dd544b 14,52
+guides/flutter-ios-from-windows.mdx
+  h_e90f0321dd544b 14
+guides/github-actions-ios-simulator.mdx
+  h_e90f0321dd544b 43
+guides/github-actions-macos-cost-cut.mdx
+  h_e90f0321dd544b 2,5,8,19,29,39-40
+guides/macos-job-not-acquired.mdx
+  h_e90f0321dd544b 14
+guides/macos-notarize.mdx
+  h_e90f0321dd544b 67
+guides/personal-vs-org-start.mdx
+  h_e90f0321dd544b 3,17-18,39-40,56-57,67,79,83
+guides/public-repos.mdx
+  h_e90f0321dd544b 3,8,12,14,35
+guides/react-native-ios-github-actions.mdx
+  h_e90f0321dd544b 14,51
+guides/react-native-ios-without-mac.mdx
+  h_e90f0321dd544b 14,21
+guides/rotate-mobile-ci-secrets.mdx
+  h_e90f0321dd544b 72
+guides/ship-ios-from-linux.mdx
+  h_e90f0321dd544b 21
+guides/xcode-cloud-alternative.mdx
+  h_e90f0321dd544b 32
+guides/xcode-on-windows.mdx
+  h_e90f0321dd544b 21
+guides/xcodebuild-not-found.mdx
+  h_e90f0321dd544b 14,38,50
+guides/xctest-without-a-mac.mdx
+  h_e90f0321dd544b 14
+index.mdx
+  h_e90f0321dd544b 3,23,33,54-56
+mac-runner/github-app.mdx
+  h_e90f0321dd544b 74,87,89,92
+mac-runner/index.mdx
+  h_e90f0321dd544b 3,14,22,25,67,79,86,97-98,118,126,128,184,186,227,252
+quickstart.mdx
+  h_e90f0321dd544b 3,20,23,84,89,96
+reference/before-you-pay.mdx
+  h_e90f0321dd544b 3,8,12,14-17,23,29,35,41,47,63,69,71,79,100
+reference/hardware.mdx
+  h_e90f0321dd544b 21,27
+reference/pricing.mdx
+  h_e90f0321dd544b 3,5,12,16-21,23,25,29,31-33,35,37,39,41,43-45,47-51,62-63,67,69,73-79,85,91,95-96,98-101,119,140,146,153,155,157-162,168,170
+runner-setup.mdx
+  h_e90f0321dd544b 9,23,29,38,61,87,136,148,160
+start.mdx
+  h_e90f0321dd544b 15,31,101,107,111,149,156-157
+support.mdx
+  h_e90f0321dd544b 35,41,50,53-54
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "ab42674b492f9b5c8344a452b900a455bf688468",
+  "prompts": {},
+  "humans": {
+    "h_e90f0321dd544b": {
+      "author": "001005HS <99410048+001005HS@users.noreply.github.com>"
+    }
+  }
+}

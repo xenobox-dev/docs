@@ -1,0 +1,14 @@
+guides/github-macos-runner-queue.mdx
+  h_e90f0321dd544b 63-65
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "5ee2b38d44179c4e14a79b4881057c8bc76e45c0",
+  "prompts": {},
+  "humans": {
+    "h_e90f0321dd544b": {
+      "author": "001005HS <99410048+001005HS@users.noreply.github.com>"
+    }
+  }
+}

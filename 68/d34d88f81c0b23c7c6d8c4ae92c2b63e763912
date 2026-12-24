@@ -1,0 +1,14 @@
+guides/estimate-macos-ci-cost.mdx
+  h_e90f0321dd544b 27-29,43-49,51,53-64,107,126-128
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "68d34d88f81c0b23c7c6d8c4ae92c2b63e763912",
+  "prompts": {},
+  "humans": {
+    "h_e90f0321dd544b": {
+      "author": "001005HS <99410048+001005HS@users.noreply.github.com>"
+    }
+  }
+}

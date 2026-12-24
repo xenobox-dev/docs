@@ -1,0 +1,18 @@
+.github/scripts/pr-wording.mjs
+  h_e90f0321dd544b 1-58
+.github/scripts/pr-wording.test.mjs
+  h_e90f0321dd544b 1-66
+.github/workflows/pr-wording.yml
+  h_e90f0321dd544b 1-29
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "f1144172352e1504206e62dfa3a49159e7fad947",
+  "prompts": {},
+  "humans": {
+    "h_e90f0321dd544b": {
+      "author": "001005HS <99410048+001005HS@users.noreply.github.com>"
+    }
+  }
+}
