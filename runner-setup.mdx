@@ -172,7 +172,7 @@ You need `git` and `gh`. Reply in the user's language. Never ask for a password,
 |---|---|---|
 | A job stays queued, or worked before and no longer starts | The app was removed, or this repository is missing from its list | An organization owner adds the repository. Then cancel the run and start it again |
 | The run is cancelled and a check named **XenoBox** failed | No card, or a failed or disputed payment. The check says which | An owner or admin opens the [console](https://console.xenobox.dev/). Then `gh run rerun <run-id>`. For a dispute, email support@xenobox.dev |
-| A step cannot find the Xcode version it asks for | The Macs have Xcode 27.2 and 26.6 only | Ask for one of those two in the step that selects Xcode |
+| A step cannot find the Xcode version it asks for | The Macs have Xcode 27.2 and 26.6. A job that pins another 26.x version runs on the nearest 26.x installed on that Mac, such as 26.5 or 26.6, and the job log names the version used | Ask for one of those two in the step that selects Xcode |
 | `xcodebuild` cannot find the simulator destination | The step names a device or iOS version that the selected Xcode does not have | Run `xcrun simctl list devices available` in the job and use a name from its output |
 | `command not found` | The tool is not on the Mac, or it exists only on Linux | Install it in an earlier step, or keep that job on Linux |
 | Signing fails with a missing certificate or profile | The job has no signing files. XenoBox does not store Apple keys | Add them from the repository's own secrets: [Apple signing](/apple-signing) |
