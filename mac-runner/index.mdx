@@ -111,7 +111,7 @@ You do not configure cache separately. Each job starts on a new VM and restores 
 
 | Cache | Jobs that read | Jobs that write |
 |---|---|---|
-| Repo disk (checkout, dependencies, `DerivedData`) | All jobs in the repo | That repo's jobs on `push`, `schedule`, `workflow_dispatch`, and pull requests opened from the same repo |
+| Repo disk (downloaded packages, `DerivedData`) | Later runs of the same job. Each job in a workflow file has its own repo disk, and its matrix variants share it | That repo's jobs on `push`, `schedule`, `workflow_dispatch`, and pull requests opened from the same repo |
 | Xcode compilation cache | All jobs in the repo | Only `push`, `schedule`, `workflow_dispatch` on the default branch |
 | `actions/cache` | Same as GitHub | Same as GitHub. Stored on the xenobox cache server |
 
@@ -134,20 +134,28 @@ Cache can be cleared by hardware issues and similar events. Keep important files
 
 ### Keep or drop `actions/cache` steps
 
-Repo disk saves fixed paths under the home folder and the checkout folder at job end and restores them before the first step of the next job. These paths already stay on repo disk. Keeping `actions/cache` steps will not fail, but you store the same files again in the 25GB cache and pay extra download time.
+Repo disk saves the paths marked Yes below at job end and restores them before the first step of the next run of the same job. Keeping `actions/cache` steps for those paths will not fail, but you store the same files again in the 25GB cache and pay extra download time.
+
+The checkout folder is not saved. Every job checks out the code again, and files inside the checkout such as `Pods` and `node_modules` start empty. If the `actions/checkout` step sets `clean: false`, the whole checkout folder is saved too, as long as it fits on the repo disk.
 
 | Target | Path | On repo disk | `actions/cache` step |
 |---|---|---|---|
 | SPM downloaded packages | `~/Library/Caches/org.swift.swiftpm` | Yes | Safe to remove |
 | SPM checkouts | Inside `DerivedData` unless you set `-clonedSourcePackagesDirPath` | Yes | Safe to remove |
-| SPM checkouts (custom path) | Inside repo checkout (e.g. `SourcePackages`) | Yes | Safe to remove |
+| SPM checkouts (custom path) | Inside repo checkout (e.g. `SourcePackages`) | No | Keep the step |
+| SwiftPM build folder | `.build` next to `Package.swift` | Yes, unless you pass `--scratch-path`, `--build-path`, or `--package-path` | Safe to remove |
 | CocoaPods downloaded packages | `~/Library/Caches/CocoaPods` | Yes | Safe to remove |
 | CocoaPods spec repos | `~/.cocoapods/repos` | Yes | Safe to remove |
-| CocoaPods `Pods` folder | Inside repo checkout | Yes | Safe to remove |
+| CocoaPods `Pods` folder | Inside repo checkout | No. `pod install` fills it from the downloaded packages above | Keep the step |
 | `DerivedData` (default path) | `~/Library/Developer/Xcode/DerivedData` | Yes | Safe to remove |
 | `DerivedData` (custom `-derivedDataPath`) | Your path | Yes if inside checkout, no if outside | See [Custom derivedDataPath](#derived-data-path) |
+| Gradle | `~/.gradle/caches`, `~/.gradle/wrapper` | Yes | Safe to remove |
+| Ruby gems (user folder) | `~/.gem/ruby` | Yes, except gems Bundler installs from Git | Safe to remove |
+| Kotlin/Native | `~/.konan` | No | Keep the step |
+| Flutter SDK | Where `flutter-action` installs it | No | Keep `cache: true` on `flutter-action` |
+| Dart and Flutter packages | `~/.pub-cache` | No | Keep the step |
 | Homebrew | `~/Library/Caches/Homebrew`, `/opt/homebrew` | No | Keep the step |
-| Other paths (npm, Ruby gems, Carthage, etc.) | Home or system folders | No unless inside checkout | Keep the step |
+| Other paths (npm, Bundler `vendor/bundle`, Carthage, etc.) | Home, checkout, or system folders | No | Keep the step |
 
 Homebrew is not kept on repo disk. Tools baked into the Mac image are ready to use; anything you `brew install` in the job is installed again each job. If you already cache Homebrew with `actions/cache`, keep that step.
 
@@ -167,7 +175,7 @@ If you set a non-default path with `xcodebuild -derivedDataPath <path>` or fastl
 
 Default-path `DerivedData` is a symbolic link to the repo disk, and `find` does not follow a link given without a trailing slash. In scripts write `find "$HOME/Library/Developer/Xcode/DerivedData/" -name '*.app'`, with the slash.
 
-When repo disk is full, project folders under default-path `DerivedData` are evicted least-recently-used first. `DerivedData` inside the checkout folder stays as part of the checkout tree.
+When repo disk is full, project folders under default-path `DerivedData` are evicted least-recently-used first. `DerivedData` inside the checkout folder is saved separately and is left out of the save if it does not fit.
 
 <span id="lfs" />
 
@@ -177,13 +185,14 @@ Checkout is your workflow's `actions/checkout` as-is. XenoBox does not separatel
 
 | Workflow | Cache and sticky |
 |---|---|
-| `lfs: true` | LFS files are in that job's checkout. Repo disk (sticky) keeps checkout, dependencies, and `DerivedData`. It does not copy the whole LFS object store onto sticky |
-| `submodules: true` (or `recursive`) | Submodules are fetched in that job. The fetched tree stays on repo disk and restores before the first step of the next job |
-| `fetch-depth: 1` or shallower clone | Only that depth is fetched. Shallow clones still stay on repo disk. If the next job needs full history, set `fetch-depth: 0` in the workflow |
+| `lfs: true` | LFS files are downloaded into each job's checkout. They are not kept on repo disk |
+| `submodules: true` (or `recursive`) | Submodules are fetched in each job. They are not kept on repo disk |
+| `fetch-depth: 1` or shallower clone | Only that depth is fetched. The repository's own Git objects stay on repo disk, so the next checkout downloads less. If a job needs full history, set `fetch-depth: 0` in the workflow |
+| `clean: false` | The whole checkout folder, including LFS files and submodules, is saved to repo disk when it fits |
 
 Free allowance is 10GB sticky disk and 25GB cache (25,000,000,000 bytes). Cache entries unused for 7 days are removed and the job itself is not blocked. Going past 10GB of sticky disk does not delete anything; the part above it is charged ([Pricing](/reference/pricing#sticky)). If the checked-out tree (including LFS and submodules) fits on that job's VM disk, the build runs. These limits are not a per-repo rejection threshold.
 
-A sticky disk is deleted 7 days after a job last used it, and each use starts the 7 days again. When an org's credit reaches $0, its cache and sticky disks are kept free for 24 hours, then deleted unless credit is added ([When credit reaches $0](/reference/pricing#zero)). Deleting a branch or closing a PR cleans cache for that scope.
+A sticky disk is deleted 7 days after a job last used it, and each use starts the 7 days again. When an org's credit reaches $0, its cache and sticky disks are kept free for 24 hours, then deleted unless credit is added ([When credit runs out](/reference/pricing#zero)). Deleting a branch or closing a PR cleans cache for that scope.
 
 <span id="cache-limits" />
 

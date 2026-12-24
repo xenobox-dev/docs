@@ -34,7 +34,7 @@ jobs:
           flutter test
 ```
 
-The first iOS job can take 2-3 minutes longer while Flutter SDK and dependencies land on repo disk. Later jobs are faster with [cache](/mac-runner#cache). Match the Flutter version in `.fvmrc`, `.flutter-version`, or `environment:` / `flutter:` in `pubspec.yaml` with `flutter-version` in `flutter-action`. If there is no `ios/`, run `flutter create --platforms=ios .` once in the job.
+Downloading the Flutter SDK and Dart packages can add 2-3 minutes to a job. Neither is kept on [repo disk](/mac-runner#cache-steps). Set `cache: true` on `flutter-action` to store both with `actions/cache` for later jobs. CocoaPods downloads and `DerivedData` stay on repo disk with no setup. Match the Flutter version in `.fvmrc`, `.flutter-version`, or `environment:` / `flutter:` in `pubspec.yaml` with `flutter-version` in `flutter-action`. If there is no `ios/`, run `flutter create --platforms=ios .` once in the job.
 
 `flutter test` runs only `test/`. `integration_test/` needs a simulator; add `flutter test integration_test` and a booted simulator `udid` to the workflow above.
 
@@ -73,7 +73,7 @@ jobs:
           xcodebuild -scheme iosApp -destination 'platform=iOS Simulator,name=iPhone 17' build
 ```
 
-Gradle and Kotlin/Native outputs stay on repo disk so the next job runs faster.
+Gradle downloads and caches (`~/.gradle/caches`, `~/.gradle/wrapper`) stay on [repo disk](/mac-runner#cache-steps), so the next run of the job is faster. The Kotlin/Native folder `~/.konan` and the `build` folders in your checkout do not. To keep `~/.konan` between jobs, add an `actions/cache` step for it.
 
 ## Custom steps
 
