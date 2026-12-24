@@ -43,7 +43,7 @@ jobs:
 
 Current Capacitor versions create an iOS project that uses Swift Package Manager and has no `App.xcworkspace`. If your `ios/App` has a `Podfile`, use `-workspace ios/App/App.xcworkspace` instead of `-project`. The generated project has no test target; add `test` after `build` once you create one.
 
-To capture simulator screenshots, add `xcrun simctl io booted screenshot app.png` after the build and upload with [upload-artifact](https://github.com/actions/upload-artifact). Check logs and artifacts on the GitHub Actions tab. See [Frameworks](/guides/frameworks) and [Mac runner](/mac-runner).
+`xcodebuild build` does not open the app. To capture a screenshot, boot a simulator, install the app and launch it first, as in the [iOS Simulator screenshots](/guides/agent-simulator-screenshots) workflow. Check logs and artifacts on the GitHub Actions tab. See [Frameworks](/guides/frameworks) and [Mac runner](/mac-runner).
 
 ## Troubleshooting
 
