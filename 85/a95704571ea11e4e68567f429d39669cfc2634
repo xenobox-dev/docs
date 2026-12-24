@@ -1,0 +1,88 @@
+AGENTS.md
+  h_e90f0321dd544b 11,13,15-19,21-23,29,31-32,34
+about/box-terms.mdx
+  h_e90f0321dd544b 5,7,20,24-29,31,36-39,46-47,66,68,72
+about/privacy-policy.mdx
+  h_e90f0321dd544b 9,21,23,29,31,59,67,69,77,83,85,87,91,93,101-103,107,139,149
+about/refund-policy.mdx
+  h_e90f0321dd544b 5,13-14,16-17,21,23,25,27,29,31,39,41,43,47,57,61
+about/sub-processors.mdx
+  h_e90f0321dd544b 5,9,11,16
+about/terms-of-service.mdx
+  h_e90f0321dd544b 5,15,21,25,27,29,35,39,43,45-47,53,55,57,61,63,67,71,73,79,81,85,87,89,91,105-107,111,125,131,143,145,151
+docs.json
+  h_e90f0321dd544b 5,152
+guides/build-ios-app-on-windows.mdx
+  h_e90f0321dd544b 14,21,60
+guides/build-ios-from-linux.mdx
+  h_e90f0321dd544b 14
+guides/capacitor-ios-without-mac.mdx
+  h_e90f0321dd544b 14,21
+guides/codemagic-bitrise-alternative.mdx
+  h_e90f0321dd544b 50
+guides/compare.mdx
+  h_e90f0321dd544b 13,18
+guides/eas-build-queue.mdx
+  h_e90f0321dd544b 41
+guides/expo-ios-without-eas.mdx
+  h_e90f0321dd544b 14
+guides/flutter-build-ios-github-actions.mdx
+  h_e90f0321dd544b 14,52
+guides/flutter-ios-from-windows.mdx
+  h_e90f0321dd544b 14
+guides/github-actions-ios-simulator.mdx
+  h_e90f0321dd544b 43
+guides/github-actions-macos-cost-cut.mdx
+  h_e90f0321dd544b 21,39-40
+guides/macos-job-not-acquired.mdx
+  h_e90f0321dd544b 14
+guides/personal-vs-org-start.mdx
+  h_e90f0321dd544b 17-18,39-40,56-57,67,79
+guides/public-repos.mdx
+  h_e90f0321dd544b 3,8,12,14
+guides/react-native-ios-github-actions.mdx
+  h_e90f0321dd544b 14,51
+guides/react-native-ios-without-mac.mdx
+  h_e90f0321dd544b 14,21
+guides/rotate-mobile-ci-secrets.mdx
+  h_e90f0321dd544b 72
+guides/ship-ios-from-linux.mdx
+  h_e90f0321dd544b 21
+guides/xcode-cloud-alternative.mdx
+  h_e90f0321dd544b 32
+guides/xcode-on-windows.mdx
+  h_e90f0321dd544b 21
+guides/xcodebuild-not-found.mdx
+  h_e90f0321dd544b 14
+guides/xctest-without-a-mac.mdx
+  h_e90f0321dd544b 14
+index.mdx
+  h_e90f0321dd544b 3,23,33,55-56
+mac-runner/github-app.mdx
+  h_e90f0321dd544b 74,87,89,92
+mac-runner/index.mdx
+  h_e90f0321dd544b 3,14,22,25,79,86,97-100,128,130,188,254
+quickstart.mdx
+  h_e90f0321dd544b 3,20,23,84,89
+reference/before-you-pay.mdx
+  h_e90f0321dd544b 3,8,14-17,23,29,41,47,69,71,79
+reference/pricing.mdx
+  h_e90f0321dd544b 3,12,16-22,25,29,32,34,36-44,46-63,65,68,70-72,76-78,80,82,84-97,108,115,117-120,122,134,141-143,190,197,203-206,212
+runner-setup.mdx
+  h_e90f0321dd544b 9,23,38,87,136,148,160
+start.mdx
+  h_e90f0321dd544b 15,31,101,107,111,149,156-157
+support.mdx
+  h_e90f0321dd544b 35,41,50,53-55
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "85a95704571ea11e4e68567f429d39669cfc2634",
+  "prompts": {},
+  "humans": {
+    "h_e90f0321dd544b": {
+      "author": "001005HS <99410048+001005HS@users.noreply.github.com>"
+    }
+  }
+}
