@@ -1,0 +1,14 @@
+mac-runner/index.mdx
+  h_e90f0321dd544b 197,205
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "ea737f37fe888022d3a6975c66cc603a9e85be40",
+  "prompts": {},
+  "humans": {
+    "h_e90f0321dd544b": {
+      "author": "001005HS <99410048+001005HS@users.noreply.github.com>"
+    }
+  }
+}
