@@ -76,15 +76,15 @@ To use fewer minutes, set `timeout-minutes` on each job and [keep one run per br
 
 <span id="leave" />
 
-## Remove your card
+## End paid use
 
-To stop using XenoBox, an owner or admin emails [support@xenobox.dev](mailto:support@xenobox.dev) with the GitHub organization name. Jobs stop, and usage that is still unpaid is charged to the saved card. The card is removed after that.
+To stop using XenoBox, an owner or admin selects **Cancel billing** in the [XenoBox console](https://console.xenobox.dev/), or emails [support@xenobox.dev](mailto:support@xenobox.dev) with the GitHub organization name. Jobs stop, and usage that is still unpaid is charged to the saved card. After that, your card is not charged again.
 
 To start again later, use **Add card**. Jobs that stopped do not start again by themselves, so re-run them.
 
 If a payment failed or is disputed, [settle it first](#failed).
 
-Uninstalling the GitHub app does not remove the card. Usage that is still unpaid is charged to it later.
+Uninstalling the GitHub app does not end paid use. Usage that is still unpaid is charged to the saved card later. **Cancel billing** is not available after the app is uninstalled, so email [support@xenobox.dev](mailto:support@xenobox.dev) instead.
 
 <span id="sticky" />
 <span id="storage" />
@@ -104,7 +104,7 @@ Example: 14GB of sticky disk all month is 4GB over at 4 x $0.50 = $2. Half a mon
 
 ## When cache and sticky disks are deleted
 
-When the card is removed and no other card is added, sticky disks and Actions cache are kept free of charge for 24 hours, then deleted.
+When paid use ends and no card is added again, sticky disks and Actions cache are kept free of charge for 24 hours, then deleted.
 
 The organization and the GitHub app stay installed. While jobs are stopped, a new run is cancelled with a failed check named **XenoBox**. Stopped and refused jobs do not start again by themselves. Re-run them on GitHub.
 
@@ -186,7 +186,7 @@ Sign in to the [XenoBox console](https://console.xenobox.dev/) with GitHub and f
 |---|---|---|
 | Add a card | **Add card** in the console | Owners and admins |
 | Change the card, see past payments, download invoices and receipts | **Manage billing** in the console, which opens the Dodo Payments customer portal | Owners and admins |
-| End paid use | Email [support@xenobox.dev](mailto:support@xenobox.dev) | Owners and admins |
+| End paid use | **Cancel billing** in the console, or email [support@xenobox.dev](mailto:support@xenobox.dev). Email if the GitHub app is already uninstalled | Owners and admins |
 | Billing state and free credit left | Console | Every member |
 | Minutes and cost by day, and this month's sticky disk cost | `xenobox usage` | Owners and admins |
 | One month's bill, and the list of card payments | `xenobox bill`, `xenobox bill payments` | Owners and admins |

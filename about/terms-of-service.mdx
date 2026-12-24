@@ -18,7 +18,7 @@ These terms set the conditions for using XenoBox (xenobox.dev, console.xenobox.d
 
 (3) Only people aged 14 or older may use the service. Those under 14 may not. If the company learns an account belongs to someone under 14, it deletes the account and information as described in the [Privacy Policy](/about/privacy-policy).
 
-(4) Only an organization's owner and admins may add or change the payment card, ask for it to be removed, and open the Dodo Payments customer portal with **Manage billing** in the console. Only they may view usage and cost with `xenobox usage` and `xenobox bill`. Other members may not view these amounts, change billing settings, or open the portal.
+(4) Only an organization's owner and admins may add or change the payment card, end paid use, and open the Dodo Payments customer portal with **Manage billing** in the console. Only they may view usage and cost with `xenobox usage` and `xenobox bill`. Other members may not view these amounts, change billing settings, or open the portal.
 
 (5) Payment methods and billing settings that an owner or admin configures on behalf of the organization are treated as that organization's billing. Granting and revoking permissions inside the organization follows GitHub organization settings.
 
@@ -36,7 +36,7 @@ These terms set the conditions for using XenoBox (xenobox.dev, console.xenobox.d
 | Actions Cache | 25GB | For every organization. Entries unused for 7 days are deleted automatically |
 | Sticky Disk | 10GB | For every organization. Behavior past 10GB is under paragraph (5) |
 
-(4) An owner or admin adds the card on the Dodo Payments checkout, opened from the console. Adding a card costs $0. An account's first organization receives a one-time $10 free credit when it adds a card, unless that organization already had a trial or credit. One job runs at a time during the free credit. Other organizations start with paid use. Removing a card and adding it again does not give the free credit a second time. The free credit is not money, cannot be transferred, and is not refunded.
+(4) An owner or admin adds the card on the Dodo Payments checkout, opened from the console. Adding a card costs $0. An account's first organization receives a one-time $10 free credit when it adds a card, unless that organization already had a trial or credit. One job runs at a time during the free credit. Other organizations start with paid use. Ending paid use and adding a card again does not give the free credit a second time. The free credit is not money, cannot be transferred, and is not refunded.
 
 (4)-1 The Enterprise plan is a custom plan agreed with the company separately. It provides monthly included minutes and included sticky disk capacity set in the contract. Monthly included minutes reset on the 1st of each month at 00:00 UTC. What happens past the included amounts is set in the contract.
 
@@ -52,7 +52,7 @@ These terms set the conditions for using XenoBox (xenobox.dev, console.xenobox.d
 
 (6) Jobs that fail due to a problem on the company's side are not billed. If already charged, the amount is returned.
 
-(7) If pricing changes, the company notifies users under Article 11. Price increases are announced on this site and by email at least 30 days before the effective date. If you do not agree, you may remove your card and stop using the service before then.
+(7) If pricing changes, the company notifies users under Article 11. Price increases are announced on this site and by email at least 30 days before the effective date. If you do not agree, you may end paid use and stop using the service before then.
 
 ## Article 4 (Payment)
 
@@ -76,7 +76,7 @@ These terms set the conditions for using XenoBox (xenobox.dev, console.xenobox.d
 
 (2) The free credit left is shown in the [XenoBox console](https://console.xenobox.dev/).
 
-(3) Cache entries unused for 7 days are deleted automatically. A sticky disk is deleted automatically 7 days after a job last used it, and each use starts the 7 days again (Article 3 paragraph (5)). When the card is removed and no other card is added within 24 hours, the organization's cache and sticky disks are deleted. They are kept at no charge during those 24 hours. The organization and GitHub app installation remain.
+(3) Cache entries unused for 7 days are deleted automatically. A sticky disk is deleted automatically 7 days after a job last used it, and each use starts the 7 days again (Article 3 paragraph (5)). When paid use ends and no card is added again within 24 hours, the organization's cache and sticky disks are deleted. They are kept at no charge during those 24 hours. The organization and GitHub app installation remain.
 
 (4) If the company ends the service, cache and sticky disk are kept for the period announced after the end date, then deleted.
 
@@ -100,9 +100,9 @@ These terms set the conditions for using XenoBox (xenobox.dev, console.xenobox.d
 
 ## Article 9 (Ending use and account deletion)
 
-(1) You may stop using the service at any time. To end paid use, an owner or admin emails [support@xenobox.dev](mailto:support@xenobox.dev) with the GitHub organization name. A failed or disputed payment has to be settled first (Article 7). Jobs stop, and the usage that is still unpaid is charged to the saved card. The card is then removed and the saved-card agreement ends. If that payment fails, the card stays and Article 7 applies.
+(1) You may stop using the service at any time. To end paid use, an owner or admin selects **Cancel billing** in the [XenoBox console](https://console.xenobox.dev/) or emails [support@xenobox.dev](mailto:support@xenobox.dev) with the GitHub organization name. A failed or disputed payment has to be settled first (Article 7). Jobs stop, and the usage that is still unpaid is charged to the saved card. After that, the card is not charged again and the saved-card agreement ends. If that payment fails, Article 7 applies.
 
-(1)-1 Uninstalling the GitHub app stops new jobs but does not remove the card. Usage that is still unpaid is charged to it later.
+(1)-1 Uninstalling the GitHub app stops new jobs but does not end paid use. Usage that is still unpaid is charged to the saved card later. **Cancel billing** is not available after the app is uninstalled, so an owner or admin emails [support@xenobox.dev](mailto:support@xenobox.dev) to end paid use.
 
 (2) There is no self-service account deletion. To delete your account and records, email [support@xenobox.dev](mailto:support@xenobox.dev) with your GitHub username. The company deletes within 30 days of the request. Payment and contract records are kept for the period required by law (Article 8 paragraph (2)).
 
@@ -120,7 +120,7 @@ These terms set the conditions for using XenoBox (xenobox.dev, console.xenobox.d
 
 (1) If the company changes these terms, it announces on this site and by email at least 7 days before the effective date. Changes unfavorable to users and price increases are announced at least 30 days in advance.
 
-(2) If you do not agree to a change, you may remove your card and stop using the service before the effective date under Article 9.
+(2) If you do not agree to a change, you may end paid use and stop using the service before the effective date under Article 9.
 
 ## Article 12 (Company liability)
 
@@ -140,7 +140,7 @@ These terms set the conditions for using XenoBox (xenobox.dev, console.xenobox.d
 
 (1) This version takes effect on the date under [Effective date and version](#effective-date-and-version). That is the only effective date of these terms.
 
-(2) Changes in this version (xenobox-terms-2026-12-24a): The service is billed after use through Dodo Payments instead of from credit added in advance (Articles 3 and 4). An account's first organization receives a one-time $10 free credit when it adds a card, one job runs at a time during it, and paid use starts by itself after it. The saved card is charged automatically for usage that is still unpaid. Jobs stop when a payment fails or is disputed (Article 7), and unpaid usage is charged when the card is removed (Article 9).
+(2) Changes in this version (xenobox-terms-2026-12-24a): The service is billed after use through Dodo Payments instead of from credit added in advance (Articles 3 and 4). An account's first organization receives a one-time $10 free credit when it adds a card, one job runs at a time during it, and paid use starts by itself after it. The saved card is charged automatically for usage that is still unpaid. Jobs stop when a payment fails or is disputed (Article 7), and unpaid usage is charged when paid use ends (Article 9).
 
 (3) Transitional measures: Usage, credit, and payments from before this version takes effect are handled under the terms in effect at that time. Refunds of remaining balances may be requested at [support@xenobox.dev](mailto:support@xenobox.dev). Earlier versions of these terms are available on request at the same address.
 
