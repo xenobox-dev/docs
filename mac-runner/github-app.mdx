@@ -71,7 +71,7 @@ We do not provide fixed egress IPs. There is no XenoBox address to put on a comp
 | GitHub | Only APIs from the permission table above. Contents is limited to [files it reads and writes](#contents) |
 | Job Mac | The checkout your workflow gets, and URLs that job calls itself |
 | XenoBox | For GitHub Actions jobs, only the workflow checkout is on the Mac; env vars, keychain, and `.env` are not sent unless you committed them to Git |
-| Dodo Payments | Billing email, organization identifier, and usage amounts. Dodo Payments processes card numbers and XenoBox does not store them |
+| Dodo Payments | Billing email, organization identifier, GitHub account number and IP address of the person who adds a card, usage amounts, and a billing reference for each usage record. Dodo Payments processes card numbers and XenoBox does not store them |
 
 Job logs (XenoBox copies of logs kept on GitHub) are deleted after 7 days. Logs older than 7 days are not visible in the console or API.
 
