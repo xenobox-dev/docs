@@ -1,0 +1,30 @@
+AGENTS.md
+  h_e90f0321dd544b 26
+docs.json
+  h_e90f0321dd544b 156
+guides/personal-vs-org-start.mdx
+  h_e90f0321dd544b 67
+mac-runner/index.mdx
+  h_e90f0321dd544b 99,277
+quickstart.mdx
+  h_e90f0321dd544b 117
+reference/pricing.mdx
+  h_e90f0321dd544b 79
+runner-setup.mdx
+  h_e90f0321dd544b 148,160
+skill.md
+  h_e90f0321dd544b 62
+support.mdx
+  h_e90f0321dd544b 50-51
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "fe030bc9dc8ddfbd6cec9d46e7c776f717235dc0",
+  "prompts": {},
+  "humans": {
+    "h_e90f0321dd544b": {
+      "author": "001005HS <99410048+001005HS@users.noreply.github.com>"
+    }
+  }
+}
