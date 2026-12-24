@@ -59,7 +59,7 @@ Read the page that fits the request and follow its steps in order.
 | You see | Next step |
 |---|---|
 | The macOS job stays queued | Check that the app is installed and the repository is in its list. The user adds it at `https://github.com/organizations/<owner>/settings/installations`. Then cancel the run and run it again |
-| The run is cancelled and a check named **XenoBox** failed | Read the reason in the check. An owner or admin fixes it in the console. Then run it again |
+| The run is cancelled before the macOS job starts | Run `gh pr view --comments`. A comment that says **XenoBox did not start this job** gives the reason. A run without a pull request has no comment, so ask the user to look at https://console.xenobox.dev/. An owner or admin fixes it in the console. Then run it again |
 | The job cannot find an Xcode version | Use a version listed at https://docs.xenobox.dev/mac-runner/index.md |
 | The job fails at code signing | Follow https://docs.xenobox.dev/apple-signing.md |
 

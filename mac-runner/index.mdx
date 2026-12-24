@@ -96,7 +96,7 @@ We do not bill while a job is waiting. We do not announce how long you wait befo
 | Situation | Behavior |
 |---|---|
 | Waiting for a slot | No charge. Starts when a slot is free |
-| No credit | The run is cancelled and a failed check named **XenoBox** says why. Add credit in the [XenoBox console](https://console.xenobox.dev/), then re-run the job on GitHub. No charge |
+| No credit | The run is cancelled and a pull request comment, **XenoBox did not start this job**, says why. A run without a pull request has no comment, so check the console. Add credit in the [XenoBox console](https://console.xenobox.dev/), then re-run the job on GitHub. No charge |
 | Credit reaches $0 while a job runs | The job is stopped immediately. Nothing is billed past $0 |
 | Cancelled while waiting | No charge |
 | Could not start within 24 hours | Removed from queue. No charge |
@@ -278,6 +278,6 @@ If you upload `.xcresult` as an artifact or want failing jobs to finish faster, 
     No. Cache is automatic. Git LFS, submodules, and fetch-depth follow your workflow. See [Git LFS, submodules, fetch-depth](#lfs).
   </Accordion>
   <Accordion title="My job never starts">
-    If it stays queued, the app is not installed on that repo or the label is wrong. If the run was cancelled and a check named **XenoBox** failed, the organization has no credit; add credit in the console and re-run the job. Nothing is billed in either case. GitHub cancels jobs that could not start within 24 hours. See [Common blockers](/support#errors).
+    If it stays queued, the app is not installed on that repo or the label is wrong. If the run was cancelled and a pull request comment says **XenoBox did not start this job**, the organization has no credit; add credit in the console and re-run the job. A run without a pull request has no comment, so check the console. Nothing is billed in either case. GitHub cancels jobs that could not start within 24 hours. See [Common blockers](/support#errors).
   </Accordion>
 </AccordionGroup>

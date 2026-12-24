@@ -47,7 +47,8 @@ For failures unrelated to your app code (runner issues, time limits, connectivit
 | Symptom | Meaning | Check |
 |---|---|---|
 | Job stays queued | App not installed, or repository missing under Repository access | Repository access (`https://github.com/organizations/<org>/settings/installations`) |
-| Run cancelled, and a check named **XenoBox** failed | The organization has no credit. Nothing charged | Add credit in the [console](https://console.xenobox.dev/), then re-run the job on GitHub |
+| Run cancelled, and a pull request comment says **XenoBox did not start this job** | The organization has no credit. Nothing charged | Add credit in the [console](https://console.xenobox.dev/), then re-run the job on GitHub |
+| Run cancelled before the job started, and there is no pull request | The organization may have no credit. XenoBox gives the reason in a pull request comment, and this run has none | Look at the credit and the job in the [console](https://console.xenobox.dev/) |
 | `runs-on` typo | XenoBox does not pick up the job | `xenobox-macos-latest` [labels](/mac-runner#labels) |
 | Max time exceeded | 360 minutes max per job | `timeout-minutes` 1–360 |
 | Running job stopped partway, credit is $0 | Jobs stop when credit reaches $0. Nothing is billed past it | Cache and sticky disks are kept free for 24 hours. Add credit within that time, or they are deleted. Then re-run the job |
