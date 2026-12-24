@@ -65,7 +65,7 @@ Change `runs-on: macos-latest` to `runs-on: xenobox-macos-latest` and leave the 
 | `actions/cache` | Works as before. Storage is on the xenobox cache server |
 | `actions/upload-artifact`, `actions/download-artifact` | Same GitHub artifacts |
 | `sudo` | `sudo` in job steps works the same as on GitHub-hosted macOS |
-| Xcode selection | Pick Xcode 27.2 or 26.6, the versions on every Mac, with `maxim-lobanov/setup-xcode` `xcode-version`. Do not use `xcode-select -s` or `DEVELOPER_DIR=/Applications/Xcode_….app` directly |
+| Xcode selection | Pick Xcode 27.2 or 26.6, the versions on every Mac, with `DEVELOPER_DIR`, `xcode-select -s` or `maxim-lobanov/setup-xcode`. Use only one of them. See [Pin the Xcode version](/guides/ios-toolchain-after-switching#xcode) |
 | Intel, x86 macOS (`macos-*-intel`, `macos-*-large`) | Not supported. Apple silicon only |
 | Linux runners, Android runners | Not supported. Keep those jobs on `ubuntu-latest` |
 | Fixed outbound IP | Not provided. No fixed address for firewall allowlists. [Security and permissions](/mac-runner/github-app) |
