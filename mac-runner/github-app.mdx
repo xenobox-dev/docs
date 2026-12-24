@@ -1,6 +1,6 @@
 ---
 title: "GitHub app permissions"
-description: "Permissions the xenobox.dev app requests from GitHub, and which repo files it reads and writes"
+description: "Permissions the xenobox.dev app requests from GitHub, and which repo files XenoBox reads"
 icon: "shield"
 sidebarTitle: "GitHub app permissions"
 ---
@@ -18,13 +18,13 @@ The app slug is `xenobox-dev` and the only subscription event is `workflow_job`.
 | Permission | Level | Why |
 |---|---|---|
 | Actions | Write | Run jobs, cancel, re-run failed jobs, check runs |
-| Contents | Write | GitHub grants this for every file in the repos you select. XenoBox uses it for [workflow files and file names](#contents) |
+| Contents | Write | GitHub grants this for every file in the repos you select. XenoBox only reads [workflow files, branches and tags](#contents) with it |
 | Emails | Read | Email addresses linked to the account |
 | Members | Read | Organization members and roles |
 | Metadata | Read | Basic repo metadata |
 | Organization self-hosted runners | Write | Register and remove org runners |
-| Pull requests | Write | Open migration PRs, and comment on a PR when its job is refused |
-| Workflows | Write | Change workflow files |
+| Pull requests | Write | Comment on a PR when a job is refused, a job fails, or its `runs-on` label looks mistyped |
+| Workflows | Write | Not used today. XenoBox does not change your workflow files |
 
 <span id="contents" />
 
@@ -36,15 +36,12 @@ The app slug is `xenobox-dev` and the only subscription event is `workflow_job`.
 
 Read:
 
-- The list of file and folder names in the commit a job runs on, to choose which caches to restore
-- The contents of workflow files under `.github/workflows`
-- Branch names and commit details
+- Workflow files under `.github/workflows`
+- Branches and tags, and which commits they contain
 
-Write:
+Write: nothing. XenoBox does not use the app to change files, create branches or open pull requests. You or your coding agent change `runs-on`.
 
-- Workflow files under `.github/workflows`, on a new branch with a pull request, only when an owner or admin starts a `runs-on` migration
-
-XenoBox does not use the app to read the contents of your other source files or to push to your default branch. Your job still checks out the full repo on the Mac: `actions/checkout` does that with the job's own `GITHUB_TOKEN`, not with the app.
+XenoBox does not use the app to read your other source files. Your job still checks out the full repo on the Mac: `actions/checkout` does that with the job's own `GITHUB_TOKEN`, not with the app.
 
 For install and changing `runs-on`, see [Mac runner](/mac-runner) and [Quickstart](/quickstart).
 
