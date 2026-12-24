@@ -39,6 +39,7 @@ You are finished when the user has a pull request link and the result of one run
 ## Step 1: Look at the repository
 
 ```bash
+gh auth status
 gh repo view --json nameWithOwner,defaultBranchRef,viewerPermission
 gh api "repos/{owner}/{repo}" --jq '"repo_id=\(.id) owner_id=\(.owner.id) owner_type=\(.owner.type)"'
 grep -nE "runs-on|macos-|xcode" -i -r .github/workflows
@@ -46,6 +47,7 @@ grep -nE "runs-on|macos-|xcode" -i -r .github/workflows
 
 - `owner_type=User`: stop. XenoBox runs jobs only for GitHub organizations. The user creates a free one at https://github.com/organizations/plan and moves the repository with **Settings > General > Transfer ownership** (see [Personal account or organization](/guides/personal-vs-org-start)).
 - `gh` is missing or signed out: ask the user to install it from https://cli.github.com or run `gh auth login`.
+- `gh auth status` prints a `Token scopes` line without `workflow`: GitHub refuses a push over HTTPS that changes workflow files. Ask the user to run `gh auth refresh -h github.com -s workflow`. Put it in the step 3 message, or ask on its own before you push if step 3 needs no message. Skip this when the `origin` address starts with `git@` or `ssh://`.
 
 ## Step 2: Change runs-on and commit
 
@@ -53,7 +55,7 @@ grep -nE "runs-on|macos-|xcode" -i -r .github/workflows
 git switch -c xenobox-setup
 ```
 
-**The repository has macOS jobs.** Change only their `runs-on` value, or the matrix entries that feed it, to `xenobox-macos-latest`. Keep every other line as it is.
+**The repository has macOS jobs.** Change only their `runs-on` value, or the matrix entries that feed it, to `xenobox-macos-latest`. Keep every other line as it is. Cache steps come after the first commit.
 
 | Current value | Change it? |
 |---|---|
@@ -92,6 +94,22 @@ git commit -m "Run macOS jobs on XenoBox"
 git diff --stat HEAD~1
 ```
 
+**Drop the cache steps XenoBox already covers.** After a job succeeds, XenoBox keeps its downloaded packages and `DerivedData` on a sticky disk for the next run of the same job, with nothing to set up. An `actions/cache` step for the same files only adds download time. Remove the step when all three are true:
+
+- Its job now runs only on `xenobox-macos-latest`.
+- Every path it lists is one of these: `~/Library/Caches/org.swift.swiftpm`, `~/Library/Developer/Xcode/DerivedData`, `~/Library/Caches/CocoaPods`, `~/.cocoapods/repos`.
+- No other step uses its `id`.
+
+Keep every other cache step, including Homebrew, npm, and folders inside the checkout such as `Pods` and `SourcePackages`. The [full list of paths](/mac-runner#cache-steps) says which ones the disk keeps.
+
+If you removed a step, make it a second commit, so the user can review it or undo it separately:
+
+```bash
+git add .github/workflows
+git commit -m "Remove cache steps the sticky disk covers"
+git diff --stat HEAD~1
+```
+
 ## Step 3: Let the user connect XenoBox
 
 See whether the app is already there:
@@ -100,7 +118,7 @@ See whether the app is already there:
 gh api --paginate "orgs/<owner>/installations" --jq '.installations[] | select(.app_slug == "xenobox-dev") | .repository_selection'
 ```
 
-- `all`: the app is connected. Go to step 4. If the run is then cancelled with a failed check named **XenoBox**, the organization needs credit: see Troubleshooting.
+- `all`: the app is connected. Go to step 4. If the run is then cancelled and a pull request comment says **XenoBox did not start this job**, the organization needs credit: see Troubleshooting.
 - `selected`: go to step 4. If the job then stays queued, this repository is missing from the app's list.
 - Nothing, or a `403` or `404` (only organization owners can read this): send the user one message with both links, the ids from step 1 filled in, and wait for the answer.
 
@@ -114,27 +132,29 @@ An organization owner has to install the app. When the user is not one, GitHub s
 
 ## Step 4: Open the pull request and watch the run
 
-Push only now. A job queued before the app is installed may never reach XenoBox.
+Push only now. A job queued before the app is installed may never reach XenoBox. If you removed cache steps, name them in the pull request body.
 
 ```bash
 git push -u origin xenobox-setup
 gh pr create --title "Run macOS jobs on XenoBox" --body "Points the macOS jobs at xenobox-macos-latest. Pricing: https://docs.xenobox.dev/reference/pricing"
-gh run list --branch xenobox-setup --limit 5
+gh run list --branch xenobox-setup --commit "$(git rev-parse HEAD)"
 gh run watch <run-id> --exit-status
 ```
 
 - The push is refused with a message about the `workflow` scope: the user runs `gh auth refresh -h github.com -s workflow`, then push again.
-- No run appears: the workflow does not start on pull requests. If it has `workflow_dispatch`, run `gh workflow run <file> --ref xenobox-setup`. Otherwise tell the user which event starts it.
+- The list is empty: GitHub can take a few seconds to create the run. Wait 5 seconds and run the same `gh run list` command again, for up to a minute. Keep `--commit`: without it, the list can show an older run from the same branch. Watch and report only runs of the current commit.
+- Still no run after a minute: the workflow does not start on pull requests. If it has `workflow_dispatch`, run `gh workflow run <file> --ref xenobox-setup`. Otherwise tell the user which event starts it.
 - The macOS job is still queued after 3 minutes: see Troubleshooting.
+- The run is cancelled before the macOS job starts: run `gh pr view --comments`. XenoBox writes the reason in a pull request comment, not in the run log. A run started with `gh workflow run` may have no comment. Then ask the user to look at https://console.xenobox.dev/.
 
-When it ends, tell the user the pull request link, which jobs ran on XenoBox, how long they took and whether they passed, and which jobs you left on their old runner and why. For a failure, read `gh run view <run-id> --log-failed` and say what to fix. Compile errors, failing tests and missing secrets belong to the project. To go back, the user closes the pull request or restores the old `runs-on` value.
+When it ends, tell the user the pull request link, which jobs ran on XenoBox, how long they took and whether they passed, and which jobs you left on their old runner and why. For a failure, read `gh run view <run-id> --log-failed` and say what to fix. Compile errors, failing tests and missing secrets belong to the project. To go back, the user closes the pull request or restores the old `runs-on` value. If you removed cache steps, restore them too: other runners do not have the sticky disk.
 
 ## Troubleshooting
 
 | You see | Likely cause | Next step |
 |---|---|---|
 | The macOS job stays queued | The app is not installed, or this repository is not in its list | The user adds it at `https://github.com/organizations/<owner>/settings/installations` (**Configure** next to **xenobox.dev**). Then `gh run cancel <run-id>` and `gh run rerun <run-id>` |
-| The run is cancelled and a check named **XenoBox** failed | The organization has no credit. The check says why | An owner or admin adds credit at https://console.xenobox.dev/. Then `gh run rerun <run-id>` |
+| The run is cancelled and a pull request comment says **XenoBox did not start this job** | The organization has no credit. The comment says why | An owner or admin adds credit at https://console.xenobox.dev/. Then `gh run rerun <run-id>` |
 | A running job stops partway and the organization's credit is $0 | Jobs stop when credit reaches $0 | An owner or admin adds credit at https://console.xenobox.dev/. Then `gh run rerun <run-id>` |
 | `xcode-select` or `setup-xcode` cannot find a version | The job pins an Xcode the Macs do not have | Use 27.2 or 26.6, the versions on every Mac |
 | The job fails at code signing | The job has no certificate or profile. XenoBox does not store Apple keys | See [Apple signing](/apple-signing) |
