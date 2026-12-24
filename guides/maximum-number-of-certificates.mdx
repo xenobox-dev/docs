@@ -16,37 +16,17 @@ Revoke unused CI certificates in the Developer portal. Be careful revoking Distr
 
 ## Stop it from repeating
 
-Pin the `.p12` and profiles in GitHub secrets and import them into the keychain on every job.
+Keep one certificate and reuse it in every job. Each job starts with an empty keychain, so the job must import the certificate instead of creating one. Do not pass `-allowProvisioningUpdates` in CI.
+
+Two setups on `runs-on: xenobox-macos-latest` do this:
+
+- [Sign without fastlane](/apple-signing#xcodebuild) imports a `.p12` and profiles from GitHub secrets, then archives and uploads to TestFlight.
+- [fastlane match](/apple-signing#workflow) keeps one certificate in your private repository and reads it in every run.
+
+To see which certificate a job uses, run this after the import:
 
 ```bash
 security find-identity -v -p codesigning
-```
-
-## On GitHub Actions
-
-Put the `.p12` in secrets on a `runs-on: xenobox-macos-latest` job and archive. Or let fastlane match keep one certificate in your private repository, as in [Apple signing](/apple-signing). Pin existing keys and profiles in secrets so you do not create a new Distribution certificate every time.
-
-```yaml title=".github/workflows/ios-sign.yml"
-name: iOS sign
-on: workflow_dispatch
-jobs:
-  release:
-    runs-on: xenobox-macos-latest
-    env:
-      P12_BASE64: ${{ secrets.APPLE_CERTIFICATE_P12_BASE64 }}
-      P12_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
-    steps:
-      - uses: actions/checkout@v4
-      - run: |
-          KEYCHAIN="$RUNNER_TEMP/build.keychain"
-          security create-keychain -p "" "$KEYCHAIN"
-          security default-keychain -s "$KEYCHAIN"
-          security unlock-keychain -p "" "$KEYCHAIN"
-          echo "$P12_BASE64" | base64 --decode > "$RUNNER_TEMP/cert.p12"
-          security import "$RUNNER_TEMP/cert.p12" -k "$KEYCHAIN" -P "$P12_PASSWORD" -T /usr/bin/codesign
-          security set-key-partition-list -S apple-tool:,apple: -s -k "" "$KEYCHAIN"
-          rm -f "$RUNNER_TEMP/cert.p12"
-          xcodebuild -scheme App -destination generic/platform=iOS -archivePath "$RUNNER_TEMP/App.xcarchive" archive
 ```
 
 Related: [Provisioning profile](/guides/provisioning-profile-missing-certificate), [Upload IPA](/guides/upload-ipa-without-xcode).

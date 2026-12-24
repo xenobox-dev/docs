@@ -91,19 +91,23 @@
               "guides/build-ios-app-on-windows",
               "guides/capacitor-ios-without-mac",
               "guides/cut-macos-minutes",
+              "guides/estimate-macos-ci-cost",
               "guides/expo-ios-without-eas",
               "guides/flutter-ios-from-windows",
               "guides/frameworks",
+              "guides/unity-ios-macos",
               "guides/app-store-screenshots-automation",
               "guides/codemagic-bitrise-alternative",
               "guides/eas-build-queue",
               "guides/macos-job-not-acquired",
+              "guides/github-macos-runner-queue",
               "guides/github-actions-ios-simulator",
               "guides/flutter-build-ios-github-actions",
               "guides/react-native-ios-github-actions",
               "guides/react-native-ios-without-mac",
               "guides/ship-ios-from-linux",
               "guides/upload-ipa-without-xcode",
+              "guides/ios-toolchain-after-switching",
               "guides/cocoapods-trunk-read-only",
               "guides/cocoapods-to-spm",
               "guides/xcode-cloud-without-mac",
@@ -149,7 +153,7 @@
     }
   },
   "markdown": {
-    "instructions": "Install the xenobox.dev GitHub app (slug xenobox-dev, https://github.com/apps/xenobox-dev/installations/new) on the GitHub organization that owns the repository, and verify the target repository is included under Repository access (https://github.com/organizations/<org>/settings/installations). A personal-account repository must first move to a free GitHub organization. The only macOS runs-on label is xenobox-macos-latest (Apple M4 with 10 vCPU and 14-22GB RAM, or Apple M5 Pro with 7 vCPU and 11GB RAM, assigned automatically). Billing is per organization in USD, prepaid through Dodo Payments, the Merchant of Record. An owner or admin adds credit from the console at https://console.xenobox.dev/ before jobs run: a one-time payment, minimum $20, with the amount entered on the Dodo Payments checkout, which may limit how large one payment can be. A one-time payment does not save the card. Mac time is $0.03 a minute charged by the second from credit, with no monthly base fee and no concurrency limit. Credit never expires and is not refundable once any of it is used (a wholly unused amount is refunded by emailing support@xenobox.dev). Auto top-up is optional and off by default; an owner or admin sets the credit level that triggers it, an amount from $20 to $1,000 and an optional monthly limit. If no card is saved, turning it on opens the Dodo Payments checkout to save one for $0. When credit reaches $0, running jobs stop immediately, new jobs do not start and nothing is billed afterwards; that org's sticky disks and Actions cache are kept free of charge for 24 hours, then deleted unless it adds credit within that time. The sticky disk save of about 15 seconds after a job is not billed, and jobs that fail because of XenoBox are charged $0 automatically. 10GB of sticky disk is free per org; above that $0.50 per GB-month prorated. A sticky disk is deleted 7 days after a job last used it. 25GB of Actions cache per org is free; entries unused for 7 days are deleted. Full pricing: https://docs.xenobox.dev/reference/pricing. For an agent-driven setup follow https://docs.xenobox.dev/start.md; it needs only git and gh. The optional xenobox CLI has xenobox login, logout, status, jobs, logs and usage; billing and storage are in the console. A job refused because credit is used up is cancelled with a failed check named XenoBox and must be re-run after the user adds credit. XenoBox does not store Apple signing keys: sign in the workflow with your own GitHub secrets. Main site https://xenobox.dev; console https://console.xenobox.dev/; status https://status.xenobox.dev; contact support@xenobox.dev."
+    "instructions": "Install the xenobox.dev GitHub app (slug xenobox-dev, https://github.com/apps/xenobox-dev/installations/new) on the GitHub organization that owns the repository, and verify the target repository is included under Repository access (https://github.com/organizations/<org>/settings/installations). A personal-account repository must first move to a free GitHub organization. The only macOS runs-on label is xenobox-macos-latest (Apple M4 with 10 vCPU and 14-22GB RAM, or Apple M5 Pro with 7 vCPU and 11GB RAM, assigned automatically). Billing is per organization in USD, prepaid through Dodo Payments, the Merchant of Record. An owner or admin adds credit from the console at https://console.xenobox.dev/ before jobs run: a one-time payment, minimum $20, with the amount entered on the Dodo Payments checkout, which may limit how large one payment can be. A one-time payment does not save the card. Mac time is $0.03 a minute charged by the second from credit, with no monthly base fee and no concurrency limit. Credit never expires and is not refundable once any of it is used (a wholly unused amount is refunded by emailing support@xenobox.dev). Auto top-up is optional and off by default; an owner or admin sets the credit level that triggers it, an amount from $20 to $1,000 and an optional monthly limit. If no card is saved, turning it on opens the Dodo Payments checkout to save one for $0. When credit reaches $0, running jobs stop immediately, new jobs do not start and nothing is billed afterwards; that org's sticky disks and Actions cache are kept free of charge for 24 hours, then deleted unless it adds credit within that time. The sticky disk save of about 15 seconds after a job is not billed, and jobs that fail because of XenoBox are charged $0 automatically. 10GB of sticky disk is free per org; above that $0.50 per GB-month prorated. A sticky disk is deleted 7 days after a job last used it. 25GB of Actions cache per org is free; entries unused for 7 days are deleted. Full pricing: https://docs.xenobox.dev/reference/pricing. For an agent-driven setup follow https://docs.xenobox.dev/start.md; it needs only git and gh. Billing and storage are in the console. A job refused because credit is used up is cancelled with a failed check named XenoBox and must be re-run after the user adds credit. XenoBox does not store Apple signing keys: sign in the workflow with your own GitHub secrets. Main site https://xenobox.dev; console https://console.xenobox.dev/; status https://status.xenobox.dev; contact support@xenobox.dev."
   },
   "search": {
     "prompt": "Search XenoBox docs"

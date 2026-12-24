@@ -27,19 +27,6 @@ Store the certificate and profile as a matched pair in secrets. See [Certificate
 
 ## On GitHub Actions
 
-fastlane match keeps the certificate and profile as a pair; see [Apple signing](/apple-signing). To manage them yourself, keep the `.p12` and `.mobileprovision` in secrets and archive on a Mac job. Each job starts with an empty keychain, so import the certificate as in [Certificate limit](/guides/maximum-number-of-certificates) and install the profile before the archive step below.
-
-```yaml title=".github/workflows/ios-archive.yml"
-name: iOS archive
-on: workflow_dispatch
-jobs:
-  archive:
-    runs-on: xenobox-macos-latest
-    steps:
-      - uses: actions/checkout@v4
-      - run: xcodebuild -scheme App -destination generic/platform=iOS -archivePath $RUNNER_TEMP/App.xcarchive archive CODE_SIGN_STYLE=Manual
-```
-
-You can put scripts in `scripts/archive.sh` and call them from `run`. See [Mac runner](/mac-runner#migrate).
+Use one of the two complete workflows in [Apple signing](/apple-signing). fastlane match keeps the certificate and profile as a pair. [Sign without fastlane](/apple-signing#xcodebuild) reads the `.p12` and `.mobileprovision` files from your secrets and stops before the build if a profile does not include the certificate.
 
 Related: [Upload IPA](/guides/upload-ipa-without-xcode), [Ship from Linux](/guides/ship-ios-from-linux).
