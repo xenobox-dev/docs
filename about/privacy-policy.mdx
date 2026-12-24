@@ -18,9 +18,9 @@ Install failure reports: When the install script (install.sh or install.ps1) fai
 
 IP address: Used in server memory to limit sign-in attempts and install failure reports. We do not store the address itself. Install failure reports keep only the shortened hash described above.
 
-Payment: For usage charges through Dodo Payments we receive payment and customer identifiers, amount, payment datetime, payment status, and payment result records, and we keep the organization's billing email. When someone adds or removes a card, continues after the free credit, or changes the monthly limit, we record their account, the setting, and the time as proof of consent. We keep the GitHub account that added the card to handle unpaid amounts. Card information is entered directly on the Dodo Payments checkout. The company does not receive or store full card numbers, expiration dates, passwords, or CVC. Invoices, payment history, and saved cards are in the Dodo Payments customer portal.
+Payment: For usage charges through Dodo Payments we receive payment and customer identifiers, amount, payment datetime, payment status, and payment result records, and we keep the organization's billing email. When a card is added or removed, we record the account, the action, and the time as proof of consent. We keep the GitHub account that added the card to handle unpaid amounts. Card information is entered directly on the Dodo Payments checkout. The company does not receive or store full card numbers, expiration dates, passwords, or CVC. Invoices, payment history, and saved cards are in the Dodo Payments customer portal.
 
-Notification records: Send time and type of receipt, payment, and usage alert emails and Slack messages. If an owner or admin connects Slack for alerts, we store the Slack webhook address encrypted.
+Notification records: Send time and type of receipt and payment notice emails and Slack messages. If an owner or admin connects Slack for alerts, we store the Slack webhook address encrypted.
 
 Inquiries: Content sent by email, including attachments.
 
@@ -28,7 +28,7 @@ Inquiries: Content sent by email, including attachments.
 
 Run jobs and deliver results, charges for Mac time and storage used, billing error adjustment, and fixing install and CLI defects through the reports described in Section 1.
 
-Billing and payment results are used only to give the free credit, charge usage to the organization, apply its monthly limit, collect unpaid amounts, process refunds, and send receipts and usage alerts.
+Billing and payment results are used only to give the free credit, charge usage to the organization, collect unpaid amounts, process refunds, and send receipts and payment notices.
 
 Verified GitHub primary email is used to send payment receipts and transaction notices. GitHub profile name (or login name if absent) is used as the name shown on payment receipts.
 
@@ -58,7 +58,7 @@ Payment and contract records required by Article 6 of the Enforcement Decree of 
 
 Legal retention periods apply to billing records as above.
 
-The card you add is saved by Dodo Payments and charged for usage. An owner or admin can change or remove it in the console. Usage that is still unpaid is charged before the card is removed.
+The card you add is saved by Dodo Payments and charged for usage. An owner or admin can change it with **Manage billing** in the console, or have it removed by emailing support@xenobox.dev. Usage that is still unpaid is charged before the card is removed.
 
 Sticky disk and cache for organizations whose service has ended are kept for the announced period, then deleted.
 
@@ -138,7 +138,7 @@ Contact: IDEALAB Privacy Team — support@xenobox.dev or help@xenobox.dev
 
 ## 10. Change history
 
-Version xenobox-privacy-2026-12-24a (current version): Payments are usage charges through Dodo Payments, which takes the place of the earlier provider and also keeps usage and free credit records. Records of card, limit, and continue choices and optional Slack alerts are added. Raw payment notices are no longer kept. From version 0.3.0 the CLI no longer sends error reports or feedback. The policy now describes the failure reports that the install scripts send.
+Version xenobox-privacy-2026-12-24a (current version): Payments are usage charges through Dodo Payments, which takes the place of the earlier provider and also keeps usage and free credit records. Records of adding and removing a card and optional Slack alerts are added. Raw payment notices are no longer kept. From version 0.3.0 the CLI no longer sends error reports or feedback. The policy now describes the failure reports that the install scripts send.
 
 Effective date December 23, 2026 (xenobox-privacy-2026-12-23b): The product analytics items in Sections 4 and 5 now match what we send to Mixpanel. We no longer send the organization login name, GitHub App installation ID, job type, runner labels, job run time, job success, billed amount, or any other job event. The list now names the amount of credit added and the hash of the payment ID, and Section 5 states that events are sent when a credit payment is recorded. This change reduces the information we send.
 

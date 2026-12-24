@@ -4,7 +4,7 @@ title: "XenoBox Runner Terms of Service"
 
 These terms apply together with the [XenoBox Terms of Service](/about/terms-of-service). Version box-terms-2026-12-24a, effective [POSTPAID EFFECTIVE DATE]
 
-Changes (box-terms-2026-12-24a): The service is billed after use through Dodo Payments instead of from credit added in advance. An account's first organization receives a one-time $10 free credit when it adds a card. Jobs stop when a payment fails or is disputed. Usage, credit, and payments from before this version takes effect are handled under the terms in effect at that time. Earlier versions are available on request at support@xenobox.dev.
+Changes (box-terms-2026-12-24a): The service is billed after use through Dodo Payments instead of from credit added in advance. An account's first organization receives a one-time $10 free credit when it adds a card. One job runs at a time during the free credit, and paid use starts by itself after it. Jobs stop when a payment fails or is disputed. Usage, credit, and payments from before this version takes effect are handled under the terms in effect at that time. Earlier versions are available on request at support@xenobox.dev.
 
 ## 1. These terms and the XenoBox Terms of Service
 
@@ -22,11 +22,10 @@ If these terms and the XenoBox Terms of Service differ, these terms apply to the
 ## 3. Pricing
 
 - The service is billed after use to the card an owner or admin adds on the Dodo Payments checkout. Adding a card costs $0 and there is no monthly base fee. Tax, if any, is added to each charge.
-- An account's first organization receives a one-time $10 free credit when it adds a card, valid for 1 year. Mac time is taken from it by the second. When it is used up, running jobs are stopped immediately, new jobs do not start, and nothing is charged until an owner or admin selects **Continue with pay-as-you-go** in the console.
+- An account's first organization receives a one-time $10 free credit when it adds a card, valid for 1 year. Mac time is taken from it by the second. One job runs at a time while the free credit lasts. When it is used up, paid use starts by itself: running jobs keep going and only the seconds past the free credit are charged.
 - Jobs on `xenobox-macos-latest` are charged $0.03 per minute for each second the Mac runs ($0.0005 per second), with no one-minute minimum. If another runner label has a different rate, it is shown on the pricing page. 30 seconds is half a minute; 90 seconds is one and a half minutes. Queue time, Mac startup time, and time to save sticky disk after a job (about 15 seconds) are not billed.
-- The saved card is charged automatically when unpaid usage reaches $25, then $50, and then each time it reaches $100. Usage that is still unpaid at the end of the month is charged then. Months follow Pacific Standard Time (UTC-8). Each charge covers all unpaid usage recorded by then, so it can be slightly above these amounts.
-- A new organization can use up to $100 a month, free credit included, for the first 30 days after it adds its first card. An owner or admin can set a monthly limit and email or Slack alerts (Article 3 paragraph (4)-4 of the XenoBox Terms of Service).
-- When an organization uses up its free credit and does not continue with paid use within 24 hours, or removes its card and does not add one within 24 hours, its cache and sticky disks are deleted. They are kept at no charge during those 24 hours. The organization and GitHub app installation remain.
+- The saved card is charged automatically for usage that is still unpaid, plus any tax.
+- When the card is removed and no other card is added within 24 hours, the organization's cache and sticky disks are deleted. They are kept at no charge during those 24 hours. The organization and GitHub app installation remain.
 - Actions Cache 25GB is free per organization. Entries unused for 7 days are deleted automatically.
 - Sticky Disk 10GB is free per organization. Amounts over the limit are not deleted automatically. Overage is $0.50 per GB per month, in proportion to time stored, by the hour. A sticky disk is deleted automatically 7 days after a job last used it, and each use starts the 7 days again.
 - Pricing and free allowances are on the [pricing page](/reference/pricing) and in Article 3 of the XenoBox Terms of Service. Pricing changes are covered by Section 9.
@@ -35,8 +34,8 @@ If these terms and the XenoBox Terms of Service differ, these terms apply to the
 
 - Usage is charged through [Dodo Payments](https://dodopayments.com) to the card saved on its checkout, opened from the [XenoBox console](https://console.xenobox.dev/). Dodo Payments Inc. is the Merchant of Record and handles payment, invoicing, sales tax/VAT, and refunds. Invoices, receipts, and saved cards are in the Dodo Payments customer portal.
 - If a payment fails, all jobs stop until the unpaid amount is paid. If a payment is disputed, all jobs stop until the dispute is settled.
-- When an owner or admin removes the card in the console, usage that is still unpaid is charged to the saved card before the card is removed (Article 9 of the XenoBox Terms of Service).
-- Adding, changing, or removing the card, setting the monthly limit and alerts, and opening invoices are only for organization owners and admins. Other members may view usage, charges, the limit, and the list of payments.
+- To have the card removed, an owner or admin emails [support@xenobox.dev](mailto:support@xenobox.dev). Usage that is still unpaid is charged to the saved card first (Article 9 of the XenoBox Terms of Service).
+- Only organization owners and admins may add or change the card and open payments and invoices. Every member may view usage and cost with `xenobox usage`.
 - Other payment matters follow the XenoBox Terms of Service and the [Refund Policy](/about/refund-policy).
 
 <span id="5-jobs-that-fail-because-of-us" />
