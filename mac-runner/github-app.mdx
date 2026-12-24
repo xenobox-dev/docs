@@ -18,34 +18,33 @@ The app slug is `xenobox-dev` and the only subscription event is `workflow_job`.
 | Permission | Level | Why |
 |---|---|---|
 | Actions | Write | Run jobs, cancel, re-run failed jobs, check runs |
-| Contents | Write | Only the files listed below. It does not read or write the whole repo |
+| Contents | Write | GitHub grants this for every file in the repos you select. XenoBox uses it for [workflow files and file names](#contents) |
 | Emails | Read | Email addresses linked to the account |
 | Members | Read | Organization members and roles |
 | Metadata | Read | Basic repo metadata |
 | Organization self-hosted runners | Write | Register and remove org runners |
-| Pull requests | Write | Open and close migration PRs |
+| Pull requests | Write | Open migration PRs, and comment on a PR when its job is refused |
 | Workflows | Write | Change workflow files |
 
 <span id="contents" />
 
-## Files Contents reads and writes
+## What Contents allows and what XenoBox uses
 
-Contents write on the org app is not permission for the whole repo. API calls from the app only touch these paths.
+**What GitHub grants.** Contents write lets the app read and write every file in each repo you select. This permission cannot be limited to some folders. To limit which repos it covers, choose **Only select repositories** when you install the app.
+
+**What XenoBox uses.** XenoBox's own API calls do only the following. That is how our code works, not a limit GitHub enforces.
 
 Read:
 
-- File names at the repo root
-- Workflow files under `.github/workflows`
-- `Package.swift` and `Podfile` at the root
-- Files in the `ci_scripts` directory
-- Lock files and `Dockerfile`: `Podfile.lock`, `Package.resolved`, `pnpm-lock.yaml`, `package-lock.json`, `Cargo.lock`, `go.sum`, `gradle.lockfile`
+- The list of file and folder names in the commit a job runs on, to choose which caches to restore
+- The contents of workflow files under `.github/workflows`
+- Branch names and commit details
 
 Write:
 
-- Workflow files under `.github/workflows` (runs-on migration)
-- `Package.swift` and `Podfile` at the root
+- Workflow files under `.github/workflows`, on a new branch with a pull request, only when an owner or admin starts a `runs-on` migration
 
-Read and write for other source paths are denied.
+XenoBox does not use the app to read the contents of your other source files or to push to your default branch. Your job still checks out the full repo on the Mac: `actions/checkout` does that with the job's own `GITHUB_TOKEN`, not with the app.
 
 For install and changing `runs-on`, see [Mac runner](/mac-runner) and [Quickstart](/quickstart).
 
@@ -68,7 +67,7 @@ We do not provide fixed egress IPs. There is no XenoBox address to put on a comp
 
 | Destination | What |
 |---|---|
-| GitHub | Only APIs from the permission table above. Contents is limited to [files it reads and writes](#contents) |
+| GitHub | Only APIs from the permission table above. For Contents, see [what XenoBox uses](#contents) |
 | Job Mac | The checkout your workflow gets, and URLs that job calls itself |
 | XenoBox | For GitHub Actions jobs, only the workflow checkout is on the Mac; env vars, keychain, and `.env` are not sent unless you committed them to Git |
 | Dodo Payments | Billing email, organization identifier, and amounts of credit added and used. Dodo Payments processes card numbers and XenoBox does not store them |
