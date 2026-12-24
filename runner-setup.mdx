@@ -144,7 +144,7 @@ So PRs only change `runs-on`. In the PR body, describe what turns on after the m
   - Skipped repositories and why
   - One line: if you installed the app with "Only select repositories", add every repository above under Repository access on the app (Settings > GitHub Apps > xenobox.dev > Configure). The org app name on GitHub is xenobox.dev. Repositories not on that list never reach XenoBox and macOS checks keep waiting without error.
 
-  PR checks run on XenoBox Mac. View them with `gh pr checks <number> --repo <owner>/<repo>`. If checks keep waiting, the repo is missing from the app (line above). If the run was cancelled and a check named **XenoBox** failed, the organization has no credit; an owner or admin adds it at https://console.xenobox.dev/ and re-runs the job.
+  PR checks run on XenoBox Mac. View them with `gh pr checks <number> --repo <owner>/<repo>`. If checks keep waiting, the repo is missing from the app (line above). If the run was cancelled, read `gh pr view <number> --repo <owner>/<repo> --comments`. If a comment says **XenoBox did not start this job**, the organization has no credit; an owner or admin adds it at https://console.xenobox.dev/ and re-runs the job.
 
   Ask once if they need help after merge. After merge, confirm with `gh run list --repo <owner>/<repo> --branch <default branch> --limit 5 --json status,conclusion,name,createdAt`; if a macOS job stays `queued` for more than 2 minutes, ask them to check app repository access and owner approval.
   </Step>
@@ -156,7 +156,7 @@ So PRs only change `runs-on`. In the PR body, describe what turns on after the m
 |---|---|
 | App not installed | Choose org and repositories at [app install](https://github.com/apps/xenobox-dev/installations/new) |
 | App is `selected` but repo missing | Add repository under Settings > GitHub Apps > xenobox.dev > Configure > Repository access |
-| Run cancelled and a check named **XenoBox** failed (no credit) | An owner or admin adds credit at [https://console.xenobox.dev/](https://console.xenobox.dev/), then re-run the job. The agent does not add credit, change auto top-up, or pay |
+| Run cancelled and a pull request comment says **XenoBox did not start this job** (no credit) | An owner or admin adds credit at [https://console.xenobox.dev/](https://console.xenobox.dev/), then re-run the job. A run without a pull request, such as one after the merge, has no comment, so check the console. The agent does not add credit, change auto top-up, or pay |
 | Intel macOS label (`-intel`, `-large`) | Do not move. XenoBox Mac is Apple silicon |
 | Personal account repo (owner type `User`) | Create a [free organization](https://github.com/organizations/plan) and transfer under Settings > General > Transfer ownership |
 | SSO not authorized | Log into org SSO or run `gh auth refresh -h github.com` and authorize the token for the org |

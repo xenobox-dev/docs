@@ -114,7 +114,7 @@ Each job is $0.03 per minute by the second, taken from your credit. The [XenoBox
 <Accordion title="Job did not start?">
   If it stays queued, the XenoBox app may not be installed on that repo. Add the repo under your organization's GitHub App settings (`https://github.com/organizations/<org>/settings/installations`), then cancel and re-run the job. GitHub cancels jobs queued for 24 hours.
 
-  If the run was cancelled and a check named **XenoBox** failed, the organization has no credit. Add credit in the [XenoBox console](https://console.xenobox.dev/), then re-run the job on GitHub.
+  If the run was cancelled and a pull request comment says **XenoBox did not start this job**, the organization has no credit. Add credit in the [XenoBox console](https://console.xenobox.dev/), then re-run the job on GitHub. A run without a pull request has no comment, so check the console.
 </Accordion>
 
 </Step>
