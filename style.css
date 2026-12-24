@@ -7,6 +7,10 @@
   min-width: 120px;
 }
 
+#content span[id] {
+  scroll-margin-top: 10rem;
+}
+
 .steps [data-component-part="step-number"] {
   margin-left: -12px;
 }
