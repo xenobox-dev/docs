@@ -49,7 +49,9 @@ Use `xenobox-macos-latest` on its own. Lists that mix in GitHub-hosted labels li
 |---|---|
 | `xenobox-macos-latest` | Apple silicon macOS, latest Xcode (the only label to use) |
 
-The label does not pick machine size or image. A job can run on any Mac that is online: M5 Pro (7 vCPU, 11 GB) or M4 (10 vCPU, 14–22 GB). An M5 Pro core is faster. Pricing is the same. The first lines of the job log show which machine that job got. See [Hardware in production](/reference/hardware).
+The label does not pick machine size or image. A job can run on any Mac that is online: M5 Pro (7 vCPU, 11 GB) or M4 (10 vCPU, 14–22 GB). Every job starts with at least 71 GB of free VM disk. An M5 Pro core is faster. Pricing is the same. The first lines of the job log show which machine that job got. See [Hardware in production](/reference/hardware).
+
+Apple M6 VMs (6 vCPU, 11 GB of memory) are planned for the same label. See [Upcoming](/reference/hardware#upcoming).
 
 XenoBox provides macOS runners only. Keep Linux and Windows jobs on GitHub-hosted runners (`runs-on: ubuntu-latest`, `windows-latest`). In mixed workflows each job runs where its label points.
 
