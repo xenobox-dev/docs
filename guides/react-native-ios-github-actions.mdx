@@ -32,7 +32,7 @@ jobs:
       - run: |
           npm ci
           if [ ! -d ios ]; then npx expo prebuild --platform ios; fi
-          cd ios && pod install && cd ..
+          (cd ios && pod install)
           xcodebuild -workspace ios/*.xcworkspace -scheme $(ls ios | grep xcworkspace | sed 's/.xcworkspace//') -destination 'platform=iOS Simulator,name=iPhone 17' build test
 ```
 
