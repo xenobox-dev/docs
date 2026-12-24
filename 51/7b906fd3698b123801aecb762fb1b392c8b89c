@@ -1,0 +1,22 @@
+AGENTS.md
+  h_e90f0321dd544b 29-30
+mac-runner/index.mdx
+  h_e90f0321dd544b 52-54
+quickstart.mdx
+  h_e90f0321dd544b 99-100
+reference/hardware.mdx
+  h_e90f0321dd544b 14,16-17,19,23-50
+reference/pricing.mdx
+  h_e90f0321dd544b 115-120
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "517b906fd3698b123801aecb762fb1b392c8b89c",
+  "prompts": {},
+  "humans": {
+    "h_e90f0321dd544b": {
+      "author": "001005HS <99410048+001005HS@users.noreply.github.com>"
+    }
+  }
+}
