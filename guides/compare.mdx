@@ -1,40 +1,78 @@
 ---
-title: "Compare XenoBox, GitHub Actions macOS, Expo Build, and hosted Mac"
-description: "When a coding agent builds iOS from Linux, compare XenoBox Mac runners, GitHub Actions macOS, Expo Build, and hosted Mac pricing."
+title: "Hosted CI, a rented Mac, or your own Mac"
+description: "Three ways to build and test an iOS app when Xcode does not run on your machine, what each one leaves to you, and where XenoBox fits."
 icon: "scale-balanced"
-sidebarTitle: "Compare options"
+sidebarTitle: "Ways to get a Mac for iOS builds"
 ---
 
-Coding agents cannot use Xcode locally. iOS builds have to run on a Mac.
+iOS builds need Xcode, and Xcode runs only on a Mac. From Linux, Windows, or a cloud agent, there are three ways to get one. They differ in who looks after the Mac and in what you pay for.
 
-| | XenoBox Mac runner | GitHub Actions macOS | Expo Build (EAS) | Dedicated hosted Mac |
-|---|---|---|---|---|
-| What you get | Run workflow jobs with `runs-on: xenobox-macos-latest` | GitHub-hosted macOS CI | Expo cloud builds | Full Mac rental |
-| Pricing | $0.03/min, billed by the second | e.g. $0.062/min for macOS | Per-build billing | Monthly subscription, etc. |
-| Start from an agent | PR, `gh workflow run`, [runner-setup](/runner-setup) | Push workflow | eas CLI | SSH |
+| | Hosted CI | Rented Mac | Your own Mac |
+|---|---|---|---|
+| What you get | A Mac for the length of one job | A whole Mac for as long as you rent it | A Mac you bought and keep running |
+| How work reaches it | A push, a pull request, or a manual run | You log in, or register it as a CI runner | You log in, or register it as a CI runner |
+| Who updates macOS and Xcode | The service | You, unless the provider says otherwise | You |
+| State between jobs | Usually a clean machine, with caches restored | Whatever the last job left | Whatever the last job left |
+| What you pay for | Job time | The rental period, busy or idle | The Mac, power, and your time |
+| Many jobs at once | More machines, up to the service's limit | One Mac's capacity, or rent more | One Mac's capacity, or buy more |
 
-## XenoBox Mac runner
+XenoBox is hosted CI: it runs the macOS jobs of your GitHub Actions workflows.
 
-Runs macOS jobs from GitHub Actions workflows on XenoBox Mac. Logs, tests, and artifacts stay on GitHub; Mac time is $0.03 per minute, billed by the second. [Pricing](/reference/pricing), [Mac runner](/mac-runner).
+<span id="hosted-ci" />
 
-## GitHub Actions macOS
+## Hosted CI
 
-[GitHub Actions pricing](https://docs.github.com/billing/managing-billing-for-github-actions). Change only `runs-on` to `xenobox-macos-latest` to run the same YAML on XenoBox.
+Choose this when builds and tests should run on every push or pull request, or when a coding agent starts them. You keep a workflow file, and nobody has to look after a Mac.
 
-## Expo Build
+With GitHub Actions, the `runs-on` line decides which Mac a job gets:
 
-[expo.dev/pricing](https://expo.dev/pricing). [Expo without EAS](/guides/expo-ios-without-eas).
+| | GitHub-hosted macOS | XenoBox |
+|---|---|---|
+| `runs-on` | `macos-latest` | `xenobox-macos-latest` |
+| Rate per minute | $0.062 | $0.03 |
+| Rounding | Each job is rounded up to a whole minute | By the second |
 
-## Dedicated hosted Mac
+GitHub's rate is for the standard macOS runner and comes from [Actions runner pricing](https://docs.github.com/en/billing/reference/actions-runner-pricing), checked 2026-12-24. It leaves out the minutes included in a GitHub plan. The XenoBox rate is on [Pricing](/reference/pricing).
 
-MacStadium, AWS EC2 Mac, and similar.
+- Already on GitHub Actions: [change one line](/guides/github-actions-macos-cost-cut)
+- On a CI service outside GitHub: [move the build to GitHub Actions](/guides/hosted-ci-to-github-actions)
+- On Expo: [build an Expo iOS app](/guides/expo-ios-without-eas)
+- On Xcode Cloud: [run the same builds in GitHub Actions](/guides/xcode-cloud-alternative)
 
-## Which option?
+<span id="rented-mac" />
 
-- Agent on Linux, Mac builds via GitHub: [Quickstart](/quickstart)
-- CI on every push: GitHub macOS or `xenobox-macos-latest`
-- Expo app: EAS or a XenoBox workflow
-- Always-on Mac: hosted Mac
+## Rented Mac
 
+Choose this when you need the same Mac all day: to open the Xcode window, debug by hand, or keep a long-running process alive. You log in with SSH or a remote desktop.
+
+Before you rent, check these with the provider:
+
+- The shortest rental period, and whether an idle Mac costs the same as a busy one
+- Who installs new macOS and Xcode versions, and how soon
+- What happens to your files and signing keys when the rental ends
+
+XenoBox does not rent Macs and gives no remote desktop. Its Macs exist only while a job runs.
+
+<span id="own-mac" />
+
+## Your own Mac
+
+Choose this when you already have a Mac that can stay on, or when builds must reach devices or a network in your office. GitHub calls it a [self-hosted runner](https://docs.github.com/en/actions/concepts/runners/self-hosted-runners).
+
+- GitHub does not charge for using it. You carry the cost of the machine, and you update macOS and all other software on it.
+- A job does not get a clean machine unless you set that up yourself.
+- GitHub advises against using one for public repositories, because a pull request from anyone could run code on it. See [Secure use](https://docs.github.com/en/actions/reference/security/secure-use).
+
+You can keep your Mac for the jobs that need it and send the rest elsewhere. Each job goes where its `runs-on` line points.
+
+## Which one fits
+
+| Your situation | Start with |
+|---|---|
+| A coding agent on Linux or Windows builds the app | Hosted CI: [Quickstart](/quickstart) |
+| Tests must pass before a pull request is merged | Hosted CI: [test before you merge](/guides/cut-macos-minutes) |
+| You need the Xcode window or a debugger | A rented Mac or your own Mac |
+| Tests need an iPhone connected by cable | Your own Mac |
+| You are leaving another Mac runner | [Move from another Mac runner](/mac-runner#other-mac-runners) |
 
 Apple, Mac, macOS, iPhone, Xcode, Swift, and SwiftUI are trademarks of Apple Inc., registered in the U.S. and other countries and regions. XenoBox is an independent service and is not affiliated with, sponsored by, or endorsed by Apple Inc.

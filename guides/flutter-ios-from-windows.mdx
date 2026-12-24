@@ -42,7 +42,9 @@ iOS build and test time is $0.03 per minute, billed by the second. Time spent do
 
 ## Alternatives
 
-Codemagic charges $0.095-$0.114 per macOS build minute depending on machine ([https://codemagic.io/pricing/](https://codemagic.io/pricing/)). GitHub Actions macOS machines cost 10x the Linux per-minute rate ([GitHub Actions pricing](https://docs.github.com/billing/managing-billing-for-github-actions)).
+A GitHub-hosted Mac runs the same workflow with `runs-on: macos-latest`. It costs $0.062 per minute, and each job is rounded up to a whole minute ([Actions runner pricing](https://docs.github.com/en/billing/reference/actions-runner-pricing), checked 2026-12-24).
+
+A rented Mac or your own Mac also works if you install Flutter and Xcode on it and keep them updated. See [Hosted CI, a rented Mac, or your own Mac](/guides/compare).
 
 Paste `owner/repo - https://docs.xenobox.dev/runner-setup` into Claude Code, Codex, or Cursor, or follow [Quickstart](/quickstart). [Set up XenoBox](https://xenobox.dev/?ref=docs-flutter-ios-from-windows).
 

@@ -1,12 +1,12 @@
 ---
-title: "EAS Build queue slow? Build Expo iOS without waiting"
-description: "While EAS Build jobs sit in the queue, run an Expo iOS build on XenoBox Mac runners in GitHub Actions."
+title: "Expo iOS build stuck in a queue"
+description: "When a hosted build service has your Expo iOS build waiting in a queue, run the same build on XenoBox Mac runners in GitHub Actions."
 icon: "book-open"
 ---
 
-Expo's EAS Build provides hosted builds for Expo and React Native projects. While an iOS build waits in the queue, add a workflow to the repo and run Expo iOS build steps on Mac with `runs-on: xenobox-macos-latest`.
+When your Expo iOS build waits in a hosted build service's queue, you can run it as a GitHub Actions job on a Mac instead. Add a workflow to the repo with `runs-on: xenobox-macos-latest`. A job here can also wait when no Mac is free, and waiting is not billed.
 
-Full Expo setup and workflow steps are in [Build an Expo iOS app without waiting in the build queue](/guides/expo-ios-without-eas).
+Full Expo setup and workflow steps are in [Build an Expo iOS app in GitHub Actions](/guides/expo-ios-without-eas).
 
 ## Build from the project
 
@@ -40,6 +40,6 @@ A coding agent can open a PR or run the job above with `gh workflow run`. For an
 
 Mac time is $0.03 per minute, billed by the second. See [Pricing](/reference/pricing).
 
-Related: [Build Expo iOS without EAS](/guides/expo-ios-without-eas), [Mac runner](/mac-runner#cache), [Pricing](/reference/pricing).
+Related: [Build an Expo iOS app in GitHub Actions](/guides/expo-ios-without-eas), [Mac runner](/mac-runner#cache), [Pricing](/reference/pricing).
 
 [Set up XenoBox](https://xenobox.dev/?ref=docs-eas-build-queue).

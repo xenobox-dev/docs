@@ -70,14 +70,19 @@ Change `runs-on: macos-latest` to `runs-on: xenobox-macos-latest` and leave the 
 | Linux runners, Android runners | Not supported. Keep those jobs on `ubuntu-latest` |
 | Fixed outbound IP | Not provided. No fixed address for firewall allowlists. [Security and permissions](/mac-runner/github-app) |
 
-<span id="cirrus" />
+<span id="other-mac-runners" />
 
-### Move from Cirrus Mac runners
+### Move from another Mac runner
 
-1. Install the [xenobox.dev app](https://github.com/apps/xenobox-dev/installations/new) and pick repos. For personal repos, move to a free GitHub org and install there.
-2. Set macOS jobs to `runs-on: xenobox-macos-latest`. Remove Cirrus-only container or image settings.
-3. Add a card in the console at [console.xenobox.dev](https://console.xenobox.dev/), then push or open a PR.
+These steps are the same whether your jobs run on another hosted runner, a rented Mac, or your own Mac.
 
+1. Install the [xenobox.dev app](https://github.com/apps/xenobox-dev/installations/new), pick the repos, and add a card in the [console](https://console.xenobox.dev/). For personal repos, move to a free GitHub org and install there.
+2. Set `runs-on: xenobox-macos-latest` on the macOS jobs. Replace the whole list of old labels, not one entry in it.
+3. Remove settings that only the old runner reads, such as its machine size or image options.
+4. Look for things the old Mac kept between jobs: certificates in its keychain, tools installed by hand, files outside the checkout. A job here starts on a fresh VM, so install or import them in the workflow. See [Apple signing](/apple-signing).
+5. Open a PR. The first run has no saved cache and takes longer than the ones after it.
+
+Jobs you do not change keep running where their label points, so you can move one job at a time. To weigh the options first, see [Hosted CI, a rented Mac, or your own Mac](/guides/compare).
 
 <span id="pricing" />
 

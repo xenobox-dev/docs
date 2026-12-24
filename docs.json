@@ -95,7 +95,7 @@
               "guides/flutter-ios-from-windows",
               "guides/frameworks",
               "guides/app-store-screenshots-automation",
-              "guides/codemagic-bitrise-alternative",
+              "guides/hosted-ci-to-github-actions",
               "guides/eas-build-queue",
               "guides/macos-job-not-acquired",
               "guides/github-actions-ios-simulator",
@@ -176,6 +176,11 @@
     }
   },
   "redirects": [
+    {
+      "source": "/guides/codemagic-bitrise-alternative",
+      "destination": "/guides/hosted-ci-to-github-actions",
+      "permanent": true
+    },
     {
       "source": "/ko/ios/web",
       "destination": "/mac-runner",
