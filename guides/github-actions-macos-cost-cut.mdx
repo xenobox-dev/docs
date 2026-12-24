@@ -115,6 +115,7 @@ Replace `App` and `App.xcworkspace` with your project names. Longer framework gu
 | iOS Simulator | Available |
 | Apple signing | Your existing signing steps and GitHub secrets keep working. XenoBox does not store Apple keys. See [Apple signing and TestFlight](/apple-signing) |
 | Cache and sticky disk | Attached with no extra setup. Every org gets 25GB Actions cache and 10GB sticky disk free. Sticky disk overage is $0.50 per GB-month |
+| `concurrency` in your workflow | Remove it from workflows that run only on `pull_request`, unless you need its rule. Without it, XenoBox cancels the older run when a new commit arrives, and jobs still waiting or running cost $0. With it, GitHub applies your rule instead, and the time the older run uses is charged. Keep it for [branch pushes](/mac-runner#concurrency) |
 | Max job runtime | 6 hours (360 minutes) |
 | Failed jobs | Your code fails: billed for seconds run. XenoBox fault: no charge. [Failures, cancel, timeout](/reference/pricing#outcomes) |
 

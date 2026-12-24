@@ -21,6 +21,8 @@ jobs:
       - run: xcodebuild -scheme App -destination 'platform=iOS Simulator,name=iPhone 17' test
 ```
 
+When you push again to the same pull request, XenoBox cancels the older run of this workflow. Its XenoBox jobs that are still waiting or running cost $0. Leave `concurrency` out of this file. With it, GitHub applies your rule to the older run instead, and the time its jobs use is charged. See [when an older run is cancelled](/mac-runner#concurrency).
+
 You can run Linux unit tests locally and leave iOS to this job. Failures before merge to main use less hosted GitHub macOS and fewer extra jobs.
 
 ## Cost
