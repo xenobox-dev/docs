@@ -1,0 +1,20 @@
+about/cookie-policy.mdx
+  h_e90f0321dd544b 9,11-27,29-35,50-51,53
+about/privacy-policy.mdx
+  h_e90f0321dd544b 133,149
+reference/before-you-pay.mdx
+  h_e90f0321dd544b 38,40-44
+reference/pricing.mdx
+  h_e90f0321dd544b 20,23
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "90a8a6fb4e76ec3c65c265791164c967ca72d67b",
+  "prompts": {},
+  "humans": {
+    "h_e90f0321dd544b": {
+      "author": "001005HS <99410048+001005HS@users.noreply.github.com>"
+    }
+  }
+}
