@@ -86,6 +86,7 @@
               "guides/compare",
               "guides/github-actions-macos-cost-cut",
               "guides/personal-vs-org-start",
+              "guides/switch-mac-runner-without-commits",
               "guides/agent-simulator-screenshots",
               "guides/build-ios-from-linux",
               "guides/build-ios-app-on-windows",
