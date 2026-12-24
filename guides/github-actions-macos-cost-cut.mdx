@@ -5,7 +5,7 @@ icon: "piggy-bank"
 sidebarTitle: "Cut macos-latest cost by half"
 ---
 
-On GitHub Actions macOS jobs you change one line: `runs-on`. Install the app and edit that line; the next push runs on XenoBox Mac.
+On GitHub Actions macOS jobs you change one line: `runs-on`. Install the app and edit that line; the next push runs on XenoBox Mac. GitHub's price list uses billing SKU names: `macos_l` is the 12-core Intel runner (label `macos-15-large`) and `macos_xl` is the 5-core Apple silicon runner (label `macos-15-xlarge`). A SKU is not a `runs-on` label. See [Which labels to change](#labels).
 
 ## Price comparison
 
@@ -60,6 +60,21 @@ This table does not include free allowances on your GitHub plan or rounding effe
 
 For many repos, paste `my-org - https://docs.xenobox.dev/runner-setup` into Claude Code, Codex, or Cursor. The agent can open one PR per repo that only changes `runs-on`. Details are in [Agent runner setup](/runner-setup).
 
+<span id="labels" />
+
+## Which labels to change
+
+The chip decides, not the size. XenoBox Macs are Apple silicon, so change labels that run on Apple silicon to `xenobox-macos-latest` and leave Intel labels as they are.
+
+| Label in `runs-on` | Change it? | Chip | Billing SKU on GitHub |
+|---|---|---|---|
+| `macos-latest`, `macos-26`, `macos-15`, `macos-14` | Yes | Apple silicon | `actions_macos` |
+| Ends in `-xlarge`, such as `macos-15-xlarge` | Yes | Apple silicon | `macos_xl` |
+| Ends in `-large`, such as `macos-15-large` | No | Intel | `macos_l` |
+| Ends in `-intel`, such as `macos-15-intel` | No | Intel | `actions_macos` |
+
+`-large` and `-xlarge` look like two sizes of one machine, but they are different chips: `-large` is Intel and `-xlarge` is Apple silicon. The labels are in GitHub's [larger runners reference](https://docs.github.com/en/actions/reference/runners/larger-runners), and the SKUs are in its [runner pricing](https://docs.github.com/en/billing/reference/actions-runner-pricing).
+
 ## Examples by framework
 
 ### Flutter
@@ -110,7 +125,7 @@ Replace `App` and `App.xcworkspace` with your project names. Longer framework gu
 
 | Item | XenoBox Mac |
 |---|---|
-| Machine | Apple silicon. Do not migrate Intel labels (`macos-*-intel`, `macos-*-large`) |
+| Machine | Apple silicon. Do not migrate Intel labels (`macos-*-intel`, `macos-*-large`). `macos-*-xlarge` is Apple silicon and can move. See [Which labels to change](#labels) |
 | macOS and Xcode | macOS 27.2.1, default Xcode 27.2. Xcode 27.2 and 26.6 are on every Mac. Jobs pinned to `macos-15` or `macos-14` that select an older Xcode or simulator may need that line changed too |
 | iOS Simulator | Available |
 | Apple signing | Your existing signing steps and GitHub secrets keep working. XenoBox does not store Apple keys. See [Apple signing and TestFlight](/apple-signing) |
