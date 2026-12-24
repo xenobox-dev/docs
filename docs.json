@@ -106,6 +106,7 @@
               "guides/react-native-ios-without-mac",
               "guides/ship-ios-from-linux",
               "guides/upload-ipa-without-xcode",
+              "guides/ios-toolchain-after-switching",
               "guides/cocoapods-trunk-read-only",
               "guides/cocoapods-to-spm",
               "guides/xcode-cloud-without-mac",
