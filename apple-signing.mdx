@@ -38,6 +38,20 @@ This setup uses [fastlane](https://docs.fastlane.tools), which is installed on t
 
 Base64 output must be one line. On Linux use `base64 -w0 AuthKey_XXXXXXXXXX.p8` and `printf '%s' 'username:token' | base64 -w0`.
 
+<span id="windows" />
+
+On Windows, use PowerShell. This command copies a file to the clipboard as one line of Base64, ready to paste into a GitHub secret. It works for a `.p8` key, a `.p12` certificate and a `.mobileprovision` profile. Change only the file name:
+
+```powershell
+[Convert]::ToBase64String([IO.File]::ReadAllBytes((Resolve-Path 'certificate.p12'))) | Set-Clipboard
+```
+
+For `MATCH_GIT_BASIC_AUTHORIZATION`, encode the text instead of a file:
+
+```powershell
+[Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes('username:token')) | Set-Clipboard
+```
+
 <span id="workflow" />
 
 ## Add the workflow
