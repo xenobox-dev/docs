@@ -1,0 +1,20 @@
+guides/eas-build-queue.mdx
+  h_e90f0321dd544b 29
+guides/expo-ios-without-eas.mdx
+  h_e90f0321dd544b 33
+guides/react-native-ios-github-actions.mdx
+  h_e90f0321dd544b 35
+guides/react-native-ios-without-mac.mdx
+  h_e90f0321dd544b 42
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "e099c9d89d645f4ebf0b2e6edcd966b1d614eab6",
+  "prompts": {},
+  "humans": {
+    "h_e90f0321dd544b": {
+      "author": "001005HS <99410048+001005HS@users.noreply.github.com>"
+    }
+  }
+}
