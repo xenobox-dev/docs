@@ -71,7 +71,7 @@ Moving a repository does not need the CLI. Use it to answer questions about jobs
 | Can jobs start, and how much free credit is left? | `xenobox status --json` (an organization owner or admin) |
 | Which jobs failed? | `xenobox jobs --status failure --json` |
 | Why did it fail? | `xenobox logs <job-id> --json`. Without an id it reads the last failed job |
-| What did this month cost? | `xenobox usage --json` |
+| What did this month cost? | `xenobox usage --json` (an organization owner or admin) |
 | Does this command work on a Mac before I commit? | `xenobox sandbox start`, `run`, `status`, `stop`. A sandbox is billed until you stop it |
 
 ## When a job does not run

@@ -153,7 +153,7 @@ On a computer with no browser, sign in with two commands:
 | Can jobs start, and how much free credit is left? | `xenobox status` (an organization owner or admin) |
 | Which jobs ran here lately? | `xenobox jobs`. Add `--status failure` for failed ones, or `--all` for every repository of the organization |
 | Why did a job fail? | `xenobox logs` for the last failed job, or `xenobox logs <job-id>`. It shows the failed step, the cause and the end of the log. `--grep <text>` searches the log |
-| How many minutes were used, and what did they cost? | `xenobox usage` for the last 30 days, day by day. `--month YYYY-MM` shows this month or one of the two before it |
+| How many minutes were used, and what did they cost? | `xenobox usage` for the last 30 days, day by day (an organization owner or admin). `--month YYYY-MM` shows this month or one of the two before it |
 
 Add `--json` to any of them to get one JSON object. The commands use the organization and repository of the current folder. Pass `--org <name>` for another organization. Every command is on the [CLI commands](/reference/cli) page. The CLI never changes billing: an owner or admin changes the card and downloads receipts with **Manage billing** in the [XenoBox console](https://console.xenobox.dev/), and emails support@xenobox.dev to end paid use.
 

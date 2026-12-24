@@ -14,7 +14,7 @@ Common questions before you add a card. Rates and rules are on [Pricing](/refere
 - Add a card and pay for what you use. Mac time is $0.03 per minute. The monthly base fee is $0, and tax is added if any.
 - Your first organization gets $10 of free credit when it adds a card, valid for 30 days after that card is added. When it is used up, paid use starts by itself and jobs keep running.
 - Your saved card is charged automatically after use ([When your card is charged](/reference/pricing#charges)).
-- There is no spending limit that stops jobs. Check cost with `xenobox usage` ([Keep track of cost](/reference/pricing#limits)).
+- There is no spending limit that stops jobs. Organization owners and admins check cost with `xenobox usage` ([Keep track of cost](/reference/pricing#limits)).
 
 <span id="charge" />
 
@@ -66,7 +66,7 @@ Public repositories use the same rate.
 
 Yes, in your workflows. XenoBox has no spending limit that stops jobs. Add `timeout-minutes` so a stuck job ends early, and `concurrency` with `cancel-in-progress: true` so old runs stop when you push again.
 
-Run `xenobox usage` to see minutes and cost for each day. See [Keep track of cost](/reference/pricing#limits).
+An organization owner or admin runs `xenobox usage` to see minutes and cost for each day. See [Keep track of cost](/reference/pricing#limits).
 
 <span id="reinstall" />
 

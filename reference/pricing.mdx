@@ -59,7 +59,7 @@ To see what is not yet charged, an owner or admin runs `xenobox status`. Past pa
 
 ## Keep track of cost
 
-XenoBox has no spending limit that stops jobs, so check usage yourself. `xenobox usage` shows minutes and cost for each day, and `xenobox usage --month YYYY-MM` shows a whole month. See [the xenobox CLI](/start#cli).
+XenoBox has no spending limit that stops jobs, so check usage yourself. For organization owners and admins, `xenobox usage` shows minutes and cost for each day, and `xenobox usage --month YYYY-MM` shows a whole month. See [the xenobox CLI](/start#cli).
 
 To use fewer minutes, set `timeout-minutes` on each job and [keep one run per branch](/mac-runner#concurrency).
 
@@ -178,7 +178,7 @@ Pricing is the same whichever Mac takes the job. Each job uses one VM from the l
 
 ## Where to find usage, payments, and invoices
 
-Sign in to the [XenoBox console](https://console.xenobox.dev/) with GitHub and find your organization in the list. Minutes and cost are in the CLI.
+Sign in to the [XenoBox console](https://console.xenobox.dev/) with GitHub and find your organization in the list. Owners and admins see minutes and cost in the CLI.
 
 | What | Where | Who |
 |---|---|---|
@@ -186,7 +186,8 @@ Sign in to the [XenoBox console](https://console.xenobox.dev/) with GitHub and f
 | Change the card, see past payments, download invoices and receipts | **Manage billing** in the console, which opens the Dodo Payments customer portal | Owners and admins |
 | End paid use | Email [support@xenobox.dev](mailto:support@xenobox.dev) | Owners and admins |
 | Billing state and free credit left | Console | Every member |
-| Minutes and cost by day, and this month's sticky disk cost | `xenobox usage` | Every member |
+| Minutes and cost by day, and this month's sticky disk cost | `xenobox usage` | Owners and admins |
+| One month's bill, and the list of card payments | `xenobox bill`, `xenobox bill payments` | Owners and admins |
 
 <span id="plans" />
 
