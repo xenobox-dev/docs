@@ -1,6 +1,6 @@
 ---
 title: "Move macOS jobs to XenoBox by changing one line"
-description: "Change one line from runs-on: macos-latest to xenobox-macos-latest on iOS, Flutter, and React Native workflows. Mac time is $0.03 per minute, billed by the second."
+description: "Change one line from runs-on: macos-latest to xenobox-macos-latest on iOS, Flutter, and React Native workflows. Mac time is $0.03 per minute."
 icon: "piggy-bank"
 sidebarTitle: "Move off macos-latest"
 ---
@@ -9,7 +9,7 @@ On GitHub Actions macOS jobs you change one line: `runs-on`. Install the app and
 
 ## What it costs
 
-Mac time on `xenobox-macos-latest` is $0.03 per minute, billed by the second, with no one-minute minimum. A 70-second job is $0.035.
+Mac time on `xenobox-macos-latest` is $0.03 per minute.
 
 | macOS minutes per month | Cost |
 |---|---|
@@ -28,7 +28,7 @@ The full rules are on [Pricing](/reference/pricing).
   See [Personal repo vs org in one minute](/guides/personal-vs-org-start) to choose.
   </Step>
   <Step title="Add a card">
-  Add a card in the [XenoBox console](https://console.xenobox.dev/). Your first organization gets $10 of free credit, and waiting time is not billed. See [Pricing](/reference/pricing).
+  Add a card in the [XenoBox console](https://console.xenobox.dev/). Your first organization gets $10 of free credit, valid for 30 days after that card is added. Waiting time is not billed. See [Pricing](/reference/pricing).
   </Step>
   <Step title="Change one runs-on line">
   Change only `runs-on` on macOS jobs; leave other steps as they are.
@@ -107,7 +107,7 @@ Replace `App` and `App.xcworkspace` with your project names. Longer framework gu
 | Apple signing | Your existing signing steps and GitHub secrets keep working. XenoBox does not store Apple keys. See [Apple signing and TestFlight](/apple-signing) |
 | Cache and sticky disk | Attached with no extra setup. Every org gets 25GB Actions cache and 10GB sticky disk free. Sticky disk overage is $0.50 per GB-month |
 | Max job runtime | 6 hours (360 minutes) |
-| Failed jobs | Your code fails: billed for seconds run. XenoBox fault: no charge. [Failures, cancel, timeout](/reference/pricing#outcomes) |
+| Failed jobs | Your code fails: billed for the time it ran. XenoBox fault: no charge. [Failures, cancel, timeout](/reference/pricing#outcomes) |
 
 Full compatibility table: [Mac runner](/mac-runner#migrate). Before paying: [Before you pay](/reference/before-you-pay). Refunds: [Refund policy](/about/refund-policy).
 

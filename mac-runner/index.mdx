@@ -1,6 +1,6 @@
 ---
 title: "Mac runners for GitHub Actions"
-description: "Change one runs-on line and your macOS GitHub Actions job runs on XenoBox Mac. $0.03 per minute by the second"
+description: "Change one runs-on line and your macOS GitHub Actions job runs on XenoBox Mac. $0.03 per minute"
 icon: "github"
 sidebarTitle: "Mac runner"
 ---
@@ -88,7 +88,7 @@ Jobs you do not change keep running where their label points, so you can move on
 
 ## Pricing
 
-Mac runner jobs are $0.03 per minute for every organization, billed by the second. 100 minutes is 100 x $0.03 = $3. Your first organization starts with $10 of free credit. See [Pricing](/reference/pricing) for when your card is charged, and [Outcomes](/reference/pricing#outcomes) for failed, cancelled, and timed-out runs.
+Mac runner jobs are $0.03 per minute for every organization. 100 minutes is 100 x $0.03 = $3. Your first organization starts with $10 of free credit, valid for 30 days after you add your first card. See [Pricing](/reference/pricing) for when your card is charged, and [Outcomes](/reference/pricing#outcomes) for failed, cancelled, and timed-out runs.
 
 <span id="queue" />
 
@@ -102,7 +102,7 @@ We do not bill while a job is waiting. We do not announce how long you wait befo
 | No card | The run is cancelled and a failed check named **XenoBox** says why. An owner or admin adds a card in the [XenoBox console](https://console.xenobox.dev/), then you re-run the job on GitHub. No charge |
 | Payment failed or disputed | All jobs stop until it is settled. See [If a payment fails or is disputed](/reference/pricing#failed) |
 | Another job is running on free credit | The job waits until that one ends. During the free credit, one job runs at a time. No charge while waiting |
-| Free credit is used up while a job runs | The job keeps going. Only the seconds past the free credit are charged |
+| Free credit is used up while a job runs | The job keeps going. Only usage past the free credit is charged |
 | Cancelled while waiting | No charge |
 | Could not start within 24 hours | Removed from queue. No charge |
 | Max run time | 360 minutes (6 hours) per job. Billed only until that point, then the job ends |

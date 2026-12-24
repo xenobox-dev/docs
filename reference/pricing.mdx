@@ -1,6 +1,6 @@
 ---
 title: "Pricing"
-description: "Mac builds are $0.03 per minute, billed by the second after use, with no monthly base fee. Add a card to start with free credit. 10GB of sticky disk and 25GB of Actions cache are free"
+description: "Mac builds are $0.03 per minute, billed after use, with no monthly base fee. Add a card to start with free credit. 10GB of sticky disk and 25GB of Actions cache are free"
 icon: "circle-dollar"
 sidebarTitle: "Pricing"
 ---
@@ -9,11 +9,11 @@ sidebarTitle: "Pricing"
 
 ## How billing works
 
-Add a card, run jobs, and pay for what you used. Mac time is $0.03 per minute, billed by the second. Your first organization starts with $10 of free credit, and your card pays only for what you use after that.
+Add a card, run jobs, and pay for what you used. Mac time is $0.03 per minute. Your first organization starts with $10 of free credit, and your card pays only for what you use after that.
 
 | Item | Details |
 |---|---|
-| Rate | `xenobox-macos-latest` is $0.03 per minute, charged by the second ($0.0005 per second). No 1-minute minimum. If another runner label has a different rate, it is listed on this page |
+| Rate | `xenobox-macos-latest` is $0.03 per minute. If another runner label has a different rate, it is listed on this page |
 | Monthly base fee | $0 |
 | Before the first job | An owner or admin adds a card in the console. Adding it costs $0 |
 | Free credit | $10 once, for your first organization |
@@ -35,10 +35,10 @@ An organization owner or admin opens the [XenoBox console](https://console.xenob
 | Item | Details |
 |---|---|
 | Who gets it | Your first organization, once, when it adds a card. Other organizations start with paid use |
-| What it pays for | Mac time, by the second, and sticky disk above 10GB |
+| What it pays for | Mac time and sticky disk above 10GB |
 | How long it lasts | 30 days after you add your first card. Any credit left then expires, and paid use starts |
 | Jobs at once | One. The next job waits until the running one ends |
-| When it is used up | Paid use starts by itself. A running job keeps going, and only the seconds past the free credit are charged |
+| When it is used up | Paid use starts by itself. A running job keeps going, and only usage past the free credit is charged |
 
 $10 is about 333 minutes of Mac time.
 
@@ -124,7 +124,7 @@ Jobs are charged only for run time. Time waiting before start, Mac setup, and th
 | Cancelled while running | Charged until cancel is accepted |
 | Cancelled while queued (before Mac start) | No charge |
 | XenoBox side (VM setup failure, runner error, disconnect, disk I/O error, network proxy outage) | Automatic $0. Returned if already charged |
-| Free credit is used up while running | The job keeps going. Only the seconds past the free credit are charged |
+| Free credit is used up while running | The job keeps going. Only usage past the free credit is charged |
 | Waiting for a Mac | No charge while waiting |
 | Max run time (6 hours per job, 360 minutes) | Charged until that moment, then the job ends |
 | Could not start within 24 hours | Cancelled from queue. No charge |
@@ -144,16 +144,14 @@ Pricing is the same whichever Mac takes the job. Each job uses one VM from the l
 
 ## What it costs
 
-Mac time is counted by the second.
-
 <CardGroup cols={2}>
   <Card title="5-minute iOS build" icon="hammer">
     <div style={{ fontSize: "1.5rem", fontWeight: 700 }}>{"$0.15"}</div>
     5 minutes x $0.03 = $0.15
   </Card>
-  <Card title="90-second iOS screenshot" icon="camera">
-    <div style={{ fontSize: "1.5rem", fontWeight: 700 }}>{"$0.045"}</div>
-    1.5 minutes x $0.03 = $0.045
+  <Card title="2-minute iOS screenshot" icon="camera">
+    <div style={{ fontSize: "1.5rem", fontWeight: 700 }}>{"$0.06"}</div>
+    2 minutes x $0.03 = $0.06
   </Card>
 </CardGroup>
 
@@ -165,7 +163,7 @@ Mac time is counted by the second.
 
 <CardGroup cols={2}>
   <Card title="Billed" icon="check">
-    - Seconds jobs run on a Mac
+    - Time jobs run on a Mac
     - Sticky disk above 10GB ($0.50 per GB-month, prorated)
   </Card>
   <Card title="Not billed" icon="xmark">

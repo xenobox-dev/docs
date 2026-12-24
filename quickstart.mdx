@@ -17,7 +17,7 @@ Sign in to the [XenoBox console](https://console.xenobox.dev/) with GitHub, then
 
 For personal repositories, create a free GitHub organization, transfer the repo there, and install the app. Create a free org at [github.com/organizations/plan](https://github.com/organizations/plan) on the Free plan and transfer personal repos under Settings > General > Transfer ownership.
 
-Then an owner or admin adds a card in the [XenoBox console](https://console.xenobox.dev/). Your first organization gets $10 of free credit. Mac time is $0.03 per minute, billed by the second. See [Pricing](/reference/pricing) and [Before you pay](/reference/before-you-pay). Permissions the app requests are in [GitHub app permissions](/mac-runner/github-app).
+Then an owner or admin adds a card in the [XenoBox console](https://console.xenobox.dev/). Your first organization gets $10 of free credit, valid for 30 days after that card is added. Mac time is $0.03 per minute. See [Pricing](/reference/pricing) and [Before you pay](/reference/before-you-pay). Permissions the app requests are in [GitHub app permissions](/mac-runner/github-app).
 
 <Note>
   Personal repos work like org repos with the xenobox.dev app. Create a free GitHub organization, transfer the repo, and install the app. Usage and charges are per organization. See [Personal and organization accounts](/mac-runner#accounts).
@@ -81,7 +81,7 @@ jobs:
 
 Push your changes or open a PR. macOS jobs start on XenoBox Mac and logs stay on GitHub as before. The first lines of the job log show which Mac the job got.
 
-Each job is $0.03 per minute by the second. The [XenoBox console](https://console.xenobox.dev/) shows the free credit left, and `xenobox usage` shows minutes and cost by day. See [Pricing](/reference/pricing#examples).
+Each job is $0.03 per minute. The [XenoBox console](https://console.xenobox.dev/) shows the free credit left, and `xenobox usage` shows minutes and cost by day. See [Pricing](/reference/pricing#examples).
 
 <Accordion title="Job did not start?">
   If it stays queued, the XenoBox app may not be installed on that repo. Add the repo under your organization's GitHub App settings (`https://github.com/organizations/<org>/settings/installations`), then cancel and re-run the job. GitHub cancels jobs queued for 24 hours.
