@@ -18,8 +18,9 @@ The `xenobox` CLI is optional. Your jobs run from GitHub Actions without it. Use
 | [`xenobox runs`](#runs) | Lists recent workflow runs, or shows every attempt of one run |
 | `xenobox logs` | Shows why a job failed and its log |
 | `xenobox usage` | For organization owners and admins: shows jobs, minutes and cost by day |
+| `xenobox usage --month YYYY-MM --by repo` | For organization owners and admins: splits one month by repository. Use `--by workflow` or `--by job` to split it another way |
 | [`xenobox bill`](#bill) | For organization owners and admins: shows what one month cost, or lists card payments |
-| `xenobox status` | For organization owners and admins: shows this month's total and whether jobs can start |
+| `xenobox status` | Shows your role and whether jobs can start. Organization owners and admins also see this month's total; other members see no amounts |
 | [`xenobox storage`](#storage) | Lists sticky disks and cache, or deletes one of them |
 | [`xenobox sandbox`](/start#sandbox) | Keeps one job open on a Mac and runs commands in it |
 
