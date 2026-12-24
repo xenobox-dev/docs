@@ -95,6 +95,7 @@
               "guides/expo-ios-without-eas",
               "guides/flutter-ios-from-windows",
               "guides/frameworks",
+              "guides/unity-ios-macos",
               "guides/app-store-screenshots-automation",
               "guides/codemagic-bitrise-alternative",
               "guides/eas-build-queue",
