@@ -24,7 +24,10 @@ You need a Linux shell, an iOS project on GitHub, and a GitHub account. TestFlig
 
 ```yaml title=".github/workflows/ios.yml"
 name: iOS
-on: [push, pull_request]
+on:
+  push:
+    branches: [main]
+  pull_request:
 jobs:
   ci:
     runs-on: xenobox-macos-latest

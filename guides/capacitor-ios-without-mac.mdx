@@ -22,11 +22,14 @@ Have a Capacitor project with `capacitor.config.ts`, `.js`, or `.json`, and make
 
 ## Build and test
 
-Put the workflow below at the repo root and push.
+Put the workflow below at the repo root, then push to `main` or open a pull request.
 
 ```yaml title=".github/workflows/capacitor-ios.yml"
 name: Capacitor iOS
-on: [push, pull_request]
+on:
+  push:
+    branches: [main]
+  pull_request:
 jobs:
   ios:
     runs-on: xenobox-macos-latest

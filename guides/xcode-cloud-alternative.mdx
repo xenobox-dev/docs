@@ -8,11 +8,14 @@ When your hosted CI has used all its compute time or builds are queued, you can 
 
 ## Run builds from your project
 
-Install the GitHub app via [Quickstart](/quickstart), then push.
+Install the GitHub app via [Quickstart](/quickstart), then push to `main` or open a pull request.
 
 ```yaml title=".github/workflows/ios.yml"
 name: iOS
-on: [push, pull_request]
+on:
+  push:
+    branches: [main]
+  pull_request:
 jobs:
   build:
     runs-on: xenobox-macos-latest

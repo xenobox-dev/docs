@@ -26,7 +26,10 @@ You cannot install Xcode on Linux. Builds must run on Mac. Change only macOS job
 
 ```yaml title=".github/workflows/ios-build.yml"
 name: iOS build
-on: [push, pull_request]
+on:
+  push:
+    branches: [main]
+  pull_request:
 jobs:
   build:
     runs-on: xenobox-macos-latest

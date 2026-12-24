@@ -92,7 +92,7 @@ If it works on a local Mac but fails only on XenoBox jobs, check these in order.
 | Vision text recognition | On macOS 27, `VNRecognizeTextRequest` fails at the `.accurate` level with `nilError`. The `.fast` level works. [Text recognition](#vision-text-recognition) |
 | Keychain | Each job gets a new VM; no keychain from previous jobs. Locked keychains show as `errSecInternalComponent`. [Signing errors index](/guides/signing-errors) |
 | Secrets | Pull requests from forks do not receive secrets |
-| Cache | Xcode compilation cache is read-only on PRs from forks and non-default branches |
+| Cache | Pull requests from forks can read the cache but cannot save to it |
 | SSH into that job's Mac | Not available. Use the GitHub Actions log, and upload files you need with `actions/upload-artifact`. For more help, email [Support](/support) |
 
 <span id="vision-text-recognition" />

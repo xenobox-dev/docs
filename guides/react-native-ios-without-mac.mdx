@@ -28,7 +28,10 @@ Install the app per [Quickstart](/quickstart), then add a workflow to the reposi
 
 ```yaml title=".github/workflows/react-native-ios.yml"
 name: React Native iOS
-on: [push, pull_request]
+on:
+  push:
+    branches: [main]
+  pull_request:
 jobs:
   ios:
     runs-on: xenobox-macos-latest

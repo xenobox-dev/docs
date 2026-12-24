@@ -148,6 +148,8 @@ You need `git` and `gh`. Reply in the user's language. Never ask for a password,
   1. **The repository is not in the app's list.** Go back to the three groups above. Once an owner has added it, run `gh run cancel <run-id>`, then `gh run rerun <run-id>`.
   2. **The repository is in the list.** Every Mac may be busy, and waiting costs nothing. Check the [status page](https://status.xenobox.dev).
 
+  If the run was cancelled, read `gh pr view <number> --repo <owner>/<repo> --comments`. If a comment says **XenoBox did not start this job**, billing needs attention; an owner or admin fixes it at https://console.xenobox.dev/ and re-runs the job. A run without a pull request has no comment, so check the console.
+
   If no run appears, the workflow does not start on pull requests. Tell the user which event starts it.
   </Step>
 
@@ -170,7 +172,7 @@ You need `git` and `gh`. Reply in the user's language. Never ask for a password,
 | What you see | Why | What to do |
 |---|---|---|
 | A job stays queued, or worked before and no longer starts | The app was removed, or this repository is missing from its list | An organization owner adds the repository. Then cancel the run and start it again |
-| The run is cancelled and a check named **XenoBox** failed | No card, or a failed or disputed payment. The check says which | An owner or admin opens the [console](https://console.xenobox.dev/). Then `gh run rerun <run-id>`. For a dispute, email support@xenobox.dev |
+| The run is cancelled and a pull request comment says **XenoBox did not start this job** | No card, or a failed or disputed payment. The comment says which. A run without a pull request has no comment, so check the console | An owner or admin opens the [console](https://console.xenobox.dev/). Then `gh run rerun <run-id>`. For a dispute, email support@xenobox.dev |
 | A step cannot find the Xcode version it asks for | The Macs have Xcode 27.2 and 26.6. A job that pins another 26.x version runs on the nearest 26.x installed on that Mac, such as 26.5 or 26.6, and the job log names the version used | Ask for one of those two in the step that selects Xcode |
 | `xcodebuild` cannot find the simulator destination | The step names a device or iOS version that the selected Xcode does not have | Run `xcrun simctl list devices available` in the job and use a name from its output |
 | `command not found` | The tool is not on the Mac, or it exists only on Linux | Install it in an earlier step, or keep that job on Linux |

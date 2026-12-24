@@ -47,7 +47,8 @@ For failures unrelated to your app code (runner issues, time limits, connectivit
 | Symptom | Meaning | Check |
 |---|---|---|
 | Job stays queued | App not installed, or repository missing under Repository access | Repository access (`https://github.com/organizations/<org>/settings/installations`) |
-| Run cancelled, and a check named **XenoBox** failed | No card, or a failed or disputed payment. The check says which. Nothing charged | Fix it in the [console](https://console.xenobox.dev/), then re-run the job on GitHub |
+| Run cancelled, and a pull request comment says **XenoBox did not start this job** | No card, or a failed or disputed payment. The comment says which. Nothing charged | Fix it in the [console](https://console.xenobox.dev/), then re-run the job on GitHub |
+| Run cancelled before the job started, and there is no pull request | Billing may need attention. XenoBox gives the reason in a pull request comment, and this run has none | Look at billing and the job in the [console](https://console.xenobox.dev/) |
 | `runs-on` typo | XenoBox does not pick up the job | `xenobox-macos-latest` [labels](/mac-runner#labels) |
 | Max time exceeded | 360 minutes max per job | `timeout-minutes` 1–360 |
 | Payment failed | All jobs stop until the unpaid amount is paid | An owner or admin selects **Manage billing** in the [console](https://console.xenobox.dev/) and updates the payment method. The unpaid amount is charged to it. Then re-run the job |
@@ -74,7 +75,6 @@ Nothing is charged for a job that was refused or is still waiting to start.
 | <span id="payment_failed" />`payment_failed` | A payment for the organization did not go through. Jobs that depend on this payment do not start until it succeeds | An owner or admin checks the card and pays again in the [console](https://console.xenobox.dev/). If a job was stopped or refused, re-run it on GitHub |
 | <span id="payment_disputed" />`payment_disputed`, <span id="disputed" />`disputed` | A payment for the organization is disputed. Jobs are stopped until this is settled | Email [support@xenobox.dev](mailto:support@xenobox.dev) |
 | <span id="concurrency_limit" />`concurrency_limit` | The job is waiting for an earlier job of the organization to end | Nothing. It starts by itself when the earlier job ends |
-| <span id="free_concurrency_limit" />`free_concurrency_limit` | The job was refused because of a limit on jobs running at the same time | Wait for a running job to end, then re-run this job on GitHub |
 
 ### Sign-in and access
 

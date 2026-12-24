@@ -95,7 +95,7 @@ Example: 14GB of sticky disk all month is 4GB over at 4 x $0.50 = $2. Half a mon
 
 When paid use ends and no card is added again, sticky disks and Actions cache are kept free of charge for 24 hours, then deleted.
 
-The organization and the GitHub app stay installed. While jobs are stopped, a new run is cancelled with a failed check named **XenoBox**. Stopped and refused jobs do not start again by themselves. Re-run them on GitHub.
+The organization and the GitHub app stay installed. While jobs are stopped, a new run is cancelled and a pull request comment says **XenoBox did not start this job**. A run without a pull request has no comment, so check the [console](https://console.xenobox.dev/). Stopped and refused jobs do not start again by themselves. Re-run them on GitHub.
 
 <span id="enterprise" />
 
@@ -125,10 +125,12 @@ Jobs are charged only for run time. Time waiting before start, Mac setup, and th
 
 Pricing is the same whichever Mac takes the job. Each job uses one VM from the list below ([hardware in production](/reference/hardware)).
 
-| Chip | vCPU per job | Memory per job | Per-minute rate |
-|---|---|---|---|
-| M5 Pro | 7 | 11 GB | $0.03 |
-| M4 | 10 | 14–22 GB | $0.03 |
+| Chip | vCPU per job | Memory per job | Free VM disk at job start | Per-minute rate |
+|---|---|---|---|---|
+| M5 Pro | 7 | 11 GB | 97 GB | $0.03 |
+| M4 | 10 | 14–22 GB | 71 GB or more | $0.03 |
+
+The VM disk comes with the job and is not billed. It is separate from the [sticky disk and Actions cache](#sticky). See [Disk space in a job](/reference/hardware#disk).
 
 <span id="examples" />
 

@@ -19,7 +19,10 @@ If you have multiple workspaces or schemes, set the matching path and `-scheme` 
 
 ```yaml title=".github/workflows/flutter-ios.yml"
 name: Flutter iOS
-on: [push, pull_request]
+on:
+  push:
+    branches: [main]
+  pull_request:
 jobs:
   ios:
     runs-on: xenobox-macos-latest
@@ -42,7 +45,10 @@ Downloading the Flutter SDK and Dart packages can add 2-3 minutes to a job. Neit
 
 ```yaml title=".github/workflows/capacitor-ios.yml"
 name: Capacitor iOS
-on: [push, pull_request]
+on:
+  push:
+    branches: [main]
+  pull_request:
 jobs:
   ios:
     runs-on: xenobox-macos-latest
@@ -62,7 +68,10 @@ Include `@capacitor/cli` and `@capacitor/ios` in `package.json` dependencies. If
 
 ```yaml title=".github/workflows/kmp-ios.yml"
 name: KMP iOS
-on: [push, pull_request]
+on:
+  push:
+    branches: [main]
+  pull_request:
 jobs:
   ios:
     runs-on: xenobox-macos-latest

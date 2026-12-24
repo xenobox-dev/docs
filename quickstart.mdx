@@ -114,16 +114,18 @@ Each job is $0.03 per minute. The [XenoBox console](https://console.xenobox.dev/
 <Accordion title="Job did not start?">
   If it stays queued, the XenoBox app may not be installed on that repo. Add the repo under your organization's GitHub App settings (`https://github.com/organizations/<org>/settings/installations`), then cancel and re-run the job. GitHub cancels jobs queued for 24 hours.
 
-  If the run was cancelled and a check named **XenoBox** failed, billing needs attention, such as a missing card. The check says why. Fix it in the [XenoBox console](https://console.xenobox.dev/), then re-run the job on GitHub.
+  If the run was cancelled and a pull request comment says **XenoBox did not start this job**, billing needs attention, such as a missing card. The comment says why. Fix it in the [XenoBox console](https://console.xenobox.dev/), then re-run the job on GitHub. A run without a pull request has no comment, so check the console.
 </Accordion>
 
 </Step>
 <Step title="Cache with no extra steps">
 <span id="cache" />
 
-Each job starts on a fresh macOS VM; before the first step, repository disk (downloaded packages, `DerivedData`) is restored. `actions/cache` saves to the XenoBox cache server. Production Macs run macOS 27.2.1 with default Xcode 27.2. Xcode 27.2 and 26.6 are on every Mac. `xcodebuild` on Xcode 26.6 and later has the Xcode compilation cache on. None of this needs extra steps; every organization gets 25GB Actions cache (entries unused for 7 days are cleaned) and 10GB sticky disk free. Storage above that and deletion rules are on [Pricing](/reference/pricing#sticky).
+Each job starts on a fresh macOS VM; before the first step, repository disk (downloaded packages, `DerivedData`) is restored. `actions/cache` saves to the XenoBox cache server. Production Macs run macOS 27.2.1 with default Xcode 27.2. Xcode 27.2 and 26.6 are on every Mac. None of this needs extra steps; every organization gets 25GB Actions cache (entries unused for 7 days are cleaned) and 10GB sticky disk free. Storage above that and deletion rules are on [Pricing](/reference/pricing#sticky).
 
 See [Cache](/mac-runner#cache). Git LFS, submodules, and `fetch-depth` are [here](/mac-runner#lfs).
+
+The VM disk is separate from this storage. It has at least 71 GB free when a job starts and is deleted with the VM. See [Disk space in a job](/reference/hardware#disk).
 </Step>
 </Steps>
 
