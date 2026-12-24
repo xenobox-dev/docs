@@ -121,7 +121,7 @@ Each job is $0.03 per minute by the second, taken from your credit. The [XenoBox
 <Step title="Cache with no extra steps">
 <span id="cache" />
 
-Each job starts on a fresh macOS VM; before the first step, repository disk (downloaded packages, `DerivedData`) is restored. `actions/cache` saves to the XenoBox cache server. Production Macs run macOS 27.2.1 with default Xcode 27.2. Xcode 27.2 and 26.6 are on every Mac. `xcodebuild` on Xcode 26.6 and later has the Xcode compilation cache on. None of this needs extra steps; every organization gets 25GB Actions cache (entries unused for 7 days are cleaned) and 10GB sticky disk free. Storage above that and deletion rules are on [Pricing](/reference/pricing#sticky).
+Each job starts on a fresh macOS VM; before the first step, repository disk (downloaded packages, `DerivedData`) is restored. `actions/cache` saves to the XenoBox cache server. Production Macs run macOS 27.2.1 with default Xcode 27.2. Xcode 27.2 and 26.6 are on every Mac. None of this needs extra steps; every organization gets 25GB Actions cache (entries unused for 7 days are cleaned) and 10GB sticky disk free. Storage above that and deletion rules are on [Pricing](/reference/pricing#sticky).
 
 See [Cache](/mac-runner#cache). Git LFS, submodules, and `fetch-depth` are [here](/mac-runner#lfs).
 

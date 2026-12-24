@@ -114,16 +114,14 @@ You do not configure cache separately. Each job starts on a new VM and restores 
 | Cache | Jobs that read | Jobs that write |
 |---|---|---|
 | Repo disk (downloaded packages, `DerivedData`) | Later runs of the same job. Each job in a workflow file has its own repo disk, and its matrix variants share it | That repo's jobs on `push`, `schedule`, `workflow_dispatch`, and pull requests opened from the same repo |
-| Xcode compilation cache | All jobs in the repo | Only `push`, `schedule`, `workflow_dispatch` on the default branch |
 | `actions/cache` | Same as GitHub | Same as GitHub. Stored on the xenobox cache server |
 
-Cache is attached with no customer setup. Each GitHub organization gets 10GB sticky disk and 25GB cache (`actions/cache`, Xcode compilation cache) free. Prices above that are on [Pricing](/reference/pricing#sticky).
+Cache is attached with no customer setup. Each GitHub organization gets 10GB sticky disk and 25GB cache (`actions/cache`) free. Prices above that are on [Pricing](/reference/pricing#sticky).
 
 | Rule | Behavior |
 |---|---|
 | Branch | `actions/cache` entries are read on the branch (scope) that created them. If the same key exists only on another branch, this branch does not use it |
 | Pull requests from forks | Read cache only, no writes. Code outside the repo cannot change what the next job restores |
-| Xcode compilation cache on non-default-branch PRs | Read only. Writes only on default branch `push`, `schedule`, `workflow_dispatch` |
 | Cache entry unused for 7 days | Deleted automatically |
 | Sticky disk over 10GB | Not deleted for its size. The excess is paid from credit at $0.50 per GB-month, prorated |
 | Sticky disk no job used for 7 days | Deleted. Each use starts the 7 days again. |
@@ -215,17 +213,23 @@ A sticky disk is deleted 7 days after a job last used it, and each use starts th
 
 See the sticky disk and cache in use in the [XenoBox console](https://console.xenobox.dev/).
 
-Job logs print `[xenobox]` lines with results. For example: `[xenobox] Xcode compilation cache: hits=134 misses=0 errors=0 uploads=0 cas_uploads=0`. After the default branch runs once with the same dependencies, the second run is faster. If a pull request shows `hits=0`, check whether the default branch had a recent `push` run.
+Job logs print `[xenobox]` lines with results.
 
 ### Xcode compilation cache
 
-Production Macs run macOS 27.2.1 and default Xcode is 27.2. Xcode 27.2 and 26.6 are on every Mac. For the current list, see Specs in the [console](https://console.xenobox.dev/). On Xcode 26.6 and newer, when a step runs `xcodebuild`, xenobox sets `XCODE_XCCONFIG_FILE` to a generated config that turns on Xcode compilation cache using the xenobox cache server. It is not attached if the workflow sets `XCODE_XCCONFIG_FILE`, Xcode is older, or the step env has `XENOBOX_XCODE_CACHE_ENABLED=0`.
+Production Macs run macOS 27.2.1 and default Xcode is 27.2. Xcode 27.2 and 26.6 are on every Mac. For the current list, see Specs in the [console](https://console.xenobox.dev/).
 
-The `[xenobox] Xcode compilation cache` line appears when the job ends.
+The shared Xcode compilation cache is off by default, so jobs do not get compiled files from the XenoBox cache server. Builds reuse earlier work from `DerivedData` on the repo disk instead.
 
-- `hits` is how often Xcode looked up cache and found a stored result. Xcode looks up keys per compile task but does not log each lookup, so build log `Cache hit` lines and `hits` will not match.
-- `misses` is lookups with no stored result. Xcode compiles and stores the result then.
-- `hits=0` is normal on first run for a repo, after an Xcode version change, or on a PR where the default branch has not run yet with the same dependencies.
+To use Xcode's own compilation cache, pass the build setting in your workflow:
+
+```bash
+xcodebuild build -scheme "MyApp" COMPILATION_CACHE_ENABLE_CACHING=YES
+```
+
+Xcode then keeps its own cache inside `DerivedData`. With the default path, a successful job that can write to the repo disk saves this cache there, and it comes back in the next job. It counts toward your [sticky disk size](/reference/pricing#sticky). It is not stored on the shared compilation cache server.
+
+When the job ends, the log line that starts with `[xenobox] Xcode compilation cache:` says that the shared cache is off.
 
 ### Repo disk file timestamps
 

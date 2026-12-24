@@ -56,7 +56,7 @@ Jobs on XenoBox get the following without changing the workflow.
 
 - `actions/cache` saves to and restores from the XenoBox cache server like on GitHub.
 - Repository disk (checkout, dependencies, `DerivedData`) is restored before the first step of every job.
-- Production Macs run macOS 27.2.1 and the default Xcode is 27.2. Xcode 27.2 and 26.6 are on every Mac. `xcodebuild` on Xcode 26.6 and later has the Xcode compilation cache enabled.
+- Production Macs run macOS 27.2.1 and the default Xcode is 27.2. Xcode 27.2 and 26.6 are on every Mac.
 
 LFS (`lfs: true`), submodules, and `fetch-depth` behave as written in the workflow and stay on repository disk. Cache entries unused for 7 days are removed; the job build is not rejected. Storage prices and deletion rules are on [Pricing](/reference/pricing#sticky). The rules table is in [Git LFS, submodules, fetch-depth](/mac-runner#lfs).
 
@@ -131,7 +131,6 @@ So PRs only change `runs-on`. In the PR body, describe what turns on after the m
   **On XenoBox with no other change**
   - `actions/cache` saves to the XenoBox cache server (only if the workflow uses `actions/cache`)
   - Repository disk: the checkout, dependencies and DerivedData come back before the first step
-  - Xcode compilation cache for `xcodebuild` on Xcode 26.6 and later
 
   Mac time is $0.03 per minute by the second, taken from the credit of this GitHub organization. Jobs stop when the credit reaches $0. https://docs.xenobox.dev/reference/pricing
   ```
