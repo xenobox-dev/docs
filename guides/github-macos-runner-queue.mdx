@@ -60,7 +60,9 @@ gh run view <run-id> --json jobs --jq '.jobs[] | "\(.name): \(.status) \(.conclu
         - run: xcodebuild test -scheme App -destination 'platform=iOS Simulator,name=iPhone 17'
   ```
 
-  Keep labels that end in `-intel` or `-large` on GitHub. Those are Intel Macs, and XenoBox Macs are Apple silicon. GitHub [no longer runs `macos-13`](https://github.com/actions/runner-images/issues/13046), so a job with that label needs a new one: `macos-15-intel` on GitHub if it must run on an Intel Mac, or `xenobox-macos-latest` if it can run on Apple silicon.
+  Keep jobs that need an Intel Mac on GitHub, because XenoBox Macs are Apple silicon. Labels that end in `-intel` or `-large` are Intel Macs.
+
+  GitHub has retired every [macOS 13](https://github.com/actions/runner-images/issues/13046) and [macOS 14](https://github.com/actions/runner-images/issues/13518) label, including `macos-13-large` and `macos-14-large`. A job with one of those labels needs a new one: `macos-15-intel` on GitHub if it must run on an Intel Mac, or `xenobox-macos-latest` if it can run on Apple silicon.
 
   If a step selects an Xcode version or a simulator, compare it with the [versions on XenoBox Macs](/quickstart#cache).
   </Step>
