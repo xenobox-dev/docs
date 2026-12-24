@@ -28,6 +28,6 @@ Facts the pages must match (Dodo Payments billing after use). `reference/pricing
 - A job refused for billing is cancelled and a failed check named **XenoBox** says why. It does not start by itself later; the user re-runs it.
 - XenoBox does not store Apple keys, certificates or profiles. Customers sign in their own workflow with their own GitHub secrets.
 - Do not document removed features: the top-level commands `run`, `build`, `test`, `exec`, `sync`, `ssh`, `ui`, `web`, `screenshot` and `testflight`, remote simulator control, `xenobox billing spend-limit`, the console Apple tab and `command: ship`, XenoBox Artifact product features, or direct personal-account support.
-- The legal pages share one effective date. Until it is set they show `[POSTPAID EFFECTIVE DATE]`; replace every copy in one commit and do not add a second effective date.
+- The legal pages share one effective date. Change it on all five pages in one commit and do not add a second effective date.
 
 Check before pushing: `npx mint validate` and `npx mint broken-links`. Put at most one `$` amount in a page `description`: Mintlify renders the text between two as a formula. In page text, keep code, bold and links out of the space between two `$` amounts in one paragraph or table cell: they show as raw Markdown.

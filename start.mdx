@@ -150,7 +150,7 @@ On a computer with no browser, sign in with two commands:
 
 | Question | Command |
 |---|---|
-| Can jobs start, and how much free credit is left? | `xenobox status` |
+| Can jobs start, and how much free credit is left? | `xenobox status` (an organization owner or admin) |
 | Which jobs ran here lately? | `xenobox jobs`. Add `--status failure` for failed ones, or `--all` for every repository of the organization |
 | Why did a job fail? | `xenobox logs` for the last failed job, or `xenobox logs <job-id>`. It shows the failed step, the cause and the end of the log. `--grep <text>` searches the log |
 | How many minutes were used, and what did they cost? | `xenobox usage` for the last 30 days, day by day. `--month YYYY-MM` shows this month or one of the two before it |

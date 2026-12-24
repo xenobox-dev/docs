@@ -39,7 +39,7 @@ Read the page that fits the request and follow its steps in order.
 ## Billing in short
 
 - Payment comes after use, through Dodo Payments. Mac time is $0.03 per minute, billed by the second, with no monthly base fee.
-- The first organization gets $10 of free credit once, when it adds a card. During the free credit one job runs at a time. After it, the card pays for what is used.
+- The first organization gets $10 of free credit once, when it adds a card. It is valid for 1 year, and one job runs at a time during it. After it, the card pays for what is used.
 - Each organization has 25GB of Actions cache and 10GB of sticky disk free. Sticky disk above that is $0.50 per GB-month.
 - A failed or disputed payment stops all jobs until it is settled.
 
@@ -68,7 +68,7 @@ Moving a repository does not need the CLI. Use it to answer questions about jobs
 | Question | Command |
 |---|---|
 | Is this computer signed in? | `xenobox status --json`. Exit code 4 means it is not: run `xenobox login` and let the user approve |
-| Can jobs start, and how much free credit is left? | `xenobox status --json` |
+| Can jobs start, and how much free credit is left? | `xenobox status --json` (an organization owner or admin) |
 | Which jobs failed? | `xenobox jobs --status failure --json` |
 | Why did it fail? | `xenobox logs <job-id> --json`. Without an id it reads the last failed job |
 | What did this month cost? | `xenobox usage --json` |
