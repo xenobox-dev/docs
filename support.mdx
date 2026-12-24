@@ -59,23 +59,22 @@ For failures unrelated to your app code (runner issues, time limits, connectivit
 
 [status.xenobox.dev](https://status.xenobox.dev)
 
-<span id="error-codes" />
-
 ## Error codes
 
 The `docs_url` in an API error opens the row for its code. When you email us, include the `request_id` from the same response.
 
 ### Billing
 
-A job refused with one of these codes was not started, and nothing was charged for it.
+Nothing is charged for a job that was refused or is still waiting to start.
 
 | Code | Meaning | What to do |
 |---|---|---|
-| <span id="credit_used_up" />`credit_used_up`, <span id="insufficient_credit" />`insufficient_credit`, <span id="balance_exhausted" />`balance_exhausted`, <span id="payment_required" />`payment_required` | The organization has used up its credit | An owner or admin opens billing in the [console](https://console.xenobox.dev/). Then re-run the job on GitHub |
+| <span id="credit_used_up" />`credit_used_up`, <span id="insufficient_credit" />`insufficient_credit`, <span id="balance_exhausted" />`balance_exhausted`, <span id="payment_required" />`payment_required` | The organization has no credit left, or its jobs are stopped because of its payment status, such as a failed or unpaid payment | An owner or admin checks the credit, the card and any unpaid amount in the billing settings of the [console](https://console.xenobox.dev/). Then re-run the job on GitHub |
 | <span id="card_required" />`card_required`, <span id="plan_required" />`plan_required` | The organization has no working payment method | An owner or admin adds a card or checks the payment settings in the [console](https://console.xenobox.dev/). Then re-run the job on GitHub |
-| <span id="payment_failed" />`payment_failed` | A payment for the organization failed, so new jobs do not start | An owner or admin checks the card and the payment in the [console](https://console.xenobox.dev/). Then re-run the job on GitHub |
+| <span id="payment_failed" />`payment_failed` | A payment for the organization did not go through. Jobs that depend on this payment do not start until it succeeds | An owner or admin checks the card and pays again in the [console](https://console.xenobox.dev/). If a job was stopped or refused, re-run it on GitHub |
 | <span id="payment_disputed" />`payment_disputed`, <span id="disputed" />`disputed` | A payment for the organization is disputed. Jobs are stopped until this is settled | Email [support@xenobox.dev](mailto:support@xenobox.dev) |
-| <span id="concurrency_limit" />`concurrency_limit`, <span id="free_concurrency_limit" />`free_concurrency_limit` | A running job is using the credit that is left, so another job cannot start yet | Wait for the running job to end, then re-run this job on GitHub |
+| <span id="concurrency_limit" />`concurrency_limit` | The job is waiting for an earlier job of the organization to end | Nothing. It starts by itself when the earlier job ends |
+| <span id="free_concurrency_limit" />`free_concurrency_limit` | The job was refused because of a limit on jobs running at the same time | Wait for a running job to end, then re-run this job on GitHub |
 
 ### Sign-in and access
 
