@@ -1,0 +1,20 @@
+reference/cli.mdx
+  h_e90f0321dd544b 1-166
+AGENTS.md
+  h_e90f0321dd544b 27
+docs.json
+  h_e90f0321dd544b 73
+start.mdx
+  h_e90f0321dd544b 154
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "94d178fb48677d12dffed949399790f9649bffd5",
+  "prompts": {},
+  "humans": {
+    "h_e90f0321dd544b": {
+      "author": "001005HS <99410048+001005HS@users.noreply.github.com>"
+    }
+  }
+}
