@@ -24,18 +24,28 @@ fastlane `upload_to_app_store` or `upload_to_testflight`, or the upload command 
 
 ## GitHub Actions and XenoBox Mac runners
 
-Build, test, and archive on Mac with `runs-on: xenobox-macos-latest`. To sign and upload to TestFlight in the same job, follow [Apple signing](/apple-signing). You can also upload a signed IPA from a Linux job with Transporter or the API.
+To build, sign and upload in one job, copy [Sign without fastlane](/apple-signing#xcodebuild). It ends with an IPA in TestFlight.
 
-```yaml title=".github/workflows/ios-ci.yml"
-name: iOS CI
-on: [push]
-jobs:
-  mac:
-    runs-on: xenobox-macos-latest
-    steps:
-      - uses: actions/checkout@v4
-      - run: xcodebuild -scheme App -destination 'platform=iOS Simulator,name=iPhone 17' build test
+If a job already has a signed IPA, upload it on `runs-on: xenobox-macos-latest` with `altool`, which comes with Xcode. This step uses the App Store Connect secrets from [Apple signing](/apple-signing#key). Change `build/App.ipa` to your file.
+
+```yaml
+      - name: Upload to TestFlight
+        shell: bash
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          printf '%s' "$ASC_KEY_P8" | base64 --decode > "$RUNNER_TEMP/AuthKey.p8"
+          xcrun altool --upload-app -f build/App.ipa \
+            --api-key "$ASC_KEY_ID" --api-issuer "$ASC_ISSUER_ID" \
+            --p8-file-path "$RUNNER_TEMP/AuthKey.p8" 2>&1 | tee "$RUNNER_TEMP/upload.log" || true
+          grep -q "UPLOAD SUCCEEDED" "$RUNNER_TEMP/upload.log"
 ```
+
+The last line decides the result: the step passes only if the log says `UPLOAD SUCCEEDED`. The exit code of some `altool` versions does not match the result. For error messages, see [TestFlight upload errors](/guides/signing-errors#upload).
+
+You can also upload a signed IPA from a Linux job with Transporter or the API.
 
 Related: [Ship iOS from Linux](/guides/ship-ios-from-linux), [Mac runner](/mac-runner#migrate).
 

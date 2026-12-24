@@ -32,12 +32,12 @@ jobs:
       - run: |
           flutter pub get
           flutter precache --ios
-          cd ios && pod install && cd ..
+          if [ -f ios/Podfile ]; then (cd ios && pod install); fi
           flutter build ios --no-codesign
           flutter test
 ```
 
-The first job may take 2-3 minutes longer while the Flutter SDK installs; later runs speed up with [cache](/mac-runner#cache). See [Flutter, Capacitor, KMP](/guides/frameworks).
+Installing the Flutter SDK can add 2-3 minutes to a job. Set `cache: true` on `flutter-action` to store it with `actions/cache` for later runs. See [Flutter, Capacitor, KMP](/guides/frameworks).
 
 ## Keep your GitHub Actions workflow
 

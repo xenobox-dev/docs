@@ -89,10 +89,40 @@ If it works on a local Mac but fails only on XenoBox jobs, check these in order.
 | Check | What's different on the runner |
 |---|---|
 | Xcode version | Default Xcode on production Macs is 27.2. With `maxim-lobanov/setup-xcode`, pick 27.2 or 26.6, the versions on every Mac |
+| Vision text recognition | On macOS 27, `VNRecognizeTextRequest` fails at the `.accurate` level with `nilError`. The `.fast` level works. [Text recognition](#vision-text-recognition) |
 | Keychain | Each job gets a new VM; no keychain from previous jobs. Locked keychains show as `errSecInternalComponent`. [Signing errors index](/guides/signing-errors) |
 | Secrets | Pull requests from forks do not receive secrets |
 | Cache | Xcode compilation cache is read-only on PRs from forks and non-default branches |
 | SSH into that job's Mac | Not available. Use the GitHub Actions log, and upload files you need with `actions/upload-artifact`. For more help, email [Support](/support) |
+
+<span id="vision-text-recognition" />
+
+### Text recognition with Vision
+
+Each job runs in a macOS virtual machine (VM). On macOS 27, `VNRecognizeTextRequest` at `.accurate`, its default level, fails in a VM even when the same code works on your own Mac. The newer `RecognizeTextRequest` fails too, with `e5rtError`. The failure is inside Apple's Vision framework, and we have not found a setting that avoids it.
+
+Use `.fast` when `.accurate` throws:
+
+```swift
+import Vision
+
+func recognize(_ image: CGImage, level: VNRequestTextRecognitionLevel) throws -> [String] {
+    let request = VNRecognizeTextRequest()
+    request.recognitionLevel = level
+    try VNImageRequestHandler(cgImage: image).perform([request])
+    return (request.results ?? []).compactMap { $0.topCandidates(1).first?.string }
+}
+
+func recognizeText(in image: CGImage) throws -> [String] {
+    do {
+        return try recognize(image, level: .accurate)
+    } catch {
+        return try recognize(image, level: .fast)
+    }
+}
+```
+
+`.fast` can confuse similar characters, such as `0` and `O`, and can misread or miss small text. Render the image larger and avoid exact matches on digits. In UI tests, check accessibility labels with XCUITest instead of reading text from a screenshot.
 
 <span id="cache" />
 

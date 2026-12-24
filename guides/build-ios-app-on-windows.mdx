@@ -4,6 +4,8 @@ description: "Xcode does not run on Windows, but add `runs-on: xenobox-macos-lat
 icon: "book-open"
 ---
 
+XenoBox runs jobs for GitHub organizations, not personal accounts. If your repository is under your own username, such as `github.com/octocat/app`, [create a free organization and move the repository there](/guides/personal-vs-org-start) first.
+
 <Note>
 **Try it now:** Paste your org name (or `owner/repo` for a single repo), a dash, and this URL into Claude Code, Codex, or Cursor.
 
@@ -53,7 +55,7 @@ jobs:
       - run: xcodebuild -scheme App -destination 'platform=iOS Simulator,name=iPhone 17' test
 ```
 
-For screenshots, see a `workflow_dispatch` job and the [simulator screenshots guide](/guides/agent-simulator-screenshots).
+For screenshots, see a `workflow_dispatch` job and the [simulator screenshots guide](/guides/agent-simulator-screenshots). To store a certificate, profile or key as a GitHub secret, use the [PowerShell Base64 command](/apple-signing#windows).
 
 ## Troubleshooting
 

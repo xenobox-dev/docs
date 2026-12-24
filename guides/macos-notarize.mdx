@@ -39,7 +39,7 @@ jobs:
           security default-keychain -s "$KEYCHAIN"
           security unlock-keychain -p "" "$KEYCHAIN"
           echo "$P12" | base64 --decode > "$RUNNER_TEMP/cert.p12"
-          security import "$RUNNER_TEMP/cert.p12" -k "$KEYCHAIN" -P "$P12_PASSWORD" -T /usr/bin/codesign
+          security import "$RUNNER_TEMP/cert.p12" -k "$KEYCHAIN" -f pkcs12 -P "$P12_PASSWORD" -T /usr/bin/codesign
           security set-key-partition-list -S apple-tool:,apple: -s -k "" "$KEYCHAIN"
           rm -f "$RUNNER_TEMP/cert.p12"
       - name: Build and sign
@@ -65,6 +65,24 @@ jobs:
 Create the keychain only under `$RUNNER_TEMP` and delete the `.p12` right after import. The VM is wiped when the job ends, but do not `echo` secret values or print them with `set -x`. See [Keep secrets out of logs](/guides/private-packages#logs).
 
 The notarization step waits while Apple processes the submission. Waiting time counts as Mac run time and is billed. The maximum job length is 360 minutes. If rejected, find the cause with [Find why notarization was rejected](#why-rejected).
+
+<span id="api-key" />
+
+## Use an App Store Connect API key
+
+`notarytool` also accepts a team API key, so you can use the `ASC_KEY_ID`, `ASC_ISSUER_ID` and `ASC_KEY_P8` secrets from [Apple signing](/apple-signing#key) instead of an Apple ID and app-specific password. Replace the **Notarize and staple** step with this one:
+
+```yaml
+      - name: Notarize and staple
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          printf '%s' "$ASC_KEY_P8" | base64 --decode > "$RUNNER_TEMP/AuthKey.p8"
+          xcrun notarytool submit "$RUNNER_TEMP/MyMacApp.dmg" --key "$RUNNER_TEMP/AuthKey.p8" --key-id "$ASC_KEY_ID" --issuer "$ASC_ISSUER_ID" --wait
+          xcrun stapler staple "$RUNNER_TEMP/MyMacApp.dmg"
+```
 
 <span id="why-rejected" />
 
@@ -94,7 +112,7 @@ The log JSON `issues` array has one entry per rejection reason. `path` is the fi
 | Log string | Cause | Fix |
 |---|---|---|
 | `The executable does not have the hardened runtime enabled` | Signed without Hardened Runtime | Add `codesign --options runtime` when signing. In Xcode signing, turn on Hardened Runtime under Signing & Capabilities |
-| `The timestamp service is not available` or `code object is not signed at all` | Signed without a timestamp | Add `codesign --timestamp`. Without `--timestamp`, `--options runtime` alone is not enough to pass notarization |
+| `The signature does not include a secure timestamp` | Signed without a timestamp | Add `codesign --timestamp`. Without `--timestamp`, `--options runtime` alone is not enough to pass notarization |
 | `The binary is not signed with a valid Developer ID certificate` | Signed with Apple Development or ad-hoc certificate | Re-sign with Developer ID Application and confirm the name appears in `security find-identity -v -p codesigning` first |
 | `The binary is not signed` with a path under `.app/Contents/Frameworks/...` or `Contents/Resources` | Unsigned frameworks, dylibs, helpers, or executable scripts inside the app | Sign inside-out. Sign frameworks, dylibs, and helpers first with `codesign --force --options runtime --timestamp --sign "Developer ID Application" <file>`, then sign `.app` last |
 | `The signature of the binary is invalid` | File changed after signing, or inner signatures broke after bundling | Re-sign after changing the app or adding resources, and recreate the DMG from the signed app |
@@ -153,12 +171,7 @@ When notarization returns `Invalid`, upload the log JSON as a job artifact so yo
             ${{ runner.temp }}/notary.json
             ${{ runner.temp }}/notary-log.json
       - name: Staple
-        env:
-          APPLE_ID: ${{ secrets.APPLE_ID }}
-          APPLE_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
-          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
-        run: |
-          xcrun stapler staple "$RUNNER_TEMP/MyMacApp.dmg"
+        run: xcrun stapler staple "$RUNNER_TEMP/MyMacApp.dmg"
 ```
 
 If `jq` is missing on the Mac, get the submission ID with `python3 -c "import json,sys;print(json.load(open(sys.argv[1]))['id'])" "$RUNNER_TEMP/notary.json"`. XenoBox Mac images include `jq`. Log files do not contain secret values; only submission ID, paths, and reasons.

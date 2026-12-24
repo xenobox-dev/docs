@@ -49,6 +49,8 @@ For each workflow under `.github/workflows/`, change every macOS job's `runs-on`
 | `macos-13` | Leave unchanged (Intel. XenoBox Mac is Apple silicon) |
 | `-intel`, `-large` labels like `macos-15-intel` | Leave unchanged (XenoBox Mac is Apple silicon) |
 
+In a workflow you already have, edit only the `runs-on` line. Do not paste this block: it shows both the old and the new line.
+
 ```yaml .github/workflows/ci.yml
 jobs:
   build:
@@ -57,6 +59,32 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: xcodebuild -scheme App -destination 'platform=iOS Simulator,name=iPhone 17' build
+```
+
+<span id="workflow" />
+
+No macOS workflow yet? Copy this complete file and replace `App` with your scheme:
+
+```yaml .github/workflows/xenobox.yml
+name: XenoBox
+on:
+  pull_request:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: xenobox-macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: xcodebuild -scheme App -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build
+```
+
+<span id="scheme" />
+
+To find your scheme, run `git ls-files "*.xcscheme"` in the repository. The file name without `.xcscheme` is the scheme. If nothing is listed, put one of these commands in the `run` line and read the names under **Schemes** in the job log. You do not need a Mac.
+
+```bash
+xcodebuild -list -project App.xcodeproj
+xcodebuild -list -workspace App.xcworkspace
 ```
 
 <Note>
@@ -93,7 +121,7 @@ Each job is $0.03 per minute. The [XenoBox console](https://console.xenobox.dev/
 <Step title="Cache with no extra steps">
 <span id="cache" />
 
-Each job starts on a fresh macOS VM; before the first step, repository disk (checkout, dependencies, `DerivedData`) is restored. `actions/cache` saves to the XenoBox cache server. Production Macs run macOS 27.2.1 with default Xcode 27.2. Xcode 27.2 and 26.6 are on every Mac. `xcodebuild` on Xcode 26.6 and later has the Xcode compilation cache on. None of this needs extra steps; every organization gets 25GB Actions cache (entries unused for 7 days are cleaned) and 10GB sticky disk free. Storage above that and deletion rules are on [Pricing](/reference/pricing#sticky).
+Each job starts on a fresh macOS VM; before the first step, repository disk (downloaded packages, `DerivedData`) is restored. `actions/cache` saves to the XenoBox cache server. Production Macs run macOS 27.2.1 with default Xcode 27.2. Xcode 27.2 and 26.6 are on every Mac. `xcodebuild` on Xcode 26.6 and later has the Xcode compilation cache on. None of this needs extra steps; every organization gets 25GB Actions cache (entries unused for 7 days are cleaned) and 10GB sticky disk free. Storage above that and deletion rules are on [Pricing](/reference/pricing#sticky).
 
 See [Cache](/mac-runner#cache). Git LFS, submodules, and `fetch-depth` are [here](/mac-runner#lfs).
 </Step>

@@ -32,6 +32,8 @@ If the project has multiple schemes or workspaces, set `-scheme` or `-workspace`
       - run: xcodebuild test -scheme App -destination "platform=iOS Simulator,name=${{ matrix.device }}"
 ```
 
+For the device names on each iOS version, see [Simulator devices](/reference/hardware#simulators). To stop early when a simulator is missing, add the [simulator check](/reference/hardware#simulator-check) before the test step.
+
 ## Check results
 
 Logs and test results stay on the GitHub Actions tab. If build or test fails, the job ends failed and the log shows where. Fix and push again or re-run the workflow. See [Test failure diagnostics](/mac-runner#test-diagnostics).

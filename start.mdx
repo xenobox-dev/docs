@@ -83,6 +83,8 @@ jobs:
       - run: xcodebuild -scheme <scheme> -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build
 ```
 
+To fill in `<scheme>`, run `git ls-files "*.xcscheme"`: the file name without `.xcscheme` is the scheme. If nothing is listed, use `xcodebuild -list -project <name>.xcodeproj` or `xcodebuild -list -workspace <name>.xcworkspace` as the `run` line for the first run, then read the names under **Schemes** in the job log.
+
 Install Flutter, Node or CocoaPods dependencies in steps before `xcodebuild` when the project needs them.
 
 Then commit. Do not push yet:

@@ -54,7 +54,7 @@ jobs:
 
 ## TestFlight
 
-[Apple signing and TestFlight](/apple-signing#workflow) has a complete `testflight.yml` and `Fastfile`. The job runs on `xenobox-macos-latest`, reads the App Store Connect key and certificates from your GitHub secrets, and uploads the build. The certificate is created in the job too, so Linux is enough.
+[Apple signing and TestFlight](/apple-signing#workflow) has a complete `testflight.yml` and `Fastfile`. The job runs on `xenobox-macos-latest`, reads the App Store Connect key and certificates from your GitHub secrets, and uploads the build. The certificate is created in the job too, so Linux is enough. To bring your own certificate and profile, use [Sign without fastlane](/apple-signing#xcodebuild); `openssl` on Linux makes the certificate files.
 
 ## Troubleshooting
 
