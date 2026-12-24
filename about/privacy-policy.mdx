@@ -12,6 +12,8 @@ GitHub organizations: At sign-in we also read the list of GitHub organizations y
 
 Jobs: Repository name, workflow and job name, runner labels, job status, start and end times, billed time and amount, and execution logs for GitHub Actions workflow jobs.
 
+Job network connections: When our network protection blocks or limits a connection from a job, we record its destination (host, IP address, and port), the time, and the reason with that job. We use these records to prevent abuse and to explain failed connections.
+
 CLI error reports and feedback: From version 0.3.0, the `xenobox` command-line tool does not send error reports, usage analytics, or feedback. Versions before 0.3.0 send an error report when a command fails: the command name, exit code, step timings, CLI version, operating system and CPU type, error code, error message with paths and secrets removed, and job ID. They can also send feedback you write, with a job ID. To stop error reports from those versions, update the CLI, or set the environment variable BOX_TELEMETRY=0 or DO_NOT_TRACK=1.
 
 Install failure reports: When the install script (install.sh or install.ps1) fails, it sends which script ran, the step that failed, and the kind of failure. We record these with the time and a shortened hash of your IP address. To turn this off, set BOX_TELEMETRY=0 or DO_NOT_TRACK=1 before you run the script.
@@ -48,6 +50,8 @@ Database backups are stored encrypted in Amazon Web Services (Seoul region) and 
 
 Install failure reports are kept in server logs for 14 days, then deleted.
 
+The network destinations recorded for a job (host, IP address, and port) are kept for 30 days, then deleted. The security event for a blocked or limited connection, which includes its host and port, is kept for 365 days, then deleted.
+
 IP addresses in sign-in and security records are kept while the account exists. In job records and records of settings changes, the IP address is removed after 5 years. Service request logs, including the IP address, are kept for up to 400 days, then deleted.
 
 Job records, and error reports and feedback received from CLI versions before 0.3.0, are kept while the account exists. To delete this information or the whole account, email support@xenobox.dev. We delete within 30 days of the request. Legal retention periods apply to payment records as stated above.
@@ -72,9 +76,9 @@ For payment processing we send billing email, organization identifier, usage amo
 
 For notification email we send recipient email and message body to Resend (United States).
 
-Servers: We entrust storage and processing of accounts, job records and execution logs, billing records, and database backups, and delivery of xenobox.dev, console.xenobox.dev, and the API (Amazon CloudFront), to Amazon Web Services (Seoul region).
+Servers: We entrust storage and processing of accounts, job records and execution logs, billing records, and database backups, and delivery of the API (Amazon CloudFront), to Amazon Web Services (Seoul region).
 
-Backup storage and DNS: We entrust storage of database backup copies on Cloudflare R2 and DNS responses for xenobox.dev to Cloudflare, Inc. (United States).
+Site delivery, DNS, and backup storage: We entrust delivery of xenobox.dev and console.xenobox.dev, forwarding of requests to our API, DNS responses, and storage of database backup copies on Cloudflare R2 to Cloudflare, Inc. (United States). To do this, Cloudflare processes visitor IP addresses, request headers, and request contents, including sign-in cookies and tokens.
 
 Documentation site: docs.xenobox.dev is hosted by Mintlify, Inc. (United States), which receives visitor access information.
 
@@ -84,7 +88,7 @@ Except as you consent under Section 4-1 below or as required by law (including m
 
 ## 4-1. Provision to third parties
 
-Recipient: Dodo Payments Inc. (United States, privacy@dodopayments.com), the Merchant of Record for usage charges
+Recipient: Dodo Payments, Inc. (United States, privacy@dodopayments.com), the Merchant of Record for usage charges
 
 Items: Billing email, organization identifier, usage amounts, and a billing reference for each usage record. Card information and billing address are entered directly on the Dodo Payments checkout, and the company does not receive or store full card numbers.
 
@@ -99,6 +103,8 @@ You may refuse provision, but if you refuse you cannot add a card or run jobs.
 ## 5. Cross-border transfer of personal information
 
 The transfers below are processing entrustment and storage needed to provide XenoBox under contract with the company. They are disclosed in this policy under subparagraph (a) of paragraph (1) of Article 28-8 of the Personal Information Protection Act of Korea. For each item we state the recipient and contact, country, timing and method of transfer, items, purpose, retention period, and how to refuse and the effect of refusal.
+
+Site delivery: Recipient is Cloudflare, Inc. (United States, 101 Townsend St, San Francisco, CA 94107, dpo@cloudflare.com). Country: the United States and other countries where Cloudflare operates, because a request is handled at a Cloudflare location near the visitor. Items are visitor IP address, request headers, and request contents, including sign-in cookies and tokens. Transferred over encrypted connection (HTTPS) each time you open xenobox.dev or console.xenobox.dev or send a request to our API. Purpose is delivery and protection of the sites, forwarding of requests to our API, and DNS. Cloudflare keeps this information only while it is needed to provide the service to us, as stated in its data processing addendum (https://www.cloudflare.com/cloudflare-customer-dpa/). To refuse, do not open the sites or use the service. No information is transferred in that case but you cannot use the service.
 
 Backup storage: Recipient is Cloudflare, Inc. (United States, 101 Townsend St, San Francisco, CA 94107, dpo@cloudflare.com). Country: stored on Cloudflare R2 with Asia-Pacific location hint. Cloudflare follows location hints on a best-effort basis and does not guarantee country (https://developers.cloudflare.com/r2/reference/data-location/). Items are database backup copies. Transferred over encrypted connection (HTTPS) when backing up. Purpose is backup retention for disaster recovery. Deleted after the backup retention period in Section 3 (Cloudflare encrypts stored objects with AES-256). To refuse, do not use the service. No information is transferred but you cannot run jobs.
 
@@ -122,7 +128,7 @@ For reports and counseling on personal information violations, you may contact t
 
 ## 7. Cookies
 
-GitHub sign-in on xenobox.dev and console.xenobox.dev uses a short-lived state cookie (box_login_state, 15 minutes, HttpOnly). xenobox.dev and console.xenobox.dev store only display theme (box-theme) in browser storage. We do not use advertising or visitor analytics tools. The full list is in the [Cookie Policy](/about/cookie-policy).
+xenobox.dev and console.xenobox.dev use first-party HttpOnly cookies to keep you signed in (xci_hub_sess, 7 days; xci_console, 14 days), to complete GitHub sign-in (xci_hub_req and xci_hub_login, 10 minutes; __Host-xci_hub_bind, 5 minutes; box_login_state, 15 minutes), to approve access for a connected tool (box_oauth_consent, 10 minutes), and to connect the GitHub app (xci_gh_install, 1 hour). Browser storage (localStorage and sessionStorage) holds the organizations you opened or pinned, the last billing state shown, and short-lived values for returning to a page, sign-in, and checkout. We do not use advertising or visitor analytics tools. The full list is in the [Cookie Policy](/about/cookie-policy).
 
 ## 8. Security measures
 
@@ -130,7 +136,7 @@ Login tokens are stored only as hashes and job execution keys are stored encrypt
 
 Databases and backups are encrypted at rest by Amazon Web Services; backup copies are encrypted at rest on Cloudflare R2.
 
-Sign-in state cookies use the HttpOnly attribute and the site is served over encrypted connection (HTTPS).
+Sign-in cookies use the HttpOnly attribute and the site is served over encrypted connection (HTTPS).
 
 ## 9. Personal information protection officer
 
@@ -138,7 +144,7 @@ Contact: IDEALAB Privacy Team — support@xenobox.dev or help@xenobox.dev
 
 ## 10. Change history
 
-Version xenobox-privacy-2026-12-24a (current version): Payments are usage charges through Dodo Payments, which takes the place of the earlier provider and also keeps usage and free credit records. Records of adding and removing a card are added. Raw payment notices are no longer kept. From version 0.3.0 the CLI no longer sends error reports or feedback. The policy now describes the failure reports that the install scripts send, and states where IP addresses are stored and for how long.
+Version xenobox-privacy-2026-12-24a (current version): Payments are usage charges through Dodo Payments, which takes the place of the earlier provider and also keeps usage and free credit records. Records of adding and removing a card are added. Raw payment notices are no longer kept. From version 0.3.0 the CLI no longer sends error reports or feedback. The policy now describes the failure reports that the install scripts send, and states where IP addresses are stored and for how long. It also states that Cloudflare delivers xenobox.dev and console.xenobox.dev, lists the sign-in cookies and browser storage values in use, and describes the records of blocked or limited job network connections.
 
 Effective date December 23, 2026 (xenobox-privacy-2026-12-23b): The product analytics items in Sections 4 and 5 now match what we send to Mixpanel. We no longer send the organization login name, GitHub App installation ID, job type, runner labels, job run time, job success, billed amount, or any other job event. The list now names the amount of credit added and the hash of the payment ID, and Section 5 states that events are sent when a credit payment is recorded. This change reduces the information we send.
 
@@ -148,7 +154,7 @@ Earlier versions are available on request at support@xenobox.dev.
 
 ## Effective date and version
 
-Version xenobox-privacy-2026-12-24a, effective [POSTPAID EFFECTIVE DATE]
+Version xenobox-privacy-2026-12-24a, effective December 25, 2026
 
 ## Customer support
 
@@ -156,4 +162,4 @@ Version xenobox-privacy-2026-12-24a, effective [POSTPAID EFFECTIVE DATE]
 
 Operated by IDEALAB (XenoBox).
 
-Payments, invoicing, sales tax/VAT, and refunds are handled by Dodo Payments Inc. as Merchant of Record.
+Payments, invoicing, sales tax/VAT, and refunds are handled by Dodo Payments, Inc. as Merchant of Record.
