@@ -24,15 +24,7 @@ XenoBox is hosted CI: it runs the macOS jobs of your GitHub Actions workflows.
 
 Choose this when builds and tests should run on every push or pull request, or when a coding agent starts them. You keep a workflow file, and nobody has to look after a Mac.
 
-With GitHub Actions, the `runs-on` line decides which Mac a job gets:
-
-| | GitHub-hosted macOS | XenoBox |
-|---|---|---|
-| `runs-on` | `macos-latest` | `xenobox-macos-latest` |
-| Rate per minute | $0.062 | $0.03 |
-| Rounding | Each job is rounded up to a whole minute | By the second |
-
-GitHub's rate is for the standard macOS runner and comes from [Actions runner pricing](https://docs.github.com/en/billing/reference/actions-runner-pricing), checked 2026-12-24. It leaves out the minutes included in a GitHub plan. The XenoBox rate is on [Pricing](/reference/pricing).
+With GitHub Actions, the `runs-on` line decides which Mac a job gets. `runs-on: xenobox-macos-latest` sends the job to a XenoBox Mac. The rate is on [Pricing](/reference/pricing).
 
 - Already on GitHub Actions: [change one line](/guides/github-actions-macos-cost-cut)
 - On a CI service outside GitHub: [move the build to GitHub Actions](/guides/hosted-ci-to-github-actions)
