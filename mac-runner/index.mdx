@@ -210,9 +210,26 @@ A fresh checkout sets every file's mtime to now, so Xcode and SwiftPM rebuild ev
 
 <span id="concurrency" />
 
-## One run per branch
+## Older runs on a pull request
 
-Multiple pushes on the same branch each start a run and each uses one Mac. Add `concurrency` so only the latest run on that branch keeps going:
+When a new commit on a pull request queues a XenoBox job, XenoBox cancels older runs of the same workflow on that pull request that still have a XenoBox job waiting or running. This is on by default and needs no setup.
+
+- XenoBox jobs still waiting or running in the older run are not billed, even if they had already started. The job log names the commit that replaced the run.
+- Jobs that had already ended are billed as usual.
+- The whole run is cancelled on GitHub, including its jobs on other runners.
+
+XenoBox does not cancel the older run when:
+
+- The run was not started by the `pull_request` event. That includes `push`, `schedule`, and `workflow_dispatch`.
+- The workflow file in the new commit has `concurrency`, at the top level or in a job. GitHub applies your rule instead.
+- You re-ran the older run after the new commit started its run.
+- XenoBox cannot read the workflow file.
+
+To keep every run on a pull request, give each run its own group: `group: ${{ github.workflow }}-${{ github.run_id }}` under `concurrency`.
+
+### Pushes outside a pull request
+
+Each push to a branch starts its own run, and XenoBox does not cancel the earlier one. To keep only the latest run on that branch, add `concurrency` to the workflow that runs on `push`:
 
 ```yaml
 concurrency:
@@ -220,7 +237,7 @@ concurrency:
   cancel-in-progress: true
 ```
 
-Cancelled runs are billed until cancel finishes and the job stops on Mac. Runs that were only waiting and never started are not billed. Wait time is never billed in any case. See [Outcomes](/reference/pricing#outcomes) for the table by situation.
+With `concurrency`, GitHub cancels the older run, on pull requests too, and its running jobs are billed until cancel finishes and the job stops on Mac. Leave `concurrency` out of a workflow that runs only on pull requests. Runs that were only waiting and never started are not billed. Wait time is never billed in any case. See [Outcomes](/reference/pricing#outcomes) for the table by situation.
 
 Max time per job is 360 minutes. Workflow `timeout-minutes` only accepts 1 through 360. At 360 minutes billing stops at that point and the job ends.
 

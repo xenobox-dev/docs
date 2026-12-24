@@ -99,6 +99,7 @@ Jobs are charged only for run time. Time waiting before start, Mac setup, and th
 |---|---|
 | User code exits non-zero | Time used is charged |
 | Cancelled while running | Charged until cancel is accepted |
+| Cancelled by XenoBox because [a new commit on the same pull request](/mac-runner#concurrency) replaced the run | No charge for jobs still waiting or running |
 | Cancelled while queued (before Mac start) | No charge |
 | XenoBox side (VM setup failure, runner error, disconnect, disk I/O error, network proxy outage) | Automatic $0. Credit already taken is returned |
 | Credit reaches $0 while running | Charged down to $0, then the job is stopped. Nothing is billed afterwards |
