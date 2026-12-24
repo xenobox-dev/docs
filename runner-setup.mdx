@@ -154,14 +154,14 @@ You need `git` and `gh`. Reply in the user's language. Never ask for a password,
   <Step title="Report, then check again after the merge">
   Give the user one line per repository: the pull request link, the jobs that moved, and whether they passed, failed, or are still waiting and for whom. Then list what you left alone and why. A repository whose app or card is still missing is not finished, so say what is left and who does it.
 
-  After a merge, the next run on the default branch shows that the move holds. With [the xenobox CLI](/start#cli), which the user signs in to once:
+  After a merge, the next run on the default branch shows that the move holds:
 
   ```bash
-  xenobox jobs --repo <owner>/<repo>
-  xenobox logs --repo <owner>/<repo>
+  gh run list --repo <owner>/<repo> --branch <default-branch> --limit 5
+  gh run view <run-id> --repo <owner>/<repo> --log-failed
   ```
 
-  `jobs` lists the jobs XenoBox received, with their result and run time. `logs` shows the last failed job that has not passed since, and why it failed. If a Mac job is queued on GitHub for more than 3 minutes and is not in the `jobs` list, XenoBox did not receive it: check the app's list again. The [XenoBox console](https://console.xenobox.dev/) shows the billing state.
+  The first command lists the latest runs with their result. The second shows why a run failed. If a Mac job is queued for more than 3 minutes, check the app's list again. The [XenoBox console](https://console.xenobox.dev/) shows the billing state.
   </Step>
 </Steps>
 

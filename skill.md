@@ -1,6 +1,6 @@
 ---
 name: xenobox
-description: Move macOS and iOS GitHub Actions jobs to XenoBox Apple silicon Macs by setting runs-on to xenobox-macos-latest. Use when a user wants to run a macOS job on XenoBox, build or test an iOS app without owning a Mac, fix a XenoBox job that is queued, cancelled or failed, check XenoBox minutes and cost, or set up Apple signing in a workflow that runs on XenoBox.
+description: Move macOS and iOS GitHub Actions jobs to XenoBox Apple silicon Macs by setting runs-on to xenobox-macos-latest. Use when a user wants to run a macOS job on XenoBox, build or test an iOS app without owning a Mac, fix a XenoBox job that is queued, cancelled or failed, or set up Apple signing in a workflow that runs on XenoBox.
 compatibility: Requires git, the GitHub CLI (gh) and network access. The repository must belong to a GitHub organization.
 metadata:
   author: xenobox
@@ -60,20 +60,6 @@ Read the page that fits the request and follow its steps in order.
 - Never add a card, pay or change billing. Give the user the console link.
 - Never ask for passwords, tokens, certificates or one-time codes in the chat. XenoBox does not store Apple keys, certificates or profiles. The workflow reads them from the user's own GitHub secrets.
 - Do not quote prices or billing terms from memory. Use "Billing in short" above, and link to https://docs.xenobox.dev/reference/pricing for the rest.
-
-## Look things up with the xenobox CLI
-
-Moving a repository does not need the CLI. Use it to answer questions about jobs that ran on XenoBox. Install and sign-in steps are at https://docs.xenobox.dev/start.md.
-
-| Question | Command |
-|---|---|
-| Is this computer signed in? | `xenobox status --json`. Exit code 4 means it is not: run `xenobox login` and let the user approve |
-| Can jobs start, and what is not yet charged? | `xenobox status --json`. Organization owners and admins see both. Other members see their role and whether jobs can start, without amounts |
-| Which jobs failed? | `xenobox jobs --status failure --json` |
-| Did the jobs of this commit pass? | `xenobox jobs --commit "$(git rev-parse HEAD)" --wait --json`. It waits up to 30 minutes, or `--timeout <seconds>`. Exit code 0 means they all passed, 1 means a job did not pass, and 3 means time ran out or the server could not answer. For one run, use `xenobox runs <run-id> --wait --json` |
-| Why did it fail? | `xenobox logs <job-id> --json`. Without an id it reads the last failed job that has not passed since |
-| What did this month cost? | `xenobox usage --json` (an organization owner or admin) |
-| Does this command work on a Mac before I commit? | `xenobox sandbox start`, `run`, `status`, `stop`. A sandbox is billed until you stop it |
 
 ## When a job does not run
 

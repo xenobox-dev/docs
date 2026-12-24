@@ -19,7 +19,7 @@ The agent does the rest and stops once, to give you two links: install the GitHu
 
 This page is written for you, the agent. Work through the steps in order.
 
-XenoBox gives GitHub organizations Apple silicon Macs for GitHub Actions. A job asks for one with `runs-on: xenobox-macos-latest`. You need only `git` and `gh`. Do not install the `xenobox` CLI and do not ask the user to sign in to it: this setup does not use it. The user does not need a Mac or Xcode.
+XenoBox gives GitHub organizations Apple silicon Macs for GitHub Actions. A job asks for one with `runs-on: xenobox-macos-latest`. You need only `git` and `gh`. The user does not need a Mac or Xcode.
 
 You are finished when the user has a pull request link and the result of one run on a XenoBox Mac.
 
@@ -134,73 +134,6 @@ gh run watch <run-id> --exit-status
 - The macOS job is still queued after 3 minutes: see Troubleshooting.
 
 When it ends, tell the user the pull request link, which jobs ran on XenoBox, how long they took and whether they passed, and which jobs you left on their old runner and why. For a failure, read `gh run view <run-id> --log-failed` and say what to fix. Compile errors, failing tests and missing secrets belong to the project. To go back, the user closes the pull request or restores the old `runs-on` value.
-
-<span id="cli" />
-
-## Optional: the xenobox CLI
-
-The setup above does not need it. The CLI answers questions about jobs that already ran on XenoBox: which ones failed, why, and what they cost. Install it and sign in with one line on macOS and Linux:
-
-```bash
-curl -fsSL https://xenobox.dev/install.sh | sh && ~/.local/bin/xenobox login
-```
-
-In Windows PowerShell, run `irm https://xenobox.dev/install.ps1 | iex`, then `xenobox login`. New shells find `xenobox` on `PATH`. In a shell that was already open on macOS or Linux, call it by path: `~/.local/bin/xenobox`.
-
-On a computer with no browser, sign in with two commands:
-
-1. `xenobox login --no-browser --no-wait` prints a link that works for 15 minutes. The user opens it in any browser and approves.
-2. The browser then goes to an address that starts with `http://127.0.0.1`. The page may not load, which is fine. The user copies the whole address, and you run `xenobox login --callback "<address>"` on the computer where you started.
-
-| Question | Command |
-|---|---|
-| Can jobs start, and what is not yet charged? | `xenobox status`. Organization owners and admins see both. Other members see their role and whether jobs can start, without amounts |
-| Which jobs ran here lately? | `xenobox jobs`. Add `--status failure` for failed ones, `--all` for every repository of the organization, or `--commit <sha>` or `--pr <number>` for one commit or pull request |
-| Did the jobs of this commit pass? | `xenobox jobs --commit "$(git rev-parse HEAD)" --wait`, or `xenobox runs <run-id> --wait` for one run. It waits until every job has finished, for up to 30 minutes unless you set `--timeout <seconds>`. Exit code 0 means they all passed, 1 means a job did not pass, and 3 means time ran out or the server could not answer |
-| Why did a job fail? | `xenobox logs` for the last failed job that has not passed since, or `xenobox logs <job-id>`. It shows the failed step, the cause and the end of the log. `--grep <text>` searches the log |
-| How many minutes were used, and what did they cost? | `xenobox usage` for the last 30 days, day by day (an organization owner or admin). `--month YYYY-MM` shows this month or one of the two before it |
-
-Add `--json` to any of them to get one JSON object. The commands use the organization and repository of the current folder. Pass `--org <name>` for another organization. Every command is on the [CLI commands](/reference/cli) page. The CLI never changes billing: an owner or admin changes the card and downloads receipts with **Manage billing** in the [XenoBox console](https://console.xenobox.dev/), and ends paid use with **Cancel billing** there or by emailing support@xenobox.dev. If the GitHub app is already uninstalled, email.
-
-<span id="sandbox" />
-
-### Run a command on a Mac without a commit
-
-`xenobox sandbox` keeps one GitHub Actions job open on a XenoBox Mac, so you can run commands there with the files you are editing. Set it up only when the user asks for it. It needs `git`, the OpenSSH client and this file, `.github/workflows/xenobox-sandbox.yml`, on the default branch:
-
-```yaml
-name: XenoBox Sandbox
-on:
-  workflow_dispatch:
-    inputs:
-      sandbox_id:
-        type: string
-        default: ""
-permissions:
-  contents: read
-  id-token: write
-jobs:
-  sandbox:
-    runs-on: xenobox-macos-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: xenobox-dev/begin-sandbox@v1
-        with:
-          sandbox_id: ${{ inputs.sandbox_id }}
-      - uses: xenobox-dev/run-sandbox@v1
-        if: always()
-```
-
-Put the project's setup steps between the two `xenobox-dev` steps.
-
-| Command | What it does |
-|---|---|
-| `xenobox sandbox start` | Starts the job and prints the sandbox id |
-| `xenobox sandbox run <id> -- <command>` | Waits until the sandbox is ready, sends your changed files and runs the command. It exits with the command's exit code |
-| `xenobox sandbox status` | Lists your sandboxes. Add an id to see one, and `--wait` to wait until it is ready |
-| `xenobox sandbox stop <id>` | Ends the job |
-
-A sandbox is billed like any other job until you stop it. It also stops after 30 minutes with no command running. Files that look like secrets, such as `.env`, are not sent.
 
 ## Troubleshooting
 

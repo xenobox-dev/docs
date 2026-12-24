@@ -11,7 +11,7 @@ sidebarTitle: "Mac runner"
 
 1. Sign in to the [XenoBox console](https://console.xenobox.dev/) with GitHub
 2. Open the [xenobox.dev app](https://github.com/apps/xenobox-dev/installations/new) and choose repos to run on xenobox Mac. In GitHub Settings > GitHub Apps the app name is xenobox.dev. Installing on an organization requires org owner. For personal repos, create a free GitHub organization, move the repo there, and install the app.
-3. Add a card in the console at [console.xenobox.dev](https://console.xenobox.dev/). No OIDC, secrets, or token setup. The console shows each organization's billing state. Jobs and logs are in [the xenobox CLI](/start#cli), which also shows minutes and cost to organization owners and admins. What each app permission does and which repo content it reads or writes is in [GitHub app permissions](/mac-runner/github-app).
+3. Add a card in the console at [console.xenobox.dev](https://console.xenobox.dev/). No OIDC, secrets, or token setup. The console shows each organization's billing state. Jobs and logs stay on GitHub. What each app permission does and which repo content it reads or writes is in [GitHub app permissions](/mac-runner/github-app).
 
 <span id="accounts" />
 
@@ -192,8 +192,6 @@ A sticky disk is deleted 7 days after a job last used it, and each use starts th
 
 <span id="cache-limits" />
 
-
-For organization owners and admins, `xenobox usage` shows what the organization's sticky disks cost this month.
 
 Job logs print `[xenobox]` lines with results. For example: `[xenobox] Xcode compilation cache: hits=134 misses=0 errors=0 uploads=0 cas_uploads=0`. After the default branch runs once with the same dependencies, the second run is faster. If a pull request shows `hits=0`, check whether the default branch had a recent `push` run.
 
