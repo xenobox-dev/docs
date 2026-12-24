@@ -59,3 +59,43 @@ For failures unrelated to your app code (runner issues, time limits, connectivit
 ## Service status
 
 [status.xenobox.dev](https://status.xenobox.dev)
+
+## Error codes
+
+The `docs_url` in an API error opens the row for its code. When you email us, include the `request_id` from the same response.
+
+### Billing
+
+Nothing is charged for a job that was refused or is still waiting to start.
+
+| Code | Meaning | What to do |
+|---|---|---|
+| <span id="credit_used_up" />`credit_used_up`, <span id="insufficient_credit" />`insufficient_credit`, <span id="balance_exhausted" />`balance_exhausted`, <span id="payment_required" />`payment_required` | The organization has no credit left, or its jobs are stopped because of its payment status, such as a failed or unpaid payment | An owner or admin checks the credit, the card and any unpaid amount in the billing settings of the [console](https://console.xenobox.dev/). Then re-run the job on GitHub |
+| <span id="card_required" />`card_required`, <span id="plan_required" />`plan_required` | The organization has no working payment method | An owner or admin adds a card or checks the payment settings in the [console](https://console.xenobox.dev/). Then re-run the job on GitHub |
+| <span id="payment_failed" />`payment_failed` | A payment for the organization did not go through. Jobs that depend on this payment do not start until it succeeds | An owner or admin checks the card and pays again in the [console](https://console.xenobox.dev/). If a job was stopped or refused, re-run it on GitHub |
+| <span id="payment_disputed" />`payment_disputed`, <span id="disputed" />`disputed` | A payment for the organization is disputed. Jobs are stopped until this is settled | Email [support@xenobox.dev](mailto:support@xenobox.dev) |
+| <span id="concurrency_limit" />`concurrency_limit` | The job is waiting for an earlier job of the organization to end | Nothing. It starts by itself when the earlier job ends |
+| <span id="free_concurrency_limit" />`free_concurrency_limit` | The job was refused because of a limit on jobs running at the same time | Wait for a running job to end, then re-run this job on GitHub |
+
+### Sign-in and access
+
+| Code | Meaning | What to do |
+|---|---|---|
+| <span id="session_required" />`session_required`, <span id="api_key_required" />`api_key_required`, <span id="login_required" />`login_required`, <span id="unauthorized" />`unauthorized` | The request is not signed in | Sign in to the [console](https://console.xenobox.dev/). In the CLI, sign in again |
+| <span id="invalid_api_key" />`invalid_api_key`, <span id="invalid_token" />`invalid_token`, <span id="token_expired" />`token_expired` | The key or token is unknown, revoked, or expired | Sign in again to get a new one |
+| <span id="insufficient_permission" />`insufficient_permission` | Your role in the organization cannot do this | Ask an owner or admin of the organization |
+| <span id="github_reconnect_required" />`github_reconnect_required` | The GitHub connection is no longer valid | Sign in to the [console](https://console.xenobox.dev/) with GitHub again |
+| <span id="organization_suspended" />`organization_suspended` | The organization is suspended | Email [support@xenobox.dev](mailto:support@xenobox.dev) |
+
+### Requests and service
+
+| Code | Meaning | What to do |
+|---|---|---|
+| <span id="invalid_request" />`invalid_request` | A value in the request is missing or not allowed | Fix the value named in `message` |
+| <span id="not_found" />`not_found` | The item does not exist, or your account cannot see it | Check the address and the selected organization |
+| <span id="conflict" />`conflict` | The item changed or is in a state that does not allow this | Reload, then try again |
+| <span id="log_expired" />`log_expired` | The log is no longer stored | Re-run the job to get a new log |
+| <span id="payload_too_large" />`payload_too_large`, <span id="request_too_large" />`request_too_large`, <span id="upload_too_large" />`upload_too_large` | The request body is too large | Send a smaller body or file |
+| <span id="rate_limited" />`rate_limited` | Too many requests in a short time | Wait `retry_after_s` seconds, then try again |
+| <span id="github_error" />`github_error`, <span id="github_rate_limited" />`github_rate_limited` | GitHub did not answer, or its API limit is used up | Try again in a few minutes |
+| <span id="service_restarting" />`service_restarting`, <span id="internal_error" />`internal_error` | The request could not be processed on our side | Try again. If it keeps failing, email [support@xenobox.dev](mailto:support@xenobox.dev) with the `request_id` |
