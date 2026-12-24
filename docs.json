@@ -160,7 +160,7 @@
   },
   "seo": {
     "metatags": {
-      "og:image": "/og.png",
+      "og:image": "https://docs.xenobox.dev/og.png",
       "canonical": "https://docs.xenobox.dev"
     },
     "indexing": "navigable"
