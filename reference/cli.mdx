@@ -16,7 +16,7 @@ The `xenobox` CLI is optional. Your jobs run from GitHub Actions without it. Use
 | [`xenobox migrate`](#migrate) | Changes the macOS jobs in `.github/workflows` to run on XenoBox |
 | [`xenobox jobs`](#jobs) | Lists recent jobs, or [waits](#wait) for the jobs of a commit or pull request |
 | [`xenobox runs`](#runs) | Lists recent workflow runs, or shows every attempt of one run. Can [wait](#wait) for that run |
-| `xenobox logs` | Shows why a job failed and its log |
+| [`xenobox logs`](#logs) | Shows why a job failed and its log |
 | `xenobox usage` | For organization owners and admins: shows jobs, minutes and cost by day |
 | `xenobox usage --month YYYY-MM --by repo` | For organization owners and admins: splits one month by repository. Use `--by workflow` or `--by job` to split it another way |
 | [`xenobox bill`](#bill) | For organization owners and admins: shows what one month cost, or lists card payments |
@@ -140,6 +140,29 @@ The command checks every 10 seconds and shows how many jobs have finished. It wa
 - `--pr` with `--wait` needs one repository: the current folder's, or the one you name with `--repo`.
 - Only jobs that XenoBox received are counted. A job that starts after another one through `needs` can appear a moment after the first one ends, so the wait can finish before it.
 
+<span id="logs" />
+
+## Read a job's log: xenobox logs
+
+```bash
+xenobox logs
+xenobox logs <job-id>
+xenobox logs <job-id> --grep "error:"
+```
+
+Without a job id, it shows the last failed job of the last 7 days that has not passed since. It shows the failed step, the cause and the last 100 log lines.
+
+| Option | What it does |
+|---|---|
+| `--repo <owner/name>` | Finds the last failed job of another repository |
+| `--tail <number>` | How many of the last log lines to show, from 1 to 200. The default is 100 |
+| `--grep <text>` | Only log lines with this text. Add `--regex` to read the text as a regular expression |
+| `--since <when>` | Only lines from this long before the last line, such as `30s`, `5m`, `2h` or `1d`, or from a time such as `2026-12-24T03:00:00Z` |
+| `--limit <number>` | Reads the log from the start, this many lines at once, up to 5000. With `--grep`, up to 100 |
+| `--cursor <cursor>` | Goes on from the `next_cursor` of an earlier answer |
+
+`--tail` does not work together with `--grep`, `--since`, `--limit` or `--cursor`.
+
 <span id="bill" />
 
 ## See the bill: xenobox bill
@@ -203,6 +226,25 @@ Unused disks and cache are also deleted automatically. See [Sticky disk and Acti
 ## Get the next page
 
 `runs`, `bill payments` and `storage list` show one page at a time. When there is more, the output shows the full command for the next page. With `--json`, pass the value of `next_cursor` to `--cursor` and keep the other options the same. A `next_cursor` of `null` means you have reached the end.
+
+<span id="settings" />
+
+## Settings
+
+The CLI reads these environment variables:
+
+| Variable | What it does |
+|---|---|
+| `XENOBOX_TOKEN` | A sign-in token to use instead of the saved one. While it is set, `login` and `logout` stop with an error, and `xenobox whoami` shows whose token it is. Keep it secret |
+| `XENOBOX_CONFIG_DIR` | The folder for the saved sign-in |
+
+The installers `install.sh` and `install.ps1` read these:
+
+| Variable | What it does |
+|---|---|
+| `BOX_VERSION` | Installs this version instead of the latest |
+| `BOX_INSTALL_DIR` | Installs into this folder instead of `.local/bin` in your home folder |
+| `BOX_NO_MODIFY_PATH` | `install.sh` only. Set it to `1` to leave your shell files as they are |
 
 ## Exit codes
 

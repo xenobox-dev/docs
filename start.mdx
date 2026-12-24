@@ -145,7 +145,9 @@ The setup above does not need it. The CLI answers questions about jobs that alre
 curl -fsSL https://xenobox.dev/install.sh | sh && ~/.local/bin/xenobox login
 ```
 
-In Windows PowerShell, run `irm https://xenobox.dev/install.ps1 | iex`, then `xenobox login`. New shells find `xenobox` on `PATH`. In a shell that was already open on macOS or Linux, call it by path: `~/.local/bin/xenobox`.
+In Windows PowerShell, run `irm https://xenobox.dev/install.ps1 | iex`, then `xenobox login`. New shells find `xenobox` on `PATH`. In a shell that was already open on macOS or Linux, call it by path: `~/.local/bin/xenobox`. For Git Bash, run the PowerShell line first, then open a new Git Bash window. In WSL, use the Linux line.
+
+`xenobox whoami` shows who is signed in and the current organization. When `XENOBOX_TOKEN` is set, the CLI uses that sign-in token, so skip `xenobox login` and run `xenobox whoami` to check it.
 
 On a computer with no browser, sign in with two commands:
 
@@ -154,6 +156,7 @@ On a computer with no browser, sign in with two commands:
 
 | Question | Command |
 |---|---|
+| Which macOS jobs can move to XenoBox? | `xenobox migrate --dry-run` lists the labels it would change and writes nothing. See [Move workflows](/reference/cli#migrate) |
 | Can jobs start, and what is not yet charged? | `xenobox status`. Organization owners and admins see both. Other members see their role and whether jobs can start, without amounts |
 | Which jobs ran here lately? | `xenobox jobs`. Add `--status failure` for failed ones, `--all` for every repository of the organization, or `--commit <sha>` or `--pr <number>` for one commit or pull request |
 | Did the jobs of this commit pass? | `xenobox jobs --commit "$(git rev-parse HEAD)" --wait`, or `xenobox runs <run-id> --wait` for one run. It waits until every job has finished, for up to 30 minutes unless you set `--timeout <seconds>`. Exit code 0 means they all passed, 1 means a job did not pass, and 3 means time ran out or the server could not answer |
@@ -198,6 +201,7 @@ Put the project's setup steps between the two `xenobox-dev` steps.
 | `xenobox sandbox start` | Starts the job and prints the sandbox id |
 | `xenobox sandbox run <id> -- <command>` | Waits until the sandbox is ready, sends your changed files and runs the command. It exits with the command's exit code |
 | `xenobox sandbox status` | Lists your sandboxes. Add an id to see one, and `--wait` to wait until it is ready |
+| `xenobox sandbox ssh <id>` | Opens a shell on the Mac |
 | `xenobox sandbox stop <id>` | Ends the job |
 
 A sandbox is billed like any other job until you stop it. It also stops after 30 minutes with no command running. Files that look like secrets, such as `.env`, are not sent.
