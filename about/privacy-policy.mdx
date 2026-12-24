@@ -12,11 +12,11 @@ GitHub organizations: At sign-in we also read the list of GitHub organizations y
 
 Jobs: Repository name, workflow and job name, runner labels, job status, start and end times, billed time and amount, and execution logs for GitHub Actions workflow jobs.
 
-Error reports: When an `xenobox` command fails, the CLI sends the command name, exit code, step timings, CLI version, operating system and CPU type, error code, error message with paths and secrets removed, and job ID. You can turn off sending with `xenobox telemetry off` or environment variable BOX_TELEMETRY=0 or DO_NOT_TRACK=1.
+CLI error reports and feedback: From version 0.3.0, the `xenobox` command-line tool does not send error reports, usage analytics, or feedback. Versions before 0.3.0 send an error report when a command fails: the command name, exit code, step timings, CLI version, operating system and CPU type, error code, error message with paths and secrets removed, and job ID. They can also send feedback you write, with a job ID. To stop error reports from those versions, update the CLI, or set the environment variable BOX_TELEMETRY=0 or DO_NOT_TRACK=1.
 
-Feedback: Content sent with the `xenobox feedback` command and job ID.
+Install failure reports: When the install script (install.sh or install.ps1) fails, it sends which script ran, the step that failed, and the kind of failure. We record these with the time and a shortened hash of your IP address. To turn this off, set BOX_TELEMETRY=0 or DO_NOT_TRACK=1 before you run the script.
 
-IP address: Used only in server memory to limit sign-in attempts. Not stored.
+IP address: Used in server memory to limit sign-in attempts and install failure reports. We do not store the address itself. Install failure reports keep only the shortened hash described above.
 
 Payment: For usage charges through Dodo Payments we receive payment and customer identifiers, amount, payment datetime, payment status, and payment result records, and we keep the organization's billing email. When someone adds or removes a card, continues after the free credit, or changes the monthly limit, we record their account, the setting, and the time as proof of consent. We keep the GitHub account that added the card to handle unpaid amounts. Card information is entered directly on the Dodo Payments checkout. The company does not receive or store full card numbers, expiration dates, passwords, or CVC. Invoices, payment history, and saved cards are in the Dodo Payments customer portal.
 
@@ -26,7 +26,7 @@ Inquiries: Content sent by email, including attachments.
 
 ## 2. Purposes of use
 
-Run jobs and deliver results, charges for Mac time and storage used, billing error adjustment, and fixing CLI defects through error reports.
+Run jobs and deliver results, charges for Mac time and storage used, billing error adjustment, and fixing install and CLI defects through the reports described in Section 1.
 
 Billing and payment results are used only to give the free credit, charge usage to the organization, apply its monthly limit, collect unpaid amounts, process refunds, and send receipts and usage alerts.
 
@@ -46,11 +46,13 @@ We do not use information for other purposes.
 
 Database backups are stored encrypted in Amazon Web Services (Seoul region) and kept for 30 days. One backup copy may be stored in Cloudflare R2 under Section 4. From payment notices sent by Dodo Payments we keep only the event ID, type, time, and the payment records above, not the raw message.
 
-Job records, error reports, and feedback are kept while the account exists. To delete this information or the whole account, email support@xenobox.dev. We delete within 30 days of the request. Legal retention periods apply to payment records as stated above.
+Install failure reports are kept in server logs for 14 days, then deleted.
+
+Job records, and error reports and feedback received from CLI versions before 0.3.0, are kept while the account exists. To delete this information or the whole account, email support@xenobox.dev. We delete within 30 days of the request. Legal retention periods apply to payment records as stated above.
 
 GitHub primary email and profile name are kept while the account exists and are refreshed from GitHub each time you run `xenobox login`.
 
-On your computer, `xenobox` keeps sign-in credentials (user-readable only at ~/.config/box/credentials) and error reports not yet sent (up to 20). Remove them with `xenobox logout` or by deleting the files.
+On your computer, `xenobox` keeps sign-in credentials (user-readable only at ~/.config/box/credentials). Remove them with `xenobox logout` or by deleting the file. Versions before 0.3.0 may have left up to 20 unsent error reports in the `reports` file in the same folder. Version 0.3.0 does not send them, and you can delete that file.
 
 Payment and contract records required by Article 6 of the Enforcement Decree of the Act on the Consumer Protection in Electronic Commerce, etc. are kept for the period required by law.
 
@@ -136,7 +138,7 @@ Contact: IDEALAB Privacy Team — support@xenobox.dev or help@xenobox.dev
 
 ## 10. Change history
 
-Version xenobox-privacy-2026-12-24a (current version): Payments are usage charges through Dodo Payments, which takes the place of the earlier provider and also keeps usage and free credit records. Records of card, limit, and continue choices and optional Slack alerts are added. Raw payment notices are no longer kept.
+Version xenobox-privacy-2026-12-24a (current version): Payments are usage charges through Dodo Payments, which takes the place of the earlier provider and also keeps usage and free credit records. Records of card, limit, and continue choices and optional Slack alerts are added. Raw payment notices are no longer kept. From version 0.3.0 the CLI no longer sends error reports or feedback. The policy now describes the failure reports that the install scripts send.
 
 Effective date December 23, 2026 (xenobox-privacy-2026-12-23b): The product analytics items in Sections 4 and 5 now match what we send to Mixpanel. We no longer send the organization login name, GitHub App installation ID, job type, runner labels, job run time, job success, billed amount, or any other job event. The list now names the amount of credit added and the hash of the payment ID, and Section 5 states that events are sent when a credit payment is recorded. This change reduces the information we send.
 
