@@ -4,6 +4,8 @@ description: "Xcode does not run on Windows. Edit on Windows and run iOS builds,
 icon: "book-open"
 ---
 
+XenoBox runs jobs for GitHub organizations, not personal accounts. If your repository is under your own username, such as `github.com/octocat/app`, [create a free organization and move the repository there](/guides/personal-vs-org-start) first.
+
 <Note>
 **Try it now:** Paste your organization name (or `owner/repo` for a single repo), a dash, and this URL into Claude Code, Codex, or Cursor:
 
@@ -36,6 +38,17 @@ jobs:
 ```
 
 For screenshots, see [Simulator screenshots](/guides/agent-simulator-screenshots). Logs stay in GitHub Actions.
+
+## Optional: install the CLI on Windows
+
+The workflow needs nothing installed on your PC. To list your Mac jobs and read their logs in a terminal, install the `xenobox` CLI in PowerShell:
+
+```powershell
+irm https://xenobox.dev/install.ps1 | iex
+xenobox login
+```
+
+For Git Bash or WSL, see [Install the CLI on Windows](/guides/build-ios-app-on-windows#windows-shells).
 
 ## Troubleshooting
 

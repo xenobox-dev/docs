@@ -4,6 +4,8 @@ description: "Flutter builds iOS apps only where Xcode is installed. From Window
 icon: "book-open"
 ---
 
+XenoBox runs jobs for GitHub organizations, not personal accounts. If your repository is under your own username, such as `github.com/octocat/app`, [create a free organization and move the repository there](/guides/personal-vs-org-start) first.
+
 <Note>
 **Try it now:** Paste your repo (`owner/repo`) and this URL into Claude Code, Codex, or Cursor.
 
@@ -35,6 +37,17 @@ jobs:
 ```
 
 Flutter is not preinstalled on the Mac image. Use `flutter-action` in workflow steps as above, or pin a version with `flutter-version`. For simulator builds, use `flutter build ios --simulator`.
+
+## Optional: install the CLI on Windows
+
+The workflow needs nothing installed on your PC. To list your Mac jobs and read their logs in a terminal, install the `xenobox` CLI in PowerShell:
+
+```powershell
+irm https://xenobox.dev/install.ps1 | iex
+xenobox login
+```
+
+For Git Bash or WSL, see [Install the CLI on Windows](/guides/build-ios-app-on-windows#windows-shells).
 
 ## Cost
 
