@@ -130,6 +130,20 @@ Cache is attached with no customer setup. Each GitHub organization gets 10GB sti
 
 Cache can be cleared by hardware issues and similar events. Keep important files in the repo or artifacts.
 
+<span id="gh-cache-list" />
+
+### Why `gh cache list` is empty
+
+In XenoBox jobs, `actions/cache` saves to your organization's 25GB cache, which XenoBox manages. It does not save to GitHub's own cache storage, so `gh cache list` and the GitHub Actions cache API do not show these entries. An empty list does not mean that the save failed.
+
+Check the workflow log instead:
+
+| Log line | Meaning |
+|---|---|
+| `Cache saved with key: ...` | The entry was saved |
+| `Cache restored from key: ...` | The job found a saved entry and restored it |
+| `Cache not found for input keys: ...` | No saved entry matched. This is normal the first time a key is used |
+
 <span id="cache-steps" />
 
 ### Keep or drop `actions/cache` steps
