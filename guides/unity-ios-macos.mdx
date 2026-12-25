@@ -110,7 +110,7 @@ default_platform(:ios)
 platform :ios do
   lane :beta do
     app_id = "com.example.game"
-    has_pods = File.exist?("../ios/Podfile")
+    has_pods = Dir.chdir("..") { File.exist?("ios/Podfile") }
 
     setup_ci
     app_store_connect_api_key(
@@ -191,6 +191,7 @@ jobs:
 
 Run it the first time from the **Actions** tab with **Create the certificate and profile** checked. Later runs only read what the first run stored.
 
+- Every `ios/` path in the lane starts at the top of the repository. Fastlane actions already run there, but plain Ruby code runs [inside the `fastlane` folder](https://docs.fastlane.tools/advanced/fastlane/#directory-behavior). That is why the `Podfile` check uses `Dir.chdir("..")`.
 - The signing change happens inside the job, so you can export from Unity again without losing it.
 - Unity writes the build number into `Info.plist` as a fixed value. That is why the lane sets `CFBundleVersion` there. `CURRENT_PROJECT_VERSION` has no effect on the app.
 - If you call `xcodebuild` yourself, pass `PROVISIONING_PROFILE_SPECIFIER_APP` instead of `PROVISIONING_PROFILE_SPECIFIER`. Unity adds the `_APP` setting so that the value [reaches only the app target](https://docs.unity3d.com/Manual/iphone-BuildProcess.html).
@@ -313,7 +314,7 @@ See [Cache](/mac-runner#cache).
 | You see | Next step |
 |---|---|
 | `process_symbols.sh: Permission denied` | Keep the **Restore execute permissions** step |
-| `UnityFramework does not support provisioning profiles` | Set the profile for [`Unity-iPhone` only](#ios-sign) |
+| `UnityFramework does not support provisioning profiles` | Set the profile for [`Unity-iPhone` only](#sign-ios-and-upload-to-testflight) |
 | A plugin header or module is not found | Build the [workspace](#cocoapods), not the project |
 | A `.a` file is about 130 bytes, or the linker reports an unknown file type | The file is a Git LFS pointer. Add `lfs: true` to `actions/checkout` |
 | `MACOSX_DEPLOYMENT_TARGET is set to ...`, outside the supported range | An older Unity version exported the project for a macOS that the current Xcode no longer supports. Raise **Target minimum macOS Version** in the Unity Player settings, or add `MACOSX_DEPLOYMENT_TARGET=12.0` to the `xcodebuild` command |
