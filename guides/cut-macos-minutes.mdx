@@ -15,6 +15,7 @@ on:
     branches: [main]
 jobs:
   test:
+    if: github.event.pull_request.head.repo.full_name == github.repository
     runs-on: xenobox-macos-latest
     steps:
       - uses: actions/checkout@v4
@@ -25,7 +26,9 @@ You can run Linux unit tests locally and leave iOS to this job. Failures before 
 
 ## Cost
 
-XenoBox Mac jobs are $0.03 per minute ([Pricing](/reference/pricing)). If tests run only when PRs open, you only pay then.
+XenoBox Mac jobs are $0.03 per minute ([Pricing](/reference/pricing)). This workflow runs when a pull request into `main` is opened, when a new commit is pushed to it, and when it is reopened. GitHub calls these `opened`, `synchronize`, and `reopened`, and uses all three when `pull_request` has no `types`. Each run is billed for the time its jobs run. The exception is an older run that XenoBox cancels because of a new commit: its jobs still waiting or running are not billed. See [Older runs on a pull request](/mac-runner#concurrency).
+
+Pull requests from forks start the same event, and their macOS jobs are billed to the organization that owns the repository. The `if:` line in the example skips them. GitHub reports a skipped job as successful, so a fork pull request can pass a required check without running the tests. Review and test fork changes before you merge. See [Public repos and forks](/guides/public-repos#fork).
 
 ## Other options
 
