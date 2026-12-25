@@ -41,6 +41,8 @@ jobs:
 
 Adjust scheme and workspace paths for your repo. Use `npm ci`, `yarn install`, `pnpm install`, or `bun install` to match the lockfile in `package.json`. You do not need `node_modules` and Pods in git; install them in the job after checkout. If you defined steps yourself, call repo scripts from `run`. See [Cache](/mac-runner#cache) and [Build](/mac-runner#migrate).
 
+To sign the app and upload it to TestFlight, follow [Flutter, Expo and React Native](/apple-signing#frameworks) in Apple signing.
+
 ## Keep your GitHub Actions workflow
 
 If you already build in GitHub Actions, change only macOS jobs' `runs-on` to `xenobox-macos-latest`. Leave Linux and Windows jobs as they are.

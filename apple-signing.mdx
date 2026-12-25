@@ -132,6 +132,7 @@ Run it the first time from the **Actions** tab with **Create the certificate and
 - With CocoaPods, run `pod install` before `fastlane beta` and add `workspace: "App.xcworkspace"` to `build_app`.
 - For a widget or another extension, pass every bundle ID to `app_identifier` as a list and repeat `update_code_signing_settings` for each target.
 - The build number is the workflow run number. If App Store Connect already has a higher number for this version, raise `MARKETING_VERSION`.
+- For Flutter, Expo and React Native, also make the changes in [Flutter, Expo and React Native](#frameworks).
 
 Keep signing out of pull request jobs. Run simulator tests there, which need no certificate:
 
@@ -339,13 +340,86 @@ jobs:
 
 - The first step stops the job before the build if a secret is missing, the `.p12` does not open, or a profile has expired, is not an App Store Connect profile or does not include the certificate.
 - Each target gets the profile for its own bundle ID. Swift packages get none, so they do not fail with "does not support provisioning profiles".
-- The build number is the workflow run number and attempt, for example `42.1`. It applies when the targets read `CURRENT_PROJECT_VERSION`, which is the Xcode default.
+- The build number is the workflow run number and attempt, for example `42.1`. It applies when the targets read `CURRENT_PROJECT_VERSION`, which is the Xcode default. Flutter and Expo projects do not: see [Flutter, Expo and React Native](#frameworks).
 - With CocoaPods, add a `pod install` step before **Archive** and replace `-project "$PROJECT"` with `-workspace App.xcworkspace`.
 - To use the other Xcode version, see [Xcode selection](/mac-runner#migrate).
 - The upload step goes by the text `UPLOAD SUCCEEDED`, not the exit code. Some `altool` versions [exit with 0 after a failed upload](https://github.com/fastlane/fastlane/issues/29739), and some [report an error after a successful one](https://github.com/fastlane/fastlane/issues/30130).
 - Keys, certificates and the archive stay under `$RUNNER_TEMP`. Do not write them into the checkout, which stays on the [repo disk](/mac-runner#cache) for the next job.
 
 A build appears in TestFlight after Apple processes it. If App Store Connect says **Missing Compliance**, answer the encryption question there, or set `ITSAppUsesNonExemptEncryption` in `Info.plist`.
+
+<span id="frameworks" />
+
+## Flutter, Expo and React Native
+
+Both workflows above also sign these apps. Add the steps that prepare the Xcode project, then use the workspace and scheme from this table. `MyApp` is the name of your `.xcworkspace` file in `ios/`.
+
+| Framework | Workspace in `ios/` | Scheme | Default build number |
+|---|---|---|---|
+| Flutter | `Runner.xcworkspace` | `Runner` | From `version` in `pubspec.yaml` |
+| Expo | `MyApp.xcworkspace` | `MyApp` | `ios.buildNumber` in the app config, or `1` |
+| React Native | `MyApp.xcworkspace` | `MyApp` | `CURRENT_PROJECT_VERSION` |
+
+The workflows set `CURRENT_PROJECT_VERSION`, which Flutter and Expo projects do not read. Without the steps below, every run builds the same number and App Store Connect refuses the second upload.
+
+### Prepare the project
+
+Put these steps right after `actions/checkout`.
+
+<Tabs>
+<Tab title="Flutter">
+
+```yaml
+      - uses: subosito/flutter-action@v2
+      - name: Prepare the Xcode project
+        run: flutter build ios --config-only --release --no-codesign --build-number "$GITHUB_RUN_NUMBER.$GITHUB_RUN_ATTEMPT"
+```
+
+`--config-only` writes the build number into the Xcode project and installs the pods. The **Archive** step or `build_app` then compiles the app once, with signing.
+
+</Tab>
+<Tab title="Expo">
+
+```yaml
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Prepare the Xcode project
+        run: |
+          npm ci
+          npx expo prebuild --platform ios
+          (cd ios && pod install)
+          /usr/libexec/PlistBuddy -c 'Set :CFBundleVersion $(CURRENT_PROJECT_VERSION)' ios/MyApp/Info.plist
+```
+
+The last line makes the app read the number that the workflow sets. Keep the single quotes. Repeat the line for the `Info.plist` of each widget or other extension. If `ios/` is in the repository, leave out the `prebuild` line.
+
+</Tab>
+<Tab title="React Native">
+
+```yaml
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Prepare the Xcode project
+        run: |
+          npm ci
+          (cd ios && pod install)
+```
+
+The default project already reads `CURRENT_PROJECT_VERSION`, so the build number needs no other change.
+
+</Tab>
+</Tabs>
+
+### Change the signing workflow
+
+These are the Flutter values. For Expo and React Native, write `MyApp` instead of `Runner`.
+
+- **[With fastlane](#workflow):** in `update_code_signing_settings`, set `path: "ios/Runner.xcodeproj"` and `targets: ["Runner"]`. In `build_app`, set `scheme: "Runner"` and add `workspace: "ios/Runner.xcworkspace"`.
+- **[Without fastlane](#xcodebuild):** set `SCHEME: Runner`. In **Archive**, replace `-project "$PROJECT"` with `-workspace ios/Runner.xcworkspace`.
+
+To start a new version, raise `version` in `pubspec.yaml` for Flutter or in the app config for Expo. `MARKETING_VERSION` does not change it there.
 
 <span id="agent" />
 
