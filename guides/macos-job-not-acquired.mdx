@@ -11,7 +11,7 @@ icon: "book-open"
 owner/repo - https://docs.xenobox.dev/runner-setup
 ```
 
-Mac time is $0.03 per minute, billed by the second from credit you add. See [Pricing](/reference/pricing).
+Mac time is $0.03 per minute. See [Pricing](/reference/pricing).
 </Note>
 
 A GitHub Actions job using `macos-latest`, `macos-15`, or `macos-26` sits in the queue and the run is canceled with a comment like this before any step runs:
@@ -52,11 +52,14 @@ jobs:
 
 **Use your own Mac.** A self-hosted runner on your Mac avoids the hosted queue, but on public repos fork pull request code can run on that machine, so be careful. You also need a plan for when the machine is offline.
 
-**Build and test on a Mac before you push.** With a workflow using `runs-on: xenobox-macos-latest` in the repo, each push or pull request can run iOS build and test on XenoBox Mac. You can catch breaking changes before they enter the GitHub hosted macOS queue:
+**Build and test on a Mac before you merge.** With a workflow using `runs-on: xenobox-macos-latest` in the repo, each pull request and each push to `main` can run iOS build and test on XenoBox Mac. You can catch breaking changes before they enter the GitHub hosted macOS queue:
 
 ```yaml title=".github/workflows/ios-ci.yml"
 name: iOS CI
-on: [pull_request, push]
+on:
+  push:
+    branches: [main]
+  pull_request:
 jobs:
   mac:
     runs-on: xenobox-macos-latest
@@ -67,6 +70,6 @@ jobs:
 
 Logs and test results stay on the GitHub Actions tab. See [Cut macOS minutes](/guides/cut-macos-minutes).
 
-Related: [Cut macOS minutes](/guides/cut-macos-minutes), [Testing](/mac-runner#test-diagnostics), [Build iOS from Linux](/guides/build-ios-from-linux).
+Related: [Move a stuck macOS job with one line](/guides/github-macos-runner-queue), [Cut macOS minutes](/guides/cut-macos-minutes), [Testing](/mac-runner#test-diagnostics), [Build iOS from Linux](/guides/build-ios-from-linux).
 
 [Set up XenoBox](https://docs.xenobox.dev/start?ref=docs-macos-job-not-acquired).

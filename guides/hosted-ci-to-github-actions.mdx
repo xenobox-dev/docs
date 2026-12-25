@@ -1,0 +1,54 @@
+---
+title: "Move iOS builds from a hosted CI service to GitHub Actions"
+description: "What to carry over when an iOS build moves from a CI service outside GitHub to a GitHub Actions workflow that runs on XenoBox Mac runners."
+icon: "book-open"
+---
+
+If your code is on GitHub and your iOS builds run on a separate CI service, you can keep both in one place. The build becomes a workflow file in the repository, and its macOS jobs run on `xenobox-macos-latest`. You can do all of this from Linux or Windows.
+
+Not sure hosted CI is what you need? See [Hosted CI, a rented Mac, or your own Mac](/guides/ways-to-get-a-mac).
+
+## What to carry over
+
+| In the old service | In GitHub Actions |
+|---|---|
+| Build steps | `run` steps in a file under `.github/workflows/` |
+| Triggers for branches, pull requests, and schedules | The `on:` block of the workflow |
+| Secrets and environment variables | **Settings > Secrets and variables > Actions** in the repository or organization |
+| Signing certificate and profile | GitHub secrets that your workflow reads. See [Apple signing](/apple-signing) |
+| Build outputs | `actions/upload-artifact` |
+| Dependency cache | Nothing to copy. The first run fills the [repo disk and cache](/mac-runner#cache) |
+| Xcode version | 27.2 by default, or 26.6. See [Xcode selection](/mac-runner#migrate) |
+
+## Move one build first
+
+1. Install the GitHub app and add a card with the [Quickstart](/quickstart).
+2. Add a workflow that builds and tests on the Simulator. It needs no signing.
+
+```yaml title=".github/workflows/ios.yml"
+name: iOS
+on:
+  push:
+    branches: [main]
+  pull_request:
+jobs:
+  test:
+    runs-on: xenobox-macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: xcodebuild -scheme App -destination 'platform=iOS Simulator,name=iPhone 17' test
+```
+
+3. Replace `App` with your scheme and open a pull request. The log is on the GitHub job page.
+4. Once the test job passes, add signing and the release job. See [Ship an iOS app from Linux](/guides/ship-ios-from-linux).
+5. Run both services until one release has gone out from the new workflow. Then turn off the old triggers, so that a push does not build twice, and delete the secrets the old service holds.
+
+A coding agent can write the workflow, open the pull request, and read the log. Adding secrets and installing the app stay with you.
+
+## Cost
+
+XenoBox has no monthly base fee. Mac time is $0.03 per minute, and waiting is not billed. See [Pricing](/reference/pricing).
+
+Related: [Build iOS from Linux](/guides/build-ios-from-linux), [Mac runner](/mac-runner), [Rotate mobile CI secrets](/guides/rotate-mobile-ci-secrets).
+
+[Set up XenoBox](https://xenobox.dev/?ref=docs-hosted-ci-to-github-actions).

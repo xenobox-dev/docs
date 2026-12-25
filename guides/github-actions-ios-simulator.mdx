@@ -12,7 +12,10 @@ Install the app per [Quickstart](/quickstart) and put a workflow in the repo.
 
 ```yaml title=".github/workflows/ios-test.yml"
 name: iOS test
-on: [push, pull_request]
+on:
+  push:
+    branches: [main]
+  pull_request:
 jobs:
   test:
     runs-on: xenobox-macos-latest
@@ -32,6 +35,8 @@ If the project has multiple schemes or workspaces, set `-scheme` or `-workspace`
       - run: xcodebuild test -scheme App -destination "platform=iOS Simulator,name=${{ matrix.device }}"
 ```
 
+For the device names on each iOS version, see [Simulator devices](/reference/hardware#simulators). To stop early when a simulator is missing, add the [simulator check](/reference/hardware#simulator-check) before the test step.
+
 ## Check results
 
 Logs and test results stay on the GitHub Actions tab. If build or test fails, the job ends failed and the log shows where. Fix and push again or re-run the workflow. See [Test failure diagnostics](/mac-runner#test-diagnostics).
@@ -40,6 +45,6 @@ Logs and test results stay on the GitHub Actions tab. If build or test fails, th
 
 A workflow can replace a local git hook that blocks tests. Run the `ios-test` job on every pull request, or trigger it manually with `workflow_dispatch`. See [Cut macOS minutes](/guides/cut-macos-minutes).
 
-Mac time is $0.03 per minute, billed by the second from credit you add. See [Pricing](/reference/pricing).
+Mac time is $0.03 per minute. See [Pricing](/reference/pricing).
 
 [Set up XenoBox](https://xenobox.dev/?ref=docs-github-actions-ios-simulator).

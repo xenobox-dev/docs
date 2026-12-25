@@ -1,0 +1,164 @@
+---
+title: "GitHub macOS runner stuck in the queue: move the job with one line"
+description: "Unblock iOS and macOS checks when GitHub does not assign a macOS runner. Change runs-on, start a new run, and keep a way back."
+icon: "book-open"
+sidebarTitle: "GitHub macOS runner stuck in queue"
+---
+
+Your macOS job stays on **Queued**, or GitHub cancels it before the first step. Your build has not failed. It has not started. This guide moves that job to a XenoBox Mac by changing one line:
+
+```yaml
+jobs:
+  test:
+    runs-on: macos-latest # [!code --]
+    runs-on: xenobox-macos-latest # [!code ++]
+```
+
+The steps, secrets and triggers in the workflow stay as they are. Mac time is $0.03/min. See [Pricing](/reference/pricing).
+
+## Check that the runner is the problem
+
+List the jobs of the run and how many steps each one started:
+
+```bash
+gh run view <run-id> --json jobs --jq '.jobs[] | "\(.name): \(.status) \(.conclusion) steps=\(.steps | length)"'
+```
+
+| What you see | What it means | What to do |
+|---|---|---|
+| The macOS job is `queued` with `steps=0`, and Linux jobs run | No macOS runner has been assigned | Continue with this guide |
+| The macOS job is `cancelled` with `steps=0`, and the run says the job was not acquired | GitHub gave up on finding a runner | Continue with this guide. [What the message means](/guides/macos-job-not-acquired) |
+| Other macOS jobs in your organization are running | You may have reached the [macOS job limit of your GitHub plan](https://docs.github.com/en/actions/reference/limits) | Wait for those jobs, or move some of them |
+| Jobs on every operating system are waiting | GitHub Actions may have an incident | Check [GitHub Status](https://www.githubstatus.com). Changing the label does not help if GitHub is not starting jobs |
+| The job started and a step failed | This is a build problem | Read the log of that step |
+
+## Move the job
+
+<Steps>
+  <Step title="Install the GitHub app">
+  An owner of the GitHub organization installs the [xenobox.dev app](https://github.com/apps/xenobox-dev/installations/new) and selects the repository. Then an owner or admin sets up billing in the [XenoBox console](https://console.xenobox.dev/).
+
+  If the repository is on a personal account, [move it to an organization](/guides/personal-vs-org-start) first.
+  </Step>
+
+  <Step title="Change the label">
+  Change `runs-on` for the blocked job. Leave Linux and Windows jobs where they are.
+
+  ```yaml title=".github/workflows/ios.yml"
+  name: iOS
+  on: [pull_request]
+  jobs:
+    lint:
+      runs-on: ubuntu-latest
+      steps:
+        - uses: actions/checkout@v4
+        - run: ./scripts/lint.sh
+    test:
+      runs-on: xenobox-macos-latest
+      steps:
+        - uses: actions/checkout@v4
+        - run: xcodebuild test -scheme App -destination 'platform=iOS Simulator,name=iPhone 17'
+  ```
+
+  Keep jobs that need an Intel Mac on GitHub, because XenoBox Macs are Apple silicon. Labels that end in `-intel` or `-large` are Intel Macs.
+
+  GitHub has retired every [macOS 13](https://github.com/actions/runner-images/issues/13046) and [macOS 14](https://github.com/actions/runner-images/issues/13518) label, including `macos-13-large` and `macos-14-large`. A job with one of those labels needs a new one: `macos-15-intel` on GitHub if it must run on an Intel Mac, or `xenobox-macos-latest` if it can run on Apple silicon.
+
+  If a step selects an Xcode version or a simulator, compare it with the [versions on XenoBox Macs](/quickstart#cache).
+  </Step>
+
+  <Step title="Cancel the stuck run and push">
+  ```bash
+  gh run cancel <run-id>
+  git switch -c xenobox-runners
+  git commit -am "Run macOS jobs on XenoBox"
+  git push -u origin xenobox-runners
+  gh pr create --fill
+  ```
+
+  **Do not use "Re-run jobs" on the stuck run.** GitHub re-runs [the same commit](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/re-run-workflows-and-jobs), so the job asks for the old label again. The new label needs a new run.
+  </Step>
+
+  <Step title="Check where it ran">
+  Open the macOS job on the pull request. The first lines of the log show the XenoBox Mac it runs on.
+
+  If the job is still queued, check that the repository is in the app's list at `https://github.com/organizations/<org>/settings/installations`. If it is, the job starts when a Mac is free. See [Common blockers](/support#errors) and the [status page](https://status.xenobox.dev).
+  </Step>
+</Steps>
+
+## Unblock pull requests that are already open
+
+After you merge the new label, merge the default branch into each open pull request. The push starts a new run. With `main` as the default branch:
+
+```bash
+git switch <pull-request-branch>
+git fetch origin
+git merge origin/main
+git push
+```
+
+## Keep required checks working
+
+For most jobs, the check name does not depend on `runs-on`, so branch protection needs no change.
+
+A matrix is the exception. GitHub puts the matrix value in the check name, so `test (macos-latest)` becomes `test (xenobox-macos-latest)`, and the pull request waits for a check that no longer runs. Give the job a name that does not contain the label:
+
+```yaml
+jobs:
+  test:
+    name: test (${{ matrix.name }})
+    strategy:
+      matrix:
+        include:
+          - name: linux
+            os: ubuntu-latest
+          - name: macos
+            os: xenobox-macos-latest
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: swift test
+```
+
+If your branch rule requires the old name, a repository admin replaces it with the new one, here `test (macos)`.
+
+## Switch back without another commit
+
+To choose the runner from the repository settings, read the label from a [configuration variable](https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/use-variables):
+
+```yaml
+jobs:
+  test:
+    runs-on: ${{ vars.MACOS_RUNNER || 'macos-latest' }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: swift test
+```
+
+Send the job to XenoBox:
+
+```bash
+gh variable set MACOS_RUNNER --body xenobox-macos-latest
+```
+
+Send it back to GitHub:
+
+```bash
+gh variable delete MACOS_RUNNER
+```
+
+Then start a new run. When the variable is missing or empty, the job uses `macos-latest`. This is a manual switch: a job that is already waiting on GitHub does not move by itself.
+
+## Public repositories
+
+XenoBox charges the same rate for public repositories. If you accept pull requests from forks, [decide whether they may use your Macs](/guides/public-repos#fork) before you merge the change.
+
+## Let a coding agent do it
+
+Paste this into Claude Code, Codex, or Cursor. The agent shows you a plan before it opens a pull request:
+
+```text
+owner/repo - https://docs.xenobox.dev/runner-setup
+```
+
+Related: [Why the macOS job was not acquired](/guides/macos-job-not-acquired), [Quickstart](/quickstart), [Mac runner](/mac-runner).

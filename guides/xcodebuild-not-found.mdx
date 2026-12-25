@@ -11,7 +11,7 @@ icon: "book-open"
 owner/repo - https://docs.xenobox.dev/quickstart
 ```
 
-Mac time is $0.03 per minute, billed by the second from credit you add. See [Pricing](/reference/pricing).
+Mac time is $0.03 per minute. See [Pricing](/reference/pricing).
 </Note>
 
 `xcodebuild` ships with Xcode, and Xcode runs only on Mac. On a Linux machine shell you see:
@@ -26,7 +26,10 @@ You cannot install Xcode on Linux. Builds must run on Mac. Change only macOS job
 
 ```yaml title=".github/workflows/ios-build.yml"
 name: iOS build
-on: [push, pull_request]
+on:
+  push:
+    branches: [main]
+  pull_request:
 jobs:
   build:
     runs-on: xenobox-macos-latest
@@ -51,7 +54,7 @@ You are not charged for jobs that fail due to XenoBox. See [Pricing](/reference/
 
 ## Other options
 
-GitHub Actions macOS machines include Xcode and cost about 10x Linux per minute ([GitHub Actions pricing](https://docs.github.com/billing/managing-billing-for-github-actions)).
+GitHub-hosted macOS machines include Xcode. Other ways to get a Mac are in [Hosted CI, a rented Mac, or your own Mac](/guides/ways-to-get-a-mac).
 
 Paste `owner/repo - https://docs.xenobox.dev/quickstart` into Claude Code, Codex, or Cursor, or follow [Quickstart](/quickstart). [Set up XenoBox](https://xenobox.dev/?ref=docs-xcodebuild-not-found).
 

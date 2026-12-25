@@ -4,6 +4,8 @@ description: "Xcode does not run on Windows, but add `runs-on: xenobox-macos-lat
 icon: "book-open"
 ---
 
+XenoBox runs jobs for GitHub organizations, not personal accounts. If your repository is under your own username, such as `github.com/octocat/app`, [create a free organization and move the repository there](/guides/personal-vs-org-start) first.
+
 <Note>
 **Try it now:** Paste your org name (or `owner/repo` for a single repo), a dash, and this URL into Claude Code, Codex, or Cursor.
 
@@ -11,14 +13,14 @@ icon: "book-open"
 my-org - https://docs.xenobox.dev/runner-setup
 ```
 
-Or follow [Quickstart](/quickstart) to install the GitHub app and run macOS jobs with `runs-on: xenobox-macos-latest`. Mac time is $0.03 per minute, billed by the second from credit you add. See [Pricing](/reference/pricing).
+Or follow [Quickstart](/quickstart) to install the GitHub app and run macOS jobs with `runs-on: xenobox-macos-latest`. Mac time is $0.03 per minute. See [Pricing](/reference/pricing).
 </Note>
 
 You cannot run Xcode on Windows, so iOS builds have to run on a Mac. Put a workflow in the repo and push code from Windows; XenoBox Mac runners run the job. You can keep your editor and coding agent on Windows.
 
 ## Before you start
 
-You need a Windows PC, an iOS project on GitHub, and a GitHub account for login. Job usage bills to the GitHub org that owns the repo. Install the [xenobox.dev app](https://github.com/apps/xenobox-dev/installations/new) on the repo (shown as xenobox.dev on GitHub). For a personal repo, create a free GitHub org, transfer the repo, and install the app. Before running jobs, add credit in the [XenoBox console](https://console.xenobox.dev/) ([Pricing](/reference/pricing)).
+You need a Windows PC, an iOS project on GitHub, and a GitHub account for login. Job usage bills to the GitHub org that owns the repo. Install the [xenobox.dev app](https://github.com/apps/xenobox-dev/installations/new) on the repo (shown as xenobox.dev on GitHub). For a personal repo, create a free GitHub org, transfer the repo, and install the app. Before running jobs, add a card in the [XenoBox console](https://console.xenobox.dev/) ([Pricing](/reference/pricing)).
 
 ## Install the app and add a workflow
 
@@ -44,7 +46,10 @@ When the job succeeds, the log shows `** BUILD SUCCEEDED **`. For simulator test
 
 ```yaml title=".github/workflows/ios-test.yml"
 name: iOS test
-on: [push, pull_request]
+on:
+  push:
+    branches: [main]
+  pull_request:
 jobs:
   test:
     runs-on: xenobox-macos-latest
@@ -53,11 +58,11 @@ jobs:
       - run: xcodebuild -scheme App -destination 'platform=iOS Simulator,name=iPhone 17' test
 ```
 
-For screenshots, see a `workflow_dispatch` job and the [simulator screenshots guide](/guides/agent-simulator-screenshots).
+For screenshots, see a `workflow_dispatch` job and the [simulator screenshots guide](/guides/agent-simulator-screenshots). To store a certificate, profile or key as a GitHub secret, use the [PowerShell Base64 command](/apple-signing#windows).
 
 ## Troubleshooting
 
-If the workflow does not start, check that the XenoBox app is installed on the repo and the organization has credit. Run `xcodebuild` from the root (or `working-directory`) that has `.xcodeproj` or `.xcworkspace`, and align scheme and paths. See [Why jobs fail](/mac-runner#test-diagnostics).
+If the workflow does not start, check that the XenoBox app is installed on the repo and the organization has a card in the XenoBox console. Run `xcodebuild` from the root (or `working-directory`) that has `.xcodeproj` or `.xcworkspace`, and align scheme and paths. See [Why jobs fail](/mac-runner#test-diagnostics).
 
 Related: [Use Xcode on Windows](/guides/xcode-on-windows), [Build iOS from Linux](/guides/build-ios-from-linux), [Agent runner setup](/runner-setup), [Mac runner](/mac-runner#migrate).
 
