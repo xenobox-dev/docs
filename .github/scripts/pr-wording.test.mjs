@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url';
 
 const script = fileURLToPath(new URL('./pr-wording.mjs', import.meta.url));
 const company = ['star', 'sling'].join('');
+const buildService = ['Xcode', 'Cloud'].join(' ');
 const likeKorean = ['전처', '럼'].join('');
 const CLEAN = {
   branch: 'pr/feat-job-logs-56',
@@ -80,6 +81,10 @@ test('a sentence that says our own pages, code and facts agree passes', (t) => {
     'The guide covers a profile without push permission, and how match renews an invalid profile.',
     'docs: match the GitHub app permission page to what the app can do',
     'The steps match the Claude Code guide.',
+    'The rows match the GitHub Actions workflow syntax.',
+    'The chip names match the Apple silicon label.',
+    'The addresses match the pages they link to.',
+    'The steps match the UI test guide.',
     'The page no longer quotes other companies.',
   ]) assert.deepEqual(check(t, { body, commit: body }), { status: 0, places: [] }, body);
 });
@@ -91,6 +96,25 @@ test('a match with anything outside our own pages is stopped', (t) => {
     'match Acmeci docs', 'match acmeci output', 'match the acmeci runner', 'match the page on acmeci.com',
     'Another company has five columns. The rows match the order.',
   ]) assert.deepEqual(check(t, { body }), { status: 1, places: ['PR body'] }, body);
+});
+
+test('a match with a product name, a GitHub screen or another site is stopped in every place', (t) => {
+  for (const text of [
+    `match ${buildService} output`, `match the ${buildService} pricing page`, `docs: match ${buildService}`,
+    `pr/match-${buildService.toLowerCase().replace(' ', '-')}-output`,
+    'match GitHub Actions UI', "match GitHub's job summary", 'match the table on that site', 'match how they show logs',
+  ]) {
+    const slug = text.toLowerCase().replace(/[^a-z/]+/g, '-');
+    for (const [change, place] of [[{ title: text }, 'PR title'], [{ body: text }, 'PR body'], [{ branch: slug }, 'branch name'], [{ commit: text }, 'commit message']]) {
+      assert.deepEqual(check(t, change), { status: 1, places: [place] }, `${place}: ${text}`);
+    }
+  }
+});
+
+test('a product name made of words that the pages use is stopped', (t) => {
+  for (const body of ['Rows match Runner Center.', 'match GitHub Actions', 'match the GitHub job page', 'match what customers see elsewhere']) {
+    assert.deepEqual(check(t, { body }), { status: 1, places: ['PR body'] }, body);
+  }
 });
 
 test('a retired name, an old address, a free $10 or a comparison with another product is stopped', (t) => {
