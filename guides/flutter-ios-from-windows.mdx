@@ -29,6 +29,7 @@ on:
 jobs:
   ios:
     runs-on: xenobox-macos-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: subosito/flutter-action@v2
@@ -38,6 +39,8 @@ jobs:
           if [ -f ios/Podfile ]; then (cd ios && pod install); fi
           flutter build ios --simulator --no-codesign
 ```
+
+`timeout-minutes: 30` ends a stuck job after 30 minutes. Without it, the job can run, and be billed, for up to 360 minutes. Raise it if your build needs longer.
 
 Flutter is not preinstalled on the Mac image. Use `flutter-action` in workflow steps as above, or pin a version with `flutter-version`. For simulator builds, use `flutter build ios --simulator`.
 

@@ -30,6 +30,8 @@ jobs:
       - run: xcodebuild -scheme App -destination 'platform=iOS Simulator,name=iPhone 17' build
 ```
 
+`timeout-minutes: 30` ends a stuck job after 30 minutes. Without it, the job can run, and be billed, for up to 360 minutes. Raise it if your build needs longer.
+
 Do not use `pull_request_target`; it can run fork code with repository secrets. Fork runs only read cache. See [Cache](/mac-runner#cache).
 
 <span id="price" />

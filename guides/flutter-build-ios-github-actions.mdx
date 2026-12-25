@@ -46,6 +46,8 @@ jobs:
           flutter test
 ```
 
+`timeout-minutes: 30` ends a stuck job after 30 minutes. Without it, the job can run, and be billed, for up to 360 minutes. Raise it if your build needs longer.
+
 Installing the Flutter SDK can add 2-3 minutes to a job. Set `cache: true` on `flutter-action` to store it with `actions/cache` for later runs. See [Flutter, Capacitor, KMP](/guides/frameworks).
 
 The workflow above already sets `cache: true`, which stores both the Flutter SDK and the Dart packages. `channel: stable` installs the newest stable release. To stay on one version, add `flutter-version` with the version your project uses.

@@ -43,7 +43,8 @@ For each workflow under `.github/workflows/`, change every macOS job's `runs-on`
 | GitHub-hosted label | XenoBox label |
 |---|---|
 | `macos-latest` | `xenobox-macos-latest` |
-| `macos-15`, `macos-14` | `xenobox-macos-latest` (it runs macOS 27.2.1. A step that selects an older Xcode or simulator may need to change too) |
+| `macos-15` | `xenobox-macos-latest` (it runs macOS 27.2.1. A step that selects an older Xcode or simulator may need to change too) |
+| `macos-14` ([retired by GitHub](https://github.com/actions/runner-images/issues/13518)) | `xenobox-macos-latest`, with the same check for an older Xcode or simulator |
 | `macos-26` | `xenobox-macos-latest` |
 | Other `macos-…` labels like `macos-15-xlarge` | `xenobox-macos-latest` |
 | `macos-13` | Leave unchanged (Intel. XenoBox Mac is Apple silicon) |
