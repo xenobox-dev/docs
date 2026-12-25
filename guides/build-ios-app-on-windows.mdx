@@ -58,11 +58,11 @@ jobs:
       - run: xcodebuild -scheme App -destination 'platform=iOS Simulator,name=iPhone 17' test
 ```
 
-For screenshots, see a `workflow_dispatch` job and the [simulator screenshots guide](/guides/agent-simulator-screenshots). To store a certificate, profile or key as a GitHub secret, use the [PowerShell Base64 command](/apple-signing#windows).
+To take screenshots, follow the [simulator screenshots guide](/guides/agent-simulator-screenshots). To store a certificate, profile or key as a GitHub secret, use the [PowerShell Base64 command](/apple-signing#windows).
 
 ## Troubleshooting
 
-If the workflow does not start, check that the XenoBox app is installed on the repo and the organization has a card in the XenoBox console. Run `xcodebuild` from the root (or `working-directory`) that has `.xcodeproj` or `.xcworkspace`, and align scheme and paths. See [Why jobs fail](/mac-runner#test-diagnostics).
+If the workflow does not start, check that the XenoBox app is installed on the repo and the organization has a card in the XenoBox console. Run `xcodebuild` from the root (or `working-directory`) that has `.xcodeproj` or `.xcworkspace`, and align scheme and paths. For other causes, see [Common blockers](/support#errors).
 
 Related: [Use Xcode on Windows](/guides/xcode-on-windows), [Build iOS from Linux](/guides/build-ios-from-linux), [Agent runner setup](/runner-setup), [Mac runner](/mac-runner#migrate).
 

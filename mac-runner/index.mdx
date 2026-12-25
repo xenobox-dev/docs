@@ -116,8 +116,12 @@ You do not configure cache separately. Each job starts on a new VM and restores 
 
 | Cache | Jobs that read | Jobs that write |
 |---|---|---|
-| Repo disk (downloaded packages, `DerivedData`) | Later runs of the same job. Each job in a workflow file has its own repo disk, and its matrix variants share it | That repo's jobs on `push`, `schedule`, `workflow_dispatch`, and pull requests opened from the same repo |
+| Repo disk (downloaded packages, `DerivedData`) | Later runs of the same job. Each job in a workflow file has its own repo disk. Matrix jobs can share one, as described below | That repo's jobs on `push`, `schedule`, `workflow_dispatch`, and pull requests opened from the same repo |
 | `actions/cache` | Same as GitHub | Same as GitHub. Stored on the xenobox cache server |
+
+XenoBox picks the repo disk by the workflow file name and the job name, and leaves out parentheses at the end of the job name. Matrix jobs with GitHub's default names, such as `ios (shop)` and `ios (admin)`, therefore share one repo disk. A job that starts while another one is using the disk reads the last saved copy, and its own changes are not saved.
+
+To give each matrix job its own repo disk, put the value in the name, as in `name: ios-${{ matrix.app }}`. The value needs at least one Latin letter or digit. For a full workflow, see [Build only the apps that changed](/guides/ios-toolchain-after-switching#monorepo).
 
 Cache is attached with no customer setup. Each GitHub organization gets 10GB sticky disk and 25GB cache (`actions/cache`) free. Prices above that are on [Pricing](/reference/pricing#sticky).
 
@@ -207,7 +211,7 @@ Checkout is your workflow's `actions/checkout` as-is. XenoBox does not separatel
 | `fetch-depth: 1` or shallower clone | Only that depth is fetched. The repository's own Git objects stay on repo disk, so the next checkout downloads less. If a job needs full history, set `fetch-depth: 0` in the workflow |
 | `clean: false` | The whole checkout folder, including LFS files and submodules, is saved to repo disk when it fits |
 
-Free allowance is 10GB sticky disk and 25GB cache (25,000,000,000 bytes). Cache entries unused for 7 days are removed and the job itself is not blocked. Going past 10GB of sticky disk does not delete anything; the part above it is charged ([Pricing](/reference/pricing#sticky)). If the checked-out tree (including LFS and submodules) fits on that job's VM disk, the build runs. These limits are not a per-repo rejection threshold.
+Free allowance is 10GB sticky disk and 25GB cache (25,000,000,000 bytes). Cache entries unused for 7 days are removed and the job itself is not blocked. Going past 10GB of sticky disk does not delete anything; the part above it is charged ([Pricing](/reference/pricing#sticky)). The 10GB is a free amount for the whole organization, not the size of a repo disk. Only when a single repo disk runs low on its own space are old project folders in its `DerivedData` deleted. See [Custom derivedDataPath](#derived-data-path). If the checked-out tree (including LFS and submodules) fits on that job's VM disk, the build runs. These limits are not a per-repo rejection threshold.
 
 A sticky disk is deleted 7 days after a job last used it, and each use starts the 7 days again. When an org's paid use ends and no card is added again, its cache and sticky disks are kept free for 24 hours, then deleted ([When cache and sticky disks are deleted](/reference/pricing#zero)). Deleting a branch or closing a PR cleans cache for that scope.
 

@@ -102,7 +102,14 @@ The exported project has these targets:
 
 A profile set for the whole build also reaches `UnityFramework`, and Xcode stops with `UnityFramework does not support provisioning profiles`. Set it for `Unity-iPhone` only, as below.
 
-First add the six secrets from [Apple signing](/apple-signing#key). Then add these two files. Replace `com.example.game` with your bundle ID.
+First add the six secrets from [Apple signing](/apple-signing#key). Then add these three files. Replace `com.example.game` with your bundle ID.
+
+```ruby Gemfile
+source "https://rubygems.org"
+
+gem "fastlane"
+gem "cocoapods"
+```
 
 ```ruby fastlane/Fastfile
 default_platform(:ios)
@@ -178,7 +185,11 @@ jobs:
           lfs: true
       - name: Restore execute permissions
         run: find ios -maxdepth 1 \( -name '*.sh' -o -name 'usymtool*' \) -exec chmod +x {} +
-      - run: fastlane beta
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.4"
+          bundler-cache: true
+      - run: bundle exec fastlane beta
         env:
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
@@ -194,6 +205,7 @@ Run it the first time from the **Actions** tab with **Create the certificate and
 - The signing change happens inside the job, so you can export from Unity again without losing it.
 - Unity writes the build number into `Info.plist` as a fixed value. That is why the lane sets `CFBundleVersion` there. `CURRENT_PROJECT_VERSION` has no effect on the app.
 - If you call `xcodebuild` yourself, pass `PROVISIONING_PROFILE_SPECIFIER_APP` instead of `PROVISIONING_PROFILE_SPECIFIER`. Unity adds the `_APP` setting so that the value [reaches only the app target](https://docs.unity3d.com/Manual/iphone-BuildProcess.html).
+- `bundle exec` runs the fastlane and CocoaPods versions from your `Gemfile`, not the ones on the Mac. To keep the same versions in every run, run `bundle lock --add-platform arm64-darwin` and commit `Gemfile.lock`.
 
 <span id="macos" />
 
