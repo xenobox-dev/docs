@@ -1,0 +1,137 @@
+---
+title: "Build Loop or Trio when GitHub has no free Mac"
+description: "If your browser build of Loop or Trio waits and fails with 'The job was not acquired by Runner of type hosted', run the same workflows on a XenoBox Mac. What to change, and what it costs."
+icon: "hammer"
+sidebarTitle: "Build Loop or Trio"
+---
+
+You build Loop or Trio for yourself with GitHub Actions, and the run fails with this message:
+
+```text
+The job was not acquired by Runner of type hosted even after multiple attempts
+```
+
+GitHub had no free Mac. Your secrets and your setup are not the cause. This page shows how to run the same workflows on a paid XenoBox Mac.
+
+<Warning>
+**Follow the project's own instructions first.** They are the source for setup, updates and everything about the app itself: [LoopDocs](https://loopkit.github.io/loopdocs/browser/bb-overview/) and [Trio Docs](https://triodocs.org/install/build/browser/browser-build-overview/). XenoBox is not part of either project. We provide the Mac that compiles the app, and we cannot answer questions about using it.
+</Warning>
+
+<span id="wait" />
+
+## Try the free way first
+
+Most forks of these projects are public, and [GitHub's standard Macs are free for public repositories](https://docs.github.com/en/billing/concepts/product-billing/github-actions). LoopDocs recommends starting the actions outside US business hours: on weekdays from 8 pm to 4 am US Eastern Time, or at any time on the weekend. See [When to Run Actions](https://loopkit.github.io/loopdocs/browser/bb-overview/#when-to-run-actions).
+
+If you can wait for one of those times, you do not need XenoBox.
+
+<span id="cost" />
+
+## What it costs
+
+Mac time is $0.03 per minute, billed after use, and there is no monthly fee. A public repository costs the same as a private one. Time in the queue is not billed.
+
+We compiled both apps on a XenoBox Mac on December 26, 2026, with Xcode 27.2 and without signing. Loop took about 3 minutes and Trio about 6 minutes. A full run takes longer, because it also downloads the source, signs the app and uploads it to TestFlight. Signing and upload need an Apple account, so we did not test them.
+
+<span id="setup" />
+
+## Set up XenoBox once
+
+<Steps>
+  <Step title="Use a GitHub organization">
+  XenoBox works with GitHub organizations, not personal accounts. LoopDocs already recommends a free organization. If you have one, skip this step. If your fork is in your personal account, follow [Switch to a GitHub Organization](https://loopkit.github.io/loopdocs/browser/prepare-fork/#switch-to-a-github-organization). You add the six secrets to the organization and fork again there.
+  </Step>
+  <Step title="Install the app">
+  Install the [xenobox.dev app](https://github.com/apps/xenobox-dev/installations/new) on the organization. Choose **Only select repositories** and select your fork.
+  </Step>
+  <Step title="Add a card">
+  Open the [XenoBox console](https://console.xenobox.dev/) and select **Add card**. Adding it costs $0.
+  </Step>
+</Steps>
+
+<span id="change" />
+
+## Change the workflow files
+
+Each numbered action in the **Actions** tab has its own file, and each one has a job that needs a Mac. Change all of them. If you change only the build, the check before it can still wait for GitHub's Mac.
+
+| File in `.github/workflows` | Action |
+|---|---|
+| `validate_secrets.yml` | 1. Validate Secrets |
+| `add_identifiers.yml` | 2. Add Identifiers |
+| `create_certs.yml` | 3. Create Certificates. It has two Mac jobs |
+| `build_loop.yml` or `build_trio.yml` | 4. Build |
+
+Leave the jobs with `runs-on: ubuntu-26.04` as they are.
+
+In each file, change these three lines:
+
+| Find | Replace with | Why |
+|---|---|---|
+| `runs-on: xcode-27` | `runs-on: xenobox-macos-latest`, and `timeout-minutes: 60` on the next line | Runs the job on a XenoBox Mac, and stops it after an hour if something hangs |
+| `run: bundle install` | `run: RUBYOPT=-rcgi bundle install` | Without it, this step stops on our Macs with `uninitialized class variable @@accept_charset` |
+| `run: sudo sntp -sS time.windows.com` | `run: sudo sntp -sS time.windows.com \|\| true` | Our Macs cannot reach outside time servers. The clock is already set, so the job can go on |
+
+Keep the spaces at the start of each line. A changed job looks like this:
+
+```yaml
+  validate-fastlane-secrets:
+    name: Fastlane
+    needs: [validate-access-token]
+    runs-on: xenobox-macos-latest
+    timeout-minutes: 60
+```
+
+Do not change the `xcode-select` line. Our Macs accept the Xcode 27.0 and 27.1 paths in these files and build with Xcode 27.2.
+
+<span id="command" />
+
+### Change them all with one command
+
+In a copy of your fork on your computer, this makes every change above. It works in Terminal on a Mac or on Linux, and in Git Bash on Windows:
+
+```bash
+perl -pi -e '
+  s/^(\s*)runs-on: xcode-27$/$1runs-on: xenobox-macos-latest\n$1timeout-minutes: 60/;
+  s/run: bundle install$/run: RUBYOPT=-rcgi bundle install/;
+  s/run: (sudo sntp -sS time\.windows\.com)$/run: $1 || true/;
+' .github/workflows/{validate_secrets,add_identifiers,create_certs,build_*}.yml
+git diff
+```
+
+Read the output of `git diff`, then commit and push to the branch you build from.
+
+<span id="build" />
+
+## Build again
+
+1. Open the **Actions** tab of your fork and select **1. Validate Secrets**, then **Run workflow**. It is short, so it shows quickly whether the change works.
+2. When it is green, run **4. Build Loop** or **4. Build Trio**.
+3. Open the Mac job. The log starts with a line such as `[xenobox] Runner: mac`. That line shows that the job runs on a XenoBox Mac.
+
+<span id="updates" />
+
+## After an update from the project
+
+Your fork takes updates from the original project, and an update can touch the same lines.
+
+- After each update, search the files for `runs-on: xcode-27`. If it is back, make the changes again.
+- If GitHub offers **Discard commits** when you sync the fork, that choice removes your changes.
+- Loop's build workflow also has a weekly schedule. If it is active in your fork, those builds run on a XenoBox Mac too and are billed. To start every build yourself, set the variables `SCHEDULED_BUILD` and `SCHEDULED_SYNC` to `false`. You then have to start a build in time, because a TestFlight build expires after 90 days.
+
+To go back to GitHub's Macs, undo the commit.
+
+<span id="problems" />
+
+## If something fails
+
+| You see | What to do |
+|---|---|
+| A run is cancelled right after it starts | Check the [console](https://console.xenobox.dev/). The card may be missing, or a payment failed. Fix it, then re-run the job |
+| `was not acquired by Runner of type hosted` again | One Mac job still has `runs-on: xcode-27`. Search all the files |
+| `uninitialized class variable @@accept_charset` | One `bundle install` line is unchanged |
+| An error about certificates, profiles, identifiers or a secret | This does not come from the Mac. Use [LoopDocs errors](https://loopkit.github.io/loopdocs/browser/bb-errors/) or [Trio errors](https://triodocs.org/install/build/browser/browser-build-errors/) |
+
+Your six secrets stay in GitHub. GitHub gives them to the job while it runs, and the virtual Mac is deleted after the job. XenoBox does not store your Apple key or certificates.
+
+Related: [The job was not acquired](/guides/macos-job-not-acquired), [Personal account or organization](/guides/personal-vs-org-start), [Pricing](/reference/pricing). Questions about the Mac or billing: [support@xenobox.dev](mailto:support@xenobox.dev).

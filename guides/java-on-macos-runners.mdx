@@ -1,0 +1,100 @@
+---
+title: "Use Java on a macOS runner"
+description: "Java 17 is ready on every XenoBox Mac and JAVA_HOME points to it. Use it without setup-java, add another version, and fix a setup-java step that fails with HTTP 403."
+icon: "mug-hot"
+sidebarTitle: "Java on macOS runners"
+---
+
+An iOS job can need Java, for example when Gradle builds the Kotlin code that an app shares with Android. Every XenoBox Mac has Java 17, so many jobs can drop the step that downloads it.
+
+<span id="ready" />
+
+## What is ready before your first step
+
+| What | Value |
+|---|---|
+| `java` | Java 17. It was OpenJDK 17.0.21.1 from Homebrew on December 26, 2026 |
+| `JAVA_HOME` | The Java 17 folder |
+| `JAVA_HOME_17_arm64` | The same folder. Many workflows for GitHub-hosted Macs read this name |
+
+The third number of the version changes when we update the Mac image.
+
+**Count on Java 17 only.** Some of our Macs also have other versions, such as 21, and set `JAVA_HOME_21_arm64`. Others do not, and any Mac can take your job. If you need a version that is not 17, [install it in the job](#other).
+
+Gradle is not installed. Use the `./gradlew` file in your project.
+
+<span id="use" />
+
+## Use Java 17 without a download
+
+Leave out `actions/setup-java`. Nothing else is needed:
+
+```yaml title=".github/workflows/shared-code.yml"
+name: Shared code
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  ios:
+    runs-on: xenobox-macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: java -version
+      - run: ./gradlew iosSimulatorArm64Test
+```
+
+Replace `iosSimulatorArm64Test` with your own Gradle task. Keep Android builds on `ubuntu-latest`. They do not need a Mac.
+
+If a step in the same job installs another version, go back to Java 17 with this step:
+
+```yaml
+      - run: |
+          test -x "$JAVA_HOME_17_arm64/bin/java"
+          echo "JAVA_HOME=$JAVA_HOME_17_arm64" >> "$GITHUB_ENV"
+          echo "$JAVA_HOME_17_arm64/bin" >> "$GITHUB_PATH"
+```
+
+Read the variable in a `run` step, as above. The expression `${{ env.JAVA_HOME_17_arm64 }}` is empty, because GitHub fills `env` only with values set in the workflow.
+
+<span id="other" />
+
+## Install another version
+
+```yaml
+      - uses: actions/setup-java@v5
+        with:
+          distribution: zulu
+          java-version: "21"
+```
+
+We ran this with Java 21 from `temurin`, `zulu` and `corretto`, and all three worked. The step changes `java` and `JAVA_HOME` for the steps after it. It downloads Java in every job, because each job starts on a new Mac.
+
+<span id="403" />
+
+## If `setup-java` fails with HTTP 403
+
+The step stops before your build starts, so your code is not the cause. `setup-java` first asks a server of the distribution which versions exist. If that server refuses the request, there is nothing to download.
+
+This happened to `temurin` in December 2026. Its publisher [turned off its download service](https://x.com/adoptium/status/2136177602809225510) on December 24 while it looked into a security incident. The same step worked again in our test on December 26.
+
+1. If you need Java 17, remove the `setup-java` step and use the Java that is on the Mac.
+2. If you need another version, change `distribution` to one with its own server, such as `zulu` or `corretto`.
+3. If you must keep the distribution, wait for its publisher to restore the service, then re-run the failed job. A re-run before that fails in the same way.
+
+<span id="problems" />
+
+## Other problems
+
+| You see | What to do |
+|---|---|
+| `Unable to locate a Java Runtime` | `JAVA_HOME` is empty or points to a folder that is not there. Print it with `echo "$JAVA_HOME"`. A common cause is a step that copies `JAVA_HOME_21_arm64` on a Mac without Java 21 |
+| A tool looks for Java with `/usr/libexec/java_home` and finds nothing | Give the tool `JAVA_HOME` instead. That command does not list Java on all of our Macs |
+| Gradle asks for a Java version you did not install | The project sets a toolchain version. Install that version with `setup-java` |
+
+Mac time is $0.03 per minute, billed after use. See [Pricing](/reference/pricing).
+
+Related: [Preinstalled tools](/reference/hardware#tools), [Xcode, cache and tools after switching runners](/guides/ios-toolchain-after-switching), [Framework examples](/guides/frameworks). Questions: [support@xenobox.dev](mailto:support@xenobox.dev).
