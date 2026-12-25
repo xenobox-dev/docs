@@ -30,30 +30,34 @@ const BRANCH_NAME = /(?<![\w.-])[\w-]+\/(?:[\w/-]*[/_-])?match-[\w-]+/gi;
 const words = (slug) => slug.replace(/[-_/]+/g, ' ');
 
 const SENTENCE_END = /\n\s*\n|\n(?=\s*(?:[-*+|]|#+|\d+\.)\s)|(?<=[.!?])\s+/;
-const OUTSIDE = /(?<!\beach\s)\bothers?\b|\b(?:another|theirs?|similar|leading|leaders?|popular|biggest|best|fastest|cheapest|industry|market|vendors?|providers?|alternatives?|look(?!\s+(?:at|for|up)\b)|feel|design|branding)\b/i;
 const OWN_TEXT = /\b(examples|guides|pages|sections|workflows|settings|headings)\b(.*?)\btheir\s+(?:own\s+)?(?:page\s+)?(?:text|titles?|headings?|ids?)\b/gis;
-const OUTSIDE_COMPANY = /\b(?:aws|amazon|google|microsoft|azure|cloudflare|cursor|claude|anthropic|codex|openai|gemini|tuist|mixpanel|mintlify|firebase)\b(?!(?:\s+code)?\s+(?:guide|page|section|setup|example)s?\b)/i;
-const PLATFORM_PRODUCT = /\b(?:github|apple|expo)\b(?:['’]s)?(?:[- ]hosted\b(?!-)|\s+(?:charges|offers)\b|\s*(?:[,;:.!?]|$)|(?:\s+[\w-]+){0,2}?\s+(?:runners?|tables?|output|pric\w+|rates?|speeds?|site|console|dashboard|plans?|logs?|layout)\b(?!-))/i;
-const PRODUCT_NAME_PARTS = [['xcode', 'cloud'], ['app', 'center'], ['cloud', 'build'], ['expo', 'application', 'services'], ['eas']];
-const PRODUCT_NAME = new RegExp(`(?<![a-z])(?:${PRODUCT_NAME_PARTS.map((parts) => parts.join('[\\s._-]*')).join('|')})(?![a-z]|[\\s-]+(?:signing|managed)\\b)`, 'i');
-const OTHER_SITE = /\b(?!(?:xenobox\.dev|github\.com|apple\.com)\b)[\w-]+\.(?:com|io|dev|ai|net|org)\b/i;
+const SERVICE_PARTS = [
+  ['git', 'lab'], ['team', 'city'], ['app', 'veyor'], ['code', 'build'], ['code', 'pipeline'], ['build', 'kite'], ['bit', 'bucket'], ['app', 'circle'],
+  ['jenkins'], ['travis', 'ci'], ['semaphore', 'ci'], ['drone', 'ci'], ['azure'], ['aws'], ['amazon'], ['google', 'cloud'], ['cloud', 'build'], ['digital', 'ocean'],
+  ['vercel'], ['netlify'], ['heroku'], ['code', 'ship'], ['cloud', 'bees'], ['wood', 'pecker'], ['jet', 'brains'], ['xcode', 'cloud'], ['app', 'center'], ['expo', 'application', 'services'], ['eas'],
+];
+const SERVICE = new RegExp(`(?<![a-z])(?:${SERVICE_PARTS.map((parts) => parts.join('[\\s._-]*')).join('|')})(?![a-z]|[\\s-]+(?:signing|managed)\\b)`, 'i');
+const SERVICE_NAMED_BY_A_WORD = /\b(?:Render|Railway|Buddy|Drone|Harness|Modal|Semaphore|Travis|Bamboo|Concourse|Spinnaker|Fly)\b(?!\s+(?:the|a|an|each|every|all|this|these|it)\b)/;
+const PLATFORM_SHOWS = /\b(?:github|apple|expo|dodo)(?:\s+(?:actions|payments))?\s+(?:shows?|prints?|displays?|charges|offers)\b/i;
+const MATCH = /(?<![\w-])match(?![\w-])/gi;
+const ANY_MATCH = /(?<![\w-])match(?:es|ed|ing)?(?![\w-])/i;
 
 const OWN_WORDS = new Set(`
   a about above account accounting across actual add added adding address adhoc advice after again against agreement alias all allow allowed already
   also amount an anchor and announcement answer any api app append apply appstore arch architecture archive are argument arm artifact ask assign at
   attach attempt attribute author automatic available balance base be because been before being below between bill billing block body both bottom
   branch budget build built bundle but by byte cache cadence calculation call can cancel cancelled cannot card carriage case category certificate
-  change changed chapter character charge charged check checksum chip choice class clean cli close code column comes command comment commit company
+  change changed chapter character charge charged check checksum chip choice class clean cli close code column comes command comment commit
   compare comparison complete compute computed concurrency condition config configuration console contain content correct corrected cost could count
   cpu create created credit csv current customer daily data date day default definition delete deleted dependency deriveddata describe described
-  description destination detail development device did different digest directory disk dispatch do doc document documentation dodo dollar domain done
+  description destination detail development device did different digest directory disk dispatch do doc document documentation dollar domain done
   download draft duration during each edit eight email empty end ending english enter entitlement entry environment error event every exact exactly
   example exist existing exit expected expire export expression extension fact fail failed failure fallback false family feature field file filename
   filter find first five fix fixed flag flow folder follow for form format formula four from frontmatter full function gb generated generic give given
   goes group guide guideline had half hand happen hardware has hash have heading headline help here hold hour hourly how hyphen id identifier if
   ignore image in include index input install installation installed integer integration intel into invalid invoice ios ipad iphone is item job json
   keep kept key keyword kind label lane language last latest least leave left legal length letter level library limit line link linked list listed
-  load local locale log look lowercase mac machine macos made main make manual match matrix maximum may mb mcp mean measured memory merged message
+  load local locale log lowercase mac machine macos made main make manual match matrix maximum may mb mcp mean measured memory merged message
   metadata method middle minimum minute missing mode model module month monthly move moved must name named navigation need new newline next nine no
   none nor normal not note notice now nuke number object of old on once one only onto open operator option optional or order org organization original
   our output over owner package page paid paragraph parameter part partial pass password paste path pattern pay payment per period permission phase
@@ -70,10 +74,10 @@ const OWN_WORDS = new Set(`
   typo uid under uninstall unit until update updated upload uploaded uppercase url usage use used user valid value variable variant vcpu version vm
   volume wait warning was we webhook week were what when where while whole whose why will windows with within without word wording work workflow
   workspace would write written wrong xcode xcodebuild xcodeproj xcresult xcworkspace xenobox yaml year yesterday yml zero
+  access agent chore ci cover deployment downloaded drop effective ended exited feat free korean perf place podfile pr quickstart reader refactor regular restored screenshot shorter longer
 `.trim().split(/\s+/));
-const NAMED_IN_TEXT = new Set('github apple expo intel dodo fastlane flutter react native swift unity cocoapods testflight homebrew gradle node ruby korean english linux ubuntu windows'.split(' '));
 const TOOL = String.raw`(?:flutter|react native|expo|unity|fastlane|testflight|cocoapods|capacitor|ionic|swiftui|maestro|kotlin|claude code|codex|cursor|firebase)`;
-const PHRASE_END = String.raw`(?=\s*(?:$|[,;:.!?()])|\s+(?:to|in|for|and|or|on|at|with|of|from|that|when|is|are|was|were|does|stores|creates|renews)\b)`;
+const PHRASE_END = String.raw`(?=\s*(?:$|[,;:.!?()])|\s+(?:to|in|for|and|or|on|at|with|of|from|that|when|while|because|since|so|but|is|are|was|were|does|stores|creates|renews)\b)`;
 const NOT_AFTER_SCREEN = String.raw`(?<!\b(?:pages?|tables?|columns?|order|output|logs?|summary|lists?)\s+(?:of|on|in|for|to|from)\s+(?:the\s+)?)`;
 const OWN_PHRASES = [
   String.raw`${NOT_AFTER_SCREEN}github\s+app\s+permissions?(?:\s+page)?`,
@@ -83,21 +87,21 @@ const OWN_PHRASES = [
   String.raw`app\s+store\s+connect\s+(?:api\s+)?keys?`,
   String.raw`xcode\s+cloud\s+signing(?:\s+(?:step|setting)s?)?`,
   String.raw`${TOOL}\s+(?:(?:workflow|cache|build|dispatch|signing|install)\s+)?(?:guide|section|example|setup|setting|step|version)s?`,
-  String.raw`fastlane\s+match`,
   String.raw`ui\s+tests?(?:\s+(?:guide|section|example)s?)?`,
   String.raw`deployment\s+targets?`,
   String.raw`dodo\s+payments(?:\s+portal)?`,
   String.raw`(?:guides|pages|sections|files|links|steps|labels)\s+(?:that\s+)?they\s+(?:link\s+to|point\s+to|name|follow|describe)`,
-  String.raw`(?:links|titles)\s+in\s+the\s+sidebar`,
+  String.raw`(?:(?:links|titles)\s+in\s+the\s+sidebar|sidebar\s+(?:links|titles))`,
   String.raw`each\s+other`,
+  String.raw`they\s+are\s+(?:now\s+)?(?:corrected|fixed|updated)(?:\s+here)?`,
+  String.raw`(?:drops?|uses?|needs?|reads?)\s+them`,
+  String.raw`macos-\d+(?:-\w+)?\s+on\s+github`,
   String.raw`(?:of|on)\s+this\s+site`,
 ].map((phrase) => new RegExp(String.raw`(?<![\w-])(?:${phrase})${PHRASE_END}`, 'gi'));
-const OWN_URL = /https?:\/\/(?:github\.com\/xenobox-dev|(?:[\w-]+\.)?xenobox\.dev)(?![\w.-])[^\s)]*/gi;
+const OWN_URL = /https?:\/\/(?:github\.com\/xenobox-dev|(?:[\w-]+\.)?xenobox\.dev)(?![\w.-])[^\s)]*|(?<![\w.])\/guides\/[\w-]+/gi;
 const TECHNICAL = /^(?:#\d+|[$v]?\d[\d.,:%]*[a-z]{0,3}|(?=[a-f]*\d)[0-9a-f]{7,40}|[a-z]+(?:_[a-z\d]+)+|\/[\w/.#-]+|\.[a-z][\w-]*|[\w./-]+\.(?:mdx?|ya?ml|json|swift|sh|m?js|rb|plist|xcconfig|csv)(?:#[\w-]+)?|actions\/[\w-]+(?:@\w+)?|-{1,2}[a-z][\w-]*)$/i;
 const RUN_SCREEN = /\b(?:runs?|jobs?)\s+(?:pages?|lists?|summar(?:y|ies))\b|\bworkflow\s+(?:runs?|lists?)\b/i;
-const PLATFORM_SCREEN = /\b(?:github|apple|expo)\b[^.!?]*\b(?:ui|interface|screens?|views?|output|pages?|lists?|sidebar|graph|header|summar(?:y|ies)|tables?|dashboard|console|layout|logs?|theme|buttons?|icons?|menus?)\b/i;
-const TWO_NAMES = /\b[A-Z][a-z]+\s+[A-Z][a-z]+\b/;
-const CLAUSE_END = /;|:(?=\s|$)|,?\s+(?:so|but|while|because|since)\s|,\s+and\s+(?:it|they)\s/i;
+const TWO_NAMES = /\b(?!(?:The|This|These|Each|Every|All|Both|Set|Use)\b)[A-Z][a-z]+\s+[A-Z][a-z]+\b/;
 
 function isOwnWord(word) {
   const base = word.toLowerCase();
@@ -108,14 +112,11 @@ function isOwnToken(token) {
   return TECHNICAL.test(token) || token.split(/[-/]/).filter(Boolean).every((part) => /^\d[\d.]*$/.test(part) || isOwnWord(part));
 }
 
-function namesOnlyOwnThings(target) {
-  const plain = OWN_PHRASES.reduce((text, phrase) => text.replace(phrase, ' '), target.replace(/\]\([^)\s]*\)/g, ' ').replace(/[*`[\]"“”~]/g, ''));
-  const end = plain.search(CLAUSE_END);
-  const clause = end < 0 ? plain : plain.slice(0, end);
-  const rest = end < 0 ? '' : plain.slice(end);
-  const tokens = clause.replace(/['’]s?(?=\s|$)/g, '').split(/[\s,|=+&()]+/).map((token) => token.replace(/[.!?:']+$/, '')).filter((token) => /[\p{L}\d]/u.test(token));
-  return tokens.every(isOwnToken) && !RUN_SCREEN.test(clause) && !TWO_NAMES.test(clause)
-    && !PLATFORM_SCREEN.test(rest) && (rest.match(/\b[A-Z][a-z]+\b/g) ?? []).every((name) => isOwnWord(name) || NAMED_IN_TEXT.has(name.toLowerCase()));
+function namesOnlyOwnThings(sentence) {
+  const text = sentence.replace(OWN_URL, ' ').replace(OWN_TEXT, '$1$2').replace(/\bfastlane\s+match\b/gi, ' ').replace(/\]\((?!https?:(?!\/\/(?:[\w-]+\.)?(?:github|apple)\.com\/))[^)\s]*\)/g, ' ').replace(/[*`[\]"“”~]/g, '');
+  const plain = OWN_PHRASES.reduce((rest, phrase) => rest.replace(phrase, ' '), text);
+  const tokens = plain.replace(/['’]s?(?=\s|$)/g, '').split(/[\s,;|=+&()—–]+/).map((token) => token.replace(/[.!?:']+$/, '')).filter((token) => /[\p{L}\d]/u.test(token));
+  return tokens.every(isOwnToken) && !RUN_SCREEN.test(plain) && !TWO_NAMES.test(plain);
 }
 
 function comparesProducts(text) {
@@ -123,13 +124,17 @@ function comparesProducts(text) {
     || text.split(SENTENCE_END).some((sentence) => OTHER_PRODUCT.test(sentence) && LIKENESS.test(sentence));
 }
 
+function namesService(text) {
+  const plain = text.replace(OWN_URL, ' ');
+  return [SERVICE, SERVICE_NAMED_BY_A_WORD, PLATFORM_SHOWS].some((name) => name.test(plain));
+}
+
 function matchesOutside(text) {
-  return [...text.matchAll(/(?<![\w-])match[*_`"']*:?\s+(?=\S)/gi)].some((match) => {
+  if (text.split(SENTENCE_END).some((sentence) => ANY_MATCH.test(sentence) && namesService(sentence))) return true;
+  return [...text.matchAll(MATCH)].some((match) => {
     const before = text.slice(0, match.index).split(SENTENCE_END).at(-1);
-    const target = text.slice(match.index + match[0].length).split(SENTENCE_END)[0].replace(OWN_URL, ' ');
-    const sentence = `${before}\0${target}`.replace(OWN_TEXT, '$1$2');
-    return !namesOnlyOwnThings(sentence.split('\0')[1]) || PRODUCT_NAME.test(sentence) || OUTSIDE.test(sentence)
-      || OTHER_PRODUCT.test(text) || OUTSIDE_COMPANY.test(target) || PLATFORM_PRODUCT.test(target) || OTHER_SITE.test(target);
+    const after = text.slice(match.index + match[0].length).replace(/^[*_`"'”:]*\s+/, ' ').split(SENTENCE_END)[0];
+    return OTHER_PRODUCT.test(text) || namesService(text) || !namesOnlyOwnThings(`${before}match${after}`);
   });
 }
 

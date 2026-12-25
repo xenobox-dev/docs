@@ -17,6 +17,16 @@ const CLEAN = {
   commit: 'fix(engine): keep the disk attached',
 };
 
+const slugOf = (text) => text.toLowerCase().replace(/[^a-z/]+/g, '-');
+
+function stoppedInEveryPlace(t, texts) {
+  for (const text of texts) {
+    for (const [change, place] of [[{ title: text }, 'PR title'], [{ body: text }, 'PR body'], [{ branch: slugOf(text) }, 'branch name'], [{ commit: text }, 'commit message']]) {
+      assert.deepEqual(check(t, change), { status: 1, places: [place] }, `${place}: ${text}`);
+    }
+  }
+}
+
 function check(t, { merged = 'chore: start', file = 'ok', ...change } = {}) {
   const pull = { ...CLEAN, ...change };
   const repo = mkdtempSync(join(tmpdir(), 'pr-wording-'));
@@ -94,6 +104,12 @@ test('a sentence that says our own pages, code and facts agree passes', (t) => {
     'The steps match the Flutter guide and the React Native guide.',
     'The permissions in the example match the GitHub app permissions.',
     'docs: match the code at https://github.com/xenobox-dev/docs',
+    'The names match the workflow because the job uses them.',
+    'The steps match the React Native guide while the cache keys stay the same.',
+    'The build steps match the example in the quickstart, and the heading ids match the sidebar links.',
+    'The rows match the table, so readers find the right section.',
+    'Use fastlane match appstore to install the profile.',
+    'The guides match their text.\n\n`/guides/eas-build-queue` stays a redirect.',
   ]) assert.deepEqual(check(t, { body, commit: body }), { status: 0, places: [] }, body);
 });
 
@@ -101,13 +117,13 @@ test('a match with anything outside our own pages is stopped', (t) => {
   for (const body of [
     'Columns match\n\n- the other table', 'Columns match their pricing page', 'Make the text match their text', 'The rows match those.',
     'Match the reference look: icons and menu', 'match the leading runner', 'match what the market offers', 'match the GitHub-hosted runner price', 'match the Cursor output', 'match GitHub', 'match what GitHub charges',
-    'match Acmeci docs', 'match acmeci output', 'match the acmeci runner', 'match the page on acmeci.com', 'match the table (Render)', 'match the order: GitHub run page', 'match the [table](/pricing) on Render', '`match` Render output', 'match https://github.com/acme/table',
+    'match Acmeci docs', 'match acmeci output', 'match the acmeci runner', 'match the page on acmeci.com', 'match the table (Render)', 'match the order: GitHub run page', 'match the [table](/pricing) on Render', 'match the [table](https://acmeci.com/pricing)', 'match the table\nbecause GitLab shows one', '- match the table\n- GitLab shows one', '`match` Render output', 'match https://github.com/acme/table',
     'Another company has five columns. The rows match the order.',
   ]) assert.deepEqual(check(t, { body }), { status: 1, places: ['PR body'] }, body);
 });
 
 test('a match with a product, any GitHub screen or another site is stopped in every place', (t) => {
-  for (const text of [
+  stoppedInEveryPlace(t, [
     `match ${buildService} output`, `match the ${buildService} pricing page`, `docs: match ${buildService}`,
     `pr/match-${buildService.toLowerCase().replace(' ', '-')}-output`,
     'match GitHub Actions UI', "match GitHub's job summary", 'match the table on that site', 'match how they show logs',
@@ -116,12 +132,22 @@ test('a match with a product, any GitHub screen or another site is stopped in ev
     'match the workflow run page', 'match the GitHub secrets page', 'match the page of GitHub labels',
     'match Render', 'match Render deploy logs', 'match the columns to Render', 'match the table that Render prints',
     'match Fastlane CI', "match Apple's docs", 'match the pages they show', 'match the usual runner layout', 'match the hosted runner table',
-  ]) {
-    const slug = text.toLowerCase().replace(/[^a-z/]+/g, '-');
-    for (const [change, place] of [[{ title: text }, 'PR title'], [{ body: text }, 'PR body'], [{ branch: slug }, 'branch name'], [{ commit: text }, 'commit message']]) {
-      assert.deepEqual(check(t, change), { status: 1, places: [place] }, `${place}: ${text}`);
-    }
-  }
+  ]);
+});
+
+test('an outside name anywhere around a match is stopped in every place', (t) => {
+  stoppedInEveryPlace(t, [
+    ...['GitLab', 'TeamCity', 'CodeBuild', 'AppVeyor', 'GitHub', 'AWS', 'Render', 'Vercel', 'Jenkins', buildService, 'Acmeci'].flatMap((name) => [
+      `match the table because ${name} shows one`, `match the column order so ${name} users know it`, `match the order; ${name} shows logs first`,
+    ]),
+    ...['but GitLab has more columns', 'while GitLab charges per minute', 'like GitLab', 'as GitLab does', 'rather than GitLab', 'since GitLab has one', 'where GitLab shows one', 'though GitLab has more', 'which GitLab shows', '(GitLab has one)']
+      .map((clause) => `match the log table ${clause}`),
+    'match the table: GitLab prints the same columns', 'match the summary, and it follows GitLab', 'match the pricing table while GitLab charges per minute',
+    'GitLab shows a table, so match the order', 'because Render shows one, match the table', 'the columns match, because GitLab shows one',
+    'match the table. GitLab shows one.', 'match the table. GitHub shows one.', 'GitLab has five columns. The rows match the order.', 'matches the table that GitLab shows',
+    'match the Dodo payment page', 'match the Dodo price table', 'match the Dodo pricing page', 'match the Dodo invoice',
+    'match the old runner company', 'match the company we replace', 'match the runner company we used',
+  ]);
 });
 
 test('a product name made of words that the pages use is stopped', (t) => {
