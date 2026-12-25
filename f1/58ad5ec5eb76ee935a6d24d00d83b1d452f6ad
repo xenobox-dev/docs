@@ -1,0 +1,14 @@
+about/sub-processors.mdx
+  h_e90f0321dd544b 11
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "f158ad5ec5eb76ee935a6d24d00d83b1d452f6ad",
+  "prompts": {},
+  "humans": {
+    "h_e90f0321dd544b": {
+      "author": "001005HS <99410048+001005HS@users.noreply.github.com>"
+    }
+  }
+}
