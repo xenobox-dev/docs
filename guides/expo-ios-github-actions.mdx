@@ -41,6 +41,40 @@ See the [simulator screenshots](/guides/agent-simulator-screenshots) workflow fo
 
 To sign the app and upload it to TestFlight, follow [Flutter, Expo and React Native](/apple-signing#frameworks) in Apple signing.
 
+<span id="swift-package-manager" />
+
+## Expo SDK 59 and Swift Package Manager
+
+[Expo SDK 59](https://expo.dev/changelog/sdk-59-beta), in beta since December 16, 2026, uses React Native 0.89. New apps made with `create-expo-app` set `ios.useCocoaPods` to `false` in the app config, and `npx expo prebuild` then sets up Swift Package Manager. Existing apps stay on CocoaPods until you add that setting.
+
+If your app config has `"useCocoaPods": false`, leave out `pod install` and build the project file. `MyApp` is the name of the `.xcodeproj` file that `prebuild` writes:
+
+```yaml
+      - run: |
+          npm ci
+          npx expo prebuild --platform ios
+          xcodebuild -project ios/MyApp.xcodeproj -scheme MyApp -destination 'platform=iOS Simulator,name=iPhone 17' build
+```
+
+If `ios/` is in the repository, use `npx expo prebuild --platform ios --no-clean`. It updates the folder instead of recreating it, and writes the Swift packages that are not in git.
+
+<span id="xcode-27-archive" />
+
+## If a release archive fails on Xcode 27.2
+
+With Expo SDK 59, `xcodebuild archive` can end with `** ARCHIVE FAILED **` although the framework in the log was built. The log shows nullability warnings for `RuntimeScheduler.h`, then these lines:
+
+```text
+error: the following command failed with exit code 0 but produced no further output
+Command PhaseScriptExecution emitted errors but did not return a nonzero exit code to indicate failure
+```
+
+The cause is a [bug in `expo-modules-jsi`](https://github.com/expo/expo/issues/55582), fixed in version 59.0.3. It does not happen in every build, so a run that passes does not mean your version has the fix.
+
+1. Run `npm ls expo-modules-jsi` to see your version.
+2. If it is 59.0.0, 59.0.1 or 59.0.2, run `npx expo install expo@next --fix`. After the stable release of SDK 59, use `expo@^59.0.0` instead of `expo@next`.
+3. Check the version again, commit `package.json` and the lockfile, and run the archive again.
+
 ## Cost
 
 iOS build and test time is $0.03 per minute.

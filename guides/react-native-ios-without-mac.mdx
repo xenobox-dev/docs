@@ -46,6 +46,8 @@ jobs:
           xcodebuild -workspace ios/*.xcworkspace -scheme "$(basename ios/*.xcodeproj .xcodeproj)" -destination 'platform=iOS Simulator,name=iPhone 17' build test
 ```
 
+New apps from React Native 0.89 use Swift Package Manager, and `pod install` stops with an error in them. Use the steps in [React Native 0.89 and Swift Package Manager](/guides/react-native-ios-github-actions#swift-package-manager) instead.
+
 For screenshots, use the [iOS Simulator screenshots from Claude Code](/guides/agent-simulator-screenshots) workflow. It boots a simulator, installs the app and launches it before it takes the picture. Check logs and artifacts on the GitHub job page.
 
 To sign the app and upload it to TestFlight, follow [Flutter, Expo and React Native](/apple-signing#frameworks) in Apple signing.

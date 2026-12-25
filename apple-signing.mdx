@@ -394,6 +394,8 @@ Put these steps right after `actions/checkout`.
 
 The last line makes the app read the number that the workflow sets. Keep the single quotes. Repeat the line for the `Info.plist` of each widget or other extension. If `ios/` is in the repository, leave out the `prebuild` line.
 
+If your app config has `"useCocoaPods": false`, leave out the `pod install` line and [build the project](#frameworks-spm). If `ios/` is also in the repository, keep the `prebuild` line and add `--no-clean`. If the archive fails on Xcode 27.2 with `exit code 0 but produced no further output`, see [this fix](/guides/expo-ios-github-actions#xcode-27-archive).
+
 </Tab>
 <Tab title="React Native">
 
@@ -409,6 +411,8 @@ The last line makes the app read the number that the workflow sets. Keep the sin
 
 The default project already reads `CURRENT_PROJECT_VERSION`, so the build number needs no other change.
 
+New apps from React Native 0.89 use Swift Package Manager. For them, replace the `pod install` line with `npx react-native spm update` and [build the project](#frameworks-spm). See [React Native 0.89 and Swift Package Manager](/guides/react-native-ios-github-actions#swift-package-manager).
+
 </Tab>
 </Tabs>
 
@@ -418,6 +422,10 @@ These are the Flutter values. For Expo and React Native, write `MyApp` instead o
 
 - **[With fastlane](#workflow):** in `update_code_signing_settings`, set `path: "ios/Runner.xcodeproj"` and `targets: ["Runner"]`. In `build_app`, set `scheme: "Runner"` and add `workspace: "ios/Runner.xcworkspace"`.
 - **[Without fastlane](#xcodebuild):** set `SCHEME: Runner`. In **Archive**, replace `-project "$PROJECT"` with `-workspace ios/Runner.xcworkspace`.
+
+<span id="frameworks-spm" />
+
+An Expo or React Native app that uses Swift Package Manager builds from the project, not a workspace. With fastlane, set `project: "ios/MyApp.xcodeproj"` in `build_app` and leave out `workspace`. Without fastlane, keep `-project "$PROJECT"` in **Archive** and set `PROJECT: ios/MyApp.xcodeproj`.
 
 To start a new version, raise `version` in `pubspec.yaml` for Flutter or in the app config for Expo. `MARKETING_VERSION` does not change it there. If an Expo app has `ios/` in the repository and the workflow does not run `prebuild`, raise `CFBundleShortVersionString` in `ios/MyApp/Info.plist` instead.
 

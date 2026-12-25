@@ -33,6 +33,8 @@ jobs:
           xcodebuild -workspace ios/*.xcworkspace -scheme $(basename ios/*.xcworkspace .xcworkspace) -destination 'platform=iOS Simulator,name=iPhone 17' build
 ```
 
+If your app config has `"useCocoaPods": false`, use the [Swift Package Manager steps](/guides/expo-ios-github-actions#swift-package-manager) instead of `pod install`.
+
 Use the [simulator screenshots](/guides/agent-simulator-screenshots) workflow for screenshots. Logs stay in GitHub Actions.
 
 ## Let the agent run it
