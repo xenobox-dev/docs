@@ -1,0 +1,146 @@
+---
+title: "Fix \"Provisioning profile doesn't include the aps-environment entitlement\""
+description: "Fix a missing aps-environment entitlement: turn on Push Notifications, regenerate the profile, replace the secret, and check the IPA before upload."
+icon: "bell"
+sidebarTitle: "Missing aps-environment"
+---
+
+`aps-environment` is the entitlement that lets an iOS app receive push notifications. It has to be in two places: the provisioning profile, which allows it, and the signature of the app, which asks for it. Find out which one is missing before you change anything.
+
+You do not need a new certificate. Do not revoke the one you have.
+
+<span id="errors" />
+
+## Find your error
+
+| You see | What is missing | Fix |
+|---|---|---|
+| `Provisioning profile "..." doesn't include the aps-environment entitlement` | The profile does not allow push | [Regenerate the profile](#profile) |
+| `Provisioning profile "..." doesn't support the Push Notifications capability` | The same | [Regenerate the profile](#profile) |
+| Email from Apple: `ITMS-90078: Missing Push Notification Entitlement` | The app was signed without the entitlement | [Add it to the app](#app) |
+| The upload passes, but the TestFlight build never receives a notification | Often the same. No step has to fail | [Check the IPA](#check), then [add it to the app](#app) |
+
+<span id="profile" />
+
+## Regenerate the profile
+
+A profile keeps the capabilities that the App ID had when the profile was made. Turning on push later does not update the file in your GitHub secret.
+
+1. In [Identifiers](https://developer.apple.com/account/resources/identifiers/list), open the App ID of the app, turn on **Push Notifications** and save.
+2. In [Profiles](https://developer.apple.com/account/resources/profiles/list), select the App Store Connect profile, which is now invalid. Select **Edit**, then **Generate**, and download it. Keep the same certificate. Apple describes this in [Regenerate a provisioning profile](https://developer.apple.com/help/account/provisioning-profiles/edit-download-or-delete-profiles#regenerate-a-provisioning-profile).
+3. Check the file you downloaded:
+
+   <Tabs>
+     <Tab title="Linux or Git Bash">
+     ```bash
+     openssl smime -verify -noverify -inform DER -in App.mobileprovision | grep -A1 aps-environment
+     ```
+     </Tab>
+     <Tab title="macOS">
+     ```bash
+     security cms -D -i App.mobileprovision | grep -A1 aps-environment
+     ```
+     </Tab>
+   </Tabs>
+
+   An App Store Connect profile that allows push prints `<string>production</string>`. If the key is not there, go back to step 1 and check that you opened the right App ID.
+4. Replace the profile where your workflow reads it:
+
+   - **Profile in a GitHub secret:** the workflow in [Sign without fastlane](/apple-signing#xcodebuild) keeps all profiles in one secret. Put every `.mobileprovision` file in one folder, extensions included, and run:
+
+     ```bash
+     for file in *.mobileprovision; do base64 -w0 "$file"; echo; done | gh secret set APPLE_PROFILES_BASE64
+     ```
+
+     On macOS, write `base64 -i` instead of `base64 -w0`.
+   - **fastlane match:** after step 1, skip steps 2 and 3. A normal run of the workflow in [Apple signing](/apple-signing#workflow) is [read-only](https://docs.fastlane.tools/actions/match/), so it keeps using the old profile. Run it once with **Create the certificate and profile** checked. match then finds that the profile is invalid, makes a new one and stores it. It keeps the certificate it already has.
+
+<span id="app" />
+
+## Add the entitlement to the app
+
+Xcode does not copy `aps-environment` from the profile into the app. The app target needs its own entitlements file:
+
+```xml title="App/App.entitlements"
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>aps-environment</key>
+	<string>development</string>
+</dict>
+</plist>
+```
+
+Keep `development` in this file. When Xcode signs with a distribution profile, it [changes the value to `production`](https://developer.apple.com/documentation/bundleresources/entitlements/aps-environment).
+
+| Project | Where to set it |
+|---|---|
+| Native, React Native | Add the **Push Notifications** capability to the app target in Xcode. Without a Mac, commit the file and set `CODE_SIGN_ENTITLEMENTS = App/App.entitlements` for the app target, in Release too |
+| XcodeGen, Tuist | Set the entitlements file on the app target in `project.yml` or `Project.swift`, then generate the project again |
+| Flutter | `ios/Runner/Runner.entitlements`, with `CODE_SIGN_ENTITLEMENTS = Runner/Runner.entitlements` for the `Runner` target |
+| Expo | The [`expo-notifications`](https://docs.expo.dev/versions/latest/sdk/notifications/) plugin writes it during `prebuild`. Check that `enableRemoteNotifications` is not `false`. If `ios/` is in the repository, commit the change there |
+
+If the app already has an entitlements file, add only the `aps-environment` key and keep the others.
+
+<span id="unsigned" />
+
+### Sign during the archive
+
+An archive made with `CODE_SIGNING_ALLOWED=NO` has no entitlements. If a later step signs it, the app can reach TestFlight [without push and without an error](https://github.com/ourostack/apple-distribution-kit/pull/996). Remove the setting from the release job and sign in `xcodebuild archive`, as the workflows in [Apple signing](/apple-signing) do. You can keep it in jobs that only build or test.
+
+<span id="check" />
+
+## Check the IPA before you upload
+
+This script reads the entitlement from the signature of the app and prints only that value. It fails unless the value is `production`, which TestFlight and App Store builds need:
+
+```bash title="scripts/check-push.sh"
+#!/bin/bash
+set -euo pipefail
+folder=$(mktemp -d)
+unzip -q "$1" -d "$folder"
+codesign -d --entitlements - --xml "$folder"/Payload/*.app > "$folder/entitlements.plist"
+push=$(plutil -extract aps-environment raw -o - "$folder/entitlements.plist" 2> /dev/null) || push=missing
+echo "aps-environment: $push"
+if [ "$push" != production ]; then
+  echo "::error::aps-environment is $push in the signed app, not production"
+  exit 1
+fi
+```
+
+In the workflow from [Sign without fastlane](/apple-signing#xcodebuild), add this step between **Export the signed IPA** and **Upload to TestFlight**:
+
+```yaml
+      - name: Check the push entitlement
+        run: bash scripts/check-push.sh "$RUNNER_TEMP"/export/*.ipa
+```
+
+With fastlane, add this line between `build_app` and `upload_to_testflight`:
+
+```ruby title="fastlane/Fastfile"
+    sh("bash", "../scripts/check-push.sh", lane_context[SharedValues::IPA_OUTPUT_PATH])
+```
+
+| The script prints | Meaning |
+|---|---|
+| `aps-environment: production` | The app can register for push from TestFlight and the App Store |
+| `aps-environment: development` | The app was signed for development. Export it with the App Store Connect profile |
+| `aps-environment: missing` | [Add the entitlement to the app](#app) |
+| `code object is not signed at all` | The app is not signed. [Sign during the archive](#unsigned) |
+
+The script checks the app, not your server. If the value is `production` and notifications still do not arrive, check that your server sends to the production APNs address. A device token from a development build does not work there.
+
+<span id="checklist" />
+
+## Checklist
+
+1. Turn on **Push Notifications** for the App ID, then regenerate the profile.
+2. Replace the profile in the GitHub secret or in match. Keep the certificate.
+3. Commit an entitlements file with `aps-environment` for the app target.
+4. Sign during the archive.
+5. Check the IPA for `production` before every upload.
+
+These steps are the same on any Mac runner. For a complete signing workflow on `xenobox-macos-latest`, copy one from [Apple signing](/apple-signing).
+
+Related: [Signing errors index](/guides/signing-errors), [Provisioning profile missing certificate](/guides/provisioning-profile-missing-certificate), [Fix ITMS-90725](/guides/itms-90725-ios-27-sdk). Questions: [support@xenobox.dev](mailto:support@xenobox.dev).
