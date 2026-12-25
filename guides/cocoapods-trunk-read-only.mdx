@@ -47,7 +47,9 @@ Most `node_modules` pods are unrelated to trunk. Only check SwiftPM migration fo
 
 ## Verify on a Mac
 
-The checks above need an iOS build. Verify with `runs-on: xenobox-macos-latest` in GitHub Actions.
+The checks above need an iOS build. Verify with `runs-on: xenobox-macos-latest` in GitHub Actions. In the workflows below, change `App` to your workspace and scheme names. If the `Podfile` reads files from `node_modules`, add `npm ci` before the `pod` command. For Flutter, add the Flutter SDK and `flutter pub get`.
+
+`timeout-minutes: 30` ends a stuck job after 30 minutes. Without it, the job can run, and be billed, for up to 360 minutes. Raise it if your build needs longer.
 
 ```yaml title=".github/workflows/ios-build.yml"
 name: iOS build
@@ -58,9 +60,12 @@ on:
 jobs:
   build:
     runs-on: xenobox-macos-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
-      - run: xcodebuild -scheme App -destination 'platform=iOS Simulator,name=iPhone 17' build
+      - run: |
+          (cd ios && pod install)
+          xcodebuild -workspace ios/App.xcworkspace -scheme App -destination 'platform=iOS Simulator,name=iPhone 17' build
 ```
 
 ```yaml title=".github/workflows/pod-check.yml"
@@ -69,6 +74,7 @@ on: workflow_dispatch
 jobs:
   check:
     runs-on: xenobox-macos-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - run: cd ios && pod outdated

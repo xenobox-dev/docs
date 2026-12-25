@@ -16,6 +16,8 @@ Or follow [Quickstart](/quickstart) to install the GitHub app and run macOS jobs
 
 ## Run it
 
+`timeout-minutes: 30` ends a stuck job after 30 minutes. Without it, the job can run, and be billed, for up to 360 minutes. Raise it if your build needs longer.
+
 ```yaml title=".github/workflows/expo-ios.yml"
 name: Expo iOS
 on:
@@ -25,6 +27,7 @@ on:
 jobs:
   ios:
     runs-on: xenobox-macos-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -32,12 +35,12 @@ jobs:
           node-version: '22'
       - run: |
           npm ci
-          npx expo prebuild --platform ios
+          if [ ! -d ios ]; then npx expo prebuild --platform ios; fi
           (cd ios && pod install)
-          xcodebuild -workspace ios/*.xcworkspace -scheme $(basename ios/*.xcworkspace .xcworkspace) -destination 'platform=iOS Simulator,name=iPhone 17' build
+          xcodebuild -workspace ios/*.xcworkspace -scheme "$(basename ios/*.xcworkspace .xcworkspace)" -destination 'platform=iOS Simulator,name=iPhone 17' build
 ```
 
-See the [simulator screenshots](/guides/agent-simulator-screenshots) workflow for screenshot jobs. If there is no `ios/`, the job runs `npx expo prebuild --platform ios` and `pod install`. If you have a setup script, add it to the workflow `run`, e.g. `bash scripts/setup-ios.sh`.
+See the [simulator screenshots](/guides/agent-simulator-screenshots) workflow for screenshot jobs. If there is no `ios/`, the job runs `npx expo prebuild --platform ios` to generate it. If you commit `ios/`, the job skips that step and builds your folder, so run `prebuild` again and commit the result when you change native settings in the app config. On Windows, Expo skips `prebuild` for iOS, so leave `ios/` out of the repository and let the job generate it. `pod install` runs in both cases. If you have a setup script, add it to the workflow `run`, e.g. `bash scripts/setup-ios.sh`.
 
 To sign the app and upload it to TestFlight, follow [Flutter, Expo and React Native](/apple-signing#frameworks) in Apple signing.
 
@@ -81,7 +84,11 @@ iOS build and test time is $0.03 per minute.
 
 ## Other options
 
-A hosted build service for Expo apps keeps the build outside your repository's workflows. A rented Mac or your own Mac works too, if you keep Xcode and Node.js updated on it. See [Hosted CI, a rented Mac, or your own Mac](/guides/ways-to-get-a-mac).
+A hosted build service for Expo apps takes your project, builds it on its own machines and can manage the signing credentials for you. Its queue, build settings and logs are outside your repository's workflows.
+
+With the workflow on this page, the build is a GitHub Actions job. `npx expo prebuild` generates `ios/` on the Mac runner, then `pod install` and `xcodebuild` build it. You can change each command in the workflow file, the log is on the GitHub Actions tab, and signing uses your own GitHub secrets. You do not need an account with a build service.
+
+A rented Mac or your own Mac works too, if you keep Xcode and Node.js updated on it. See [Hosted CI, a rented Mac, or your own Mac](/guides/ways-to-get-a-mac).
 
 Set up via [Quickstart](/quickstart) or `owner/repo - https://docs.xenobox.dev/runner-setup`.
 
