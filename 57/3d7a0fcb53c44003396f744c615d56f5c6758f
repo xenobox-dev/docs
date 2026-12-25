@@ -1,0 +1,22 @@
+AGENTS.md
+  h_e90f0321dd544b 25
+docs.json
+  h_e90f0321dd544b 156
+mac-runner/index.mdx
+  h_e90f0321dd544b 52
+reference/pricing.mdx
+  h_e90f0321dd544b 126
+skill.md
+  h_e90f0321dd544b 43,45
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "573d7a0fcb53c44003396f744c615d56f5c6758f",
+  "prompts": {},
+  "humans": {
+    "h_e90f0321dd544b": {
+      "author": "001005HS <99410048+001005HS@users.noreply.github.com>"
+    }
+  }
+}
