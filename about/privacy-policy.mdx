@@ -2,11 +2,11 @@
 title: "Privacy Policy"
 ---
 
-IDEALAB (the company) processes only the personal information needed to provide XenoBox (xenobox.dev, console.xenobox.dev, and the `xenobox` command-line tool) and explains the following under the Personal Information Protection Act of Korea.
+IDEALAB (the company) processes only the personal information needed to provide XenoBox (xenobox.dev and console.xenobox.dev) and explains the following under the Personal Information Protection Act of Korea.
 
 ## 1. Information we collect
 
-Sign-in: With `xenobox login` or GitHub sign-in on console.xenobox.dev, we receive your GitHub login name, unique account number, verified GitHub primary email, and GitHub profile name (if there is no profile name, we use the login name). If you deny email scope or have no verified email, you may sign in without email. You use the service by installing the xenobox.dev app (xenobox-dev) on the GitHub organization where your repositories live. Usage, payment cards, and charges are managed separately per GitHub organization.
+Sign-in: When you sign in with GitHub, we receive your GitHub login name, unique account number, verified GitHub primary email, and GitHub profile name (if there is no profile name, we use the login name). If you deny email scope or have no verified email, you may sign in without email. You use the service by installing the xenobox.dev app (xenobox-dev) on the GitHub organization where your repositories live. Usage, payment cards, and charges are managed separately per GitHub organization.
 
 GitHub organizations: At sign-in we also read the list of GitHub organizations you belong to (read:org scope). We use this list only to guide installation of the xenobox.dev app on organizations with repositories, bill job usage to that organization, and check your role in the organization (owner, admin, or other member) to decide whether to enable billing features.
 
@@ -14,9 +14,9 @@ Jobs: Repository name, workflow and job name, runner labels, job status, start a
 
 Job network connections: When our network protection blocks or limits a connection from a job, we record its destination (host, IP address, and port), the time, and the reason with that job. We use these records to prevent abuse and to explain failed connections. We also keep the list of destinations each job connected to (host, IP address, port, and amount of data) with the job's run result.
 
-CLI error reports and feedback: From version 0.3.0, the `xenobox` command-line tool does not send error reports, usage analytics, or feedback. Versions before 0.3.0 send an error report when a command fails: the command name, exit code, step timings, CLI version, operating system and CPU type, error code, error message with paths and secrets removed, and job ID. They can also send feedback you write, with a job ID. To stop error reports from those versions, update the CLI, or set the environment variable BOX_TELEMETRY=0 or DO_NOT_TRACK=1.
+Retired software: The software that ran XenoBox jobs from your own computer is retired. Copies already installed may still send an error report when a command fails: the command name, exit code, step timings, software version, operating system and CPU type, error code, error message with paths and secrets removed, and job ID. They can also send feedback you write, with a job ID. To stop error reports, remove the software, or set the environment variable BOX_TELEMETRY=0 or DO_NOT_TRACK=1.
 
-Install failure reports: When the install script (install.sh or install.ps1) fails, it sends which script ran, the step that failed, and the kind of failure. We record these with the time and a shortened hash of your IP address. To turn this off, set BOX_TELEMETRY=0 or DO_NOT_TRACK=1 before you run the script.
+Install failure reports: If you run a saved copy of an installer for the retired software and it fails, it sends which installer ran, the step that failed, and the kind of failure. We record these with the time and a shortened hash of your IP address. To turn this off, set BOX_TELEMETRY=0 or DO_NOT_TRACK=1 before you run the installer.
 
 IP address: Used in server memory to limit sign-in attempts and install failure reports. Install failure reports keep only the shortened hash described above, not the address itself. We store the IP address in sign-in and security records, job records, and service request logs. Section 3 states how long we keep it.
 
@@ -30,7 +30,7 @@ Inquiries: Content sent by email, including attachments.
 
 ## 2. Purposes of use
 
-Run jobs and deliver results, charges for Mac time and storage used, billing error adjustment, and fixing install and CLI defects through the reports described in Section 1.
+Run jobs and deliver results, charges for Mac time and storage used, billing error adjustment, and fixing defects through the reports described in Section 1.
 
 Billing and payment results are used only to apply credit, charge usage to the organization, collect unpaid amounts, process refunds, and send receipts and payment notices.
 
@@ -46,7 +46,7 @@ We do not use information for other purposes.
 
 ## 3. Retention and deletion
 
-`xenobox` login tokens expire after 90 days. Raw execution logs are kept for 7 days after a job ends, then deleted.
+Access tokens for connected tools and retired software expire within 90 days. Raw execution logs are kept for 7 days after a job ends, then deleted.
 
 Database backups are stored encrypted in Amazon Web Services (Seoul region) and kept for 30 days. One backup copy may be stored in Cloudflare R2 under Section 4. From payment notices sent by Dodo Payments we keep only the event ID, type, time, and the payment records above, not the raw message.
 
@@ -56,11 +56,11 @@ When we block or limit a connection from a job, the recorded destination (host, 
 
 In the audit records of web sign-ins and Dodo Payments pages, the IP address is removed after 5 years, and the other details are kept while the account exists. IP addresses in other sign-in and security records are kept while the account exists. In job records and records of settings changes, the IP address is removed after 5 years. Service request logs, including the IP address, are kept for up to 400 days, then deleted.
 
-Job records, and error reports and feedback received from CLI versions before 0.3.0, are kept while the account exists. To delete this information or the whole account, email support@xenobox.dev. We delete within 30 days of the request. Legal retention periods apply to payment records as stated above.
+Job records, and error reports and feedback received from retired software, are kept while the account exists. To delete this information or the whole account, email support@xenobox.dev. We delete within 30 days of the request. Legal retention periods apply to payment records as stated above.
 
-GitHub primary email and profile name are kept while the account exists and are refreshed from GitHub each time you run `xenobox login`.
+GitHub primary email and profile name are kept while the account exists. Signing in from a connected tool or retired software refreshes them from GitHub.
 
-On your computer, `xenobox` keeps sign-in credentials (user-readable only at ~/.config/box/credentials). Remove them with `xenobox logout` or by deleting the file. Versions before 0.3.0 may have left up to 20 unsent error reports in the `reports` file in the same folder. Version 0.3.0 does not send them, and you can delete that file.
+On your computer, retired software may have left sign-in credentials that only your user account can read, and up to 20 unsent error reports, in its settings folder. Delete that folder to remove them.
 
 Payment and contract records required by Article 6 of the Enforcement Decree of the Act on the Consumer Protection in Electronic Commerce, etc. are kept for the period required by law.
 
@@ -112,7 +112,7 @@ Backup storage: Recipient is Cloudflare, Inc. (United States, 101 Townsend St, S
 
 Notification email: Recipient is Resend (Plus Five Five, Inc., United States, support@resend.com) and the transfer country is the United States. Items are recipient email and message body, transferred over encrypted connection (HTTPS) each time email is sent. Purpose is sending notification email. Resend keeps email only as long as needed to deliver and meet legal obligations (https://resend.com/legal/privacy-policy). Transaction notices required for the service cannot be opted out. To refuse transfer, do not add a card or run jobs. No information is transferred in that case.
 
-Sign-in: Recipient is GitHub, Inc. (United States, [https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement)). Items are the one-time authorization code for the sign-in request and the approved GitHub access token (used only to read login name, account number, primary email, and profile name). Transferred over encrypted connection (HTTPS) when you run `xenobox login` or sign in on xenobox.dev. Purpose is user identification. Retention follows GitHub's privacy notice (the company does not store the access token). To refuse transfer, do not sign in. No information is transferred but you cannot use the service.
+Sign-in: Recipient is GitHub, Inc. (United States, [https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement)). Items are the one-time authorization code for the sign-in request and the approved GitHub access token (used only to read login name, account number, primary email, and profile name). Transferred over encrypted connection (HTTPS) when you sign in with GitHub. Purpose is user identification. Retention follows GitHub's privacy notice (the company does not store the access token). To refuse transfer, do not sign in. No information is transferred but you cannot use the service.
 
 Product analytics: Recipient is Mixpanel, Inc. (United States, [https://mixpanel.com/legal/privacy-policy](https://mixpanel.com/legal/privacy-policy)). Items are the numeric ID of the GitHub organization, payment amount, a hash of the payment ID, event timestamps, and an internal account flag (source code, repository content, logs, commands, environment variables, and personal email addresses are not sent). Transferred over encrypted connection (HTTPS) when company servers record a payment. Purpose is product analytics to improve the service. Retention follows Mixpanel's privacy policy (https://mixpanel.com/legal/privacy-policy). To refuse, do not use the service. Events are not sent but you cannot use the service.
 
@@ -146,7 +146,7 @@ Contact: IDEALAB Privacy Team — support@xenobox.dev
 
 ## 10. Change history
 
-Version xenobox-privacy-2026-12-24a (current version): Payments are usage charges through Dodo Payments, which takes the place of the earlier provider and also keeps usage and credit records. Records of adding a card and ending paid use are added. Raw payment notices are no longer kept. From version 0.3.0 the CLI no longer sends error reports or feedback. The policy now describes the failure reports that the install scripts send, and states where IP addresses are stored and for how long. It also states that Cloudflare delivers xenobox.dev and console.xenobox.dev, lists the sign-in cookies, status page cookies, and browser storage values in use, adds the GitHub account number and IP address of the person who adds a card to the items sent to Dodo Payments, and describes the records of blocked or limited job network connections and the audit records of web sign-ins and Dodo Payments pages.
+Version xenobox-privacy-2026-12-24a (current version): Payments are usage charges through Dodo Payments, which takes the place of the earlier provider and also keeps usage and credit records. Records of adding a card and ending paid use are added. Raw payment notices are no longer kept. The software that ran jobs from your own computer is retired, and the policy describes what copies already installed and saved installers may still send. It states where IP addresses are stored and for how long. It also states that Cloudflare delivers xenobox.dev and console.xenobox.dev, lists the sign-in cookies, status page cookies, and browser storage values in use, adds the GitHub account number and IP address of the person who adds a card to the items sent to Dodo Payments, and describes the records of blocked or limited job network connections and the audit records of web sign-ins and Dodo Payments pages.
 
 Effective date December 23, 2026 (xenobox-privacy-2026-12-23b): The product analytics items in Sections 4 and 5 now match what we send to Mixpanel. We no longer send the organization login name, GitHub App installation ID, job type, runner labels, job run time, job success, billed amount, or any other job event. The list now names the amount of credit added and the hash of the payment ID, and Section 5 states that events are sent when a credit payment is recorded. This change reduces the information we send.
 
