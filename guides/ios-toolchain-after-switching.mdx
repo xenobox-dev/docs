@@ -18,6 +18,8 @@ You changed `runs-on: macos-15` or `runs-on: macos-latest` to `runs-on: xenobox-
 | `The iOS Simulator deployment target ... is set to 12.0, but the range of supported deployment target versions is 15.0 to 27.2` | Xcode 27.2 does not build for iOS 14 or earlier, and a dependency still asks for it | [Raise the deployment target](#deployment-target) |
 | `The test runner hung before establishing connection` | Simulator tests do not start with Xcode 26.6 on these Macs. Builds do | [Run simulator tests with 27.2](#xcode) |
 | `Unable to find a device matching the provided destination` | The simulator name or iOS version does not exist in the selected Xcode | Run `xcrun simctl list devices available` in the job and use a name from its output |
+| `pod install` stops with `Response: 429` or `returned error: 429` | The CocoaPods CDN or GitHub got too many requests in a short time | [Reuse downloads and retry](#pod-install-429) |
+| `API rate limit exceeded` from `api.github.com` | A tool called the GitHub API without a token, or the token's hourly limit is used up | [Pass `GITHUB_TOKEN`](#github-api-limit) |
 | The step is green, but the log says `BUILD FAILED` | `xcodebuild` is piped into another command, and the shell ignores its exit code | [Turn on `pipefail`](#pipefail) |
 
 <span id="xcode" />
@@ -146,6 +148,53 @@ For Ruby tools, add the Ruby step. It installs the gems in your `Gemfile` and st
           ruby-version: "3.4"
           bundler-cache: true
 ```
+
+<span id="pod-install-429" />
+
+### Retry pod install after a 429 error
+
+`429` means that the server received too many requests in a short time. CocoaPods retries some server errors by itself, but it stops at the first 429 from its CDN.
+
+To send fewer requests:
+
+- Commit `Podfile.lock`.
+- Do not add `--repo-update` to every run. It checks files that are already on the Mac again. Use it only when CocoaPods cannot find a new pod version.
+- Let the job pass once. The [repo disk](#cache) then keeps the pod specs and downloads for its next run.
+
+If the error still happens, replace your `pod install` step with this one. It retries only after a 429 and stops at once on any other error:
+
+```yaml
+      - name: Install pods
+        shell: bash
+        run: |
+          log="$RUNNER_TEMP/pod-install.log"
+          for wait in 60 120 240 0; do
+            if bundle exec pod install 2>&1 | tee "$log"; then
+              exit 0
+            fi
+            if [ "$wait" = 0 ] || ! grep -Eq 'Response: 429|returned error: 429' "$log"; then
+              exit 1
+            fi
+            echo "::warning::pod install got a 429. Trying again in $wait seconds."
+            sleep "$wait"
+          done
+```
+
+Without a `Gemfile`, use `pod install`. If the `Podfile` is in `ios`, add `working-directory: ios` to the step. Each try reuses the files that the last one downloaded. The waits add up to 7 minutes and count as [job time](/reference/pricing).
+
+<span id="github-api-limit" />
+
+### Pass a token to tools that call the GitHub API
+
+Without a token, GitHub allows [60 API requests an hour](https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api) from one IP address. With the job's `GITHUB_TOKEN`, the limit is 1,000 an hour for each repository. Many tools read the token from the environment:
+
+```yaml
+      - run: ./scripts/install-tools.sh
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+```
+
+This token does not change the limit of the CocoaPods CDN.
 
 <span id="pipefail" />
 
