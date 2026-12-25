@@ -95,6 +95,8 @@ This script reads your GitHub Actions history for the last 30 days, adds up how 
 
 The numbers below are an example.
 
+`COST` is calculated from seconds and rounded to cents only when it is printed. An amount that falls exactly on half a cent can print one cent lower, because `awk` stores it as a binary number slightly below the half. Here, 1.5 minutes is $0.045 and prints as $0.04, and 171.5 minutes is $5.145 and prints as $5.14.
+
 ```text
 macOS job time, 2026-11-25..2026-12-24 (UTC)
    MINUTES    JOBS       COST  WORKFLOW
@@ -115,6 +117,13 @@ macOS job time, 2026-11-25..2026-12-24 (UTC)
 | Re-run job | Yes, each time it ran. A job that GitHub copies unchanged into the new attempt counts once |
 | Job that was skipped, is still running, or never got a runner | No |
 | Linux or Windows job | No |
+
+This table is about the script, which counts every cancelled job for the time it ran. XenoBox bills cancelled jobs like this:
+
+- **Cancelled by you or by `concurrency`:** billed for the time the job ran.
+- **Cancelled by XenoBox because a new commit on the same pull request replaced the run:** jobs still waiting or running are not billed, including the time they had already run. Jobs that had already ended are billed.
+
+When XenoBox cancels older runs for you, the bill can be lower than this estimate. See [Older runs on a pull request](/mac-runner#concurrency) for when that applies.
 
 If your macOS runners use a custom label without `macos` in it, add the label to the pattern, for example `test("macos|my-mac-label"; "i")`.
 
