@@ -175,13 +175,14 @@ Then put that SHA in place of the tag, as in `uses: actions/checkout@<commit-sha
 | The macOS VM, with its keychain and `$RUNNER_TEMP` | Deleted when the job ends. The next job starts on a new VM |
 | Your checkout folder | Not saved, unless `actions/checkout` has `clean: false` |
 | Downloaded packages, `DerivedData` and `.build` | Saved on your organization's [sticky disk](/mac-runner#cache-steps) for later runs of the same job |
-| Job logs | GitHub keeps the log. XenoBox keeps its own runner status lines for 7 days, and the test names, test results and exit code that it reads from the log |
+| Job logs | GitHub keeps the log. XenoBox keeps its own runner status lines for 7 days, and the test names, test results, crash locations and exit code that it reads from the log |
+| Test and crash details | For Mac jobs, XenoBox can keep build and test details for up to 7 days, such as failed test messages, compile errors and crash details |
 | Apple keys, certificates and profiles | XenoBox does not store them |
 
 ### If a secret appears in a log
 
 1. Revoke the secret at the service that issued it, then create a new one. Do this first: deleting the log does not make the old value safe.
-2. [Delete the log on GitHub](https://docs.github.com/en/actions/how-tos/monitor-workflows/use-workflow-run-logs#deleting-logs). XenoBox does not store the output of your workflow steps. The console reads the log from GitHub when you open it.
+2. [Delete the log on GitHub](https://docs.github.com/en/actions/how-tos/monitor-workflows/use-workflow-run-logs#deleting-logs). XenoBox does not keep a copy of the full log. The console reads it from GitHub when you open it. If the secret was in a failed test message or a compile error, XenoBox can also hold that message for up to 7 days.
 3. Find the step that printed it and fix the step before you run the workflow again.
 
 <span id="agent-rules" />
