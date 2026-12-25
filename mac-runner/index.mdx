@@ -278,15 +278,30 @@ There is no limit on how many jobs an org runs at once. A job waits only when no
 
 ## Test failure diagnostics
 
-GitHub Actions jobs use Xcode defaults for `xcodebuild test` diagnostics collection; xenobox does not change them. Early in the job log you see `[xenobox] This Mac: ...; test diagnostics Xcode default`.
+XenoBox adds `-collect-test-diagnostics never` to `xcodebuild test` and `xcodebuild test-without-building` when your command does not set that option. Xcode then skips the diagnostics it would collect after a failed test, which can take up to 600 seconds. Other `xcodebuild` commands are not changed.
 
-Xcode default collects diagnostics into `.xcresult` when tests fail. In one job with failing tests, `.xcresult` was 122MB (6s collection); with `-collect-test-diagnostics never` on the same job it was 160KB (2s). Failed test names and error messages remain in both cases.
+The first time XenoBox adds the option in a job, the log shows this line:
 
-If you upload `.xcresult` as an artifact or want failing jobs to finish faster, set the option on the test step yourself.
+```text
+[xenobox] Test failure diagnostics collection (up to 600s) is off; add -collect-test-diagnostics on-failure yourself if you need it
+```
+
+In one job with failing tests, `.xcresult` was 160KB (2s collection) with `never` and 122MB (6s) with the Xcode default. Failed test names and error messages remain in both cases.
+
+To collect diagnostics, set the option on the test step. XenoBox keeps the value you pass.
 
 ```yaml
-      - run: xcodebuild test -scheme App -destination 'platform=iOS Simulator,name=iPhone 17' -collect-test-diagnostics never
+      - run: xcodebuild test -collect-test-diagnostics on-failure -scheme App -destination 'platform=iOS Simulator,name=iPhone 17'
 ```
+
+To use the Xcode default without changing the command, for example when another tool runs `xcodebuild` for you, set `XENO_TEST_DIAGNOSTICS` to `1` on the job or step.
+
+```yaml
+    env:
+      XENO_TEST_DIAGNOSTICS: "1"
+```
+
+XenoBox adds the option through `PATH`. A command that calls `/usr/bin/xcodebuild` by its full path runs with the Xcode default.
 
 <span id="faq" />
 
