@@ -167,7 +167,21 @@
     "prompt": "Search XenoBox docs"
   },
   "seo": {
+    "organization": {
+      "id": "https://xenobox.dev/#organization",
+      "name": "XenoBox",
+      "legalName": "IDEALAB",
+      "url": "https://xenobox.dev/",
+      "logo": "https://xenobox.dev/icon-512.png",
+      "sameAs": [
+        "https://github.com/xenobox-dev",
+        "https://x.com/xenoci_dev",
+        "https://www.threads.com/@xenobox.dev"
+      ]
+    },
     "metatags": {
+      "author": "XenoBox",
+      "twitter:image:alt": "XenoBox docs: macOS runners for GitHub Actions",
       "og:image": "https://docs.xenobox.dev/og.png",
       "canonical": "https://docs.xenobox.dev"
     },

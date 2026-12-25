@@ -1,7 +1,8 @@
 ---
 title: "Agent runner setup"
+"og:title": "Runner setup for coding agents - XenoBox"
 sidebarTitle: "Agent runner setup"
-description: "For coding agents: find the macOS jobs across a GitHub organization, change their runs-on label to XenoBox, and open one pull request per repository"
+description: "For coding agents: find the macOS jobs across a GitHub organization, change runs-on, and open one pull request per repository."
 icon: "github"
 ---
 
@@ -149,7 +150,7 @@ You need `git` and `gh`. Reply in the user's language. Never ask for a password,
   1. **The repository is not in the app's list.** Go back to the three groups above. Once an owner has added it, run `gh run cancel <run-id>`, then `gh run rerun <run-id>`.
   2. **The repository is in the list.** Every Mac may be busy, and waiting costs nothing. Check the [status page](https://status.xenobox.dev).
 
-  If the run was cancelled, read `gh pr view <number> --repo <owner>/<repo> --comments`. If a comment says **XenoBox did not start this job**, billing needs attention; an owner or admin fixes it at https://console.xenobox.dev/ and re-runs the job. A run without a pull request has no comment, so check the console.
+  If the run was cancelled, read `gh pr view <number> --repo <owner>/<repo> --comments`. If a comment says **XenoBox did not start this job**, billing needs attention; an owner or admin fixes it in the [XenoBox console](https://console.xenobox.dev/) and re-runs the job. A run without a pull request has no comment, so check the console.
 
   If no run appears, the workflow does not start on pull requests. Tell the user which event starts it.
   </Step>
