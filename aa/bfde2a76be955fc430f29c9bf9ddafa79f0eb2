@@ -1,0 +1,14 @@
+about/privacy-policy.mdx
+  h_e90f0321dd544b 61-63,117,139,151
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "aabfde2a76be955fc430f29c9bf9ddafa79f0eb2",
+  "prompts": {},
+  "humans": {
+    "h_e90f0321dd544b": {
+      "author": "001005HS <99410048+001005HS@users.noreply.github.com>"
+    }
+  }
+}
