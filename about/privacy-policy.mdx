@@ -58,7 +58,9 @@ In the audit records of web sign-ins and Dodo Payments pages, the IP address is 
 
 Job records, and error reports and feedback received from retired software, are kept while the account exists. To delete this information or the whole account, email support@xenobox.dev. We delete within 30 days of the request. Legal retention periods apply to payment records as stated above.
 
-GitHub primary email and profile name are kept while the account exists. Signing in from a connected tool or retired software refreshes them from GitHub.
+GitHub primary email and profile name are kept while the account exists. Signing in from a live job page, a connected tool, or retired software refreshes them from GitHub.
+
+When you sign in from a live job page, a connected tool, or retired software, we store the GitHub access token, and the refresh token if GitHub issues one, in encrypted form. We use them to check your GitHub organizations, your role in them, and your access to repositories, and we renew them with GitHub. They are kept until a later sign-in or renewal replaces them or the account is deleted. An expired token can no longer be used, but the stored copy is not deleted at that time. You can revoke our access at any time in your GitHub settings. Signing in to the console does not store a GitHub token.
 
 On your computer, retired software may have left sign-in credentials that only your user account can read, and up to 20 unsent error reports, in its settings folder. Delete that folder to remove them.
 
@@ -112,7 +114,7 @@ Backup storage: Recipient is Cloudflare, Inc. (United States, 101 Townsend St, S
 
 Notification email: Recipient is Resend (Plus Five Five, Inc., United States, support@resend.com) and the transfer country is the United States. Items are recipient email and message body, transferred over encrypted connection (HTTPS) each time email is sent. Purpose is sending notification email. Resend keeps email only as long as needed to deliver and meet legal obligations (https://resend.com/legal/privacy-policy). Transaction notices required for the service cannot be opted out. To refuse transfer, do not add a card or run jobs. No information is transferred in that case.
 
-Sign-in: Recipient is GitHub, Inc. (United States, [https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement)). Items are the one-time authorization code for the sign-in request and the approved GitHub access token (used only to read login name, account number, primary email, and profile name). Transferred over encrypted connection (HTTPS) when you sign in with GitHub. Purpose is user identification. Retention follows GitHub's privacy notice (the company does not store the access token). To refuse transfer, do not sign in. No information is transferred but you cannot use the service.
+Sign-in: Recipient is GitHub, Inc. (United States, [https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement)). Items are the one-time authorization code for the sign-in request and the approved GitHub access token (used to read your login name, account number, primary email, profile name, and GitHub organizations). Transferred over encrypted connection (HTTPS) when you sign in with GitHub. Purpose is user identification. GitHub's retention follows its privacy notice. The company does not store the access token when you sign in to the console. When you sign in from a live job page, a connected tool, or retired software, the company stores it encrypted as described in Section 3. To refuse transfer, do not sign in. No information is transferred but you cannot use the service.
 
 Product analytics: Recipient is Mixpanel, Inc. (United States, [https://mixpanel.com/legal/privacy-policy](https://mixpanel.com/legal/privacy-policy)). Items are the numeric ID of the GitHub organization, payment amount, a hash of the payment ID, event timestamps, and an internal account flag (source code, repository content, logs, commands, environment variables, and personal email addresses are not sent). Transferred over encrypted connection (HTTPS) when company servers record a payment. Purpose is product analytics to improve the service. Retention follows Mixpanel's privacy policy (https://mixpanel.com/legal/privacy-policy). To refuse, do not use the service. Events are not sent but you cannot use the service.
 
@@ -134,7 +136,7 @@ xenobox.dev and console.xenobox.dev use first-party HttpOnly cookies to keep you
 
 ## 8. Security measures
 
-Login tokens are stored only as hashes and job execution keys are stored encrypted with AES-256-GCM.
+Login tokens are stored only as hashes. Job execution keys and stored GitHub tokens are encrypted with AES-256-GCM.
 
 Databases and backups are encrypted at rest by Amazon Web Services; backup copies are encrypted at rest on Cloudflare R2.
 
@@ -146,7 +148,7 @@ Contact: IDEALAB Privacy Team — support@xenobox.dev
 
 ## 10. Change history
 
-Version xenobox-privacy-2026-12-24a (current version): Payments are usage charges through Dodo Payments, which takes the place of the earlier provider and also keeps usage and credit records. Records of adding a card and ending paid use are added. Raw payment notices are no longer kept. The software that ran jobs from your own computer is retired, and the policy describes what copies already installed and saved installers may still send. It states where IP addresses are stored and for how long. It also states that Cloudflare delivers xenobox.dev and console.xenobox.dev, lists the sign-in cookies, status page cookies, and browser storage values in use, adds the GitHub account number and IP address of the person who adds a card to the items sent to Dodo Payments, and describes the records of blocked or limited job network connections and the audit records of web sign-ins and Dodo Payments pages.
+Version xenobox-privacy-2026-12-24a (current version): Payments are usage charges through Dodo Payments, which takes the place of the earlier provider and also keeps usage and credit records. Records of adding a card and ending paid use are added. Raw payment notices are no longer kept. The software that ran jobs from your own computer is retired, and the policy describes what copies already installed and saved installers may still send. It states where IP addresses are stored and for how long, and which sign-ins store an encrypted GitHub token. It also states that Cloudflare delivers xenobox.dev and console.xenobox.dev, lists the sign-in cookies, status page cookies, and browser storage values in use, adds the GitHub account number and IP address of the person who adds a card to the items sent to Dodo Payments, and describes the records of blocked or limited job network connections and the audit records of web sign-ins and Dodo Payments pages.
 
 Effective date December 23, 2026 (xenobox-privacy-2026-12-23b): The product analytics items in Sections 4 and 5 now match what we send to Mixpanel. We no longer send the organization login name, GitHub App installation ID, job type, runner labels, job run time, job success, billed amount, or any other job event. The list now names the amount of credit added and the hash of the payment ID, and Section 5 states that events are sent when a credit payment is recorded. This change reduces the information we send.
 
