@@ -1,0 +1,271 @@
+---
+title: "Fix iOS UI tests that fail only in parallel on CI"
+description: "Find out why UI tests pass one at a time and fail together, give each test its own data, run one simulator per Mac, and split long suites across Mac jobs."
+icon: "vials"
+sidebarTitle: "UI tests that fail in parallel"
+---
+
+With parallel testing on, Xcode copies the simulator and runs a different test class on each copy. A suite that passes one test at a time can then fail, often with a different test each time.
+
+There are two usual causes: the tests change the same data, or the Mac is too busy and a wait in a test runs out. The fix is different for each, so compare first. A faster Mac or a retry does not fix the first one.
+
+<span id="cause" />
+
+## Find the cause
+
+Turn parallel testing off for one run:
+
+```bash
+xcodebuild test -scheme App \
+  -destination 'platform=iOS Simulator,name=iPhone 17,OS=27.2' \
+  -parallel-testing-enabled NO
+```
+
+| What you see | Likely cause | Next step |
+|---|---|---|
+| Fails with parallel testing off too, even when it is the only test | The test or the app | Fix that test first. Parallel testing is not the cause |
+| Passes alone, fails after other tests with parallel testing off | An earlier test left data behind | [Give each test its own data](#data) |
+| Fails only in parallel, with a wrong value such as `("Cart 7") is not equal to ("Cart 5")` | Two tests change the same data at the same time | [Give each test its own data](#data) |
+| Fails only in parallel, with a timeout or an element that was not found, and the test changes from run to run | The Mac is busy | [Wait for the screen](#wait), then [use one simulator](#count) |
+| `Test crashed with signal kill before establishing connection` | A copy of the simulator was too slow to start its tests | [Use one simulator](#count) |
+
+To run one test alone, add `-only-testing:AppUITests/CheckoutUITests/testFirst`, with your target, class and test name. Check the spelling: if no test matches, `xcodebuild` runs 0 tests and still succeeds.
+
+Unit tests can fail in the same way. Swift Testing runs tests side by side in one process, and `-parallel-testing-enabled NO` makes it run them one at a time too.
+
+<span id="data" />
+
+## Give each test its own data
+
+Each simulator copy has its own app data, so `UserDefaults` and the app's files are not shared. These are:
+
+- An account, cart or record on your test server
+- A local server that every test uses, and its port
+- Files on the Mac outside the simulator, such as in `/tmp`
+
+Make a new account name for each test and pass it to the app:
+
+```swift title="AppUITests/CheckoutUITests.swift"
+final class CheckoutUITests: XCTestCase {
+    func testAddItem() {
+        let app = XCUIApplication()
+        app.launchEnvironment["TEST_ACCOUNT"] = "ui-\(UUID().uuidString)"
+        app.launch()
+        XCTAssertTrue(app.buttons["add"].waitForExistence(timeout: 30))
+        app.buttons["add"].tap()
+        XCTAssertEqual(app.staticTexts["cart"].label, "Cart 1")
+    }
+}
+```
+
+The app reads the name with `ProcessInfo.processInfo.environment["TEST_ACCOUNT"]` and uses it in place of the shared account.
+
+If two tests must share something, put them in the same class. Xcode runs the tests of one class in order, on one simulator.
+
+<span id="wait" />
+
+## Wait for the screen, not for time
+
+A fixed `sleep` that is long enough on your own Mac can be too short when several simulators run at once. Replace each one with a wait for the element the next step needs, as `waitForExistence(timeout:)` does above. It continues as soon as the element is there, so a long timeout costs time only when the test fails.
+
+<span id="count" />
+
+## Use one simulator per Mac, then measure
+
+Start with parallel testing off. More simulators on one Mac can be slower, because the copies share its CPU, memory and graphics. In our two comparisons they were much slower, and some runs failed. Both ran on `xenobox-macos-latest` on December 25, 2026 (UTC), on a Mac with 10 vCPU and 14GB RAM, with Xcode 27.2. Each row is one run. The tables list every run that finished, with no retries.
+
+The first comparison (run 51818167508) had 19 tests: 18 short UI tests in 6 classes, and `FlakyUITests/testPassesOnSecondTry()`, which we wrote to fail the first time it runs on a Mac and pass after that. It caused the one failure with one simulator:
+
+| Simulators | Seconds | Result |
+|---|---|---|
+| 1 | 200 | 18 passed, 1 failed on purpose |
+| 1 | 173 | 19 passed |
+| 1 | 167 | 19 passed |
+| 2 | 490 | 19 passed |
+| 2 | 526 | 19 passed |
+| 2 | 512 | 19 passed |
+| 3 | 868 | 18 passed, 1 failed |
+
+The second comparison (run 51831428753) used the script below and 6 short UI tests, one in each class, without the intentional failure:
+
+| Simulators | Seconds | Result |
+|---|---|---|
+| 1 | 102 | 6 passed |
+| 1 | 81 | 6 passed |
+| 1 | 77 | 6 passed |
+| 2 | 410 | 5 passed, 1 failed |
+| 2 | 362 | 6 passed |
+| 2 | 423 | 6 passed |
+
+With three simulators, `ProfileUITests/testFirst()` failed. That job was canceled during its second run with three, so there is only one row. With two simulators, `WishlistUITests/testFirst()` failed in the 410-second run. Both tests passed in every other run of their comparison, and we did not find out why they failed.
+
+Each short UI test only started the app and tapped a few buttons, and no test shared data with another. Your suite can behave differently, so measure it before you turn parallel testing on. This script runs the suite three times with one simulator and three times with two, and writes a table to the summary of the run:
+
+```bash title="scripts/compare-ui-tests.sh"
+#!/bin/bash
+set -euo pipefail
+results="$RUNNER_TEMP/ui-results"
+mkdir -p "$results"
+echo "| Simulators | Run | Seconds | Passed | Failed | Failed tests |" >> "$GITHUB_STEP_SUMMARY"
+echo "|---|---|---|---|---|---|" >> "$GITHUB_STEP_SUMMARY"
+for count in 1 2; do
+  if [ "$count" = 1 ]; then
+    mode=(-parallel-testing-enabled NO)
+  else
+    mode=(-parallel-testing-enabled YES -parallel-testing-worker-count "$count")
+  fi
+  for run in 1 2 3; do
+    result="$results/$count-simulators-run-$run.xcresult"
+    started=$SECONDS
+    xcodebuild test-without-building -scheme "$SCHEME" -destination "$DESTINATION" \
+      "${mode[@]}" -resultBundlePath "$result" > "$results/$count-$run.log" 2>&1 || true
+    seconds=$((SECONDS - started))
+    xcrun xcresulttool get test-results summary --path "$result" | jq -r \
+      --arg count "$count" --arg run "$run" --arg seconds "$seconds" '
+      "| \($count) | \($run) | \($seconds) | \(.passedTests) | \(.failedTests) | \([.testFailures[]?.testIdentifierString] | unique | join(", ")) |"' \
+      | tee -a "$GITHUB_STEP_SUMMARY"
+  done
+done
+```
+
+```yaml title=".github/workflows/compare-ui-tests.yml"
+name: Compare UI test runs
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: xenobox-macos-latest
+    timeout-minutes: 90
+    env:
+      SCHEME: App
+      DESTINATION: platform=iOS Simulator,name=iPhone 17,OS=27.2
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the app and the tests
+        run: |
+          xcodebuild build-for-testing -scheme "$SCHEME" \
+            -destination "$DESTINATION"
+      - name: Compare
+        run: bash scripts/compare-ui-tests.sh
+```
+
+Commit both files to the default branch, then start **Compare UI test runs** on the **Actions** tab. The job runs your whole suite six times. For a long suite, add `-only-testing` with a few classes to the `xcodebuild` command in the script.
+
+If two simulators are faster and never fail, turn them on in your test job:
+
+```yaml
+      - run: |
+          xcodebuild test -scheme App \
+            -destination 'platform=iOS Simulator,name=iPhone 17,OS=27.2' \
+            -parallel-testing-enabled YES -parallel-testing-worker-count 2
+```
+
+If the command has several `-destination` options, each device also runs at the same time. Add `-maximum-concurrent-test-simulator-destinations 1` to test one device after another.
+
+<span id="split" />
+
+## Split a long suite across Mac jobs
+
+When one Mac is not fast enough, use more jobs instead of more simulators. This workflow builds once and tests in two jobs. Each job runs one test at a time on its own Mac:
+
+```yaml title=".github/workflows/ios-ui-tests.yml"
+name: iOS UI tests
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+env:
+  SCHEME: App
+  DESTINATION: platform=iOS Simulator,name=iPhone 17,OS=27.2
+jobs:
+  build:
+    runs-on: xenobox-macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the app and the tests
+        run: |
+          xcodebuild build-for-testing -scheme "$SCHEME" \
+            -destination "$DESTINATION" -testProductsPath App.xctestproducts
+          tar -czf tests.tar.gz App.xctestproducts
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tests
+          path: tests.tar.gz
+          retention-days: 1
+  test:
+    name: test (${{ matrix.part }})
+    needs: build
+    runs-on: xenobox-macos-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - part: checkout
+            tests: -only-testing:AppUITests/CheckoutUITests -only-testing:AppUITests/OrdersUITests
+          - part: rest
+            tests: -skip-testing:AppUITests/CheckoutUITests -skip-testing:AppUITests/OrdersUITests
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: tests
+      - name: Test
+        run: |
+          tar -xzf tests.tar.gz
+          xcodebuild test-without-building -testProductsPath App.xctestproducts \
+            -destination "$DESTINATION" -parallel-testing-enabled NO \
+            -resultBundlePath "$RUNNER_TEMP/tests.xcresult" ${{ matrix.tests }}
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: result-${{ matrix.part }}
+          path: ${{ runner.temp }}/tests.xcresult
+```
+
+Name the slow classes in the first part. The second part skips the same classes and runs everything else, so a class you add later is never left out. The two jobs still use the same test server, so [separate data](#data) matters here too.
+
+The suite finishes sooner, but you can pay for more minutes in total: every job starts its own simulator. Mac time is $0.03 per minute for each job. See [Pricing](/reference/pricing).
+
+<span id="retry" />
+
+## Retry last
+
+A retry hides a test that fails now and then, and it adds Mac time. Use it only after you know the cause, and keep a list of the tests that needed it. These steps replace the test step of a job that sets `SCHEME` and `DESTINATION` as above:
+
+```yaml
+      - name: Test
+        run: |
+          xcodebuild test -scheme "$SCHEME" -destination "$DESTINATION" \
+            -parallel-testing-enabled NO \
+            -retry-tests-on-failure -test-iterations 2 \
+            -resultBundlePath "$RUNNER_TEMP/tests.xcresult"
+      - name: List the tests that needed a retry
+        if: always()
+        run: |
+          xcrun xcresulttool get test-results tests --path "$RUNNER_TEMP/tests.xcresult" | jq -r '
+            .. | objects
+            | select(.nodeType == "Test Case" and .result == "Passed")
+            | select(any(.children[]?; .result == "Failed"))
+            | "- Passed on a retry: \(.nodeIdentifier)"' >> "$GITHUB_STEP_SUMMARY"
+```
+
+`-test-iterations 2` means one retry at most. The list appears in the summary of the run, also when the job is green. Fix the tests on it, then remove the retry.
+
+<span id="checklist" />
+
+## Checklist
+
+1. Run the suite with parallel testing off, and the failing test alone.
+2. Give every test its own account and files.
+3. Replace fixed sleeps with waits for an element.
+4. Keep one simulator per Mac, unless your own measurement shows that two are faster and never fail.
+5. Split a long suite across jobs.
+6. Add a retry last, and read the list of tests that needed it.
+
+These steps are the same on any Mac runner.
+
+Related: [Run iOS Simulator tests](/guides/github-actions-ios-simulator), [Simulator devices](/reference/hardware#simulators), [Test failure diagnostics](/mac-runner#test-diagnostics), [Maestro iOS tests](/guides/maestro-ios-github-actions). Questions: [support@xenobox.dev](mailto:support@xenobox.dev).
