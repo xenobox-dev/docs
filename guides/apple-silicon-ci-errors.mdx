@@ -1,0 +1,234 @@
+---
+title: "Fix Homebrew, Rosetta, simulator and app icon errors on Apple silicon"
+"og:title": "Fix Homebrew and Rosetta errors on Apple silicon - XenoBox"
+description: "Fix macOS jobs that fail after a move from Intel to Apple silicon: Homebrew paths, x86_64 tools, simulators and .icon files."
+icon: "microchip"
+sidebarTitle: "Apple silicon errors"
+---
+
+A job that worked on an Intel Mac can fail on Apple silicon even when your code has not changed. The usual causes are a fixed `/usr/local` path, a tool or library built only for `x86_64`, or a different Xcode version.
+
+Every XenoBox Mac is Apple silicon. To decide which labels to change first, see [Which labels to change](/guides/move-macos-jobs#labels).
+
+<span id="errors" />
+
+## Find your error
+
+| You see | Cause | Fix |
+|---|---|---|
+| `/usr/local/bin/brew: No such file or directory` | The script uses the Intel Homebrew path | [Remove the fixed path](#homebrew) |
+| `found architecture 'arm64', required architecture 'x86_64'` | An Intel build links a Homebrew library for Apple silicon | [Build for one architecture](#homebrew-libraries) |
+| `Cannot install under Rosetta 2 in ARM default prefix (/opt/homebrew)!` | The step runs `brew` in an Intel shell | [Remove `arch -x86_64`](#rosetta) |
+| `Bad CPU type in executable` | The tool is Intel-only, and Rosetta is not installed | [Get an Apple silicon version](#rosetta) |
+| `incompatible architecture (have 'x86_64', need 'arm64')` | A Ruby, Node or Python add-on was built on Intel | [Install it again](#native-add-ons) |
+| `could not find module '...' for target 'arm64-apple-ios-simulator'` | A framework has no simulator build for Apple silicon | [Update the framework](#simulator-libraries) |
+| `building for 'iOS-simulator', but linking in object file ... built for 'iOS'` | The library has a device build only. Both are `arm64`, but they are not the same | [Update the framework](#simulator-libraries) |
+| `attempt to insert nil object from objects[0]` from `actool` | The Xcode version cannot compile the `.icon` file | [Check the Xcode version](#icons) |
+
+<span id="check" />
+
+## See what the job runs on
+
+Add this workflow to your default branch, then run it once from the **Actions** tab:
+
+```yaml title=".github/workflows/mac-check.yml"
+name: Mac check
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: xenobox-macos-latest
+    timeout-minutes: 10
+    steps:
+      - name: Show the architecture, Homebrew and Xcode
+        run: |
+          uname -m
+          brew --prefix
+          xcodebuild -version
+      - name: Show the simulator versions and architectures
+        run: |
+          xcrun simctl list runtimes available -j |
+            jq -r '.runtimes[] | "\(.name): \(.supportedArchitectures | join(", "))"'
+```
+
+On a XenoBox Mac, `uname -m` prints `arm64`. If it prints `x86_64` on an Apple silicon Mac, the step runs in Rosetta.
+
+<span id="homebrew" />
+
+## Replace fixed Homebrew paths
+
+Homebrew uses a [different folder on each architecture](https://docs.brew.sh/Installation):
+
+| Mac | Homebrew folder |
+|---|---|
+| Intel | `/usr/local` |
+| Apple silicon | `/opt/homebrew` |
+
+Find the fixed paths in your repository:
+
+```bash
+git grep -nE '/usr/local/(bin|opt|lib|include|Cellar)|arch -x86_64'
+```
+
+Look at each result before you change it, because other tools also install into `/usr/local`. For Homebrew paths:
+
+- **Commands:** write `swiftlint`, not `/usr/local/bin/swiftlint`.
+- **Folders:** ask Homebrew. The same step then works on both architectures:
+
+```yaml
+      - name: Use OpenSSL from Homebrew
+        run: |
+          openssl_dir="$(brew --prefix openssl@3)"
+          echo "CPPFLAGS=-I$openssl_dir/include" >> "$GITHUB_ENV"
+          echo "LDFLAGS=-L$openssl_dir/lib" >> "$GITHUB_ENV"
+```
+
+Do not fix the error with a link from `/usr/local` to `/opt/homebrew`. It hides the path, but the files are still for the other architecture.
+
+### Keep the caches apart
+
+If you cache Homebrew or compiled tools, put the architecture in the key. An Intel job and an Apple silicon job then never restore each other's files:
+
+```yaml
+          key: brew-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('Brewfile') }}
+```
+
+`runner.arch` is `ARM64` on Apple silicon and `X64` on Intel. XenoBox does not keep installed Homebrew packages between jobs. See [cache steps](/mac-runner#cache-steps).
+
+<span id="homebrew-libraries" />
+
+### Link Homebrew libraries
+
+Libraries in `/opt/homebrew` are for `arm64` only. A build with `ARCHS="arm64 x86_64"` or `--arch x86_64` cannot link them for the Intel part.
+
+If you do not ship an Intel version, build for `arm64` only. If you do, use a version of the library that has both architectures. `lipo -archs <file>` shows what a file contains.
+
+### If you stay on an Intel runner
+
+Homebrew [has stopped building new packages for Intel Macs](https://docs.brew.sh/Support-Tiers#future-macos-support). `brew install` can then compile from source and take much longer. Homebrew also plans to stop running on Intel Macs in or after September 2027.
+
+<span id="rosetta" />
+
+## Remove the need for Rosetta
+
+Rosetta runs `x86_64` programs on Apple silicon. Do not plan a job around it:
+
+- It is not in the [list of tools on every XenoBox Mac](/reference/hardware#tools).
+- Apple offers it for general use [only through macOS 27](https://developer.apple.com/documentation/apple-silicon/about-the-rosetta-translation-environment). From macOS 28, it is for some older games.
+
+What to do instead:
+
+1. Check the tool with `lipo -archs "$(command -v <tool>)"`. If the output has only `x86_64`, look for a download named `arm64`, `aarch64` or `universal`. If `lipo` reports an error, the command is probably a script. Check the program that it starts.
+2. Remove `arch -x86_64` from your scripts. An old `arch -x86_64 pod install` is usually a workaround that current CocoaPods versions do not need.
+3. If the tool exists only for Intel, keep that job on its current runner.
+
+`arm64` and `x86_64` code [cannot run in the same process](https://developer.apple.com/documentation/apple-silicon/about-the-rosetta-translation-environment). Rosetta therefore does not help an `arm64` app load an Intel plug-in.
+
+<span id="native-add-ons" />
+
+### Install native add-ons again
+
+Gems, Node modules and Python packages can contain compiled code. Do not copy `vendor/bundle`, `node_modules` or a virtual environment from an Intel Mac. Delete the old cache entry or [change its key](#keep-the-caches-apart), then install again.
+
+If Bundler says that your bundle does not support the platform `arm64-darwin`, add it to the lockfile and commit the result:
+
+```bash
+bundle lock --add-platform arm64-darwin
+```
+
+You can run this command on Linux or Windows too.
+
+<span id="simulator-libraries" />
+
+## Fix libraries that do not work in the simulator
+
+On Apple silicon, the simulator runs `arm64` apps. An older framework may contain `arm64` for a real iPhone and `x86_64` for the simulator, but no `arm64` for the simulator.
+
+1. Update the library to a version with an `.xcframework`.
+2. Look inside it. A folder such as `ios-arm64_x86_64-simulator` or `ios-arm64-simulator` means that it works in the simulator on Apple silicon.
+3. Find the old workaround in your project and `Podfile`:
+
+   ```bash
+   git grep -nE 'EXCLUDED_ARCHS|VALID_ARCHS'
+   ```
+
+4. Remove the setting that excludes `arm64` for `iphonesimulator`. If you keep it and also pass `ARCHS=arm64`, nothing is left to build and the job fails.
+
+If the library has no newer version, you can still build and archive for a real iPhone with `-destination 'generic/platform=iOS'`. Simulator tests need a new version of the library.
+
+<span id="xcode-27" />
+
+## Check Xcode 27 simulator changes
+
+XenoBox Macs use Xcode 27.2 by default. Current versions and device names are in [Hardware in production](/reference/hardware#xcode).
+
+### An Intel simulator is missing
+
+On Apple silicon, Xcode [downloads a simulator for `arm64` only](https://developer.apple.com/documentation/xcode/downloading-and-installing-additional-xcode-components), unless you use Rosetta destinations. The [check above](#check) shows what the Mac has. If the output says only `arm64`, that simulator cannot run an `x86_64` app.
+
+Fix the library first. Apple also has a universal simulator that you can download with `-architectureVariant universal`, but that adds a large download to every job.
+
+### Parallel tests fail when a simulator is cloned
+
+Xcode clones a simulator to run tests in parallel. Apple lists a [known issue in Xcode 27.2](https://developer.apple.com/documentation/xcode-release-notes/xcode-27_2-release-notes): cloning a simulator with iOS 27.2 can fail because of file permissions. Run the tests on one simulator to check whether this is the cause:
+
+```bash
+xcodebuild test -scheme App \
+  -destination 'platform=iOS Simulator,name=iPhone 17,OS=27.2' \
+  -parallel-testing-enabled NO
+```
+
+If the tests pass, you can keep this setting. Apple's release notes also give a command that deletes the files that cause the problem.
+
+### A script opens Simulator.app
+
+A CI job does not need a simulator window. Do not use `open -a Simulator`, because newer Xcode versions may not have that app. Start the simulator with `simctl bootstatus` instead. [Check the simulator before tests](/reference/hardware#simulator-check) has a step that finds the device, starts it and waits until it is ready.
+
+### A Mac app no longer includes Intel
+
+Xcode 27 [leaves out `x86_64` by default](https://developer.apple.com/documentation/xcode-release-notes/xcode-27-release-notes) when the app's minimum version is macOS 27 or later. If you still ship for Intel, set a lower minimum version and `ARCHS="arm64 x86_64"`. Then check the finished app with `lipo -archs`.
+
+<span id="icons" />
+
+## Fix `.icon` files that do not compile
+
+Icon Composer saves an app icon as an `.icon` file. Xcode compiles it with `actool`. An error there is not a signing problem.
+
+**What we have tested:** an iOS app with `.icon` files builds for the simulator with Xcode 27.2 on macOS 27.2.1. We have not tested `.icon` files with Xcode 26.6, or in Mac apps with any version. Test your own icon before you move a release job.
+
+These cases come from public reports. We have not reproduced them on XenoBox Macs:
+
+| Case | What to try |
+|---|---|
+| Xcode 26.5 stops with `attempt to insert nil object from objects[0]`. The reporter confirmed that [Xcode 26.6 fixed it](https://github.com/expo/expo/issues/46121) | Use Xcode 27.2 |
+| Xcode 26.6 stops with the same message, and the icon was [saved with Icon Composer 27](https://github.com/EdTechStack/paper-writer/pull/27) | Use Xcode 27.2, which compiled the same icon |
+| A Tauri build stops with `failed to run actool` or `Bad file descriptor` | Tauri starts `actool` without standard input. Follow the [Tauri issue](https://github.com/tauri-apps/tauri/issues/15315) |
+
+To use Xcode 27.2 for one build step, set `DEVELOPER_DIR` on that step:
+
+```yaml
+      - name: Build with Xcode 27.2
+        env:
+          DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
+        run: xcodebuild -scheme App -destination 'generic/platform=iOS Simulator' ARCHS=arm64 CODE_SIGNING_ALLOWED=NO build
+```
+
+This also changes the SDK, so run your tests again. See [Pin the Xcode version](/guides/ios-toolchain-after-switching#xcode).
+
+After the build, check that the app contains `Assets.car`. Open the app once too, because a build can pass with the wrong icon.
+
+<span id="checklist" />
+
+## Checklist
+
+1. Run the [check workflow](#check) and confirm `arm64`.
+2. Replace fixed Homebrew paths, and remove `arch -x86_64`.
+3. Add `runner.arch` to the keys of caches that hold compiled files.
+4. Update frameworks without an `arm64` simulator build, then remove `EXCLUDED_ARCHS`.
+5. Build your `.icon` file with the Xcode version of your release job.
+6. Move one job and run it twice before you move the rest.
+
+If a job still fails, see [Common blockers](/support#errors) or email support@xenobox.dev with the link to the run.
+
+Related: [Move macOS jobs](/guides/move-macos-jobs), [iOS toolchain after switching](/guides/ios-toolchain-after-switching), [Hardware in production](/reference/hardware).

@@ -311,8 +311,9 @@ Xcode signs `UnityPlayer.dylib` and the other libraries as it copies them into t
 
 ## Cache
 
-You do not add a cache step. XenoBox attaches a repo disk to the job by itself. After a successful job it keeps the downloaded pods and the default `DerivedData` folder, and the next run of the job starts with them.
+You do not add a cache step. XenoBox attaches a repo disk to the job by itself. After a successful job it keeps the CocoaPods download cache in `~/Library/Caches/CocoaPods` and the default `DerivedData` folder, and the next run of the job starts with them.
 
+- **The `ios/Pods` folder is not kept.** It is inside the checkout, and each job starts from a clean checkout. Keep the `pod install` step. It fills `ios/Pods` from the download cache, so pods that are already there are not downloaded again.
 - **Pull request builds** use `xcodebuild build`, which compiles only what changed since the last build. If no exported file changed, no C++ code compiles again.
 - **Release builds** use `archive`, which compiles everything again. That is why the pull request job above does not archive.
 - Do not pass `-derivedDataPath` with a folder under `$RUNNER_TEMP`. That folder is not kept, so every job starts from zero.

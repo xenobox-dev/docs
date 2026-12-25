@@ -16,6 +16,7 @@ Not sure hosted CI is what you need? See [Hosted CI, a rented Mac, or your own M
 | Build steps | `run` steps in a file under `.github/workflows/` |
 | Triggers for branches, pull requests, and schedules | The `on:` block of the workflow |
 | Secrets and environment variables | **Settings > Secrets and variables > Actions** in the repository or organization |
+| The old service's IP address on a firewall allowlist | No replacement. XenoBox jobs have [no fixed outbound IP](/guides/move-macos-jobs#outbound-ip) |
 | Signing certificate and profile | GitHub secrets that your workflow reads. See [Apple signing](/apple-signing) |
 | Build outputs | `actions/upload-artifact` |
 | Dependency cache | Nothing to copy. The first run fills the [repo disk and cache](/mac-runner#cache) |
@@ -50,6 +51,75 @@ jobs:
 5. Run both services until one release has gone out from the new workflow. Then turn off the old triggers, so that a push does not build twice, and delete the secrets the old service holds.
 
 A coding agent can write the workflow, open the pull request, and read the log. Adding secrets and installing the app stay with you.
+
+<span id="cancelled-or-unsigned" />
+
+## If Apple's hosted CI cancels builds or cannot sign
+
+A GitHub Actions workflow builds and signs without Apple's hosted CI. In [one report on Apple's forums](https://developer.apple.com/forums/thread/857687), every hosted build was cancelled within seconds, while builds from GitHub Actions on the same Apple account still reached TestFlight. That is one team's report, so first check what fails for you:
+
+| What you see | Does a GitHub Actions build help? |
+|---|---|
+| Builds are cancelled before the first step, without a log | It can. The new workflow does not use that service |
+| The archive works, but the service cannot find or create its own certificate | It can. Your workflow signs with a certificate and profile that you provide |
+| Export fails for a type you do not need, such as Ad Hoc | It can. The [signing workflows](/apple-signing) export only for App Store Connect |
+| Compiling, a test, or your own script fails | Not by itself. Expect the same error, and fix it first |
+| The build is in TestFlight, but its review submission fails with 422 | No. [Do not build again yet](/guides/signing-errors#testflight-422) |
+
+Also look at [Apple's system status](https://developer.apple.com/system-status/). If it shows an outage, waiting may be less work than moving.
+
+### 1. Build without signing
+
+This tells you whether the code builds on the new Mac before you add any secret. Finish the [Quickstart](/quickstart), change `App` to your scheme, push the file to the default branch, and start **iOS build check** from the **Actions** tab.
+
+```yaml title=".github/workflows/ios-build-check.yml"
+name: iOS build check
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: xenobox-macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run the old post-clone script
+        if: hashFiles('ci_scripts/ci_post_clone.sh') != ''
+        working-directory: ci_scripts
+        run: ./ci_post_clone.sh
+      - name: Build without signing
+        run: |
+          xcodebuild build -scheme App -configuration Release \
+            -destination 'generic/platform=iOS' \
+            CODE_SIGNING_ALLOWED=NO
+```
+
+GitHub Actions does not run the files in `ci_scripts` by itself, so the workflow calls `ci_post_clone.sh`. Call `ci_pre_xcodebuild.sh` and `ci_post_xcodebuild.sh` the same way, before and after `xcodebuild`, if you have them. If `ci_scripts` is not at the top of the repository, change both paths.
+
+Apple's `CI_` variables are not set here. Replace the ones your scripts read:
+
+| In your scripts | In GitHub Actions |
+|---|---|
+| `CI_PRIMARY_REPOSITORY_PATH` | `GITHUB_WORKSPACE` |
+| `CI_COMMIT` | `GITHUB_SHA` |
+| `CI_BRANCH` or `CI_TAG` | `GITHUB_REF_NAME` |
+| `CI_BUILD_NUMBER` | `GITHUB_RUN_NUMBER` |
+
+### 2. Add signing
+
+If you have no certificate file, use [fastlane match](/apple-signing#key), which creates a certificate and profile for you. If you have a `.p12` and an App Store Connect profile, use [Sign without fastlane](/apple-signing#xcodebuild). Both workflows run on `xenobox-macos-latest` and upload to TestFlight.
+
+Do not revoke certificates to make room or to clear the error. Other apps, people or tools may use them. If Apple says you have too many, see [Certificate limit](/guides/maximum-number-of-certificates).
+
+A new certificate does not add a capability. If Apple has not approved an entitlement for App Store distribution, the profile here lacks it too.
+
+### 3. Check the build number
+
+The run number of a new workflow starts at 1. If App Store Connect already has a higher build number for this version, raise `MARKETING_VERSION` before the first upload. A Mac app needs a [higher build number even in a new version](https://developer.apple.com/documentation/xcode/setting-the-next-build-number-for-xcode-cloud-builds), so add an offset to the run number instead.
+
+### 4. Keep one release trigger
+
+Turn off the release workflow in Apple's hosted CI once your upload reaches TestFlight. If the service recovers with both triggers on, one push sends two builds.
 
 ## Cost
 

@@ -34,19 +34,21 @@ on:
   push:
     branches: [main]
   pull_request:
+permissions:
+  contents: read
 jobs:
   ios:
     runs-on: xenobox-macos-latest
     timeout-minutes: 30
     steps:
+      - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - uses: actions/checkout@v4
       - run: |
           npm ci
           (cd ios && pod install)
-          xcodebuild -workspace ios/*.xcworkspace -scheme "$(basename ios/*.xcodeproj .xcodeproj)" -destination 'platform=iOS Simulator,name=iPhone 17' build test
+          xcodebuild -workspace ios/*.xcworkspace -scheme "$(basename ios/*.xcworkspace .xcworkspace)" -destination 'platform=iOS Simulator,name=iPhone 17' build test
 ```
 
 Whether to keep the `pod install` line depends on how you created the app:

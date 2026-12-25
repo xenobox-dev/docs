@@ -48,7 +48,43 @@ Signing is what your job steps do. The strings below come from Xcode, `security`
 | `The bundle version must be higher than the previously uploaded version` | That build number was already used for this version | Raise `CURRENT_PROJECT_VERSION`, or raise `MARKETING_VERSION` to start a new version. Flutter and Expo set both in another place: see [Flutter, Expo and React Native](/apple-signing#frameworks) |
 | `ITMS-90078: Missing Push Notification Entitlement`, or the TestFlight build receives no notifications | The app was signed without `aps-environment` | [Add the entitlement to the app](/guides/aps-environment-entitlement#app) |
 | `ITMS-90725: SDK version issue` | The app was built with an older iOS SDK. This is not a signing problem | [Build with the iOS 27 SDK](/guides/itms-90725-ios-27-sdk) |
+| `There was an error processing your request` or 422 `ENTITY_UNPROCESSABLE` when you submit for beta review | The upload worked, and Apple refused the submission. This is not a signing problem | [Check the account before you build again](#testflight-422) |
 | The step passes but no build appears | Some `altool` versions [exit with 0 after a failed upload](https://github.com/fastlane/fastlane/issues/29739) | Fail the step unless the log says `UPLOAD SUCCEEDED` |
 | The log says `UPLOAD SUCCEEDED` but the step or `upload_to_testflight` fails | The build was uploaded. Some `altool` versions [report an error after a successful upload](https://github.com/fastlane/fastlane/issues/30130) | Look for the build in App Store Connect before you upload it again |
+| `ITMS-91053: Missing API declaration` in an email from Apple | The app uses an API that needs a declared reason. This is not a signing problem | [Add the reason to `PrivacyInfo.xcprivacy`](/guides/upload-ipa-without-xcode#itms-91053) |
 
 With fastlane, `setup_ci` creates and unlocks a temporary keychain, so you do not add the keychain steps yourself.
+
+<span id="testflight-422" />
+
+## TestFlight review submission fails with 422
+
+The upload worked, but **Submit for Review** for an external group says `There was an error processing your request. Please try again later.` The browser's network log or the App Store Connect API shows status 422 and `ENTITY_UNPROCESSABLE`.
+
+**Do not run the Mac job again yet.** Apple refused the submission, not the upload, and the number 422 does not say why. Several developers report the same error for [every app on their account](https://developer.apple.com/forums/thread/866420), and that [a new build did not help](https://developer.apple.com/forums/thread/858488). We have found no cause published by Apple.
+
+These checks need only a browser:
+
+1. **Find the build in the TestFlight tab.**
+
+   | Build status | What to do |
+   |---|---|
+   | `Ready to Submit` | Keep this build and go to step 2 |
+   | `Missing Compliance` | Answer the export compliance question for this build |
+   | `Invalid Binary` or `Expired` | You need a new build. For an invalid one, fix what Apple's email says first |
+   | No build | It is still processing, or the upload failed. See [TestFlight upload](#upload) |
+
+2. **Complete the test information.** Fill in the [required fields](https://developer.apple.com/help/app-store-connect/test-a-beta-version/provide-test-information/), including **Beta App Description**, in every language you added.
+3. **Check the account.** The Account Holder opens **Business > Agreements** and accepts any new agreement. Check that the developer membership is active, and look at [Apple's system status](https://developer.apple.com/system-status/).
+4. **Read the whole error.** If the response names a field or has a longer code, follow that first. It can point to something you can fix.
+5. **Compare with your other apps.** If they fail with the same error, the build is probably not the cause.
+
+If the error stays, [contact Apple](https://developer.apple.com/contact/). Send the app's Apple ID, the version and build number, the time with its time zone, and the error ID from the response. XenoBox cannot see or change your App Store Connect account, and a different Mac runner does not change it either.
+
+While you wait:
+
+- Pause the tag or schedule that starts the release job. Each run is billed as Mac time and adds another build that you may not be able to submit.
+- Keep simulator tests on. They do not use TestFlight.
+- Submit the same build again in App Store Connect once Apple has answered. It needs no Mac time. A build [expires after 90 days](https://developer.apple.com/help/app-store-connect/reference/app-build-statuses/).
+
+If a fastlane lane builds, uploads and submits in one job, a re-run repeats all three. End the Mac job after the upload, as the [workflow in Apple signing](/apple-signing#workflow) does. To submit a build that is already uploaded, fastlane has [`distribute_only: true`](https://docs.fastlane.tools/actions/upload_to_testflight/).

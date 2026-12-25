@@ -66,8 +66,14 @@ We do not provide fixed egress IPs. There is no XenoBox address to put on a comp
 |---|---|
 | GitHub | Only APIs from the permission table above. For Contents, see [what XenoBox uses](#what-contents-allows-and-what-xenobox-uses) |
 | Job Mac | The checkout your workflow gets, and URLs that job calls itself |
-| XenoBox | For GitHub Actions jobs, only the workflow checkout is on the Mac; env vars, keychain, and `.env` are not sent unless you committed them to Git |
+| XenoBox | Actions cache entries and sticky disks from your jobs. GitHub passes the secrets your workflow uses to the job Mac. XenoBox does not read the environment variables, keychain or `.env` files on your own computer |
 | Dodo Payments | Billing email, organization identifier, GitHub account number and IP address of the person who adds a card, usage amounts, and a billing reference for each usage record. Dodo Payments processes card numbers and XenoBox does not store them |
+| Amazon Web Services | Runs the XenoBox servers, database and database backups in the Seoul region: GitHub login name, account number, email, profile name, job records, copies of job logs, and billing records |
+| Cloudflare | Delivers xenobox.dev and console.xenobox.dev and forwards requests to the XenoBox API: IP address, request headers, and request contents, including sign-in cookies and tokens |
+| Resend | Sends notification email: recipient email address and the message, which can include organization and repository names and job IDs |
+| Mixpanel | Only when XenoBox records a credit payment: numeric ID of the GitHub organization, payment amount, time, a hash of the payment ID, and an internal account flag. Jobs, logs and usage charges are not sent |
+
+Regions and company names are on [Sub-processors](/about/sub-processors).
 
 Job logs (XenoBox copies of logs kept on GitHub) are deleted after 7 days. Logs older than 7 days are not visible in the console or API.
 

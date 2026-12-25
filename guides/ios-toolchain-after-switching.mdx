@@ -18,7 +18,9 @@ You changed `runs-on: macos-15` or `runs-on: macos-latest` to `runs-on: xenobox-
 | `Could not find Xcode version that satisfied version spec` | The same, from `setup-xcode` | [Ask for 27.2 or 26.6](#xcode) |
 | `The iOS Simulator deployment target ... is set to 12.0, but the range of supported deployment target versions is 15.0 to 27.2` | Xcode 27.2 does not build for iOS 14 or earlier, and a dependency still asks for it | [Raise the deployment target](#deployment-target) |
 | `The test runner hung before establishing connection` | Simulator tests do not start with Xcode 26.6 on these Macs. Builds do | [Run simulator tests with 27.2](#xcode) |
-| `Unable to find a device matching the provided destination` | The simulator name or iOS version does not exist in the selected Xcode | Run `xcrun simctl list devices available` in the job and use a name from its output |
+| `tvOS 26.5 is not installed` or `watchOS 26.5 must be installed`, with any version, and the same for visionOS | These Macs have [no simulator runtime](/reference/hardware#xcode) for that platform, and Xcode needs one even for a device build or archive | If the job builds for tvOS, watchOS or visionOS, or the iOS app embeds a watch app, leave it on its GitHub-hosted runner. In an iOS-only job, `xcodebuild` can print these lines after a wrong simulator name. Fix the name as in the next row |
+| `Unable to find a device matching the provided destination` | The Mac has no simulator with that name and iOS version | Run `xcrun simctl list devices available` in the job and use a name from its output |
+| `iOS 18.6 is not available for download` | [Developers report](https://developer.apple.com/forums/thread/847134) that `xcodebuild -downloadPlatform` in Xcode 27 does not find iOS versions before 26.0 | Test on [iOS 26.5](/reference/hardware#ios-26) or 27.2, or leave the iOS 18 job on its current runner |
 | `pod install` stops with `Response: 429` or `returned error: 429` | The CocoaPods CDN or GitHub got too many requests in a short time | [Reuse downloads and retry](#pod-install-429) |
 | `API rate limit exceeded` from `api.github.com` | A tool called the GitHub API without a token, or the token's hourly limit is used up | [Pass `GITHUB_TOKEN`](#github-api-limit) |
 | The step is green, but the log says `BUILD FAILED` | `xcodebuild` is piped into another command, and the shell ignores its exit code | [Turn on `pipefail`](#pipefail) |
@@ -34,7 +36,7 @@ Every XenoBox Mac has Xcode 27.2, the default, and Xcode 26.6. Without a selecti
 | 27.2 | Builds, archives and simulator tests |
 | 26.6 | Builds and archives. Simulator tests do not start |
 
-If a job must run simulator tests on Xcode 26 or build with Xcode 16, leave that job on its current runner.
+If a job must run simulator tests with Xcode 26 itself, or build with Xcode 16, leave that job on its current runner. To test on iOS 26, use Xcode 27.2 with the [iOS 26.5 simulator](/reference/hardware#ios-26).
 
 ### Choose one way to select it
 
@@ -366,7 +368,7 @@ Keep these details when you adapt it:
 
 1. Change only `runs-on` and open a pull request.
 2. Search the workflow and Fastfile for `Xcode_`, `xcode-version`, `xcode-select` and `DEVELOPER_DIR`. Keep one way to select Xcode, with version 27.2 or 26.6.
-3. Run simulator tests with Xcode 27.2, and use simulator names that exist in it.
+3. Run simulator tests with Xcode 27.2, and use simulator names that exist on the Mac.
 4. Raise deployment targets below iOS 15.0, including those of your dependencies.
 5. Pin XcodeGen, Tuist, CocoaPods and fastlane in files in the repository.
 6. Set `shell: bash` if a step pipes `xcodebuild` into another command.
@@ -375,4 +377,4 @@ Keep these details when you adapt it:
 
 If the job still fails, see [Common blockers](/support#errors) or email support@xenobox.dev with the link to the run.
 
-Related: [Mac runner](/mac-runner), [Apple signing](/apple-signing), [Move from CocoaPods to SwiftPM](/guides/cocoapods-to-spm).
+Related: [Apple silicon errors](/guides/apple-silicon-ci-errors), [Mac runner](/mac-runner), [Apple signing](/apple-signing), [Move from CocoaPods to SwiftPM](/guides/cocoapods-to-spm).

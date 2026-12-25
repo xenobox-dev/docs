@@ -38,6 +38,71 @@ jobs:
 
 In the job log you can confirm `** TEST SUCCEEDED **` and the pass count. Upload `.xcresult` with `actions/upload-artifact`.
 
+<span id="test-bundles" />
+
+## Combine small SwiftPM test targets
+
+Each `.testTarget` in `Package.swift` becomes its own `.xctest` bundle. `xcodebuild` prepares and starts every bundle, so a package with many small test targets can spend more time starting bundles than running tests. Combining the targets reduces the number of starts. The app modules stay separate.
+
+### 1. Check that startup is the slow part
+
+Count the test targets in the package:
+
+```bash
+swift package describe --type json | jq '[.targets[] | select(.type == "test")] | length'
+```
+
+Then split the test step of the workflow above in two, so GitHub shows the build time and the test time separately:
+
+```yaml
+      - name: Build the tests
+        run: xcodebuild build-for-testing -scheme App -destination 'platform=iOS Simulator,name=iPhone 17'
+      - name: Run the tests
+        run: xcodebuild test-without-building -scheme App -destination 'platform=iOS Simulator,name=iPhone 17'
+```
+
+Combining targets can help when there are many of them and **Run the tests** takes much longer than the tests themselves. It does not shorten slow tests.
+
+### 2. Move the tests into one target
+
+Before:
+
+```swift title="Package.swift"
+.testTarget(name: "CartTests", dependencies: ["Cart"]),
+.testTarget(name: "ProfileTests", dependencies: ["Profile"]),
+```
+
+After:
+
+```swift title="Package.swift"
+.testTarget(name: "FeatureTests", dependencies: ["Cart", "Profile"]),
+```
+
+Keep one folder per module inside the new target:
+
+```bash
+mkdir -p Tests/FeatureTests
+git mv Tests/CartTests Tests/FeatureTests/Cart
+git mv Tests/ProfileTests Tests/FeatureTests/Profile
+```
+
+If a scheme or test plan lists the old targets, replace them with `FeatureTests`. Start with a few targets, then compare the time of **Run the tests** over several runs. Also check that the number of tests did not change.
+
+### 3. Check what the tests now share
+
+Tests in one bundle run in the same process. Swift Testing also runs them [in parallel by default](https://developer.apple.com/documentation/testing/parallelization).
+
+| What changes | What to do |
+|---|---|
+| Tests from different modules share singletons, global variables and `UserDefaults.standard` | Give each test its own instance, or keep tests that change shared state in a separate target. `.serialized` orders the tests inside one suite only. Other suites can still run at the same time |
+| `filename "Helpers.swift" used twice` | Give the files different names, such as `CartHelpers.swift`. Different folders are not enough |
+| `invalid redeclaration of 'Mock'` | Make the type `private`, or rename it |
+| Test resources share one `Bundle.module` | Keep tests with resources in their own target, or give the files different names |
+| `-only-testing:CartTests` finds no target | Select the suite: `-only-testing:FeatureTests/CartTests` |
+| Changing one module's tests builds every module in the target | Keep a separate target for a module that you often test alone |
+
+A developer who [compared 100 test targets with one](https://zenn.dev/d_date/articles/swiftpm-test-bundle-merge) (in Japanese) on a local Mac found that, with 100 targets, most of the test time went to starting bundles. The 500 tests in that comparison were very short. It was not run on XenoBox, so measure your own package.
+
 ## Cost
 
 iOS build and test time is $0.03 per minute. Simulator boot time counts as running Mac time.
