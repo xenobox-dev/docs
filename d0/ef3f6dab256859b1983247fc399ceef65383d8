@@ -1,0 +1,18 @@
+docs.json
+  h_e90f0321dd544b 90
+guides/ai-agent-ci-guardrails.mdx
+  h_e90f0321dd544b 1-192
+guides/index.mdx
+  h_e90f0321dd544b 12
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "d0ef3f6dab256859b1983247fc399ceef65383d8",
+  "prompts": {},
+  "humans": {
+    "h_e90f0321dd544b": {
+      "author": "001005HS <99410048+001005HS@users.noreply.github.com>"
+    }
+  }
+}
