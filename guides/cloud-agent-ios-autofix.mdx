@@ -162,7 +162,7 @@ XenoBox has no spending limit that stops jobs. Keep `timeout-minutes` in the wor
 | The run is cancelled and a comment says **XenoBox did not start this job** | This is not a code error. The comment gives the reason, such as a missing card. Fix it, then re-run the job |
 | `/autofix-pr` says that the Claude GitHub app must be installed | Add this repository to the Claude app's repository list on GitHub |
 | The check fails, but there are no annotations | The job stopped outside the build, for example in a setup step. Ask the agent to read the job log |
-| The check failed, but the agent pushes nothing | Open the agent's session and read its last message. Then send: `The iOS check failed on the latest commit. Read the error, fix the cause and push to the same branch.` |
+| The check failed, but the agent pushes nothing | The notice from GitHub can reach the agent late. Open its session and read the last message. If it has not started on the failure, send: `The iOS check failed on the latest commit. Read the error, fix the cause and push to the same branch.` |
 | The agent repeats the same fix | Turn off Auto-fix, read the error yourself, and give the agent a narrower instruction |
 
 Related: [Build iOS from Linux](/guides/build-ios-from-linux), [Run iOS Simulator tests](/guides/github-actions-ios-simulator), [Test failure diagnostics](/mac-runner#test-diagnostics). Questions: [support@xenobox.dev](mailto:support@xenobox.dev).
