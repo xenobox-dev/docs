@@ -45,6 +45,26 @@ To sign the app and upload it to TestFlight, follow [Flutter, Expo and React Nat
 
 iOS build and test time is $0.03 per minute.
 
+<span id="fewer-minutes" />
+
+### Use fewer minutes
+
+- **Already kept for you:** after a successful run, CocoaPods downloads and Xcode's default `DerivedData` folder stay on the [repo disk](/mac-runner#cache-steps), a sticky disk. The next run of the same job starts with them, so they need no cache step.
+- **npm downloads:** these are not on the repo disk. Set `cache: npm` on `actions/setup-node`, as below, and later runs read them from the Actions cache. `npm ci` still runs in every job.
+- **Checks that do not need a Mac:** run lint, type checks and JavaScript tests in a Linux job, and add `needs` to the Mac job. A mistake found there uses no Mac time.
+- **Storage:** 25GB of Actions cache and 10GB of sticky disk are free for each organization. Sticky disk above that is billed. See [Sticky disk and Actions cache](/reference/pricing#sticky).
+
+```yaml
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+```
+
+`cache: npm` needs a `package-lock.json` in the root of the repository. If it is in another folder, set `cache-dependency-path` too. For Yarn, write `cache: yarn`.
+
+When you re-run a failed job, it starts again from the first step, and that time is billed too. A failed run does not update the repo disk.
+
 ## Other options
 
 A hosted build service for Expo apps keeps the build outside your repository's workflows. A rented Mac or your own Mac works too, if you keep Xcode and Node.js updated on it. See [Hosted CI, a rented Mac, or your own Mac](/guides/ways-to-get-a-mac).

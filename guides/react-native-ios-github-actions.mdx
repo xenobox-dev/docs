@@ -55,6 +55,26 @@ jobs:
 
 Install the [xenobox.dev app](https://github.com/apps/xenobox-dev/installations/new) on the repository (the name in GitHub Settings > GitHub Apps is xenobox.dev). For a personal repo, create a free GitHub organization, move the repo there, then install the app. Before running jobs, add a card in the [XenoBox console](https://console.xenobox.dev/) ([Pricing](/reference/pricing)). See [Mac runner setup](/runner-setup).
 
+<span id="fewer-minutes" />
+
+## Use fewer minutes
+
+- **Already kept for you:** after a successful run, CocoaPods downloads and Xcode's default `DerivedData` folder stay on the [repo disk](/mac-runner#cache-steps), a sticky disk. The next run of the same job starts with them, so they need no cache step.
+- **npm downloads:** these are not on the repo disk. Set `cache: npm` on `actions/setup-node`, as below, and later runs read them from the Actions cache. `npm ci` still runs in every job.
+- **Checks that do not need a Mac:** run lint, type checks and JavaScript tests in a Linux job, and add `needs` to the Mac job. A mistake found there uses no Mac time.
+- **Storage:** 25GB of Actions cache and 10GB of sticky disk are free for each organization. Sticky disk above that is billed. See [Sticky disk and Actions cache](/reference/pricing#sticky).
+
+```yaml
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+```
+
+`cache: npm` needs a `package-lock.json` in the root of the repository. If it is in another folder, set `cache-dependency-path` too. For Yarn, write `cache: yarn`.
+
+When you re-run a failed job, it starts again from the first step, and that time is billed too. A failed run does not update the repo disk.
+
 ## Check results
 
 Logs and test results stay on the GitHub Actions tab. If build or test fails, the job ends failed and errors appear in the log so the agent can fix code and push again. See [Test failure diagnostics](/mac-runner#test-diagnostics).
