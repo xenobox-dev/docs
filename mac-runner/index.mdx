@@ -171,10 +171,15 @@ The checkout folder is not saved. Every job checks out the code again, and files
 | Kotlin/Native | `~/.konan` | No | Keep the step |
 | Flutter SDK | Where `flutter-action` installs it | No | Keep `cache: true` on `flutter-action` |
 | Dart and Flutter packages | `~/.pub-cache` | No | Keep the step |
-| Homebrew | `~/Library/Caches/Homebrew`, `/opt/homebrew` | No | Keep the step |
-| Other paths (npm, Bundler `vendor/bundle`, Carthage, etc.) | Home, checkout, or system folders | No | Keep the step |
+| npm downloads | `~/.npm/_cacache` | Yes, public packages only | Safe to remove, unless you use a private registry |
+| Yarn downloads | `~/Library/Caches/Yarn/v6`, `~/.yarn/berry/cache` | Yes. For Yarn 1, public packages only | Safe to remove, unless you use a private registry |
+| Homebrew downloads | `~/Library/Caches/Homebrew/downloads` | Yes | Safe to remove |
+| Tools installed with Homebrew | `/opt/homebrew` | No | Keep the step |
+| Other paths (pnpm, Bundler `vendor/bundle`, Carthage, etc.) | Home, checkout, or system folders | No | Keep the step |
 
-Homebrew is not kept on repo disk. Tools baked into the Mac image are ready to use; anything you `brew install` in the job is installed again each job. If you already cache Homebrew with `actions/cache`, keep that step.
+npm, Yarn, Homebrew and Ruby gem downloads share 2GB on the repo disk. If they need more, the largest is left out first, and the next job downloads it again.
+
+Tools baked into the Mac image are ready to use. Anything you `brew install` in the job is installed again each job, because `/opt/homebrew` is not kept on the repo disk. If you already cache `/opt/homebrew` with `actions/cache`, keep that step.
 
 Repo disk is saved only when the job succeeds. Failed or cancelled jobs and PRs from forks are read-only.
 

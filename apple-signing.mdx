@@ -130,7 +130,7 @@ jobs:
 Run it the first time from the **Actions** tab with **Create the certificate and profile** checked. Later runs only read what the first run stored, so they do not create another certificate.
 
 - `timeout-minutes: 60` ends a stuck job after 60 minutes. Without it, the job can run, and be billed, for up to 360 minutes. Raise it if your build needs longer.
-- CocoaPods downloads and Xcode's default `DerivedData` folder stay on the [repo disk](/mac-runner#cache-steps) after a successful run, so they need no cache step. For npm downloads in Expo and React Native apps, see [Use fewer minutes](/guides/expo-ios-github-actions#fewer-minutes).
+- CocoaPods downloads, public npm and Yarn packages, and Xcode's default `DerivedData` folder stay on the [repo disk](/mac-runner#cache-steps) after a successful run, so they need no cache step. For Expo and React Native apps, see also [Use fewer minutes](/guides/expo-ios-github-actions#fewer-minutes).
 - If the repository has a `Gemfile`, run `bundle install` first and use `bundle exec fastlane beta`.
 - With CocoaPods, run `pod install` before `fastlane beta` and add `workspace: "App.xcworkspace"` to `build_app`.
 - For a widget or another extension, pass every bundle ID to `app_identifier` as a list and repeat `update_code_signing_settings` for each target.

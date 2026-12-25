@@ -184,7 +184,8 @@ Some steps store files that the repo disk already keeps:
 | `~/Library/Caches/CocoaPods`, `~/.cocoapods/repos`, `~/Library/Caches/org.swift.swiftpm` | You can remove it | The repo disk keeps these folders |
 | `~/Library/Developer/Xcode/DerivedData` | Remove it | The repo disk keeps this folder. A cache hit writes older build files over it |
 | `Pods`, `Tuist/.build`, `vendor/bundle` in the checkout | Keep it | Each job starts from a clean checkout |
-| Homebrew, npm, Carthage, mise and other tools | Keep it | See the [full list of paths](/mac-runner#cache-steps) |
+| npm, Yarn and Homebrew downloads in their default folders | You can remove it, unless npm or Yarn uses a private registry | The repo disk keeps them, up to 2GB together with Ruby gem downloads |
+| pnpm, Carthage, mise, installed Homebrew tools and other tools | Keep it | See the [full list of paths](/mac-runner#cache-steps) |
 
 Three rules avoid most cache surprises:
 
