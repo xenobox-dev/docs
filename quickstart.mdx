@@ -46,8 +46,8 @@ For each workflow under `.github/workflows/`, change every macOS job's `runs-on`
 | `macos-15`, `macos-14` | `xenobox-macos-latest` (it runs macOS 27.2.1. A step that selects an older Xcode or simulator may need to change too) |
 | `macos-26` | `xenobox-macos-latest` |
 | Other `macos-…` labels like `macos-15-xlarge` | `xenobox-macos-latest` |
-| `macos-13` | Leave unchanged (Intel. XenoBox Mac is Apple silicon) |
-| `-intel`, `-large` labels like `macos-15-intel` | Leave unchanged (XenoBox Mac is Apple silicon) |
+| `macos-13`, `macos-13-large`, `macos-14-large` | [Retired by GitHub](/guides/github-macos-runner-queue#move-the-job). Use `xenobox-macos-latest` if the job can run on Apple silicon, or `macos-15-intel` on GitHub if it must run on an Intel Mac |
+| Other `-intel`, `-large` labels like `macos-15-intel` | Leave unchanged (XenoBox Mac is Apple silicon) |
 
 In a workflow you already have, edit only the `runs-on` line. Do not paste this block: it shows both the old and the new line.
 

@@ -5,9 +5,9 @@ icon: "layer-group"
 sidebarTitle: "Flutter, Capacitor, KMP"
 ---
 
-With a workflow in the repo, XenoBox Mac runners read the framework from your project files and run prep and builds on the same Mac. You do not need to upload `node_modules`, Pods, or the Flutter SDK separately. See [Mac runner](/mac-runner) and [Agent runner setup](/runner-setup).
+A XenoBox Mac runs the steps in your GitHub Actions workflow. It does not detect the framework or prepare the project for you, so your steps install the packages, prepare the iOS project and start the build, as in the examples below. CocoaPods downloads, Gradle caches and `DerivedData` stay on [repo disk](/mac-runner#cache-steps) for the next run of the job. For what repo disk does not keep, such as the Flutter SDK, use `actions/cache`. See [Mac runner](/mac-runner) and [Agent runner setup](/runner-setup).
 
-| Framework | Detected by | iOS project to build |
+| Framework | Project file | iOS project to build |
 | --- | --- | --- |
 | Flutter | `pubspec.yaml` containing `sdk: flutter` | `ios/Runner.xcworkspace` |
 | Capacitor | `capacitor.config.ts`, `.js`, or `.json` | `ios/App/App.xcodeproj`, or `ios/App/App.xcworkspace` with CocoaPods |
@@ -88,6 +88,6 @@ Gradle downloads and caches (`~/.gradle/caches`, `~/.gradle/wrapper`) stay on [r
 
 ## Custom steps
 
-Instead of shared prep, call a script from a workflow `run` step, e.g. `bash scripts/ci-ios.sh` in the repo.
+To keep the commands in a script instead of the workflow file, add the script to your repository and call it from a `run` step, such as `run: bash scripts/ci-ios.sh`.
 
 Follow [Quickstart](/quickstart) or paste `owner/repo - https://docs.xenobox.dev/runner-setup` into your agent. [Set up XenoBox](https://xenobox.dev/?ref=docs-frameworks).

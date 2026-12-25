@@ -56,7 +56,8 @@ You need `git` and `gh`. Reply in the user's language. Never ask for a password,
   | `macos-latest`, `macos-26`, `macos-15`, `macos-14`, with or without `-xlarge` | Move |
   | A macOS label of another hosted runner service | Move |
   | A matrix value that is one of the above | Move that value, leave the other values |
-  | `macos-13`, or a label ending in `-intel` or `-large` | Leave. These are Intel Macs |
+  | `macos-13`, `macos-13-large`, `macos-14-large` | Needs a decision. [GitHub has retired these labels](/guides/github-macos-runner-queue#move-the-job), so the job cannot stay on them. Move it if it can run on Apple silicon. If it must run on an Intel Mac, tell the user to change the label to `macos-15-intel` on GitHub |
+  | Any other label ending in `-intel` or `-large` | Leave. These are Intel Macs |
   | `self-hosted` or a runner `group` | Leave. These are the organization's own machines |
   | An input, a variable, or a call to another workflow | Leave, and tell the user where the value is set |
   | `xenobox-macos-latest` | Already done |
