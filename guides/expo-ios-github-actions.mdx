@@ -39,6 +39,8 @@ jobs:
 
 See the [simulator screenshots](/guides/agent-simulator-screenshots) workflow for screenshot jobs. If there is no `ios/`, the job runs `npx expo prebuild --platform ios` and `pod install`. If you have a setup script, add it to the workflow `run`, e.g. `bash scripts/setup-ios.sh`.
 
+To sign the app and upload it to TestFlight, follow [Flutter, Expo and React Native](/apple-signing#frameworks) in Apple signing.
+
 ## Cost
 
 iOS build and test time is $0.03 per minute.
