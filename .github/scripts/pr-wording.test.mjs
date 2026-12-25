@@ -86,6 +86,14 @@ test('a sentence that says our own pages, code and facts agree passes', (t) => {
     'The addresses match the pages they link to.',
     'The steps match the UI test guide.',
     'The page no longer quotes other companies.',
+    'The hash did not match the archive, and the pattern did not match the branch name.',
+    'The signing steps match how fastlane match stores certificates.',
+    'Set match readonly true so that fastlane match does not create certificates.',
+    'docs: match the refund rules to the 2026-12-22 policy (#323)',
+    'The heading ids match the links in the sidebar.',
+    'The steps match the Flutter guide and the React Native guide.',
+    'The permissions in the example match the GitHub app permissions.',
+    'docs: match the code at https://github.com/xenobox-dev/docs',
   ]) assert.deepEqual(check(t, { body, commit: body }), { status: 0, places: [] }, body);
 });
 
@@ -93,16 +101,21 @@ test('a match with anything outside our own pages is stopped', (t) => {
   for (const body of [
     'Columns match\n\n- the other table', 'Columns match their pricing page', 'Make the text match their text', 'The rows match those.',
     'Match the reference look: icons and menu', 'match the leading runner', 'match what the market offers', 'match the GitHub-hosted runner price', 'match the Cursor output', 'match GitHub', 'match what GitHub charges',
-    'match Acmeci docs', 'match acmeci output', 'match the acmeci runner', 'match the page on acmeci.com',
+    'match Acmeci docs', 'match acmeci output', 'match the acmeci runner', 'match the page on acmeci.com', 'match the table (Render)', 'match the order: GitHub run page', 'match the [table](/pricing) on Render', '`match` Render output', 'match https://github.com/acme/table',
     'Another company has five columns. The rows match the order.',
   ]) assert.deepEqual(check(t, { body }), { status: 1, places: ['PR body'] }, body);
 });
 
-test('a match with a product name, a GitHub screen or another site is stopped in every place', (t) => {
+test('a match with a product, any GitHub screen or another site is stopped in every place', (t) => {
   for (const text of [
     `match ${buildService} output`, `match the ${buildService} pricing page`, `docs: match ${buildService}`,
     `pr/match-${buildService.toLowerCase().replace(' ', '-')}-output`,
     'match GitHub Actions UI', "match GitHub's job summary", 'match the table on that site', 'match how they show logs',
+    'match the GitHub workflow run page', 'match the GitHub workflow run header', 'match the GitHub Actions cache page',
+    ...['list', 'sidebar', 'graph', 'timeline', 'syntax page'].map((screen) => `match the GitHub Actions workflow ${screen}`),
+    'match the workflow run page', 'match the GitHub secrets page', 'match the page of GitHub labels',
+    'match Render', 'match Render deploy logs', 'match the columns to Render', 'match the table that Render prints',
+    'match Fastlane CI', "match Apple's docs", 'match the pages they show', 'match the usual runner layout', 'match the hosted runner table',
   ]) {
     const slug = text.toLowerCase().replace(/[^a-z/]+/g, '-');
     for (const [change, place] of [[{ title: text }, 'PR title'], [{ body: text }, 'PR body'], [{ branch: slug }, 'branch name'], [{ commit: text }, 'commit message']]) {
