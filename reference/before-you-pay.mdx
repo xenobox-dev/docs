@@ -29,9 +29,13 @@ Jobs that end because of XenoBox are not billed. That includes VM setup failure,
 
 <span id="receipt" />
 
-## Receipts and tax invoices
+## Receipts and invoices
 
-Dodo Payments is the Merchant of Record and issues an invoice for every payment. Owners and admins see past payments and download receipts with **Manage billing** in the [XenoBox console](https://console.xenobox.dev/). For cash receipts, email [support@xenobox.dev](mailto:support@xenobox.dev). XenoBox does not issue Korean tax invoices, because Dodo Payments is the seller. Basis: [terms of service Article 4(3)](/about/terms-of-service).
+Dodo Payments is the Merchant of Record and issues an invoice for every payment. Owners and admins see past payments and download receipts with **Manage billing** in the [XenoBox console](https://console.xenobox.dev/).
+
+### Customers in South Korea only
+
+For a Korean cash receipt, email [support@xenobox.dev](mailto:support@xenobox.dev). XenoBox does not issue Korean tax invoices, because Dodo Payments is the seller. Basis: [terms of service Article 4(3)](/about/terms-of-service).
 
 <span id="vat" />
 
@@ -47,7 +51,7 @@ Charges are in US dollars. If your card uses another currency, your card issuer 
 
 ## How many jobs run at once?
 
-There is no limit. Jobs wait only when no Mac is free. Waiting is not billed. Every running job adds to the same organization's usage. Repeated pushes on the same branch start separate runs and use one Mac each. For keeping only the latest run per branch with `concurrency`, see [One run per branch](/mac-runner#concurrency).
+There is no limit. Jobs wait only when no Mac is free. Waiting is not billed. Every running job adds to the same organization's usage. A new commit on a pull request cancels the older run of the same workflow, and its unfinished XenoBox jobs are not billed. Pushes outside a pull request start separate runs and use one Mac each. See [Older runs on a pull request](/mac-runner#concurrency).
 
 <span id="monthly" />
 
@@ -67,7 +71,10 @@ Public repositories use the same rate.
 
 ## Can I keep spending from running away?
 
-Yes, in your workflows. XenoBox has no spending limit that stops jobs. Add `timeout-minutes` so a stuck job ends early, and `concurrency` with `cancel-in-progress: true` so old runs stop when you push again.
+Yes, in your workflows. XenoBox has no spending limit that stops jobs. Two things keep the cost down:
+
+- **Stuck jobs:** set `timeout-minutes` on each job, such as 30. Without it, a stuck job can run, and be billed, for up to 360 minutes.
+- **Old runs:** on pull requests, leave `concurrency` out. A new commit already cancels the older run, and its unfinished XenoBox jobs are not billed. Adding `concurrency` turns that off, and the time the older run used is billed. Use `concurrency` with `cancel-in-progress: true` only in workflows that run only on `push`. See [Older runs on a pull request](/mac-runner#concurrency) for the exceptions.
 
 To estimate cost from job run times, see [Keep track of cost](/reference/pricing#limits).
 

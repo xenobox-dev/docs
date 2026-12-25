@@ -52,7 +52,7 @@ Past payments and receipts are behind **Manage billing** in the [XenoBox console
 
 XenoBox has no spending limit that stops jobs, so check usage yourself. GitHub shows how long each job ran on its workflow run page. Multiply the minutes by $0.03 to estimate the cost.
 
-To use fewer minutes, set `timeout-minutes` on each job.
+To use fewer minutes, set `timeout-minutes` on each job. On pull requests, leave `concurrency` out: XenoBox already cancels the older run when you push a new commit and does not bill its unfinished jobs, and `concurrency` turns that off. See [Older runs on a pull request](/mac-runner#concurrency).
 
 <span id="failed" />
 
@@ -112,7 +112,8 @@ Jobs are charged only for run time. Time waiting before start, Mac setup, and th
 | Situation | Billing |
 |---|---|
 | User code exits non-zero | Time used is charged |
-| Cancelled while running | Charged until cancel is accepted |
+| Cancelled while running, by you or by `concurrency` | Charged until cancel is accepted |
+| Cancelled by XenoBox because [a new commit on the same pull request](/mac-runner#concurrency) replaced the run | No charge for jobs still waiting or running |
 | Cancelled while queued (before Mac start) | No charge |
 | XenoBox side (VM setup failure, runner error, disconnect, disk I/O error, network proxy outage) | Automatic $0. Returned if already charged |
 | Waiting for a Mac | No charge while waiting |

@@ -80,10 +80,13 @@ on:
 jobs:
   build:
     runs-on: xenobox-macos-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - run: xcodebuild -scheme <scheme> -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build
 ```
+
+Keep `timeout-minutes`: without it, a stuck job can run, and be billed, for up to 360 minutes. Raise it if the build needs longer than 30 minutes. Do not add `concurrency`: XenoBox already cancels the older run on a pull request at no charge, and `concurrency` [turns that off](/mac-runner#concurrency).
 
 To fill in `<scheme>`, run `git ls-files "*.xcscheme"`: the file name without `.xcscheme` is the scheme. If nothing is listed, use `xcodebuild -list -project <name>.xcodeproj` or `xcodebuild -list -workspace <name>.xcworkspace` as the `run` line for the first run, then read the names under **Schemes** in the job log.
 
