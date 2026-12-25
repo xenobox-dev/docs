@@ -1,0 +1,130 @@
+about/box-terms.mdx
+  h_e90f0321dd544b 3-4
+about/cookie-policy.mdx
+  h_e90f0321dd544b 3-4
+about/privacy-policy.mdx
+  h_e90f0321dd544b 3-4
+about/refund-policy.mdx
+  h_e90f0321dd544b 3-4
+about/sub-processors.mdx
+  h_e90f0321dd544b 3-4
+about/terms-of-service.mdx
+  h_e90f0321dd544b 3-4
+apple-signing.mdx
+  h_e90f0321dd544b 3
+docs.json
+  h_e90f0321dd544b 163-174,176-177
+guides/agent-simulator-screenshots.mdx
+  h_e90f0321dd544b 3-4
+guides/ai-agent-ci-guardrails.mdx
+  h_e90f0321dd544b 146-153
+guides/app-store-screenshots-automation.mdx
+  h_e90f0321dd544b 3
+guides/apple-hosted-ci-without-mac.mdx
+  h_e90f0321dd544b 3
+guides/build-ios-app-on-windows.mdx
+  h_e90f0321dd544b 3
+guides/build-ios-from-linux.mdx
+  h_e90f0321dd544b 3-4
+guides/capacitor-ios-without-mac.mdx
+  h_e90f0321dd544b 3
+guides/cocoapods-to-spm.mdx
+  h_e90f0321dd544b 3-4
+guides/cocoapods-trunk-read-only.mdx
+  h_e90f0321dd544b 3-4
+guides/cut-macos-minutes.mdx
+  h_e90f0321dd544b 3-4
+guides/estimate-macos-ci-cost.mdx
+  h_e90f0321dd544b 3-4
+guides/expo-build-queue.mdx
+  h_e90f0321dd544b 3
+guides/expo-ios-github-actions.mdx
+  h_e90f0321dd544b 3
+guides/flutter-build-ios-github-actions.mdx
+  h_e90f0321dd544b 3-4
+guides/flutter-ios-from-windows.mdx
+  h_e90f0321dd544b 3
+guides/frameworks.mdx
+  h_e90f0321dd544b 3
+guides/github-actions-ios-simulator.mdx
+  h_e90f0321dd544b 3-4
+guides/github-macos-runner-queue.mdx
+  h_e90f0321dd544b 3
+guides/hosted-ci-to-github-actions.mdx
+  h_e90f0321dd544b 3-4
+guides/index.mdx
+  h_e90f0321dd544b 3-4
+guides/ios-builds-github-actions.mdx
+  h_e90f0321dd544b 3
+guides/ios-toolchain-after-switching.mdx
+  h_e90f0321dd544b 3-4
+guides/macos-job-not-acquired.mdx
+  h_e90f0321dd544b 3,75
+guides/macos-notarize.mdx
+  h_e90f0321dd544b 3
+guides/maximum-number-of-certificates.mdx
+  h_e90f0321dd544b 3
+guides/move-macos-jobs.mdx
+  h_e90f0321dd544b 3
+guides/personal-vs-org-start.mdx
+  h_e90f0321dd544b 3-4
+guides/private-packages.mdx
+  h_e90f0321dd544b 3
+guides/provisioning-profile-missing-certificate.mdx
+  h_e90f0321dd544b 3-4
+guides/public-repos.mdx
+  h_e90f0321dd544b 3
+guides/react-native-ios-github-actions.mdx
+  h_e90f0321dd544b 3-4
+guides/react-native-ios-without-mac.mdx
+  h_e90f0321dd544b 3
+guides/rotate-mobile-ci-secrets.mdx
+  h_e90f0321dd544b 3-4,78
+guides/ship-ios-from-linux.mdx
+  h_e90f0321dd544b 3
+guides/signing-errors.mdx
+  h_e90f0321dd544b 3-4
+guides/unity-ios-macos.mdx
+  h_e90f0321dd544b 3
+guides/upload-ipa-without-xcode.mdx
+  h_e90f0321dd544b 3
+guides/ways-to-get-a-mac.mdx
+  h_e90f0321dd544b 3
+guides/xcode-on-windows.mdx
+  h_e90f0321dd544b 3
+guides/xcodebuild-not-found.mdx
+  h_e90f0321dd544b 3
+guides/xctest-without-a-mac.mdx
+  h_e90f0321dd544b 3-4
+index.mdx
+  h_e90f0321dd544b 3-4
+mac-runner/github-app.mdx
+  h_e90f0321dd544b 3
+mac-runner/index.mdx
+  h_e90f0321dd544b 3
+quickstart.mdx
+  h_e90f0321dd544b 3-4,138
+reference/before-you-pay.mdx
+  h_e90f0321dd544b 3-4
+reference/hardware.mdx
+  h_e90f0321dd544b 3
+reference/pricing.mdx
+  h_e90f0321dd544b 3-4
+runner-setup.mdx
+  h_e90f0321dd544b 3,5
+start.mdx
+  h_e90f0321dd544b 3,5,19
+support.mdx
+  h_e90f0321dd544b 3-4
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "6315c23ae5dee0074d8d0392e2ab59a472bd9470",
+  "prompts": {},
+  "humans": {
+    "h_e90f0321dd544b": {
+      "author": "001005HS <99410048+001005HS@users.noreply.github.com>"
+    }
+  }
+}
