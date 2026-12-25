@@ -68,8 +68,10 @@ The first build in step 6 writes the exact versions to `YourApp.xcodeproj/projec
 
 ```bash
 xcodebuild -resolvePackageDependencies -project YourApp.xcodeproj
-xcodebuild -project YourApp.xcodeproj -scheme YourApp -destination 'generic/platform=iOS Simulator' build
+xcodebuild -project YourApp.xcodeproj -scheme YourApp -destination 'generic/platform=iOS Simulator' ARCHS=arm64 build
 ```
+
+`ARCHS=arm64` builds the app for Apple silicon simulators only. Without it, this destination can compile the app a second time for Intel simulators. Remove it if you need an Intel simulator build, or if a dependency does not support arm64 simulators.
 
 ## Verify on a Mac
 
@@ -90,7 +92,7 @@ jobs:
       - uses: actions/checkout@v4
       - run: |
           xcodebuild -resolvePackageDependencies -project YourApp.xcodeproj
-          xcodebuild -project YourApp.xcodeproj -scheme YourApp -destination 'generic/platform=iOS Simulator' build
+          xcodebuild -project YourApp.xcodeproj -scheme YourApp -destination 'generic/platform=iOS Simulator' ARCHS=arm64 build
 ```
 
 You can put `pod deintegrate` in a `run` step in the same job. See [Mac runner](/mac-runner#migrate).

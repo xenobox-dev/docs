@@ -292,7 +292,7 @@ set -euo pipefail
 tuist install
 tuist generate --no-open
 xcodebuild build -workspace Admin.xcworkspace -scheme Admin \
-  -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO | xcbeautify
+  -destination 'generic/platform=iOS Simulator' ARCHS=arm64 CODE_SIGNING_ALLOWED=NO | xcbeautify
 ```
 
 | The pull request changes | Mac jobs | `ios-result` |
@@ -306,6 +306,7 @@ Keep these details when you adapt it:
 - **Name the job `ios-${{ matrix.app }}`.** Each app then has its own repo disk. If the matrix value appears only in parentheses, as in `ios (shop)`, all apps share one disk.
 - **Require only `ios-result`** in your branch rules. The names of the matrix jobs come and go with the changed files, and a required check that never runs blocks the pull request.
 - **Do not put `paths` under `on: pull_request`** in a required workflow. GitHub skips the whole workflow, and its required checks [stay Pending](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#onpushpull_requestpull_request_targetpathspaths-ignore).
+- **Keep `ARCHS=arm64` in the Tuist build** unless you need an Intel simulator build or a dependency does not support arm64 simulators. Without it, the generic simulator destination can compile the app a second time for Intel.
 - **List shared files in every filter.** Add any file that several apps use, or a change to it builds nothing.
 
 ## Checklist
