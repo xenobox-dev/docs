@@ -1,6 +1,6 @@
 ---
 title: "Quickstart"
-description: "Run macOS GitHub Actions jobs on XenoBox Mac. Install the xenobox.dev app on your GitHub organization, add credit from $20, change runs-on, and run"
+description: "Run macOS GitHub Actions jobs on XenoBox Mac. Install the xenobox.dev app on your GitHub organization, add a card, change runs-on, and run"
 icon: "rocket"
 sidebarTitle: "Quickstart"
 ---
@@ -17,10 +17,10 @@ Sign in to the [XenoBox console](https://console.xenobox.dev/) with GitHub, then
 
 For personal repositories, create a free GitHub organization, transfer the repo there, and install the app. Create a free org at [github.com/organizations/plan](https://github.com/organizations/plan) on the Free plan and transfer personal repos under Settings > General > Transfer ownership.
 
-Then add credit in the [XenoBox console](https://console.xenobox.dev/), from $20. Mac time is $0.03 per minute, billed by the second, and jobs stop when credit reaches $0. See [Pricing](/reference/pricing) and [Before you pay](/reference/before-you-pay). Permissions the app requests are in [GitHub app permissions](/mac-runner/github-app).
+Then an owner or admin adds a card in the [XenoBox console](https://console.xenobox.dev/). Mac time is $0.03 per minute. See [Pricing](/reference/pricing) and [Before you pay](/reference/before-you-pay). Permissions the app requests are in [GitHub app permissions](/mac-runner/github-app).
 
 <Note>
-  Personal repos work like org repos with the xenobox.dev app. Create a free GitHub organization, transfer the repo, and install the app. Credit and usage are per organization. See [Personal and organization accounts](/mac-runner#accounts).
+  XenoBox only runs jobs for GitHub organizations. Move the repository to a free GitHub organization first. Usage and charges are per organization. See [Personal and organization accounts](/mac-runner#accounts).
 </Note>
 
 <Accordion title="Organization not showing in the console?">
@@ -49,6 +49,8 @@ For each workflow under `.github/workflows/`, change every macOS job's `runs-on`
 | `macos-13` | Leave unchanged (Intel. XenoBox Mac is Apple silicon) |
 | `-intel`, `-large` labels like `macos-15-intel` | Leave unchanged (XenoBox Mac is Apple silicon) |
 
+In a workflow you already have, edit only the `runs-on` line. Do not paste this block: it shows both the old and the new line.
+
 ```yaml .github/workflows/ci.yml
 jobs:
   build:
@@ -59,6 +61,35 @@ jobs:
       - run: xcodebuild -scheme App -destination 'platform=iOS Simulator,name=iPhone 17' build
 ```
 
+<span id="workflow" />
+
+No macOS workflow yet? Copy this complete file and replace `App` with your scheme:
+
+```yaml .github/workflows/xenobox.yml
+name: XenoBox
+on:
+  pull_request:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: xenobox-macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: xcodebuild -scheme App -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build
+```
+
+`timeout-minutes: 30` ends a stuck job after 30 minutes. Without it, the job can run, and be billed, for up to 360 minutes. Raise it if your build needs longer.
+
+<span id="scheme" />
+
+To find your scheme, run `git ls-files "*.xcscheme"` in the repository. The file name without `.xcscheme` is the scheme. If nothing is listed, put one of these commands in the `run` line and read the names under **Schemes** in the job log. You do not need a Mac.
+
+```bash
+xcodebuild -list -project App.xcodeproj
+xcodebuild -list -workspace App.xcworkspace
+```
+
 <Note>
   Workflows can have multiple jobs, and matrices can list several `runs-on` values. Change all macOS values; leave `ubuntu-…` and `windows-…` jobs on GitHub runners.
 </Note>
@@ -66,13 +97,21 @@ jobs:
 `xenobox-macos-latest` is the only label to use. See [Labels](/mac-runner#labels).
 
 <Accordion title="Hand off to a coding agent">
-  Paste organization name (or `owner/repo` for one repo), a dash, and this URL into Claude Code, Codex, or Cursor.
+  To move one repository, paste this line into Claude Code, Codex, Cursor or any coding agent that can run shell commands, from inside your repository folder:
+
+  ```text
+  Move this repository's macOS jobs to XenoBox and open a pull request. The steps are at https://docs.xenobox.dev/start.md
+  ```
+
+  You review and merge the pull request. See [Agent setup](/start).
+
+  To move every repository of an organization, paste its name and this address instead:
 
   ```text
   my-org - https://docs.xenobox.dev/runner-setup
   ```
 
-  The agent opens one PR per repository changing only macOS `runs-on` lines. You review and merge. See [Agent runner setup](/runner-setup).
+  The agent shows you a plan first, then opens one pull request per repository. See [Agent runner setup](/runner-setup).
 </Accordion>
 
 </Step>
@@ -81,21 +120,23 @@ jobs:
 
 Push your changes or open a PR. macOS jobs start on XenoBox Mac and logs stay on GitHub as before. The first lines of the job log show which Mac the job got.
 
-Each job is $0.03 per minute by the second, taken from your credit. The [XenoBox console](https://console.xenobox.dev/) shows credit left, this month's usage, and per-job history. See [Pricing](/reference/pricing#examples).
+Each job is $0.03 per minute. The [XenoBox console](https://console.xenobox.dev/) shows the billing state. See [Pricing](/reference/pricing#examples).
 
 <Accordion title="Job did not start?">
   If it stays queued, the XenoBox app may not be installed on that repo. Add the repo under your organization's GitHub App settings (`https://github.com/organizations/<org>/settings/installations`), then cancel and re-run the job. GitHub cancels jobs queued for 24 hours.
 
-  If the run was cancelled and a check named **XenoBox** failed, the organization has no credit. Add credit in the [XenoBox console](https://console.xenobox.dev/), then re-run the job on GitHub.
+  If the run was cancelled and a pull request comment says **XenoBox did not start this job**, billing needs attention, such as a missing card. The comment says why. Fix it in the [XenoBox console](https://console.xenobox.dev/), then re-run the job on GitHub. A run without a pull request has no comment, so check the console.
 </Accordion>
 
 </Step>
 <Step title="Cache with no extra steps">
 <span id="cache" />
 
-Each job starts on a fresh macOS VM; before the first step, repository disk (checkout, dependencies, `DerivedData`) is restored. `actions/cache` saves to the XenoBox cache server. Production Macs run macOS 27.2.1 with default Xcode 27.2. Xcode 27.2 and 26.6 are on every Mac. `xcodebuild` on Xcode 26.6 and later has the Xcode compilation cache on. None of this needs extra steps; every organization gets 25GB Actions cache (entries unused for 7 days are cleaned) and 10GB sticky disk free. Storage above that and deletion rules are on [Pricing](/reference/pricing#sticky).
+Each job starts on a fresh macOS VM; before the first step, repository disk (downloaded packages, `DerivedData`) is restored. `actions/cache` saves to the XenoBox cache server. Production Macs run macOS 27.2.1 with default Xcode 27.2. Xcode 27.2 and 26.6 are on every Mac. None of this needs extra steps; every organization gets 25GB Actions cache (entries unused for 7 days are cleaned) and 10GB sticky disk free. Storage above that and deletion rules are on [Pricing](/reference/pricing#sticky).
 
 See [Cache](/mac-runner#cache). Git LFS, submodules, and `fetch-depth` are [here](/mac-runner#lfs).
+
+The VM disk is separate from this storage. It has at least 71 GB free when a job starts and is deleted with the VM. See [Disk space in a job](/reference/hardware#disk).
 </Step>
 </Steps>
 
@@ -103,7 +144,7 @@ See [Cache](/mac-runner#cache). Git LFS, submodules, and `fetch-depth` are [here
 
 <CardGroup cols={2}>
   <Card title="Mac runners" icon="github" href="/mac-runner">
-    Labels, cache, one run per branch
+    Labels, cache, older runs on a pull request
   </Card>
   <Card title="Pricing" icon="circle-dollar" href="/reference/pricing">
     Per-minute rate and what is not billed

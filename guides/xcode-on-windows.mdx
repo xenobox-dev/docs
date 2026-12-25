@@ -4,6 +4,8 @@ description: "Xcode does not run on Windows. Edit on Windows and run iOS builds,
 icon: "book-open"
 ---
 
+XenoBox runs jobs for GitHub organizations, not personal accounts. If your repository is under your own username, such as `github.com/octocat/app`, [create a free organization and move the repository there](/guides/personal-vs-org-start) first.
+
 <Note>
 **Try it now:** Paste your organization name (or `owner/repo` for a single repo), a dash, and this URL into Claude Code, Codex, or Cursor:
 
@@ -18,7 +20,7 @@ Xcode is macOS only. On Windows you edit source and push; jobs with `runs-on: xe
 
 ## Before you start
 
-You need Windows, an iOS project on GitHub, and PowerShell or a terminal. Job usage bills the GitHub organization that owns the repository. Install the [xenobox.dev app](https://github.com/apps/xenobox-dev/installations/new) on the repository. For a personal repo, create a free GitHub organization, move the repo, then install the app. Before running jobs, add credit in the [XenoBox console](https://console.xenobox.dev/) ([Pricing](/reference/pricing)).
+You need Windows, an iOS project on GitHub, and PowerShell or a terminal. Job usage bills the GitHub organization that owns the repository. Install the [xenobox.dev app](https://github.com/apps/xenobox-dev/installations/new) on the repository. For a personal repo, create a free GitHub organization, move the repo, then install the app. Before running jobs, add a card in the [XenoBox console](https://console.xenobox.dev/) ([Pricing](/reference/pricing)).
 
 Install the app via [Quickstart](/quickstart).
 
@@ -26,7 +28,10 @@ Install the app via [Quickstart](/quickstart).
 
 ```yaml title=".github/workflows/ios.yml"
 name: iOS
-on: [push, pull_request]
+on:
+  push:
+    branches: [main]
+  pull_request:
 jobs:
   build:
     runs-on: xenobox-macos-latest

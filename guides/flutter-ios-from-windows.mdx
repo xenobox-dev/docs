@@ -4,6 +4,8 @@ description: "Flutter builds iOS apps only where Xcode is installed. From Window
 icon: "book-open"
 ---
 
+XenoBox runs jobs for GitHub organizations, not personal accounts. If your repository is under your own username, such as `github.com/octocat/app`, [create a free organization and move the repository there](/guides/personal-vs-org-start) first.
+
 <Note>
 **Try it now:** Paste your repo (`owner/repo`) and this URL into Claude Code, Codex, or Cursor.
 
@@ -11,16 +13,19 @@ icon: "book-open"
 owner/repo - https://docs.xenobox.dev/runner-setup
 ```
 
-Mac time is $0.03 per minute, billed by the second from credit you add. See [Pricing](/reference/pricing). Start with the [Quickstart](/quickstart).
+Mac time is $0.03 per minute. See [Pricing](/reference/pricing). Start with the [Quickstart](/quickstart).
 </Note>
 
 ## Run it
 
-A Flutter iOS job on `runs-on: xenobox-macos-latest` installs the SDK with `flutter-action`, then builds. Once the SDK and dependencies sit on repo disk, the next job runs faster. See [Flutter, Capacitor, Kotlin Multiplatform](/guides/frameworks).
+A Flutter iOS job on `runs-on: xenobox-macos-latest` installs the SDK with `flutter-action`, then builds. Set `cache: true` on `flutter-action` to store the SDK and Dart packages with `actions/cache`, so the next job runs faster. See [Flutter, Capacitor, Kotlin Multiplatform](/guides/frameworks).
 
 ```yaml title=".github/workflows/flutter-ios.yml"
 name: Flutter iOS
-on: [push, pull_request]
+on:
+  push:
+    branches: [main]
+  pull_request:
 jobs:
   ios:
     runs-on: xenobox-macos-latest
@@ -30,19 +35,23 @@ jobs:
       - run: |
           flutter pub get
           flutter precache --ios
-          cd ios && pod install && cd ..
+          if [ -f ios/Podfile ]; then (cd ios && pod install); fi
           flutter build ios --simulator --no-codesign
 ```
 
 Flutter is not preinstalled on the Mac image. Use `flutter-action` in workflow steps as above, or pin a version with `flutter-version`. For simulator builds, use `flutter build ios --simulator`.
 
+To sign the app and upload it to TestFlight, follow [Flutter, Expo and React Native](/apple-signing#frameworks) in Apple signing.
+
 ## Cost
 
-iOS build and test time is $0.03 per minute, billed by the second. Time spent downloading the SDK and dependencies on the first job is billed for the seconds it runs on the Mac.
+iOS build and test time is $0.03 per minute. Time spent downloading the SDK and dependencies on the first job is billed as Mac time.
 
-## Alternatives
+## Other options
 
-Codemagic charges $0.095-$0.114 per macOS build minute depending on machine ([https://codemagic.io/pricing/](https://codemagic.io/pricing/)). GitHub Actions macOS machines cost 10x the Linux per-minute rate ([GitHub Actions pricing](https://docs.github.com/billing/managing-billing-for-github-actions)).
+A GitHub-hosted Mac runs the same workflow with `runs-on: macos-latest`.
+
+A rented Mac or your own Mac also works if you install Flutter and Xcode on it and keep them updated. See [Hosted CI, a rented Mac, or your own Mac](/guides/ways-to-get-a-mac).
 
 Paste `owner/repo - https://docs.xenobox.dev/runner-setup` into Claude Code, Codex, or Cursor, or follow [Quickstart](/quickstart). [Set up XenoBox](https://xenobox.dev/?ref=docs-flutter-ios-from-windows).
 

@@ -1,0 +1,192 @@
+---
+title: "Set CI guardrails before an AI coding agent pushes"
+description: "Limit macOS minutes, fail a job when no tests ran, and keep secrets out of logs when an AI coding agent opens your pull requests."
+icon: "shield-halved"
+sidebarTitle: "CI guardrails for AI agents"
+---
+
+A coding agent can push many commits in an hour, and it often treats a green check as proof that the work is done. Set these three guardrails before you let it open pull requests:
+
+| What can go wrong | Guardrail |
+|---|---|
+| A stuck job or a run of small commits uses macOS minutes | [Limit the minutes](#minutes) |
+| The job is green, but no tests ran | [Check the number of tests](#tests) |
+| A secret is printed in the job log | [Keep secrets out of logs](#secrets) |
+
+Mac time on XenoBox is $0.03/min. See [Pricing](/reference/pricing). If you have not run a job on XenoBox yet, start with [Quickstart](/quickstart).
+
+<span id="workflow" />
+
+## Start with this workflow
+
+This file has the first two guardrails and uses no secrets. Replace `App` with your scheme.
+
+```yaml title=".github/workflows/ios-test.yml"
+name: iOS tests
+on:
+  pull_request:
+    paths-ignore:
+      - '**/*.md'
+      - 'docs/**'
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: xenobox-macos-latest
+    timeout-minutes: 30
+    env:
+      MIN_TESTS: 1
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test
+        run: |
+          xcodebuild test -scheme App \
+            -destination 'platform=iOS Simulator,name=iPhone 17' \
+            -resultBundlePath "$RUNNER_TEMP/Tests.xcresult"
+      - name: Check the number of tests
+        run: |
+          xcrun xcresulttool get test-results summary \
+            --path "$RUNNER_TEMP/Tests.xcresult" > "$RUNNER_TEMP/tests.json"
+          passed=$(jq -r '.passedTests // 0' "$RUNNER_TEMP/tests.json")
+          echo "Passed tests: $passed"
+          if ! [ "$passed" -ge "$MIN_TESTS" ]; then
+            echo "::error::Expected at least $MIN_TESTS passed tests, found $passed"
+            exit 1
+          fi
+```
+
+<span id="minutes" />
+
+## Limit the minutes
+
+### Set `timeout-minutes` on every job
+
+Without it, a stuck job can run for 360 minutes, the longest a job can run on XenoBox. That is $10.80 of Mac time. A job that stops after 30 minutes costs $0.90.
+
+Look at how long your last successful runs took and set about twice that. The time a job used before it stopped is billed.
+
+<span id="superseded" />
+
+### Let XenoBox cancel older pull request runs
+
+When a new commit on a pull request starts a XenoBox job, XenoBox cancels older runs of the same workflow on that pull request. This is on by default, costs nothing and needs no setup.
+
+- Jobs of the older run that are still waiting or running on XenoBox cost $0, even if they had already started.
+- Jobs that had already ended are billed as usual.
+- The whole older run is cancelled on GitHub, including its jobs on other runners.
+
+**Leave `concurrency` out of pull request workflows.** If the workflow file has `concurrency`, at the top or in a job, XenoBox leaves the older run to GitHub and your rule. The time its jobs use before GitHub stops them is then billed.
+
+XenoBox does not cancel older runs of `push`, `schedule` or `workflow_dispatch` workflows. For a workflow that runs only on `push`, use `concurrency` to keep the latest run of each branch:
+
+```yaml
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+```
+
+Each pull request has its own runs. Ask the agent to keep one task in one pull request instead of opening a new one for every attempt.
+
+<span id="paths" />
+
+### Skip changes that do not need a Mac
+
+`paths-ignore` skips the workflow when every changed file in the pull request matches the list. A skipped workflow does not start a Mac, so it costs $0. If one changed file is outside the list, the workflow runs.
+
+Do not use `paths-ignore` in a workflow whose check is required to merge. GitHub leaves that check [pending](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#onpushpull_requestpull_request_targetpathspaths-ignore), and the pull request cannot merge. Remove `paths-ignore` from that workflow, or [choose the jobs inside the workflow](/guides/ios-toolchain-after-switching#monorepo).
+
+<span id="tests" />
+
+## Fail the job when no tests ran
+
+A test command can end with exit code 0 without running a test. This happens when a filter matches nothing, when a test target is empty, or when every test is skipped. An agent can cause all three while it tries to fix a failing check.
+
+<span id="xcodebuild" />
+
+### `xcodebuild test`
+
+The [workflow above](#workflow) reads the number of passed tests from the result bundle. Skipped tests do not count. The job fails if the number is lower than `MIN_TESTS`, or if the result bundle is missing.
+
+Start with `MIN_TESTS: 1`. When your suite is stable, raise it to a number close to the real one. The job then also fails if someone deletes or skips many tests.
+
+<span id="swift-test" />
+
+### `swift test`
+
+For a Swift package, replace the last two steps with this one:
+
+```yaml
+      - name: Test and check the number of tests
+        run: |
+          swift test --parallel --xunit-output "$RUNNER_TEMP/tests.xml"
+          ran=$(awk '/<testcase /{n++} /<skipped/{n--} END{print n+0}' "$RUNNER_TEMP"/tests*.xml)
+          echo "Tests that ran: $ran"
+          if ! [ "$ran" -ge "$MIN_TESTS" ]; then
+            echo "::error::Expected at least $MIN_TESTS tests to run, found $ran"
+            exit 1
+          fi
+```
+
+Keep `--parallel`. Without it, `swift test` does not write the file for XCTest. Swift Testing results go to a second file, `tests-swift-testing.xml`, and the step counts both.
+
+The XCTest file does not say which tests were skipped, so a test that ends with `XCTSkip` still counts here. To leave those out, use the [workflow above](#workflow) for the package too, with `-destination 'platform=macOS'`. Its scheme is usually the package name.
+
+<span id="pipe" />
+
+### Keep the exit code when you use a pipe
+
+If you send the output to another command, such as `xcodebuild test ... | xcbeautify`, add `shell: bash` to the step. GitHub then turns on `pipefail`, and a failed test fails the step. Without it, the step can pass because the last command in the pipe passed.
+
+<span id="secrets" />
+
+## Keep secrets out of logs
+
+GitHub hides a secret in the log only when the printed text matches the stored value. A value that was encoded, split or changed can [appear in the log](https://docs.github.com/en/actions/reference/security/secure-use#use-secrets-for-sensitive-information). Go through this list before an agent works in a repository that has secrets:
+
+- [ ] **Give test jobs no secrets.** Most tests do not need them. Pass a secret with `env` only to the step that uses it.
+- [ ] **Set `permissions: contents: read`** in every workflow, and add more only to the job that needs it.
+- [ ] **Do not print secrets.** Remove `set -x`, `env`, `printenv` and `echo "$SECRET"` from steps that have secrets. Do not print an encoded copy either.
+- [ ] **Mask values you create in the job.** For a token made from a secret, run `echo "::add-mask::$TOKEN"` before any other command uses it.
+- [ ] **Keep release secrets away from pull requests.** A branch in your repository can change a workflow and use the repository's secrets. Store signing and upload keys in a [GitHub environment](https://docs.github.com/en/actions/reference/workflows-and-actions/deployments-and-environments) that only your release branch can use.
+- [ ] **Review every change under `.github/workflows`** yourself, even when the checks are green.
+- [ ] **Do not use `pull_request_target`** to build pull request code. It can give code from a fork your secrets. See [Public repositories and forks](/guides/public-repos#fork).
+- [ ] **Write secret files to `$RUNNER_TEMP`.** Do not put them in `DerivedData` or `.build`, which are [saved for your next job](/mac-runner#cache-steps).
+
+<span id="kept" />
+
+### What XenoBox keeps after a job
+
+| Item | After the job |
+|---|---|
+| The macOS VM, with its keychain and `$RUNNER_TEMP` | Deleted when the job ends. The next job starts on a new VM |
+| Your checkout folder | Not saved, unless `actions/checkout` has `clean: false` |
+| Downloaded packages, `DerivedData` and `.build` | Saved on your organization's [sticky disk](/mac-runner#cache-steps) for later runs of the same job |
+| Job logs | XenoBox's copy is deleted after 7 days. GitHub keeps its own log |
+| Apple keys, certificates and profiles | XenoBox does not store them |
+
+### If a secret appears in a log
+
+1. Revoke the secret at the service that issued it, then create a new one. Do this first: deleting the log does not make the old value safe.
+2. [Delete the log on GitHub](https://docs.github.com/en/actions/how-tos/monitor-workflows/use-workflow-run-logs#deleting-logs).
+3. Find the step that printed it and fix the step before you run the workflow again.
+
+<span id="agent-rules" />
+
+## Give the agent the same rules
+
+Add this to the instructions file your agent reads, such as `AGENTS.md`:
+
+```text title="AGENTS.md"
+CI rules
+- Run the tests before you push. Push finished changes, not every attempt.
+- Keep one task in one pull request.
+- Do not delete, skip or filter out tests to make a check pass.
+- Do not lower MIN_TESTS or raise timeout-minutes. Ask first.
+- Do not change files under .github/workflows unless the task asks for it.
+- Do not print environment variables or secrets, in any encoding.
+- When you report a result, give the number of tests that passed.
+```
+
+These rules guide the agent but do not stop it. The workflow and your branch rules do that.
+
+Related: [Test before you push](/guides/cut-macos-minutes), [Keep secrets out of logs with private packages](/guides/private-packages#logs), [Rotate mobile CI secrets](/guides/rotate-mobile-ci-secrets). Questions: [support@xenobox.dev](mailto:support@xenobox.dev).

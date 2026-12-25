@@ -11,14 +11,14 @@ icon: "book-open"
 my-org - https://docs.xenobox.dev/runner-setup
 ```
 
-Or follow [Quickstart](/quickstart) to install the GitHub app and run macOS jobs with `runs-on: xenobox-macos-latest`. Mac time is $0.03 per minute, billed by the second from credit you add. See [Pricing](/reference/pricing).
+Or follow [Quickstart](/quickstart) to install the GitHub app and run macOS jobs with `runs-on: xenobox-macos-latest`. Mac time is $0.03 per minute. See [Pricing](/reference/pricing).
 </Note>
 
 You can write React Native code on Windows or Linux, but iOS still needs Apple's Xcode tools on a Mac. Put a workflow in the repo and push with `runs-on: xenobox-macos-latest`; builds and tests run on XenoBox Mac. Source stays in the repository.
 
 ## Before you start
 
-Push a React Native project with an iOS native project and dependencies listed in `package.json` to a GitHub repository. Local work needs Node and a package manager. Job usage bills the GitHub organization that owns the repository. Install the [xenobox.dev app](https://github.com/apps/xenobox-dev/installations/new) on the repository (shown as xenobox.dev in GitHub). For a personal repo, create a free GitHub organization, move the repo, then install the app. Before running jobs, add credit in the [XenoBox console](https://console.xenobox.dev/) ([Pricing](/reference/pricing)).
+Push a React Native project with an iOS native project and dependencies listed in `package.json` to a GitHub repository. Local work needs Node and a package manager. Job usage bills the GitHub organization that owns the repository. Install the [xenobox.dev app](https://github.com/apps/xenobox-dev/installations/new) on the repository (shown as xenobox.dev in GitHub). For a personal repo, create a free GitHub organization, move the repo, then install the app. Before running jobs, add a card in the [XenoBox console](https://console.xenobox.dev/) ([Pricing](/reference/pricing)).
 
 ## GitHub app and workflow
 
@@ -28,22 +28,27 @@ Install the app per [Quickstart](/quickstart), then add a workflow to the reposi
 
 ```yaml title=".github/workflows/react-native-ios.yml"
 name: React Native iOS
-on: [push, pull_request]
+on:
+  push:
+    branches: [main]
+  pull_request:
 jobs:
   ios:
     runs-on: xenobox-macos-latest
     steps:
       - uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '22'
       - uses: actions/checkout@v4
       - run: |
           npm ci
-          cd ios && pod install && cd ..
-          xcodebuild -workspace ios/*.xcworkspace -scheme $(ls ios | grep .xcodeproj | head -1 | sed 's/.xcodeproj//') -destination 'platform=iOS Simulator,name=iPhone 17' build test
+          (cd ios && pod install)
+          xcodebuild -workspace ios/*.xcworkspace -scheme "$(basename ios/*.xcodeproj .xcodeproj)" -destination 'platform=iOS Simulator,name=iPhone 17' build test
 ```
 
-For screenshots, see the [iOS Simulator screenshots from Claude Code](/guides/agent-simulator-screenshots) workflow or add an `xcrun simctl io booted screenshot` step to a `workflow_dispatch` job. Check logs and artifacts on the GitHub job page.
+For screenshots, use the [iOS Simulator screenshots from Claude Code](/guides/agent-simulator-screenshots) workflow. It boots a simulator, installs the app and launches it before it takes the picture. Check logs and artifacts on the GitHub job page.
+
+To sign the app and upload it to TestFlight, follow [Flutter, Expo and React Native](/apple-signing#frameworks) in Apple signing.
 
 ## Troubleshooting
 

@@ -1,6 +1,6 @@
 ---
 title: "Mac runners for GitHub Actions"
-description: "Change one runs-on line and your macOS GitHub Actions job runs on XenoBox Mac. $0.03 per minute by the second, from credit you add"
+description: "Change one runs-on line and your macOS GitHub Actions job runs on XenoBox Mac. $0.03 per minute"
 icon: "github"
 sidebarTitle: "Mac runner"
 ---
@@ -11,7 +11,7 @@ sidebarTitle: "Mac runner"
 
 1. Sign in to the [XenoBox console](https://console.xenobox.dev/) with GitHub
 2. Open the [xenobox.dev app](https://github.com/apps/xenobox-dev/installations/new) and choose repos to run on xenobox Mac. In GitHub Settings > GitHub Apps the app name is xenobox.dev. Installing on an organization requires org owner. For personal repos, create a free GitHub organization, move the repo there, and install the app.
-3. Add credit in the console at [console.xenobox.dev](https://console.xenobox.dev/), from $20. No OIDC, secrets, or token setup. The console shows install status, recent runner jobs, credit left, this month's usage, and the charge for each job. What each app permission does and which repo content it reads or writes is in [GitHub app permissions](/mac-runner/github-app).
+3. Add a card in the console at [console.xenobox.dev](https://console.xenobox.dev/). No OIDC, secrets, or token setup. The console shows each organization's billing state. Jobs and logs stay on GitHub. What each app permission does and which repo content it reads or writes is in [GitHub app permissions](/mac-runner/github-app).
 
 <span id="accounts" />
 
@@ -19,10 +19,10 @@ sidebarTitle: "Mac runner"
 
 | Repo owner | App | Where job charges go |
 |---|---|---|
-| GitHub organization | [xenobox.dev](https://github.com/apps/xenobox-dev/installations/new) (GitHub UI name xenobox.dev) | That org's credit |
+| GitHub organization | [xenobox.dev](https://github.com/apps/xenobox-dev/installations/new) (GitHub UI name xenobox.dev) | That org's card |
 | Your personal account (after moving the repo to a free GitHub org) | [xenobox.dev](https://github.com/apps/xenobox-dev/installations/new) | The org you moved the repo to |
 
-Credit and usage are separate per GitHub organization. Charges use the credit of the org that owns the repo. Every repo uses the same `runs-on` label and rate.
+Usage and charges are separate per GitHub organization. Charges go to the org that owns the repo. Every repo uses the same `runs-on` label and rate.
 
 <span id="runs-on" />
 
@@ -49,7 +49,7 @@ Use `xenobox-macos-latest` on its own. Lists that mix in GitHub-hosted labels li
 |---|---|
 | `xenobox-macos-latest` | Apple silicon macOS, latest Xcode (the only label to use) |
 
-The label does not pick machine size or image. A job can run on any Mac that is online: M5 Pro (7 vCPU, 11 GB) or M4 (10 vCPU, 14–22 GB). An M5 Pro core is faster. Pricing is the same. The first lines of the job log show which machine that job got. See [Hardware in production](/reference/hardware).
+The label does not pick machine size or image. A job can run on any Mac that is online. Every Mac is Apple silicon, and a job gets 7 or 10 vCPU and 11 to 22 GB of memory. Every job starts with at least 71 GB of free VM disk. Pricing is the same. The first lines of the job log show which machine that job got. See [Hardware in production](/reference/hardware).
 
 XenoBox provides macOS runners only. Keep Linux and Windows jobs on GitHub-hosted runners (`runs-on: ubuntu-latest`, `windows-latest`). In mixed workflows each job runs where its label points.
 
@@ -65,25 +65,30 @@ Change `runs-on: macos-latest` to `runs-on: xenobox-macos-latest` and leave the 
 | `actions/cache` | Works as before. Storage is on the xenobox cache server |
 | `actions/upload-artifact`, `actions/download-artifact` | Same GitHub artifacts |
 | `sudo` | `sudo` in job steps works the same as on GitHub-hosted macOS |
-| Xcode selection | Pick Xcode 27.2 or 26.6, the versions on every Mac, with `maxim-lobanov/setup-xcode` `xcode-version`. Do not use `xcode-select -s` or `DEVELOPER_DIR=/Applications/Xcode_….app` directly |
+| Xcode selection | Pick Xcode 27.2 or 26.6, the versions on every Mac, with `DEVELOPER_DIR`, `xcode-select -s` or `maxim-lobanov/setup-xcode`. Use only one of them. See [Pin the Xcode version](/guides/ios-toolchain-after-switching#xcode) |
 | Intel, x86 macOS (`macos-*-intel`, `macos-*-large`) | Not supported. Apple silicon only |
 | Linux runners, Android runners | Not supported. Keep those jobs on `ubuntu-latest` |
 | Fixed outbound IP | Not provided. No fixed address for firewall allowlists. [Security and permissions](/mac-runner/github-app) |
 
-<span id="cirrus" />
+<span id="other-mac-runners" />
 
-### Move from Cirrus Mac runners
+### Move from another Mac runner
 
-1. Install the [xenobox.dev app](https://github.com/apps/xenobox-dev/installations/new) and pick repos. For personal repos, move to a free GitHub org and install there.
-2. Set macOS jobs to `runs-on: xenobox-macos-latest`. Remove Cirrus-only container or image settings.
-3. Add credit in the console at [console.xenobox.dev](https://console.xenobox.dev/), then push or open a PR.
+These steps are the same whether your jobs run on another hosted runner, a rented Mac, or your own Mac.
 
+1. Install the [xenobox.dev app](https://github.com/apps/xenobox-dev/installations/new), pick the repos, and add a card in the [console](https://console.xenobox.dev/). For personal repos, move to a free GitHub org and install there.
+2. Set `runs-on: xenobox-macos-latest` on the macOS jobs. Replace the whole list of old labels, not one entry in it.
+3. Remove settings that only the old runner reads, such as its machine size or image options.
+4. Look for things the old Mac kept between jobs: certificates in its keychain, tools installed by hand, files outside the checkout. A job here starts on a fresh VM, so install or import them in the workflow. See [Apple signing](/apple-signing).
+5. Open a PR. The first run has no saved cache and takes longer than the ones after it.
+
+Jobs you do not change keep running where their label points, so you can move one job at a time. To weigh the options first, see [Hosted CI, a rented Mac, or your own Mac](/guides/ways-to-get-a-mac).
 
 <span id="pricing" />
 
 ## Pricing
 
-Mac runner jobs are $0.03 per minute for every organization, billed by the second from credit you add. 100 minutes is 100 x $0.03 = $3. When credit reaches $0, running jobs stop immediately and new jobs do not start. See [Pricing](/reference/pricing), and [Outcomes](/reference/pricing#outcomes) for failed, cancelled, and timed-out runs.
+Mac runner jobs are $0.03 per minute for every organization. 100 minutes is 100 x $0.03 = $3. See [Pricing](/reference/pricing) for when your card is charged, and [Outcomes](/reference/pricing#outcomes) for failed, cancelled, and timed-out runs.
 
 <span id="queue" />
 
@@ -94,8 +99,8 @@ We do not bill while a job is waiting. We do not announce how long you wait befo
 | Situation | Behavior |
 |---|---|
 | Waiting for a slot | No charge. Starts when a slot is free |
-| No credit | The run is cancelled and a failed check named **XenoBox** says why. Add credit in the [XenoBox console](https://console.xenobox.dev/), then re-run the job on GitHub. No charge |
-| Credit reaches $0 while a job runs | The job is stopped immediately. Nothing is billed past $0 |
+| No card | The run is cancelled and a pull request comment, **XenoBox did not start this job**, says why. A run without a pull request has no comment, so check the console. An owner or admin adds a card in the [XenoBox console](https://console.xenobox.dev/), then you re-run the job on GitHub. No charge |
+| Payment failed or disputed | All jobs stop until it is settled. See [If a payment fails or is disputed](/reference/pricing#failed) |
 | Cancelled while waiting | No charge |
 | Could not start within 24 hours | Removed from queue. No charge |
 | Max run time | 360 minutes (6 hours) per job. Billed only until that point, then the job ends |
@@ -111,43 +116,63 @@ You do not configure cache separately. Each job starts on a new VM and restores 
 
 | Cache | Jobs that read | Jobs that write |
 |---|---|---|
-| Repo disk (checkout, dependencies, `DerivedData`) | All jobs in the repo | That repo's jobs on `push`, `schedule`, `workflow_dispatch`, and pull requests opened from the same repo |
-| Xcode compilation cache | All jobs in the repo | Only `push`, `schedule`, `workflow_dispatch` on the default branch |
+| Repo disk (downloaded packages, `DerivedData`) | Later runs of the same job. Each job in a workflow file has its own repo disk, and its matrix variants share it | That repo's jobs on `push`, `schedule`, `workflow_dispatch`, and pull requests opened from the same repo |
 | `actions/cache` | Same as GitHub | Same as GitHub. Stored on the xenobox cache server |
 
-Cache is attached with no customer setup. Each GitHub organization gets 10GB sticky disk and 25GB cache (`actions/cache`, Xcode compilation cache) free. Prices above that are on [Pricing](/reference/pricing#sticky).
+Cache is attached with no customer setup. Each GitHub organization gets 10GB sticky disk and 25GB cache (`actions/cache`) free. Prices above that are on [Pricing](/reference/pricing#sticky).
 
 | Rule | Behavior |
 |---|---|
 | Branch | `actions/cache` entries are read on the branch (scope) that created them. If the same key exists only on another branch, this branch does not use it |
 | Pull requests from forks | Read cache only, no writes. Code outside the repo cannot change what the next job restores |
-| Xcode compilation cache on non-default-branch PRs | Read only. Writes only on default branch `push`, `schedule`, `workflow_dispatch` |
 | Cache entry unused for 7 days | Deleted automatically |
-| Sticky disk over 10GB | Not deleted for its size. The excess is paid from credit at $0.50 per GB-month, prorated |
+| Sticky disk over 10GB | Not deleted for its size. The excess is billed at $0.50 per GB-month, prorated |
 | Sticky disk no job used for 7 days | Deleted. Each use starts the 7 days again. |
-| Credit at $0 for 24 hours | Kept free for those 24 hours, then that org's cache and sticky disks are deleted unless credit is added first |
+| Paid use ended and no card added again | Kept free for 24 hours, then that org's cache and sticky disks are deleted |
 | Branch deleted, PR closed | Clean cache for that scope |
 
 Cache can be cleared by hardware issues and similar events. Keep important files in the repo or artifacts.
+
+<span id="gh-cache-list" />
+
+### Why `gh cache list` is empty
+
+In XenoBox jobs, `actions/cache` saves to your organization's 25GB cache, which XenoBox manages. It does not save to GitHub's own cache storage, so `gh cache list` and the GitHub Actions cache API do not show these entries. An empty list does not mean that the save failed.
+
+Check the workflow log instead:
+
+| Log line | Meaning |
+|---|---|
+| `Cache saved with key: ...` | The entry was saved |
+| `Cache restored from key: ...` | The job found a saved entry and restored it |
+| `Cache not found for input keys: ...` | No saved entry matched. This is normal the first time a key is used |
 
 <span id="cache-steps" />
 
 ### Keep or drop `actions/cache` steps
 
-Repo disk saves fixed paths under the home folder and the checkout folder at job end and restores them before the first step of the next job. These paths already stay on repo disk. Keeping `actions/cache` steps will not fail, but you store the same files again in the 25GB cache and pay extra download time.
+Repo disk saves the paths marked Yes below at job end and restores them before the first step of the next run of the same job. Keeping `actions/cache` steps for those paths will not fail, but you store the same files again in the 25GB cache and pay extra download time.
+
+The checkout folder is not saved. Every job checks out the code again, and files inside the checkout such as `Pods` and `node_modules` start empty. If the `actions/checkout` step sets `clean: false`, the whole checkout folder is saved too, as long as it fits on the repo disk.
 
 | Target | Path | On repo disk | `actions/cache` step |
 |---|---|---|---|
 | SPM downloaded packages | `~/Library/Caches/org.swift.swiftpm` | Yes | Safe to remove |
 | SPM checkouts | Inside `DerivedData` unless you set `-clonedSourcePackagesDirPath` | Yes | Safe to remove |
-| SPM checkouts (custom path) | Inside repo checkout (e.g. `SourcePackages`) | Yes | Safe to remove |
+| SPM checkouts (custom path) | Inside repo checkout (e.g. `SourcePackages`) | No | Keep the step |
+| SwiftPM build folder | `.build` next to `Package.swift` | Yes, unless you pass `--scratch-path`, `--build-path`, or `--package-path` | Safe to remove |
 | CocoaPods downloaded packages | `~/Library/Caches/CocoaPods` | Yes | Safe to remove |
 | CocoaPods spec repos | `~/.cocoapods/repos` | Yes | Safe to remove |
-| CocoaPods `Pods` folder | Inside repo checkout | Yes | Safe to remove |
+| CocoaPods `Pods` folder | Inside repo checkout | No. `pod install` fills it from the downloaded packages above | Keep the step |
 | `DerivedData` (default path) | `~/Library/Developer/Xcode/DerivedData` | Yes | Safe to remove |
 | `DerivedData` (custom `-derivedDataPath`) | Your path | Yes if inside checkout, no if outside | See [Custom derivedDataPath](#derived-data-path) |
+| Gradle | `~/.gradle/caches`, `~/.gradle/wrapper` | Yes | Safe to remove |
+| Ruby gems (user folder) | `~/.gem/ruby` | Yes, except gems Bundler installs from Git | Safe to remove |
+| Kotlin/Native | `~/.konan` | No | Keep the step |
+| Flutter SDK | Where `flutter-action` installs it | No | Keep `cache: true` on `flutter-action` |
+| Dart and Flutter packages | `~/.pub-cache` | No | Keep the step |
 | Homebrew | `~/Library/Caches/Homebrew`, `/opt/homebrew` | No | Keep the step |
-| Other paths (npm, Ruby gems, Carthage, etc.) | Home or system folders | No unless inside checkout | Keep the step |
+| Other paths (npm, Bundler `vendor/bundle`, Carthage, etc.) | Home, checkout, or system folders | No | Keep the step |
 
 Homebrew is not kept on repo disk. Tools baked into the Mac image are ready to use; anything you `brew install` in the job is installed again each job. If you already cache Homebrew with `actions/cache`, keep that step.
 
@@ -167,7 +192,7 @@ If you set a non-default path with `xcodebuild -derivedDataPath <path>` or fastl
 
 Default-path `DerivedData` is a symbolic link to the repo disk, and `find` does not follow a link given without a trailing slash. In scripts write `find "$HOME/Library/Developer/Xcode/DerivedData/" -name '*.app'`, with the slash.
 
-When repo disk is full, project folders under default-path `DerivedData` are evicted least-recently-used first. `DerivedData` inside the checkout folder stays as part of the checkout tree.
+When repo disk is full, project folders under default-path `DerivedData` are evicted least-recently-used first. `DerivedData` inside the checkout folder is saved separately and is left out of the save if it does not fit.
 
 <span id="lfs" />
 
@@ -177,30 +202,35 @@ Checkout is your workflow's `actions/checkout` as-is. XenoBox does not separatel
 
 | Workflow | Cache and sticky |
 |---|---|
-| `lfs: true` | LFS files are in that job's checkout. Repo disk (sticky) keeps checkout, dependencies, and `DerivedData`. It does not copy the whole LFS object store onto sticky |
-| `submodules: true` (or `recursive`) | Submodules are fetched in that job. The fetched tree stays on repo disk and restores before the first step of the next job |
-| `fetch-depth: 1` or shallower clone | Only that depth is fetched. Shallow clones still stay on repo disk. If the next job needs full history, set `fetch-depth: 0` in the workflow |
+| `lfs: true` | LFS files are downloaded into each job's checkout. They are not kept on repo disk |
+| `submodules: true` (or `recursive`) | Submodules are fetched in each job. They are not kept on repo disk |
+| `fetch-depth: 1` or shallower clone | Only that depth is fetched. The repository's own Git objects stay on repo disk, so the next checkout downloads less. If a job needs full history, set `fetch-depth: 0` in the workflow |
+| `clean: false` | The whole checkout folder, including LFS files and submodules, is saved to repo disk when it fits |
 
 Free allowance is 10GB sticky disk and 25GB cache (25,000,000,000 bytes). Cache entries unused for 7 days are removed and the job itself is not blocked. Going past 10GB of sticky disk does not delete anything; the part above it is charged ([Pricing](/reference/pricing#sticky)). If the checked-out tree (including LFS and submodules) fits on that job's VM disk, the build runs. These limits are not a per-repo rejection threshold.
 
-A sticky disk is deleted 7 days after a job last used it, and each use starts the 7 days again. When an org's credit reaches $0, its cache and sticky disks are kept free for 24 hours, then deleted unless credit is added ([When credit reaches $0](/reference/pricing#zero)). Deleting a branch or closing a PR cleans cache for that scope.
+A sticky disk is deleted 7 days after a job last used it, and each use starts the 7 days again. When an org's paid use ends and no card is added again, its cache and sticky disks are kept free for 24 hours, then deleted ([When cache and sticky disks are deleted](/reference/pricing#zero)). Deleting a branch or closing a PR cleans cache for that scope.
 
 <span id="cache-limits" />
 
 
-See the sticky disk and cache in use in the [XenoBox console](https://console.xenobox.dev/).
-
-Job logs print `[xenobox]` lines with results. For example: `[xenobox] Xcode compilation cache: hits=134 misses=0 errors=0 uploads=0 cas_uploads=0`. After the default branch runs once with the same dependencies, the second run is faster. If a pull request shows `hits=0`, check whether the default branch had a recent `push` run.
+Job logs print `[xenobox]` lines with results.
 
 ### Xcode compilation cache
 
-Production Macs run macOS 27.2.1 and default Xcode is 27.2. Xcode 27.2 and 26.6 are on every Mac. For the current list, see Specs in the [console](https://console.xenobox.dev/). On Xcode 26.6 and newer, when a step runs `xcodebuild`, xenobox sets `XCODE_XCCONFIG_FILE` to a generated config that turns on Xcode compilation cache using the xenobox cache server. It is not attached if the workflow sets `XCODE_XCCONFIG_FILE`, Xcode is older, or the step env has `XENOBOX_XCODE_CACHE_ENABLED=0`.
+Production Macs run macOS 27.2.1 and default Xcode is 27.2. Xcode 27.2 and 26.6 are on every Mac. For the current list, see Specs in the [console](https://console.xenobox.dev/).
 
-The `[xenobox] Xcode compilation cache` line appears when the job ends.
+The shared Xcode compilation cache is off by default, so jobs do not get compiled files from the XenoBox cache server. Builds reuse earlier work from `DerivedData` on the repo disk instead.
 
-- `hits` is how often Xcode looked up cache and found a stored result. Xcode looks up keys per compile task but does not log each lookup, so build log `Cache hit` lines and `hits` will not match.
-- `misses` is lookups with no stored result. Xcode compiles and stores the result then.
-- `hits=0` is normal on first run for a repo, after an Xcode version change, or on a PR where the default branch has not run yet with the same dependencies.
+To use Xcode's own compilation cache, pass the build setting in your workflow:
+
+```bash
+xcodebuild build -scheme "MyApp" COMPILATION_CACHE_ENABLE_CACHING=YES
+```
+
+Xcode then keeps its own cache inside `DerivedData`. With the default path, a successful job that can write to the repo disk saves this cache there, and it comes back in the next job. It counts toward your [sticky disk size](/reference/pricing#sticky). It is not stored on the shared compilation cache server.
+
+When the job ends, the log line that starts with `[xenobox] Xcode compilation cache:` says that the shared cache is off.
 
 ### Repo disk file timestamps
 
@@ -210,9 +240,27 @@ A fresh checkout sets every file's mtime to now, so Xcode and SwiftPM rebuild ev
 
 <span id="concurrency" />
 
-## One run per branch
+## Older runs on a pull request
 
-Multiple pushes on the same branch each start a run and each uses one Mac. Add `concurrency` so only the latest run on that branch keeps going:
+When a new commit on a pull request queues a XenoBox job, XenoBox cancels older runs of the same workflow on that pull request that still have a XenoBox job waiting or running. This is on by default and needs no setup.
+
+- XenoBox jobs still waiting or running in the older run are not billed, even if they had already started.
+- Jobs that had already ended are billed as usual.
+- The whole run is cancelled on GitHub, including its jobs on other runners. GitHub shows that the run was canceled by `xenobox-dev[bot]`.
+
+<Warning>
+  Do not add `concurrency` to a workflow that runs on pull requests. It turns this free cancel off for the whole workflow, at the top level or in a job. GitHub then applies your rule instead, and the time the older run already used is billed.
+</Warning>
+
+XenoBox also does not cancel the older run when:
+
+- The run was not started by the `pull_request` event. That includes `push`, `schedule`, and `workflow_dispatch`.
+- You re-ran the older run after the new commit started its run.
+- XenoBox cannot read the workflow file.
+
+### Pushes outside a pull request
+
+Each push to a branch starts its own run, and XenoBox does not cancel the earlier one. To keep only the latest run on that branch, add `concurrency` to a workflow that runs only on `push`. If one workflow runs on both `push` and `pull_request`, move the `push` part to its own file first.
 
 ```yaml
 concurrency:
@@ -220,11 +268,11 @@ concurrency:
   cancel-in-progress: true
 ```
 
-Cancelled runs are billed until cancel finishes and the job stops on Mac. Runs that were only waiting and never started are not billed. Wait time is never billed in any case. See [Outcomes](/reference/pricing#outcomes) for the table by situation.
+Runs that `concurrency` cancels are billed until cancel finishes and the job stops on Mac. Runs that were only waiting and never started are not billed. Wait time is never billed in any case. See [Outcomes](/reference/pricing#outcomes) for the table by situation.
 
 Max time per job is 360 minutes. Workflow `timeout-minutes` only accepts 1 through 360. At 360 minutes billing stops at that point and the job ends.
 
-There is no limit on how many jobs an org runs at once. A job waits only when no Mac is free, and nothing is billed while it waits.
+There is no limit on how many jobs an org runs at once. A job waits only when no Mac is free. Nothing is billed while a job waits.
 
 <span id="test-diagnostics" />
 
@@ -249,6 +297,6 @@ If you upload `.xcresult` as an artifact or want failing jobs to finish faster, 
     No. Cache is automatic. Git LFS, submodules, and fetch-depth follow your workflow. See [Git LFS, submodules, fetch-depth](#lfs).
   </Accordion>
   <Accordion title="My job never starts">
-    If it stays queued, the app is not installed on that repo or the label is wrong. If the run was cancelled and a check named **XenoBox** failed, the organization has no credit; add credit in the console and re-run the job. Nothing is billed in either case. GitHub cancels jobs that could not start within 24 hours. See [Common blockers](/support#errors).
+    If it stays queued, the app is not installed on that repo or the label is wrong. If the run was cancelled and a pull request comment says **XenoBox did not start this job**, the comment says what to fix in the console, such as adding a card. A run without a pull request has no comment, so check the console. Fix it and re-run the job. Nothing is billed in either case. GitHub cancels jobs that could not start within 24 hours. See [Common blockers](/support#errors).
   </Accordion>
 </AccordionGroup>

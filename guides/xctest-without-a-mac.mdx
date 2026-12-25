@@ -11,16 +11,19 @@ icon: "book-open"
 my-org - https://docs.xenobox.dev/runner-setup
 ```
 
-Or follow [Quickstart](/quickstart) to install the GitHub app and run macOS jobs with `runs-on: xenobox-macos-latest`. Mac time is $0.03 per minute, billed by the second from credit you add. See [Pricing](/reference/pricing).
+Or follow [Quickstart](/quickstart) to install the GitHub app and run macOS jobs with `runs-on: xenobox-macos-latest`. Mac time is $0.03 per minute. See [Pricing](/reference/pricing).
 </Note>
 
 ## Run it
 
-Add the workflow to the repository and push.
+Add the workflow to the repository, then push to `main` or open a pull request.
 
 ```yaml title=".github/workflows/ios-test.yml"
 name: iOS test
-on: [push, pull_request]
+on:
+  push:
+    branches: [main]
+  pull_request:
 jobs:
   test:
     runs-on: xenobox-macos-latest
@@ -33,11 +36,11 @@ In the job log you can confirm `** TEST SUCCEEDED **` and the pass count. Upload
 
 ## Cost
 
-iOS build and test time is $0.03 per minute by the second. Simulator boot time counts as running Mac time.
+iOS build and test time is $0.03 per minute. Simulator boot time counts as running Mac time.
 
 ## Other options
 
-Xcode Cloud runs tests on Apple Mac and bills in compute time units. GitHub hosted macOS per-minute rates are about 10x Linux.
+Other ways to get a Mac are in [Hosted CI, a rented Mac, or your own Mac](/guides/ways-to-get-a-mac).
 
 [Quickstart](/quickstart) or `owner/repo - https://docs.xenobox.dev/runner-setup`.
 
