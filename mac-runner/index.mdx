@@ -192,7 +192,9 @@ If you set a non-default path with `xcodebuild -derivedDataPath <path>` or fastl
 
 Default-path `DerivedData` is a symbolic link to the repo disk, and `find` does not follow a link given without a trailing slash. In scripts write `find "$HOME/Library/Developer/Xcode/DerivedData/" -name '*.app'`, with the slash.
 
-When repo disk is full, project folders under default-path `DerivedData` are evicted least-recently-used first. `DerivedData` inside the checkout folder is saved separately and is left out of the save if it does not fit.
+Each repo disk holds up to 200 GiB. This is separate from the 10GB free allowance: going over 10GB deletes nothing, and the excess is [billed](/reference/pricing#sticky). If a repo disk is more than 80% full when a job that can save to it starts, project folders under default-path `DerivedData` are deleted, the least recently changed first, until the disk is at most 60% full or none are left. Xcode builds a deleted project from scratch the next time.
+
+`DerivedData` inside the checkout folder is saved separately and is left out of the save if it does not fit.
 
 <span id="lfs" />
 
