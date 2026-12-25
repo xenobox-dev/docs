@@ -1,6 +1,7 @@
 ---
 title: "XenoBox docs"
-description: "Mac runners for GitHub Actions. Install the xenobox.dev app on your GitHub organization, change runs-on, and macOS jobs run on XenoBox Mac. A first organization starts with a one-time $10 free credit, then credit you add or pay-as-you-go"
+"og:title": "macOS GitHub Actions runner docs - XenoBox"
+description: "Apple silicon CI for GitHub Actions macOS jobs. Install the app, add a card, change runs-on. Mac time is $0.03 a minute."
 icon: "house"
 sidebarTitle: "Intro"
 ---
@@ -20,7 +21,7 @@ XenoBox runs macOS jobs from your GitHub Actions workflows on Mac. Install the x
     A coding agent opens one PR per repo for you
   </Card>
   <Card title="Pricing" icon="circle-dollar" href="/reference/pricing">
-    A one-time $10 free credit, then $0.03 per minute on pay-as-you-go, billed by the second
+    $0.03 per minute, billed after use. No monthly base fee
   </Card>
 </CardGroup>
 
@@ -30,7 +31,7 @@ XenoBox runs macOS jobs from your GitHub Actions workflows on Mac. Install the x
 
 <Steps>
   <Step title="Install the GitHub app">
-    Sign in to the [XenoBox console](https://console.xenobox.dev/) with GitHub and install the [xenobox.dev app](https://github.com/apps/xenobox-dev/installations/new) (in GitHub Settings > GitHub Apps the name is xenobox.dev). Personal repos work too if you create a free GitHub organization, put the repo there, and install the app. Register a payment card with Polar in the [XenoBox console](https://console.xenobox.dev/) ($0 verification, no immediate charge) before running jobs: card on file unlocks a one-time $10 free credit (valid 30 days on your first GitHub org; $0.00 charged while pay-as-you-go is OFF)
+    Sign in to the [XenoBox console](https://console.xenobox.dev/) with GitHub and install the [xenobox.dev app](https://github.com/apps/xenobox-dev/installations/new) (in GitHub Settings > GitHub Apps the name is xenobox.dev). Personal repos work too if you create a free GitHub organization, put the repo there, and install the app. Then add a card in the console
   </Step>
   <Step title="Change runs-on">
     Set `runs-on` to `xenobox-macos-latest` on macOS jobs. Leave Linux and Windows jobs as they are
@@ -51,10 +52,9 @@ jobs:
 
 ## Pricing
 
-- Card on file (registered with Polar, $0 verification, no immediate charge) unlocks a one-time $10 free credit on a first GitHub organization, valid for 30 days and not renewed. During the credit, Mac time is $0.03 per minute in whole started minutes, one job runs at a time, and pay-as-you-go is OFF, so $0.00 is charged
-- After that, add credit that never expires, turn on pay-as-you-go, or use both. Both are $0.03 per minute billed by the second (shown as US$0.03 / 60 sec on Polar checkout), with no minimum and no base fee, and lift the one-job limit. Credit is used first, and what is left of the free credit stays until its 30 days end. You can turn pay-as-you-go on or off at any time. Invoices, usage, and card changes are in the Polar customer portal
-- When credit runs out and pay-as-you-go is off, new jobs stop and nothing is charged; 24 hours later that organization's cache and sticky disks are deleted unless you add credit or turn on pay-as-you-go. The organization and the app stay. Personal accounts do not get a credit: create a free GitHub organization
-- 25GB Actions cache and 10GB sticky disk are free per organization. Entries unused for 7 days are removed from the cache. Sticky disk usage above 10GB is billed at $0.50 per GB-month prorated. A sticky disk is deleted 7 days after a job last used it.
+- $0.03 per minute. No monthly base fee
+- Your card pays for what you used, and any number of jobs can run at once
+- 25GB Actions cache and 10GB sticky disk are free per organization
 - We do not bill jobs that fail because of a problem on our side
 
 See [Pricing](/reference/pricing) and [Before you pay](/reference/before-you-pay).

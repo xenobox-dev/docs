@@ -1,0 +1,144 @@
+---
+title: "Why Xcode rebuilds everything after a cache hit"
+description: "DerivedData was restored, but xcodebuild still compiles every file again. Find the cause and keep your iOS builds incremental."
+icon: "layer-group"
+sidebarTitle: "Xcode rebuilds after a cache hit"
+---
+
+The log says `Cache restored`, and the iOS build still takes as long as the first one. A cache hit only means that files were copied to the Mac. Xcode decides by itself whether it can use them.
+
+This guide shows how to check that, what makes Xcode start over, and what the XenoBox sticky disk does about it.
+
+<span id="check" />
+
+## Count what Xcode compiled
+
+Add `-showBuildTimingSummary` to the build. The last lines of the log then show how many tasks ran:
+
+```yaml
+      - run: xcodebuild build -scheme App -destination 'generic/platform=iOS Simulator' -showBuildTimingSummary
+```
+
+```text
+Build Timing Summary
+
+SwiftCompile (181 tasks) | 215.026 seconds
+
+SwiftDriver (36 tasks) | 45.439 seconds
+```
+
+Run the job twice on the same commit and compare the `SwiftCompile` line:
+
+| Second run | Meaning |
+|---|---|
+| No `SwiftCompile` line, or only a few tasks | The build reused earlier work |
+| About as many tasks as the first run | Xcode started over. Continue with this guide |
+
+The seconds are added up across all processor cores, so they are higher than the time you waited. If the build is piped into `xcbeautify`, look at the raw log, because a formatter can leave the summary out.
+
+<span id="why" />
+
+## Why restored files are not used
+
+Xcode compares each source file with what it recorded in `DerivedData` at the last build. By default it looks at file details such as the size and the modification time, not at the content ([the setting in Xcode's build system](https://github.com/swiftlang/swift-build/blob/cf88f0e5e6157e875ca2f212a8bfaf60e4fbc449/Sources/SWBUtil/UserDefaults.swift#L127)). For a new CI machine, three things have to match:
+
+| What | What goes wrong in CI |
+|---|---|
+| Build files | `DerivedData` was not saved, or an old copy came back |
+| Paths | The checkout or `DerivedData` is in another folder than last time |
+| File times | `actions/checkout` writes every file again, so each one looks changed |
+
+The third one explains most cache hits that save no time. Git does not store modification times. After a fresh checkout every file has the current time, and Xcode compiles all of them, even on the same commit.
+
+<span id="sticky" />
+
+## How the XenoBox sticky disk works
+
+XenoBox attaches a disk to each macOS job in GitHub Actions. You do not add a step for it.
+
+1. **Before your first step**, the job gets the disk that the last successful run of the same job saved. It holds `DerivedData`, downloaded Swift packages and pods, and the `.build` folder of SwiftPM. See the [full list](/mac-runner#cache-steps).
+2. **When the build starts**, XenoBox compares the files in the checkout with the last build. A file with the same content gets its earlier modification time back. A changed file does not. File contents are never edited.
+3. **After a successful job**, the disk is saved for the next run. Failed and cancelled jobs do not change it, and neither do pull requests from forks. The save takes about 15 seconds and is not billed.
+
+Xcode then finds the same paths, the same times and its own build files, and compiles what changed. You can see step 2 in the log of the build step:
+
+```text
+[xenobox] Repository disk: kept the times of 284 files that match the last build, so the build recompiles only changed files
+```
+
+The build uses it with no extra settings:
+
+```yaml title=".github/workflows/ios.yml"
+name: iOS
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: xenobox-macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: xcodebuild build -scheme App -destination 'generic/platform=iOS Simulator' -showBuildTimingSummary
+```
+
+XenoBox runs jobs for repositories in a [GitHub organization](/guides/personal-vs-org-start). To install it, see [Quickstart](/quickstart).
+
+<span id="causes" />
+
+## If a XenoBox job still compiles everything
+
+First check that an earlier run of the same job passed. The first run always compiles everything. Then go through the causes:
+
+| Cause | Fix |
+|---|---|
+| An `actions/cache` step restores `DerivedData` or `.build` | [Remove that step](#cache-step). The disk already has a newer copy |
+| `-derivedDataPath` points outside the checkout, such as `$RUNNER_TEMP` | Remove the option. The default folder is on the disk. See [custom paths](/mac-runner#derived-data-path) |
+| The workflow file or the job got a new name | Let the job pass once. Each job in a workflow file has its own disk |
+| The variants of a matrix build different things | They [share one disk](/mac-runner#cache). Give each app its own [job name](/guides/ios-toolchain-after-switching#monorepo) |
+| The job uses another Xcode version, scheme configuration or build setting | Expected. The earlier files do not fit the new build |
+| A step runs `xcodebuild clean` or deletes `DerivedData` | Remove it from the CI script |
+| A script writes a new version, date or build number into a source file | Every file that depends on it compiles again. Pass the value as a build setting, such as `CURRENT_PROJECT_VERSION` |
+| No run used the job for 7 days | The disk was deleted. The next successful run saves a new one |
+
+<span id="cache-step" />
+
+### Remove the DerivedData cache step
+
+An `actions/cache` step for build output works against the sticky disk. It copies older build files over the newer ones, and XenoBox stops bringing the file times back for that job, because it can no longer tell which build the files came from.
+
+```yaml
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4 # [!code --]
+        with: # [!code --]
+          path: ~/Library/Developer/Xcode/DerivedData # [!code --]
+          key: derived-data-${{ runner.os }}-${{ github.sha }} # [!code --]
+          restore-keys: derived-data-${{ runner.os }}- # [!code --]
+      - run: xcodebuild build -scheme App -destination 'generic/platform=iOS Simulator'
+```
+
+If one step caches build output together with packages, split it. A step that caches only `Pods` or `node_modules` can stay.
+
+<span id="other-runners" />
+
+## If you stay on another runner
+
+You can still fix two common mistakes in an `actions/cache` step:
+
+- **The key never changes.** GitHub does not update a cache entry after it is saved. With a key made from `Package.resolved` alone, every run restores the build files of the first run. Put `${{ github.sha }}` at the end of the key and the rest in `restore-keys`, so that each run saves a new entry and starts from the latest one.
+- **The entry was removed.** GitHub keeps 10 GB of cache for each repository by default and [removes entries when it is full](https://docs.github.com/en/actions/reference/workflows-and-actions/dependency-caching#usage-limits-and-eviction-policy). A new `DerivedData` entry on every commit fills that quickly. Save it only on `main`.
+
+Neither one brings the file times back. For that, a step has to record the time and a checksum of each source file after the build, and restore the time after the next checkout when the checksum is the same. Until a step does that, the restored `DerivedData` saves little or no compile time.
+
+<span id="cost" />
+
+## What it costs
+
+Each organization gets 10GB of sticky disk free. Above that it is $0.50 per GB-month, prorated. Mac time is $0.03/min, billed by the second, so a build that compiles less also costs less. See [Pricing](/reference/pricing#sticky).
+
+Treat the disk as a cache. A build must also pass when it starts empty, so keep release files in [artifacts](https://docs.github.com/en/actions/concepts/workflows-and-actions/workflow-artifacts) or in the repository.
+
+Related: [Measure macOS queue time](/guides/github-actions-macos-queue-time), [Cache reference](/mac-runner#cache), [Keep or remove your cache steps](/guides/ios-toolchain-after-switching#cache). Questions: [support@xenobox.dev](mailto:support@xenobox.dev).

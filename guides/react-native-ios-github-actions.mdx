@@ -1,6 +1,7 @@
 ---
 title: "Build React Native iOS without a GitHub Actions macOS runner"
-description: "Set up your coding agent to run React Native iOS builds on XenoBox Mac runners in GitHub Actions with npm, CocoaPods, and xcodebuild."
+"og:title": "Build React Native iOS in GitHub Actions - XenoBox"
+description: "Set up your coding agent to run React Native iOS builds on XenoBox Mac runners in CI with npm, CocoaPods and xcodebuild."
 icon: "book-open"
 ---
 
@@ -11,32 +12,82 @@ icon: "book-open"
 owner/repo - https://docs.xenobox.dev/runner-setup
 ```
 
-Mac time is $0.03 per minute, billed by the second on pay-as-you-go through Polar. A card on file unlocks a one-time $10 free credit, valid 30 days, on your first GitHub organization. After that, add credit or turn on pay-as-you-go. See [Quickstart](/quickstart).
+Mac time is $0.03 per minute. See [Pricing](/reference/pricing). See [Quickstart](/quickstart).
 </Note>
 
-React Native iOS builds need a Mac. Instead of GitHub hosted macOS jobs, you can run app install, CocoaPods, and Xcode steps on Mac with a `runs-on: xenobox-macos-latest` workflow. Example project: [xenobox-dev/react-native-ios-without-mac](https://github.com/xenobox-dev/react-native-ios-without-mac).
+React Native iOS builds need a Mac. Instead of GitHub hosted macOS jobs, you can run app install, CocoaPods, and Xcode steps on Mac with a `runs-on: xenobox-macos-latest` workflow.
 
 ## Run the iOS build
 
-Add the workflow to the repository and push.
+Add the workflow to the repository, then push to `main` or open a pull request.
+
+`timeout-minutes: 30` ends a stuck job after 30 minutes. Without it, the job can run, and be billed, for up to 360 minutes. Raise it if your build needs longer.
 
 ```yaml title=".github/workflows/react-native-ios.yml"
 name: React Native iOS
-on: [push, pull_request]
+on:
+  push:
+    branches: [main]
+  pull_request:
 jobs:
   ios:
     runs-on: xenobox-macos-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
       - run: |
           npm ci
           if [ ! -d ios ]; then npx expo prebuild --platform ios; fi
-          cd ios && pod install && cd ..
-          xcodebuild -workspace ios/*.xcworkspace -scheme $(ls ios | grep xcworkspace | sed 's/.xcworkspace//') -destination 'platform=iOS Simulator,name=iPhone 17' build test
+          (cd ios && pod install)
+          xcodebuild -workspace ios/*.xcworkspace -scheme "$(basename ios/*.xcworkspace .xcworkspace)" -destination 'platform=iOS Simulator,name=iPhone 17' build test
 ```
 
+Some apps use Swift Package Manager, and `pod install` stops with an error in them:
+
+- **Expo app with `"useCocoaPods": false` in the app config**, the default for new Expo SDK 59 apps: use [the Expo steps](/guides/expo-ios-github-actions#swift-package-manager).
+- **Community CLI app**, where Swift Package Manager is the default for new React Native 0.89 apps created on a Mac: [check which one your app uses](#swift-package-manager).
+
 Adjust scheme and workspace paths for your repo. Use `npm ci`, `yarn install`, `pnpm install`, or `bun install` to match the lockfile in `package.json`. You do not need `node_modules` and Pods in git; install them in the job after checkout. If you defined steps yourself, call repo scripts from `run`. See [Cache](/mac-runner#cache) and [Build](/mac-runner#migrate).
+
+To sign the app and upload it to TestFlight, follow [Flutter, Expo and React Native](/apple-signing#frameworks) in Apple signing.
+
+<span id="swift-package-manager" />
+
+## React Native 0.89 and Swift Package Manager
+
+From [React Native 0.89](https://reactnative.dev/blog/2026/12/09/react-native-0.89#swift-package-manager-default-for-new-projects), new apps made with the Community CLI on a Mac use Swift Package Manager. New apps made on Windows or Linux use CocoaPods. Existing apps stay on CocoaPods until you run `npx react-native spm add --deintegrate`, and CocoaPods still works.
+
+This section is for Community CLI apps. For an Expo app, check `ios.useCocoaPods` in the app config, not the file below. `npx expo prebuild` writes that file during the Mac job, so it can be missing from the repository of an app that uses Swift Package Manager. If the setting is `false`, use [the Expo steps](/guides/expo-ios-github-actions#swift-package-manager). Otherwise, keep the `pod install` line.
+
+For a Community CLI app, check which one it uses. `MyApp` is the name of your `.xcodeproj` file:
+
+- **`ios/MyApp.xcodeproj/.spm-injected.json` does not exist:** the app uses CocoaPods. Keep the `pod install` line in the workflow above. `npx react-native spm update` stops with an error in this app.
+- **`ios/MyApp.xcodeproj/.spm-injected.json` exists:** the app uses Swift Package Manager. Use the steps below.
+
+A `Podfile` does not tell you which one it is, because an app that uses Swift Package Manager can still have one. In that app, `pod install` stops with an error:
+
+```text
+This app uses Swift Package Manager for React Native (MyApp.xcodeproj has .spm-injected.json), so `pod install` would break the Xcode project. To go back to CocoaPods, run `npx react-native spm deinit` first, then `pod install`.
+```
+
+For a Community CLI app that uses Swift Package Manager, replace the `run` step in the workflow above with this one:
+
+```yaml
+      - run: |
+          npm ci
+          npx react-native spm update
+          xcodebuild -project ios/MyApp.xcodeproj -scheme MyApp -destination 'platform=iOS Simulator,name=iPhone 17' build
+```
+
+- Keep the `spm update` line. The Swift packages it writes are not in git, and without them Xcode stops at `Resolve Package Graph`.
+- Commit `ios/MyApp.xcodeproj`, including `.spm-injected.json` and the shared scheme, and `ios/ReactNativeSPM/`.
+- Build with `-project`. An app that moved from CocoaPods can still have an old `.xcworkspace` in `ios/`.
+- If `npx react-native spm` is an unknown command, add `@react-native/community-cli-plugin` to `devDependencies` at the same version as `react-native`.
+
+To use CocoaPods in a new Community CLI app on a Mac, pass `--skip-spm` when you create it. To go back from Swift Package Manager, run `npx react-native spm deinit`, then `pod install`.
 
 ## Keep your GitHub Actions workflow
 
@@ -48,12 +99,24 @@ jobs:
     runs-on: xenobox-macos-latest
 ```
 
-Install the [xenobox.dev app](https://github.com/apps/xenobox-dev/installations/new) on the repository (the name in GitHub Settings > GitHub Apps is xenobox.dev). For a personal repo, create a free GitHub organization, move the repo there, then install the app. Before running jobs, register a payment card with Polar in the [XenoBox console](https://console.xenobox.dev/) ($0 verification, no immediate charge): card on file unlocks a one-time $10 free credit (valid 30 days on your first GitHub org; $0.00 charged while pay-as-you-go is OFF). See [Mac runner setup](/runner-setup).
+Install the [xenobox.dev app](https://github.com/apps/xenobox-dev/installations/new) on the repository (the name in GitHub Settings > GitHub Apps is xenobox.dev). For a personal repo, create a free GitHub organization, move the repo there, then install the app. Before running jobs, add a card in the [XenoBox console](https://console.xenobox.dev/) ([Pricing](/reference/pricing)). See [Mac runner setup](/runner-setup).
+
+<span id="fewer-minutes" />
+
+## Use fewer minutes
+
+- **Already kept for you:** after a successful run, CocoaPods downloads and Xcode's default `DerivedData` folder stay on the [repo disk](/mac-runner#cache-steps), a sticky disk. The next run of the same job starts with them, so they need no cache step.
+- **npm and Yarn downloads:** public packages in the default cache folder under the home folder also stay on the repo disk, up to 2GB together with Homebrew and Ruby gem downloads. You do not need `cache: npm` or `cache: yarn` for them. `npm ci` still runs in every job.
+- **Private registry and pnpm:** npm packages from a private registry, and pnpm downloads, are not on the repo disk. For those, set `cache: npm` or `cache: pnpm` on `actions/setup-node`, and later runs read them from the Actions cache.
+- **Checks that do not need a Mac:** run lint, type checks and JavaScript tests in a Linux job, and add `needs` to the Mac job. A mistake found there uses no Mac time.
+- **Storage:** 25GB of Actions cache and 10GB of sticky disk are free for each organization. Sticky disk above that is billed. See [Sticky disk and Actions cache](/reference/pricing#sticky).
+
+When you re-run a failed job, it starts again from the first step, and that time is billed too. A failed run does not update the repo disk.
 
 ## Check results
 
-Logs and test results stay on the GitHub Actions tab. If build or test fails, the job ends failed and errors appear in the log so the agent can fix code and push again. See [Exit codes](/mac-runner#test-diagnostics).
+Logs and test results stay on the GitHub Actions tab. If build or test fails, the job ends failed and errors appear in the log so the agent can fix code and push again. See [Test failure diagnostics](/mac-runner#test-diagnostics).
 
-iOS build and test time is $0.03 per minute by the second. See [Pricing](/reference/pricing).
+iOS build and test time is $0.03 per minute. See [Pricing](/reference/pricing).
 
 [Set up XenoBox](https://xenobox.dev/?ref=docs-react-native-ios-github-actions).

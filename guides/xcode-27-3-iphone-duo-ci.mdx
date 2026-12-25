@@ -1,0 +1,232 @@
+---
+title: "Prepare iOS CI for Xcode 27.3 and iPhone Duo"
+description: "Test your app on an iPhone Duo simulator with Xcode 27.2 today, and get your GitHub Actions workflow ready for Xcode 27.3."
+icon: "mobile-screen"
+sidebarTitle: "Xcode 27.3 and iPhone Duo"
+---
+
+**XenoBox Macs do not have Xcode 27.3 yet.** The default is Xcode 27.2, and 26.6 is also on every Mac. You can already test your app on the outer display of an iPhone Duo simulator with Xcode 27.2. Tests that fold or open the device need Xcode 27.3.
+
+The current versions are always on [Hardware in production](/reference/hardware#xcode).
+
+<span id="what-works" />
+
+## What you can do with each version
+
+| Task | Xcode 27.2 | Xcode 27.3 |
+|---|---|---|
+| Build an app that uses the [full iPhone Duo display](https://developer.apple.com/iphone-duo/prepare/) | Yes. Apple asks for the iOS 27.1 SDK or later | Yes |
+| Run tests on the outer display of an iPhone Duo simulator | Yes, with an [iPhone Duo runtime](#duo-runtime) | Yes |
+| Open and close iPhone Duo in a UI test | No. The SDK does not have `XCUIHinge` | Yes, with [`XCUIHinge`](https://developer.apple.com/documentation/xcuiautomation/xcuihinge) on an iOS 27.3 simulator |
+| Use the iOS 27.3 SDK | No. It has the iOS 27.2 SDK | Yes |
+
+If a job needs Xcode 27.3 today, leave that job on its current runner. Your other macOS jobs can use `xenobox-macos-latest`.
+
+<span id="check" />
+
+## Check what the Mac has
+
+Add this step to a job before you change anything else:
+
+```yaml
+      - name: Show Xcode, SDKs and simulators
+        run: |
+          xcodebuild -version
+          xcode-select -p
+          xcrun --sdk iphoneos --show-sdk-version
+          xcrun --sdk iphonesimulator --show-sdk-version
+          xcrun simctl list runtimes available
+```
+
+The SDK and the simulator runtime are separate. The SDK comes with Xcode and decides which APIs your code can use. The runtime is the iOS version that the simulator runs, and you can add one to a job.
+
+If a workflow selects Xcode 27.3 now, the step stops with one of these errors:
+
+| The workflow uses | Error |
+|---|---|
+| `xcode-select` | `xcode-select: error: invalid developer directory '/Applications/Xcode_27.3.app'` |
+| `DEVELOPER_DIR` | `xcrun: error: missing DEVELOPER_DIR path: /Applications/Xcode_27.3.app/Contents/Developer` |
+
+<span id="duo-runtime" />
+
+## Fix "Incompatible device" for iPhone Duo
+
+Xcode 27.2 lists iPhone Duo as a device type, but the general iOS 27.2 runtime cannot run it:
+
+```text
+An error was encountered processing the command (domain=com.apple.CoreSimulator.SimError, code=403):
+Incompatible device
+```
+
+Choose the runtime by the devices it supports, not only by its iOS version. This command lists the runtimes that can run iPhone Duo:
+
+```bash
+xcrun simctl list runtimes available -j | jq -r '.runtimes[]
+  | select(any(.supportedDeviceTypes[]?; .name == "iPhone Duo"))
+  | "\(.version) \(.identifier)"'
+```
+
+A job may find an iPhone Duo runtime that is already installed, but not every Mac has one. The workflow below downloads the iOS 27.3 runtime when it is missing. That runtime supports iPhone Duo and works with Xcode 27.2.
+
+<span id="workflow" />
+
+## Test on iPhone Duo with Xcode 27.2
+
+Replace `App` with your scheme. Add `-workspace` or `-project` if your repository needs it. New to XenoBox? Do the [runner setup](/runner-setup) first.
+
+```yaml title=".github/workflows/iphone-duo.yml"
+name: iPhone Duo
+on: pull_request
+permissions:
+  contents: read
+defaults:
+  run:
+    shell: bash
+jobs:
+  iphone-duo:
+    runs-on: xenobox-macos-latest
+    timeout-minutes: 40
+    env:
+      XCODE_VERSION: "27.2"
+      IOS_VERSION: "27.3"
+    steps:
+      - uses: actions/checkout@v4
+      - name: Select Xcode
+        run: |
+          sudo xcode-select -s "/Applications/Xcode_$XCODE_VERSION.app"
+          got=$(xcodebuild -version | awk '/^Xcode/ {print $2}') || true
+          if [ "$got" != "$XCODE_VERSION" ]; then
+            echo "::error::This job uses Xcode ${got:-none}, but the workflow asks for $XCODE_VERSION"
+            exit 1
+          fi
+      - name: Create an iPhone Duo simulator
+        timeout-minutes: 20
+        run: |
+          duo_runtime() {
+            xcrun simctl list runtimes available -j | jq -r --arg os "$IOS_VERSION" '
+              [.runtimes[]
+                | select(.version == $os)
+                | select(any(.supportedDeviceTypes[]?; .name == "iPhone Duo"))
+                | .identifier][0] // empty'
+          }
+          runtime=$(duo_runtime)
+          if [ -z "$runtime" ]; then
+            xcodebuild -downloadPlatform iOS -buildVersion "$IOS_VERSION"
+            runtime=$(duo_runtime)
+          fi
+          if [ -z "$runtime" ]; then
+            echo "::error::No iOS $IOS_VERSION runtime supports iPhone Duo"
+            xcrun simctl list runtimes
+            exit 1
+          fi
+          udid=$(xcrun simctl create "CI iPhone Duo" "iPhone Duo" "$runtime")
+          xcrun simctl bootstatus "$udid" -b
+          echo "DUO_UDID=$udid" >> "$GITHUB_ENV"
+      - name: Test on iPhone Duo
+        run: xcodebuild test -scheme App -destination "id=$DUO_UDID" -resultBundlePath Duo.xcresult
+      - if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: iphone-duo
+          path: Duo.xcresult
+          if-no-files-found: ignore
+```
+
+What to expect:
+
+- **The device starts closed.** Your app opens on the outer display, so this job checks the outer layout only.
+- **The download repeats in every job.** The iOS 27.3 runtime is about 9 GB. It took a little over 3 minutes in a job we measured, and used about 10 GB of [disk space](/reference/hardware#disk). Each job starts on a new VM, so the runtime is not kept, and the download counts toward the [run time you pay for](/reference/pricing). Put the iPhone Duo tests in their own job so that your other tests do not wait.
+- **`Data Migration Failed` can appear while the simulator starts.** In our jobs the simulator still started, `bootstatus` ended with exit code 0, and the tests passed.
+
+Do not write `name=iPhone Duo,OS=27.2` in `-destination`. The job stops with `Unable to find a device matching the provided destination specifier`. Use the simulator ID, as the workflow does.
+
+### Save a screenshot
+
+iPhone Duo has two displays, so `simctl` asks which one you want. In iOS 27.1 and 27.3 simulators, display 1 is the outer display and display 3 is the inner one:
+
+```yaml
+      - name: Save the outer display
+        run: xcrun simctl io "$DUO_UDID" screenshot --display=1 duo-outer.png
+```
+
+Without `--display`, the command fails with `Cannot choose between 2 displays`. Apple also lists a [known issue in Xcode 27.2](https://developer.apple.com/documentation/xcode-release-notes/xcode-27_2-release-notes): iPhone Duo screenshots can be black for up to a few minutes after the device starts. Take the screenshot after your tests.
+
+Plan for these screenshots now. [From April 2027](https://developer.apple.com/news/?id=kkphp5qo), apps and games that you submit to the App Store need to include iPhone Duo screenshots.
+
+<span id="fold" />
+
+## Write the fold test for Xcode 27.3
+
+You can add this test to your UI test target now. `#if DUO_FOLD` keeps it out of builds with Xcode 27.2, which stop with `value of type 'XCUIDevice' has no member 'hinge'`.
+
+```swift title="DuoFoldTests.swift"
+#if DUO_FOLD
+import XCTest
+
+final class DuoFoldTests: XCTestCase {
+    @MainActor
+    func testWindowGrowsWhenDuoOpens() throws {
+        let hinge = try XCTUnwrap(XCUIDevice.shared.hinge)
+        let app = XCUIApplication()
+        let window = app.windows.firstMatch
+        defer { hinge.angle = 0 }
+
+        hinge.angle = 0
+        app.launch()
+        XCTAssertTrue(window.waitForExistence(timeout: 30))
+        let closedWidth = window.frame.width
+        keep(app.screenshot(), named: "closed")
+
+        hinge.angle = .pi
+        let opened = XCTNSPredicateExpectation(
+            predicate: NSPredicate { _, _ in window.frame.width > closedWidth },
+            object: nil
+        )
+        wait(for: [opened], timeout: 60)
+        keep(app.screenshot(), named: "open")
+    }
+
+    @MainActor
+    private func keep(_ screenshot: XCUIScreenshot, named name: String) {
+        let attachment = XCTAttachment(screenshot: screenshot)
+        attachment.name = name
+        attachment.lifetime = .keepAlways
+        add(attachment)
+    }
+}
+#endif
+```
+
+The angle is in radians: `0` is closed and `.pi` is fully open. The test fails if the device has no hinge or if the app does not get wider, so it cannot pass without opening the device.
+
+When the job uses Xcode 27.3, change its test step to turn the fold test on:
+
+```yaml
+      - name: Test on iPhone Duo
+        run: |
+          xcodebuild test -scheme App -destination "id=$DUO_UDID" -resultBundlePath Duo.xcresult \
+            SWIFT_ACTIVE_COMPILATION_CONDITIONS='$(inherited) DUO_FOLD'
+```
+
+<span id="checklist" />
+
+## Checklist for Xcode 27.3
+
+Before the switch:
+
+1. Search the workflow, Fastfile and scripts for `Xcode_`, `xcode-version`, `xcode-select` and `DEVELOPER_DIR`. Keep [one way to select Xcode](/guides/ios-toolchain-after-switching#xcode).
+2. Keep the Xcode version and the iOS version in two separate variables, as in the workflow above.
+3. Put the Xcode version in the key of every cache that stores compiled files.
+4. If you install Xcode yourself, check that your tool can open an `.aea` archive. Apple says that Xcode 27.3 is the [last release in the `.xip` format](https://developer.apple.com/documentation/xcode-release-notes/xcode-27_3-release-notes).
+5. If you run your own Macs, update them to macOS 26.6 or later. Xcode 27.3 does not run on older versions.
+
+When Xcode 27.3 is listed on [Hardware in production](/reference/hardware#xcode):
+
+1. Set `XCODE_VERSION` to `"27.3"` in the iPhone Duo job only, and turn on `DUO_FOLD`.
+2. Add the [version check](#check) to that job. The Xcode version and both SDK versions must be 27.3.
+3. Compare the test results with your Xcode 27.2 job.
+4. Change the other jobs, one pull request at a time.
+
+If a job still fails, see [Common blockers](/support#errors) or email support@xenobox.dev with the link to the run.
+
+Related: [Simulator devices](/reference/hardware#simulators), [iOS toolchain after switching](/guides/ios-toolchain-after-switching), [App Store screenshots in CI](/guides/app-store-screenshots-automation).

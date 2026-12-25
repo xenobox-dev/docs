@@ -1,6 +1,6 @@
 ---
 title: "Apple signing and TestFlight"
-description: "Sign and upload to TestFlight from a XenoBox Mac job with your own GitHub secrets. XenoBox does not store Apple keys, certificates or profiles"
+description: "Sign and upload to TestFlight from a XenoBox Mac job with your own GitHub secrets. XenoBox stores no Apple keys or certificates."
 icon: "apple"
 sidebarTitle: "Apple signing and TestFlight"
 ---
@@ -19,7 +19,7 @@ Each job starts on a fresh macOS VM with an empty keychain, and the VM is delete
 
 ## Start from nothing
 
-This setup uses [fastlane](https://docs.fastlane.tools), which is installed on the Macs. fastlane match creates the distribution certificate and profile once, encrypts them and keeps them in a private repository that you own.
+This setup uses [fastlane](https://docs.fastlane.tools), which is installed on the Macs. fastlane match creates the distribution certificate and profile once, encrypts them and keeps them in a private repository that you own. To use your own `.p12` and profile with `xcodebuild` instead, go to [Sign without fastlane](#xcodebuild).
 
 1. In App Store Connect, open [Users and Access > Integrations](https://appstoreconnect.apple.com/access/integrations/api) and create a **team key** with the **App Manager** or **Admin** role. Download the `.p8` file. Apple lets you download it only once.
 2. Create the app record in App Store Connect if it does not exist yet. Its bundle ID must match the project.
@@ -38,6 +38,70 @@ This setup uses [fastlane](https://docs.fastlane.tools), which is installed on t
 
 Base64 output must be one line. On Linux use `base64 -w0 AuthKey_XXXXXXXXXX.p8` and `printf '%s' 'username:token' | base64 -w0`.
 
+<span id="windows" />
+
+On Windows, use PowerShell. This command copies a file to the clipboard as one line of Base64, ready to paste into a GitHub secret. It works for a `.p8` key, a `.p12` certificate and a `.mobileprovision` profile. Change only the file name:
+
+```powershell
+[Convert]::ToBase64String([IO.File]::ReadAllBytes((Resolve-Path 'certificate.p12'))) | Set-Clipboard
+```
+
+For `MATCH_GIT_BASIC_AUTHORIZATION`, encode the text instead of a file:
+
+```powershell
+[Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes('username:token')) | Set-Clipboard
+```
+
+<span id="key-check" />
+
+## Check the key before the Mac starts
+
+A `.p8` key often loses its line breaks when it is pasted into a secret, and the build then fails minutes later with `invalidPEMDocument`. The workflows on this page run the script below on Linux first, so a broken key stops the run before a Mac job starts.
+
+The script accepts `ASC_KEY_P8` as:
+
+- Base64 of the `.p8` file, on one line or wrapped
+- the original text of the file
+- the text on one line, with the line breaks lost or turned into spaces
+- the text with `\n` written out instead of line breaks
+
+It writes a normal `.p8` file, signs and verifies a test message with `openssl`, and never prints the key. Save it in your repository:
+
+```bash .github/scripts/app-store-key.sh
+#!/usr/bin/env bash
+set -euo pipefail
+umask 077
+
+output="$1"
+fail() { rm -f "$output"; echo "::error::$1"; exit 1; }
+compact() { LC_ALL=C sed 's/\\[nr]//g' | LC_ALL=C tr -d '[:space:]\000\\"'; }
+
+[ -n "${ASC_KEY_P8:-}" ] || fail "The secret ASC_KEY_P8 is not set"
+
+key="$(printf '%s' "$ASC_KEY_P8" | compact)"
+if [[ "$key" != *BEGINPRIVATEKEY* ]]; then
+  key="$(printf '%s' "$key" | base64 --decode 2> /dev/null | compact)" || key=""
+fi
+[[ "$key" == *-----BEGINPRIVATEKEY-----*-----ENDPRIVATEKEY-----* ]] || fail "ASC_KEY_P8 is not a complete .p8 file. Set the secret again from the file you downloaded"
+key="${key#*-----BEGINPRIVATEKEY-----}"
+key="${key%%-----ENDPRIVATEKEY-----*}"
+
+{
+  echo "-----BEGIN PRIVATE KEY-----"
+  printf '%s\n' "$key" | fold -w 64
+  echo "-----END PRIVATE KEY-----"
+} > "$output"
+
+usable() {
+  openssl pkey -in "$output" -noout -text_pub | grep prime256v1 &&
+    openssl dgst -sha256 -verify <(openssl pkey -in "$output" -pubout) -signature <(openssl dgst -sha256 -sign "$output" "$output") "$output"
+}
+usable > /dev/null 2>&1 || fail "ASC_KEY_P8 is damaged or is not an App Store Connect key. Set the secret again from the file you downloaded"
+echo "The App Store Connect key is readable"
+```
+
+The check reads only the key itself. It does not ask Apple whether the key is active or whether the Key ID and Issuer ID belong to it.
+
 <span id="workflow" />
 
 ## Add the workflow
@@ -53,8 +117,7 @@ platform :ios do
     app_store_connect_api_key(
       key_id: ENV["ASC_KEY_ID"],
       issuer_id: ENV["ASC_ISSUER_ID"],
-      key_content: ENV["ASC_KEY_P8"],
-      is_key_content_base64: true
+      key_filepath: "#{ENV['RUNNER_TEMP']}/AuthKey.p8"
     )
     match(
       type: "appstore",
@@ -97,15 +160,28 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  testflight:
-    runs-on: xenobox-macos-latest
+  check-key:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
+      - run: bash .github/scripts/app-store-key.sh "$RUNNER_TEMP/AuthKey.p8"
+        env:
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+
+  testflight:
+    needs: check-key
+    runs-on: xenobox-macos-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash .github/scripts/app-store-key.sh "$RUNNER_TEMP/AuthKey.p8"
+        env:
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
       - run: fastlane beta
         env:
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
-          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
           MATCH_GIT_URL: ${{ secrets.MATCH_GIT_URL }}
           MATCH_GIT_BASIC_AUTHORIZATION: ${{ secrets.MATCH_GIT_BASIC_AUTHORIZATION }}
           MATCH_PASSWORD: ${{ secrets.MATCH_PASSWORD }}
@@ -114,10 +190,13 @@ jobs:
 
 Run it the first time from the **Actions** tab with **Create the certificate and profile** checked. Later runs only read what the first run stored, so they do not create another certificate.
 
+- `timeout-minutes: 60` ends a stuck job after 60 minutes. Without it, the job can run, and be billed, for up to 360 minutes. Raise it if your build needs longer.
+- CocoaPods downloads, public npm and Yarn packages, and Xcode's default `DerivedData` folder stay on the [repo disk](/mac-runner#cache-steps) after a successful run, so they need no cache step. For Expo and React Native apps, see also [Use fewer minutes](/guides/expo-ios-github-actions#fewer-minutes).
 - If the repository has a `Gemfile`, run `bundle install` first and use `bundle exec fastlane beta`.
 - With CocoaPods, run `pod install` before `fastlane beta` and add `workspace: "App.xcworkspace"` to `build_app`.
 - For a widget or another extension, pass every bundle ID to `app_identifier` as a list and repeat `update_code_signing_settings` for each target.
 - The build number is the workflow run number. If App Store Connect already has a higher number for this version, raise `MARKETING_VERSION`.
+- For Flutter, Expo and React Native, also make the changes in [Flutter, Expo and React Native](#frameworks).
 
 Keep signing out of pull request jobs. Run simulator tests there, which need no certificate:
 
@@ -125,12 +204,304 @@ Keep signing out of pull request jobs. Run simulator tests there, which need no 
 jobs:
   test:
     runs-on: xenobox-macos-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - run: xcodebuild test -scheme App -destination 'platform=iOS Simulator,name=iPhone 17'
 ```
 
-These jobs are billed like any other Mac runner job. See [Pricing](/reference/pricing).
+These jobs are billed like any other Mac runner job. See [Pricing](/reference/pricing). The Mac job ends when the upload ends. To do something after Apple has processed the build, [wait for it on Linux](#processing).
+
+<span id="xcodebuild" />
+
+## Sign without fastlane
+
+This workflow uses only Xcode and macOS tools. It imports your certificate into a temporary keychain, installs your provisioning profiles, archives, runs `xcodebuild -exportArchive` and uploads the IPA to TestFlight. It creates nothing in your Apple account, so it never adds a certificate.
+
+### Create the certificate and profile
+
+You can do this on Linux, macOS or Windows (Git Bash). You need an account that can manage certificates on the Apple Developer site.
+
+1. Create a private key and a signing request. In Git Bash, put `MSYS_NO_PATHCONV=1` in front of the command.
+
+   ```bash
+   openssl req -new -newkey rsa:2048 -nodes -keyout distribution.key -out distribution.csr -subj "/CN=CI distribution"
+   ```
+
+2. In [Certificates](https://developer.apple.com/account/resources/certificates/add), choose **Apple Distribution**, upload `distribution.csr` and download `distribution.cer`.
+3. Turn the certificate and key into a `.p12` file. Choose a password when asked.
+
+   ```bash
+   openssl x509 -inform DER -in distribution.cer -out distribution.pem
+   openssl pkcs12 -export -inkey distribution.key -in distribution.pem -out distribution.p12
+   ```
+
+4. In [Profiles](https://developer.apple.com/account/resources/profiles/add), create an **App Store Connect** profile for the app's bundle ID with that certificate and download it. Create one more for each widget or other extension.
+5. Create the app record and a team API key as in steps 1 and 2 of [Start from nothing](#key).
+
+Keep `distribution.key` and the `.p12` somewhere safe and out of the repository. Apple cannot give you the private key again.
+
+### Add the secrets
+
+| Secret | Value |
+|---|---|
+| `APPLE_CERTIFICATE_P12_BASE64` | `distribution.p12`, Base64 encoded |
+| `APPLE_CERTIFICATE_PASSWORD` | The password of the `.p12` |
+| `APPLE_PROFILES_BASE64` | Each `.mobileprovision` file as one line of Base64 |
+| `ASC_KEY_ID` | Key ID of the App Store Connect key |
+| `ASC_ISSUER_ID` | Issuer ID shown above the key list |
+| `ASC_KEY_P8` | The `.p8` file, Base64 encoded |
+
+Run this in the repository, in a folder that holds only these files. On macOS, write `base64 -i` instead of `base64 -w0`. The commands without a value ask for it.
+
+```bash
+base64 -w0 distribution.p12 | gh secret set APPLE_CERTIFICATE_P12_BASE64
+for file in *.mobileprovision; do base64 -w0 "$file"; echo; done | gh secret set APPLE_PROFILES_BASE64
+base64 -w0 AuthKey_*.p8 | gh secret set ASC_KEY_P8
+gh secret set APPLE_CERTIFICATE_PASSWORD
+gh secret set ASC_KEY_ID
+gh secret set ASC_ISSUER_ID
+```
+
+### Add the workflow file
+
+This workflow uses the script from [Check the key before the Mac starts](#key-check). Change `PROJECT` and `SCHEME` to yours. The team, bundle IDs and profile names come from the profiles.
+
+```yaml .github/workflows/testflight.yml
+name: TestFlight
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: testflight
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  PROJECT: App.xcodeproj
+  SCHEME: App
+
+jobs:
+  check-key:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash .github/scripts/app-store-key.sh "$RUNNER_TEMP/AuthKey.p8"
+        env:
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+
+  testflight:
+    needs: check-key
+    runs-on: xenobox-macos-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Prepare signing
+        env:
+          APPLE_CERTIFICATE_P12_BASE64: ${{ secrets.APPLE_CERTIFICATE_P12_BASE64 }}
+          APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+          APPLE_PROFILES_BASE64: ${{ secrets.APPLE_PROFILES_BASE64 }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          fail() { echo "::error::$1"; exit 1; }
+          for name in APPLE_CERTIFICATE_P12_BASE64 APPLE_CERTIFICATE_PASSWORD APPLE_PROFILES_BASE64 ASC_KEY_ID ASC_ISSUER_ID ASC_KEY_P8; do
+            [ -n "${!name}" ] || fail "The secret $name is not set"
+          done
+
+          umask 077
+          signing="$RUNNER_TEMP/signing"
+          mkdir -p "$signing"
+
+          key="$signing/AuthKey_$ASC_KEY_ID.p8"
+          bash .github/scripts/app-store-key.sh "$key"
+
+          keychain="$signing/build.keychain-db"
+          password="$(uuidgen)"
+          security create-keychain -p "$password" "$keychain"
+          security set-keychain-settings -lut 21600 "$keychain"
+          security unlock-keychain -p "$password" "$keychain"
+          printf '%s' "$APPLE_CERTIFICATE_P12_BASE64" | base64 --decode > "$signing/certificate.p12" || true
+          security import "$signing/certificate.p12" -k "$keychain" -f pkcs12 -P "$APPLE_CERTIFICATE_PASSWORD" -T /usr/bin/codesign || fail "The .p12 did not open. Check APPLE_CERTIFICATE_PASSWORD and the Base64 value"
+          rm "$signing/certificate.p12"
+          security set-key-partition-list -S apple-tool:,apple: -s -k "$password" "$keychain" > /dev/null
+          security list-keychains -d user -s "$keychain"
+          identity="$(security find-identity -v -p codesigning "$keychain" | awk '/"(Apple|iPhone) Distribution: / { print $2; exit }')"
+          [ -n "$identity" ] || fail "The .p12 has no valid Apple Distribution certificate with its private key"
+
+          options="$signing/ExportOptions.plist"
+          plutil -create xml1 "$options"
+          plutil -insert method -string app-store-connect "$options"
+          plutil -insert destination -string export "$options"
+          plutil -insert signingStyle -string manual "$options"
+          plutil -insert signingCertificate -string "$identity" "$options"
+          plutil -insert manageAppVersionAndBuildNumber -bool NO "$options"
+          plutil -insert provisioningProfiles -dictionary "$options"
+
+          settings="$signing/signing.xcconfig"
+          {
+            echo "CODE_SIGN_STYLE = Manual"
+            echo "CODE_SIGN_IDENTITY = $identity"
+            echo 'PROVISIONING_PROFILE_SPECIFIER = $(PROFILE_$(PRODUCT_BUNDLE_IDENTIFIER:c99extidentifier))'
+            echo "CURRENT_PROJECT_VERSION = $GITHUB_RUN_NUMBER.$GITHUB_RUN_ATTEMPT"
+          } > "$settings"
+
+          profiles="$HOME/Library/Developer/Xcode/UserData/Provisioning Profiles"
+          mkdir -p "$profiles"
+          for encoded in $APPLE_PROFILES_BASE64; do
+            printf '%s' "$encoded" | base64 --decode > "$signing/profile" || true
+            security cms -D -i "$signing/profile" -o "$signing/profile.plist" 2> /dev/null || fail "APPLE_PROFILES_BASE64 must hold each .mobileprovision file as one line of Base64"
+            read_profile() { plutil -extract "$1" raw -o - "$signing/profile.plist"; }
+            name="$(read_profile Name)"
+            uuid="$(read_profile UUID)"
+            team="$(read_profile TeamIdentifier.0)"
+            bundle="$(read_profile Entitlements.application-identifier)"
+            bundle="${bundle#*.}"
+            [[ "$(read_profile ExpirationDate)" > "$(date -u +%Y-%m-%dT%H:%M:%SZ)" ]] || fail "The profile $name has expired"
+            ! read_profile ProvisionedDevices > /dev/null 2>&1 || fail "The profile $name is not an App Store Connect profile"
+            matches=no
+            for ((i = 0; i < $(read_profile DeveloperCertificates); i++)); do
+              sha1="$(read_profile "DeveloperCertificates.$i" | base64 --decode | shasum | cut -c 1-40 | tr a-f A-F)"
+              [ "$sha1" != "$identity" ] || matches=yes
+            done
+            [ "$matches" = yes ] || fail "The profile $name does not include the certificate in the .p12"
+            cp "$signing/profile" "$profiles/$uuid.mobileprovision"
+            /usr/libexec/PlistBuddy -c "Add :provisioningProfiles:$bundle string $uuid" "$options"
+            echo "PROFILE_${bundle//[^A-Za-z0-9]/_} = $uuid" >> "$settings"
+            echo "Profile $name signs $bundle for team $team"
+          done
+          plutil -insert teamID -string "$team" "$options"
+
+          echo "DEVELOPMENT_TEAM = $team" >> "$settings"
+          echo "SIGNING=$signing" >> "$GITHUB_ENV"
+
+      - name: Archive
+        run: |
+          xcodebuild archive \
+            -project "$PROJECT" -scheme "$SCHEME" -configuration Release \
+            -destination generic/platform=iOS \
+            -archivePath "$RUNNER_TEMP/App.xcarchive" \
+            -xcconfig "$SIGNING/signing.xcconfig"
+
+      - name: Export the signed IPA
+        run: |
+          xcodebuild -exportArchive \
+            -archivePath "$RUNNER_TEMP/App.xcarchive" \
+            -exportOptionsPlist "$SIGNING/ExportOptions.plist" \
+            -exportPath "$RUNNER_TEMP/export"
+
+      - name: Upload to TestFlight
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        run: |
+          xcrun altool --upload-app -f "$RUNNER_TEMP"/export/*.ipa \
+            --api-key "$ASC_KEY_ID" --api-issuer "$ASC_ISSUER_ID" \
+            --p8-file-path "$SIGNING/AuthKey_$ASC_KEY_ID.p8" 2>&1 | tee "$RUNNER_TEMP/upload.log" || true
+          grep -q "UPLOAD SUCCEEDED" "$RUNNER_TEMP/upload.log" || { echo "::error::App Store Connect did not accept the build"; exit 1; }
+```
+
+- The first step stops the job before the build if a secret is missing, the `.p12` does not open, or a profile has expired, is not an App Store Connect profile or does not include the certificate.
+- Each target gets the profile for its own bundle ID. Swift packages get none, so they do not fail with "does not support provisioning profiles".
+- The build number is the workflow run number and attempt, for example `42.1`. It applies when the targets read `CURRENT_PROJECT_VERSION`, which is the Xcode default. Flutter and Expo projects do not: see [Flutter, Expo and React Native](#frameworks).
+- With CocoaPods, add a `pod install` step before **Archive** and replace `-project "$PROJECT"` with `-workspace App.xcworkspace`.
+- To use the other Xcode version, see [Xcode selection](/guides/ios-toolchain-after-switching#xcode).
+- The upload step goes by the text `UPLOAD SUCCEEDED`, not the exit code. Some `altool` versions [exit with 0 after a failed upload](https://github.com/fastlane/fastlane/issues/29739), and some [report an error after a successful one](https://github.com/fastlane/fastlane/issues/30130).
+- Keys, certificates and the archive stay under `$RUNNER_TEMP`. Do not write them into the checkout, which stays on the [repo disk](/mac-runner#cache) for the next job.
+
+A build appears in TestFlight after Apple processes it. If App Store Connect says **Missing Compliance**, answer the encryption question there, or set `ITSAppUsesNonExemptEncryption` in `Info.plist`. In an Expo app without a committed `ios/` folder, set `ios.config.usesNonExemptEncryption` in the app config instead, because `prebuild` writes `Info.plist`.
+
+<span id="frameworks" />
+
+## Flutter, Expo and React Native
+
+Both workflows above also sign these apps. Add the steps that prepare the Xcode project, then use the workspace and scheme from this table. `MyApp` is the name of your `.xcworkspace` file in `ios/`.
+
+| Framework | Workspace in `ios/` | Scheme | Default build number |
+|---|---|---|---|
+| Flutter | `Runner.xcworkspace` | `Runner` | From `version` in `pubspec.yaml` |
+| Expo | `MyApp.xcworkspace` | `MyApp` | `ios.buildNumber` in the app config, or `1` |
+| React Native | `MyApp.xcworkspace` | `MyApp` | `CURRENT_PROJECT_VERSION` |
+
+The workflows set `CURRENT_PROJECT_VERSION`, which Flutter and Expo projects do not read. Without the steps below, every run builds the same number and App Store Connect refuses the second upload.
+
+### Prepare the project
+
+Put these steps right after `actions/checkout`.
+
+<Tabs>
+<Tab title="Flutter">
+
+```yaml
+      - uses: subosito/flutter-action@v2
+      - name: Prepare the Xcode project
+        run: flutter build ios --config-only --release --no-codesign --build-number "$GITHUB_RUN_NUMBER.$GITHUB_RUN_ATTEMPT"
+```
+
+`--config-only` writes the build number into the Xcode project and installs the pods. The **Archive** step or `build_app` then compiles the app once, with signing.
+
+</Tab>
+<Tab title="Expo">
+
+```yaml
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Prepare the Xcode project
+        run: |
+          npm ci
+          npx expo prebuild --platform ios
+          (cd ios && pod install)
+          /usr/libexec/PlistBuddy -c 'Set :CFBundleVersion $(CURRENT_PROJECT_VERSION)' ios/MyApp/Info.plist
+```
+
+The last line makes the app read the number that the workflow sets. Keep the single quotes. Repeat the line for the `Info.plist` of each widget or other extension. If `ios/` is in the repository, leave out the `prebuild` line.
+
+If your app config has `"useCocoaPods": false`, leave out the `pod install` line and [build the project](#frameworks-spm). If `ios/` is also in the repository, keep the `prebuild` line and add `--no-clean`. If the archive fails on Xcode 27.2 with `exit code 0 but produced no further output`, see [this fix](/guides/expo-ios-github-actions#xcode-27-archive).
+
+</Tab>
+<Tab title="React Native">
+
+```yaml
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Prepare the Xcode project
+        run: |
+          npm ci
+          (cd ios && pod install)
+```
+
+The default project already reads `CURRENT_PROJECT_VERSION`, so the build number needs no other change.
+
+This tab is for apps created with the Community CLI. For an Expo app, use the **Expo** tab. New React Native 0.89 apps created on a Mac use Swift Package Manager. Apps created on Windows or Linux use CocoaPods, so keep the `pod install` line for them. Only if `ios/MyApp.xcodeproj/.spm-injected.json` exists, replace the `pod install` line with `npx react-native spm update` and [build the project](#frameworks-spm). See [React Native 0.89 and Swift Package Manager](/guides/react-native-ios-github-actions#swift-package-manager).
+
+</Tab>
+</Tabs>
+
+### Change the signing workflow
+
+These are the Flutter values. For Expo and React Native, write `MyApp` instead of `Runner`.
+
+- **[With fastlane](#workflow):** in `update_code_signing_settings`, set `path: "ios/Runner.xcodeproj"` and `targets: ["Runner"]`. In `build_app`, set `scheme: "Runner"` and add `workspace: "ios/Runner.xcworkspace"`.
+- **[Without fastlane](#xcodebuild):** set `SCHEME: Runner`. In **Archive**, replace `-project "$PROJECT"` with `-workspace ios/Runner.xcworkspace`.
+
+<span id="frameworks-spm" />
+
+An Expo or React Native app that uses Swift Package Manager builds from the project, not a workspace. With fastlane, set `project: "ios/MyApp.xcodeproj"` in `build_app` and leave out `workspace`. Without fastlane, keep `-project "$PROJECT"` in **Archive** and set `PROJECT: ios/MyApp.xcodeproj`.
+
+To start a new version, raise `version` in `pubspec.yaml` for Flutter or in the app config for Expo. `MARKETING_VERSION` does not change it there. If an Expo app has `ios/` in the repository and the workflow does not run `prebuild`, raise `CFBundleShortVersionString` in `ios/MyApp/Info.plist` instead.
 
 <span id="agent" />
 
@@ -141,6 +512,146 @@ These jobs are billed like any other Mac runner job. See [Pricing](/reference/pr
 - Do not revoke certificates or profiles on the Apple Developer site. Other people or tools may use them.
 - Work on a branch and open a pull request. The user merges it and starts the first run.
 
+<span id="processing" />
+
+## Wait for Apple on Linux
+
+After an upload, Apple can take from a few minutes to more than an hour to process the build. A Mac job that waits is billed for that time: at $0.03 a minute, one hour of waiting adds $1.80. End the Mac job after the upload and let a Linux job wait. Linux minutes are counted by GitHub, not by XenoBox.
+
+1. **With fastlane:** keep `skip_waiting_for_build_processing: true` and do not pass `changelog` to `upload_to_testflight`. With a changelog, fastlane stays on the Mac until the build appears in App Store Connect. Then add this line at the start of the `build_app` arguments:
+
+   ```ruby
+      archive_path: "#{ENV['RUNNER_TEMP']}/App.xcarchive",
+   ```
+
+   The workflow without fastlane needs no change here.
+
+2. Save this script in your repository. It uses only Node.js, which is on `ubuntu-latest`:
+
+   ```js .github/scripts/wait-for-testflight.mjs
+   import { sign } from 'node:crypto'
+   import { readFileSync } from 'node:fs'
+
+   const [keyId, issuerId, bundle, version, build] =
+     ['ASC_KEY_ID', 'ASC_ISSUER_ID', 'BUNDLE_ID', 'VERSION', 'BUILD'].map((name) => {
+       const value = process.env[name]?.trim()
+       return value || stop(`${name} is empty`)
+     })
+   const key = readFileSync(process.argv[2])
+   const deadline = Date.now() + 90 * 60_000
+
+   function stop(message) {
+     console.log(`::error::${message}`)
+     process.exit(1)
+   }
+
+   function token() {
+     const now = Math.floor(Date.now() / 1000)
+     const body = [
+       { alg: 'ES256', kid: keyId, typ: 'JWT' },
+       { iss: issuerId, iat: now - 60, exp: now + 600, aud: 'appstoreconnect-v1' },
+     ].map((part) => Buffer.from(JSON.stringify(part)).toString('base64url')).join('.')
+     return `${body}.${sign('sha256', Buffer.from(body), { key, dsaEncoding: 'ieee-p1363' }).toString('base64url')}`
+   }
+
+   async function list(path, query) {
+     const url = `https://api.appstoreconnect.apple.com/v1/${path}?${new URLSearchParams(query)}`
+     let status
+     try {
+       const response = await fetch(url, {
+         headers: { authorization: `Bearer ${token()}` },
+         signal: AbortSignal.timeout(30_000),
+       })
+       if (response.ok) return (await response.json()).data
+       status = response.status
+     } catch (error) {
+       console.log(`Could not reach App Store Connect: ${error.message}`)
+       return
+     }
+     if (status === 401) stop('App Store Connect refused the key. Check ASC_KEY_ID, ASC_ISSUER_ID and ASC_KEY_P8')
+     if (status < 500 && status !== 429) stop(`App Store Connect answered ${status}`)
+     console.log(`App Store Connect answered ${status}`)
+   }
+
+   let app
+   while (Date.now() < deadline) {
+     if (!app) {
+       const apps = await list('apps', { 'filter[bundleId]': bundle })
+       app = apps?.find((item) => item.attributes.bundleId === bundle)
+       if (apps && !app) stop(`The key cannot see an app with the bundle ID ${bundle}`)
+     }
+     const builds = app && await list('builds', {
+       'filter[app]': app.id,
+       'filter[preReleaseVersion.version]': version,
+       'filter[preReleaseVersion.platform]': 'IOS',
+       'filter[version]': build,
+     })
+     const state = builds?.[0]?.attributes.processingState
+     if (state === 'VALID') {
+       console.log(`Apple has processed ${version} (${build})`)
+       process.exit(0)
+     }
+     if (state === 'FAILED' || state === 'INVALID') stop(`Apple could not process ${version} (${build}): ${state}`)
+     if (builds) console.log(state ? 'Apple is processing the build' : 'The build is not in App Store Connect yet')
+     await new Promise((resolve) => setTimeout(resolve, 30_000))
+   }
+   stop('Apple has not finished after 90 minutes. Re-run the failed jobs to keep waiting')
+   ```
+
+3. In `testflight.yml`, move the `concurrency` block from the top of the file into the `testflight` job, so the next release does not queue behind the wait. Add `outputs` too. The top of the job then looks like this:
+
+   ```yaml
+   jobs:
+     testflight:
+       needs: check-key
+       runs-on: xenobox-macos-latest
+       concurrency:
+         group: testflight
+         cancel-in-progress: false
+       outputs:
+         bundle: ${{ steps.uploaded.outputs.bundle }}
+         version: ${{ steps.uploaded.outputs.version }}
+         build: ${{ steps.uploaded.outputs.build }}
+   ```
+
+   Add this as the last step of the same job, after the upload:
+
+   ```yaml
+         - name: Record the uploaded build
+           id: uploaded
+           run: |
+             app="$RUNNER_TEMP/App.xcarchive/Info.plist"
+             bundle="$(plutil -extract ApplicationProperties.CFBundleIdentifier raw -o - "$app")"
+             version="$(plutil -extract ApplicationProperties.CFBundleShortVersionString raw -o - "$app")"
+             build="$(plutil -extract ApplicationProperties.CFBundleVersion raw -o - "$app")"
+             printf '%s\n' "bundle=$bundle" "version=$version" "build=$build" >> "$GITHUB_OUTPUT"
+   ```
+
+4. Add the Linux job under `jobs`:
+
+   ```yaml
+     processing:
+       needs: testflight
+       runs-on: ubuntu-latest
+       timeout-minutes: 100
+       steps:
+         - uses: actions/checkout@v4
+         - run: bash .github/scripts/app-store-key.sh "$RUNNER_TEMP/AuthKey.p8"
+           env:
+             ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+         - run: node .github/scripts/wait-for-testflight.mjs "$RUNNER_TEMP/AuthKey.p8"
+           env:
+             ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+             ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+             BUNDLE_ID: ${{ needs.testflight.outputs.bundle }}
+             VERSION: ${{ needs.testflight.outputs.version }}
+             BUILD: ${{ needs.testflight.outputs.build }}
+   ```
+
+Put steps that need the processed build, such as a message to testers, at the end of the `processing` job.
+
+If Apple takes longer than 90 minutes, choose **Re-run failed jobs**, not **Re-run all jobs**. GitHub then repeats only the Linux job with the same build number, so nothing is built or uploaded again.
+
 <span id="errors" />
 
 ## Common errors
@@ -148,8 +659,10 @@ These jobs are billed like any other Mac runner job. See [Pricing](/reference/pr
 | You see | Next step |
 |---|---|
 | `errSecInternalComponent`, or no matching profile | [Signing errors index](/guides/signing-errors) |
+| `xcodebuild`, `security` or `altool` errors in [Sign without fastlane](#xcodebuild) | [Signing errors index](/guides/signing-errors) |
 | Maximum number of certificates | [Certificate limit](/guides/maximum-number-of-certificates) |
 | match cannot clone the certificates repository | Check that the token can read and write that repository and that `MATCH_GIT_BASIC_AUTHORIZATION` is one line |
 | match finds no certificate or profile | Run the workflow once with **Create the certificate and profile** checked |
+| `invalidPEMDocument`, or `ASC_KEY_P8` is damaged or not complete | The `.p8` text in the secret is broken. Set `ASC_KEY_P8` again from the downloaded file and [check it on Linux](#key-check) |
 | App Store Connect refuses the key | Check the Key ID, Issuer ID and role. A key with the Developer role cannot create certificates |
 | Secrets are empty | Pull requests from forks do not receive secrets |

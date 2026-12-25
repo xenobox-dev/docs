@@ -1,0 +1,168 @@
+---
+title: "Measure macOS queue time in GitHub Actions"
+description: "Find out if a slow macOS workflow is blocked, waiting for a runner or still building, then fix the part that takes the time."
+icon: "stopwatch"
+sidebarTitle: "Measure macOS queue time"
+---
+
+A macOS check that takes 40 minutes may build for only 8 of them. A faster build does not help a job that is waiting, and another runner does not help a job that is blocked by a lint job. Measure one slow run first.
+
+<span id="measure" />
+
+## Split one run into blocked, waiting and running
+
+You need the [GitHub CLI](https://cli.github.com), signed in to an account that can read the repository. The commands only read from GitHub.
+
+Copy the run ID from the address of the run, `github.com/<owner>/<repo>/actions/runs/<run-id>`, and replace the first two values:
+
+```bash
+REPO=owner/repo
+RUN_ID=1234567890
+
+export RUN_START=$(gh api "repos/$REPO/actions/runs/$RUN_ID" --jq .run_started_at)
+gh api --paginate "repos/$REPO/actions/runs/$RUN_ID/jobs?per_page=100" --jq '
+  def minutes: [., 0] | max | . / 6 | round / 10;
+  .jobs[]
+  | select(.conclusion != "skipped")
+  | (.runner_id // 0) as $runner
+  | (.created_at | fromdateiso8601) as $created
+  | (.started_at // .created_at | fromdateiso8601) as $started
+  | (if .completed_at then (.completed_at | fromdateiso8601) else now end) as $end
+  | [ ($created - (env.RUN_START | fromdateiso8601) | minutes),
+      ((if $runner > 0 then $started else $end end) - $created | minutes),
+      (if $runner > 0 then ($end - $started | minutes) else "-" end),
+      (.conclusion // .status), (.labels | join(",")), .name ]
+  | @tsv' |
+  awk -F '\t' 'BEGIN { printf "%8s %8s %8s  %-12s %-22s %s\n", "BLOCKED", "WAITING", "RUNNING", "RESULT", "RUNS-ON", "JOB" }
+    { printf "%8s %8s %8s  %-12s %-22s %s\n", $1, $2, $3, $4, $5, $6 }'
+```
+
+All times are in minutes. This is an example of a pull request run:
+
+```text
+ BLOCKED  WAITING  RUNNING  RESULT       RUNS-ON                JOB
+       0      0.1      3.2  success      ubuntu-latest          lint
+     3.4     24.6      8.1  success      macos-latest           unit tests
+     3.4     31.0        -  cancelled    macos-latest           ui tests
+```
+
+| Column | From | To | Who can shorten it |
+|---|---|---|---|
+| `BLOCKED` | The run started | GitHub created the job, after the jobs in its `needs` ended | You, in the workflow |
+| `WAITING` | GitHub created the job | A runner started it, or it ended without one | Your plan limit, or the runner service |
+| `RUNNING` | A runner started it | It ended | You, in the build |
+
+A `-` under `RUNNING` means that no runner took the job. Your code did not fail, because no step ran. A job that is still queued shows the time it has waited so far.
+
+Read two or three slow runs before you change anything. If you re-run a job, the command shows the last attempt, and `BLOCKED` can be wrong for a run in which only some jobs were re-run.
+
+<span id="blocked" />
+
+## Blocked: change what the Mac job needs
+
+In the example, both Mac jobs could not join the queue until `lint` had ended. They lost 3.4 minutes, and then they started to wait.
+
+Remove `needs` when the Mac job does not use anything from the other job:
+
+```yaml
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: ./scripts/lint.sh
+  test:
+    needs: lint # [!code --]
+    runs-on: xenobox-macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: xcodebuild test -scheme App -destination 'platform=iOS Simulator,name=iPhone 17'
+```
+
+This has a price. With `needs: lint`, a commit that fails lint uses no Mac time. Without it, the Mac job runs anyway. Keep `needs` if lint is short and fails often.
+
+<span id="waiting" />
+
+## Waiting: check your job limit first
+
+GitHub limits how many macOS jobs run at the same time on its own runners. The limit is 5 for an organization on the Free or Team plan and 50 on Enterprise Cloud, and larger macOS runners share it ([GitHub's limits](https://docs.github.com/en/actions/reference/limits#job-concurrency-limits-for-github-hosted-runners)).
+
+| What you see | Likely cause | Fix |
+|---|---|---|
+| The first Mac jobs start at once and the next ones wait until one ends | Your organization reached its limit | Run fewer Mac jobs for each commit, or move some of them to another runner |
+| One Mac job waits, and no other Mac job of the organization is running | No runner is free for that label | [Move the job with one line](/guides/github-macos-runner-queue) |
+| The job ended after a long wait and no step ran | GitHub did not find a runner, or a person or a newer commit cancelled the run | [What the message means](/guides/macos-job-not-acquired) |
+| Linux jobs wait too | GitHub Actions may have an incident | Check [GitHub Status](https://www.githubstatus.com) |
+
+<span id="fewer-jobs" />
+
+### Use one Mac job for several simulators
+
+A matrix with three devices asks for three Macs and builds the app three times. `xcodebuild` accepts more than one `-destination`, so one job can build once and test on all of them:
+
+```yaml
+jobs:
+  test:
+    runs-on: xenobox-macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          xcodebuild test -scheme App \
+            -destination 'platform=iOS Simulator,name=iPhone 17' \
+            -destination 'platform=iOS Simulator,name=iPad (A16)'
+```
+
+The test part can take longer than it did in separate jobs, because the simulators share one Mac. Compare `WAITING` plus `RUNNING` before and after.
+
+### Send the Mac jobs to XenoBox
+
+XenoBox runs macOS jobs for repositories that belong to a [GitHub organization](/guides/personal-vs-org-start). [Install the app and add a card](/quickstart), then change one line:
+
+```yaml
+jobs:
+  test:
+    runs-on: macos-latest # [!code --]
+    runs-on: xenobox-macos-latest # [!code ++]
+```
+
+- These jobs do not use a GitHub-hosted macOS runner, so they do not count toward GitHub's limit for them.
+- XenoBox has no limit on how many jobs an organization runs at once. A job waits only when no Mac is free.
+- Waiting is not billed. Run time costs $0.03/min and is billed by the second. See [Pricing](/reference/pricing).
+
+A job that is already waiting does not move. It needs a [new run with the new label](/guides/github-macos-runner-queue#move-the-job).
+
+<span id="running" />
+
+## Running: find the slowest steps
+
+If most of the time is under `RUNNING`, look at the steps. This lists the five longest ones of every Mac job in the run, in minutes. It uses `REPO` and `RUN_ID` from the first command:
+
+```bash
+gh api --paginate "repos/$REPO/actions/runs/$RUN_ID/jobs?per_page=100" --jq '
+  .jobs[]
+  | select(any(.labels[]; test("macos"; "i")))
+  | .name as $job
+  | [.steps[]? | select(.completed_at and .started_at)
+      | {name, time: ((.completed_at | fromdateiso8601) - (.started_at | fromdateiso8601))}]
+  | sort_by(-.time)[:5][]
+  | [(.time / 6 | round / 10), $job, .name]
+  | @tsv'
+```
+
+| Slowest step | Where to start |
+|---|---|
+| The build | Check whether Xcode [compiles every file again](/guides/xcode-rebuilds-after-cache-hit) |
+| Restoring or saving a cache | Compare its time with the time it saves. [Which cache steps to keep](/mac-runner#cache-steps) |
+| Tests | Run the simulator tests that matter for a pull request, and the full set on `main` |
+| Installing tools | Use the [tools that are already on the Mac](/reference/hardware#tools) |
+
+<span id="compare" />
+
+## Compare after the change
+
+Run the first command on a run from before the change and one from after it. Compare the end of the whole run, not one column. The time until a pull request can merge is the largest `BLOCKED` + `WAITING` + `RUNNING` among its required checks.
+
+One run is not enough to judge the wait, because it depends on how busy the runners are at that moment. Look at runs from different times of the day.
+
+Related: [GitHub macOS runner stuck in the queue](/guides/github-macos-runner-queue), [Estimate your monthly macOS CI cost](/guides/estimate-macos-ci-cost), [Queue and time limits](/mac-runner#queue). Questions: [support@xenobox.dev](mailto:support@xenobox.dev).

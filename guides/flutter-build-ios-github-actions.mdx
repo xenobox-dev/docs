@@ -1,6 +1,7 @@
 ---
 title: "Build Flutter iOS without a GitHub Actions macOS runner"
-description: "A coding agent can build and test Flutter iOS apps on XenoBox Mac runners in GitHub Actions."
+"og:title": "Build Flutter iOS apps in GitHub Actions - XenoBox"
+description: "A coding agent can build and test Flutter iOS apps on XenoBox Mac runners in GitHub Actions and read the result from the logs."
 icon: "book-open"
 ---
 
@@ -11,33 +12,48 @@ icon: "book-open"
 my-org - https://docs.xenobox.dev/runner-setup
 ```
 
-Or follow [Quickstart](/quickstart) to install the GitHub app and run macOS jobs with `runs-on: xenobox-macos-latest`. Mac time is $0.03 per minute, billed by the second on pay-as-you-go through Polar. A card on file unlocks a one-time $10 free credit, valid 30 days, on your first GitHub organization. After that, add credit or turn on pay-as-you-go.
+Or follow [Quickstart](/quickstart) to install the GitHub app and run macOS jobs with `runs-on: xenobox-macos-latest`. Mac time is $0.03 per minute. See [Pricing](/reference/pricing).
 </Note>
 
-Flutter iOS builds need a Mac. Instead of hosted `macos-latest`, you can run the same workflow on XenoBox Mac with `runs-on: xenobox-macos-latest`. Example: [xenobox-dev/flutter-ios-without-mac](https://github.com/xenobox-dev/flutter-ios-without-mac).
+Flutter iOS builds need a Mac. Instead of hosted `macos-latest`, you can run the same workflow on XenoBox Mac with `runs-on: xenobox-macos-latest`.
 
 ## Build and test
 
-After [Quickstart](/quickstart), add the workflow below to the repo and push.
+After [Quickstart](/quickstart), add the workflow below to the repo, then push to `main` or open a pull request.
 
 ```yaml title=".github/workflows/flutter-ios.yml"
 name: Flutter iOS
-on: [push, pull_request]
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
 jobs:
   ios:
     runs-on: xenobox-macos-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
       - run: |
           flutter pub get
           flutter precache --ios
-          cd ios && pod install && cd ..
+          if [ -f ios/Podfile ]; then (cd ios && pod install); fi
           flutter build ios --no-codesign
           flutter test
 ```
 
-The first job may take 2-3 minutes longer while the Flutter SDK installs; later runs speed up with [cache](/mac-runner#cache). See [Flutter, Capacitor, KMP](/guides/frameworks).
+`timeout-minutes: 30` ends a stuck job after 30 minutes. Without it, the job can run, and be billed, for up to 360 minutes. Raise it if your build needs longer.
+
+Installing the Flutter SDK can add 2-3 minutes to a job. Set `cache: true` on `flutter-action` to store it with `actions/cache` for later runs. See [Flutter, Capacitor, KMP](/guides/frameworks).
+
+The workflow above already sets `cache: true`, which stores both the Flutter SDK and the Dart packages. `channel: stable` installs the newest stable release. To stay on one version, add `flutter-version` with the version your project uses.
+
+To sign the app and upload it to TestFlight, follow [Flutter, Expo and React Native](/apple-signing#frameworks) in Apple signing.
 
 ## Keep your GitHub Actions workflow
 
@@ -49,12 +65,12 @@ jobs:
     runs-on: xenobox-macos-latest
 ```
 
-Job usage bills to the GitHub org that owns the repo. Install the [xenobox.dev app](https://github.com/apps/xenobox-dev/installations/new) on the repo (shown as xenobox.dev on GitHub). For a personal repo, create a free GitHub org, transfer the repo, and install the app. Before running jobs, register a payment card with Polar in the [XenoBox console](https://console.xenobox.dev/) ($0 verification, no immediate charge): card on file unlocks a one-time $10 free credit (valid 30 days on your first GitHub org; $0.00 charged while pay-as-you-go is OFF). See [Mac runner setup](/runner-setup).
+Job usage bills to the GitHub org that owns the repo. Install the [xenobox.dev app](https://github.com/apps/xenobox-dev/installations/new) on the repo (shown as xenobox.dev on GitHub). For a personal repo, create a free GitHub org, transfer the repo, and install the app. Before running jobs, add a card in the [XenoBox console](https://console.xenobox.dev/) ([Pricing](/reference/pricing)). See [Mac runner setup](/runner-setup).
 
 ## Check results
 
 Logs and test results stay on the GitHub job page. For failure causes, see [Failure diagnostics](/mac-runner#test-diagnostics).
 
-iOS build and test is $0.03 per minute, billed by the second. See [Pricing](/reference/pricing).
+iOS build and test is $0.03 per minute. See [Pricing](/reference/pricing).
 
 [Set up XenoBox](https://xenobox.dev/?ref=docs-flutter-build-ios-github-actions).

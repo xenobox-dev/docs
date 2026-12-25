@@ -1,6 +1,7 @@
 ---
 title: "Move an iOS app from CocoaPods to Swift Package Manager"
-description: "Step-by-step: list your pods, move to SPM, then verify the build in CI."
+"og:title": "Move from CocoaPods to Swift Package Manager - XenoBox"
+description: "Move a native iOS app from CocoaPods to Swift Package Manager: list your pods, add packages, fix build errors and verify in CI."
 icon: "book-open"
 ---
 
@@ -14,6 +15,8 @@ sed -n '/^PODS:/,/^$/p' Podfile.lock
 
 ## 2. Find a Swift package for each pod
 
+Check each pod's repository for a `Package.swift`, or search the [Swift Package Index](https://swiftpackageindex.com). Do not remove CocoaPods until every pod you still need has a Swift package or another replacement.
+
 ## 3. Remove CocoaPods from the project
 
 ```bash
@@ -23,20 +26,59 @@ rm -rf Pods Podfile.lock YourApp.xcworkspace
 
 ## 4. Add packages
 
-Use Xcode **File > Add Package Dependencies**. Commit `Package.resolved`.
+With Xcode, use **File > Add Package Dependencies**.
+
+Without a Mac, add the package with the `xcodeproj` Ruby gem, which runs on any computer with Ruby. Change the names, address and version below, then run the script once for each package.
+
+```ruby title="add_package.rb"
+require 'xcodeproj'
+
+project = Xcodeproj::Project.open('YourApp.xcodeproj')
+target = project.targets.find { |t| t.name == 'YourApp' }
+
+package = project.new(Xcodeproj::Project::Object::XCRemoteSwiftPackageReference)
+package.repositoryURL = 'https://github.com/apple/swift-collections.git'
+package.requirement = { 'kind' => 'upToNextMajorVersion', 'minimumVersion' => '1.1.0' }
+project.root_object.package_references << package
+
+product = project.new(Xcodeproj::Project::Object::XCSwiftPackageProductDependency)
+product.package = package
+product.product_name = 'Collections'
+target.package_product_dependencies << product
+
+build_file = project.new(Xcodeproj::Project::Object::PBXBuildFile)
+build_file.product_ref = product
+target.frameworks_build_phase.files << build_file
+
+project.save
+```
+
+```bash
+gem install xcodeproj
+ruby add_package.rb
+```
+
+The first build in step 6 writes the exact versions to `YourApp.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved`. Commit that file. If the build runs in CI, save it from the job with [upload-artifact](https://github.com/actions/upload-artifact).
 
 ## 5. Fix build errors
+
+- `No such module`: add the package product to the app target under **General > Frameworks, Libraries, and Embedded Content**. A product name can differ from the pod name.
+- A missing `Pods-...xcconfig` or a `[CP]` script phase: `pod deintegrate` did not finish. Run it again and remove what is left from the target's build settings and build phases.
 
 ## 6. Verify the build in CI
 
 ```bash
 xcodebuild -resolvePackageDependencies -project YourApp.xcodeproj
-xcodebuild -project YourApp.xcodeproj -scheme YourApp -destination 'generic/platform=iOS Simulator' build
+xcodebuild -project YourApp.xcodeproj -scheme YourApp -destination 'generic/platform=iOS Simulator' ARCHS=arm64 build
 ```
+
+`ARCHS=arm64` builds the app for Apple silicon simulators only. Without it, this destination can compile the app a second time for Intel simulators. Remove it if you need an Intel simulator build, or if a dependency does not support arm64 simulators.
 
 ## Verify on a Mac
 
 Each step needs a macOS build. Push a branch and a XenoBox Mac runner builds it.
+
+`timeout-minutes: 30` ends a stuck job after 30 minutes. Without it, the job can run, and be billed, for up to 360 minutes. Raise it if your build needs longer.
 
 ```yaml title=".github/workflows/spm-migrate.yml"
 name: SPM migrate check
@@ -46,11 +88,12 @@ on:
 jobs:
   build:
     runs-on: xenobox-macos-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - run: |
           xcodebuild -resolvePackageDependencies -project YourApp.xcodeproj
-          xcodebuild -project YourApp.xcodeproj -scheme YourApp -destination 'generic/platform=iOS Simulator' build
+          xcodebuild -project YourApp.xcodeproj -scheme YourApp -destination 'generic/platform=iOS Simulator' ARCHS=arm64 build
 ```
 
 You can put `pod deintegrate` in a `run` step in the same job. See [Mac runner](/mac-runner#migrate).

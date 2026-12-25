@@ -1,6 +1,6 @@
 ---
 title: "Build a React Native iOS app without a Mac"
-description: "Develop a React Native app on Windows or Linux and run iOS builds and Simulator tests on XenoBox Mac runners in GitHub Actions."
+description: "Develop a React Native app on Windows or Linux and run the iOS builds and Simulator tests on Mac runners in GitHub Actions."
 icon: "book-open"
 ---
 
@@ -11,16 +11,14 @@ icon: "book-open"
 my-org - https://docs.xenobox.dev/runner-setup
 ```
 
-Or follow [Quickstart](/quickstart) to install the GitHub app and run macOS jobs with `runs-on: xenobox-macos-latest`. iOS builds and tests are $0.03 per minute billed by the second on pay-as-you-go. A card on file unlocks a one-time $10 free credit on your first GitHub organization.
+Or follow [Quickstart](/quickstart) to install the GitHub app and run macOS jobs with `runs-on: xenobox-macos-latest`. Mac time is $0.03 per minute. See [Pricing](/reference/pricing).
 </Note>
 
 You can write React Native code on Windows or Linux, but iOS still needs Apple's Xcode tools on a Mac. Put a workflow in the repo and push with `runs-on: xenobox-macos-latest`; builds and tests run on XenoBox Mac. Source stays in the repository.
 
-The example project [xenobox-dev/react-native-ios-without-mac](https://github.com/xenobox-dev/react-native-ios-without-mac) is a basic React Native app you can drive with GitHub Actions for build, test, and screenshot jobs.
-
 ## Before you start
 
-Push a React Native project with an iOS native project and dependencies listed in `package.json` to a GitHub repository. Local work needs Node and a package manager. Job usage bills the GitHub organization that owns the repository. Install the [xenobox.dev app](https://github.com/apps/xenobox-dev/installations/new) on the repository (shown as xenobox.dev in GitHub). For a personal repo, create a free GitHub organization, move the repo, then install the app. Before running jobs, register a payment card with Polar in the [XenoBox console](https://console.xenobox.dev/) ($0 verification, no immediate charge): card on file unlocks a one-time $10 free credit (valid 30 days on your first GitHub org; $0.00 charged while pay-as-you-go is OFF).
+Push a React Native project with an iOS native project and dependencies listed in `package.json` to a GitHub repository. Local work needs Node and a package manager. Job usage bills the GitHub organization that owns the repository. Install the [xenobox.dev app](https://github.com/apps/xenobox-dev/installations/new) on the repository (shown as xenobox.dev in GitHub). For a personal repo, create a free GitHub organization, move the repo, then install the app. Before running jobs, add a card in the [XenoBox console](https://console.xenobox.dev/) ([Pricing](/reference/pricing)).
 
 ## GitHub app and workflow
 
@@ -28,28 +26,43 @@ Install the app per [Quickstart](/quickstart), then add a workflow to the reposi
 
 ## Build and test the iOS project
 
+`timeout-minutes: 30` ends a stuck job after 30 minutes. Without it, the job can run, and be billed, for up to 360 minutes. Raise it if your build needs longer.
+
 ```yaml title=".github/workflows/react-native-ios.yml"
 name: React Native iOS
-on: [push, pull_request]
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
 jobs:
   ios:
     runs-on: xenobox-macos-latest
+    timeout-minutes: 30
     steps:
+      - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: '20'
-      - uses: actions/checkout@v4
+          node-version: '22'
       - run: |
           npm ci
-          cd ios && pod install && cd ..
-          xcodebuild -workspace ios/*.xcworkspace -scheme $(ls ios | grep .xcodeproj | head -1 | sed 's/.xcodeproj//') -destination 'platform=iOS Simulator,name=iPhone 17' build test
+          (cd ios && pod install)
+          xcodebuild -workspace ios/*.xcworkspace -scheme "$(basename ios/*.xcworkspace .xcworkspace)" -destination 'platform=iOS Simulator,name=iPhone 17' build test
 ```
 
-For screenshots, see the [iOS Simulator screenshots from Claude Code](/guides/agent-simulator-screenshots) workflow or add an `xcrun simctl io booted screenshot` step to a `workflow_dispatch` job. Check logs and artifacts on the GitHub job page.
+Whether to keep the `pod install` line depends on how you created the app:
+
+- **Community CLI:** apps you create on Windows or Linux use CocoaPods, also with React Native 0.89, so keep the line. New React Native 0.89 apps created on a Mac use Swift Package Manager. If the repository has `ios/MyApp.xcodeproj/.spm-injected.json`, where `MyApp` is your app name, `pod install` stops with an error. Use [the React Native steps](/guides/react-native-ios-github-actions#swift-package-manager) instead.
+- **Expo:** check `ios.useCocoaPods` in your app config. New Expo SDK 59 apps set it to `false`, also on Windows and Linux. With `false`, `pod install` stops with an error in the job, so use [the Expo steps](/guides/expo-ios-github-actions#swift-package-manager) instead. Otherwise, keep the line.
+
+For screenshots, use the [iOS Simulator screenshots from Claude Code](/guides/agent-simulator-screenshots) workflow. It boots a simulator, installs the app and launches it before it takes the picture. Check logs and artifacts on the GitHub job page.
+
+To sign the app and upload it to TestFlight, follow [Flutter, Expo and React Native](/apple-signing#frameworks) in Apple signing.
 
 ## Troubleshooting
 
-The workflow reads `react-native` from `package.json`, runs `npm ci` and `pod install` on Mac, then builds under `ios/`. If an Expo app has no `ios/`, add `npx expo prebuild --platform ios` to the job. For build errors, read GitHub Actions logs. Put direct Mac commands in workflow `run` steps. See [Why jobs fail](/mac-runner#test-diagnostics).
+The workflow reads `react-native` from `package.json`, runs `npm ci` and `pod install` on Mac, then builds under `ios/`. If an Expo app has no `ios/`, add `npx expo prebuild --platform ios` before `pod install`. If its app config has `"useCocoaPods": false`, use [the Expo steps](/guides/expo-ios-github-actions#swift-package-manager) instead. For build errors, read GitHub Actions logs. Put direct Mac commands in workflow `run` steps. See [Why jobs fail](/mac-runner#test-diagnostics).
 
 Related: [Build an iOS app on Windows](/guides/build-ios-app-on-windows), [What you can do with Xcode on Windows](/guides/xcode-on-windows), [Build iOS from Linux](/guides/build-ios-from-linux).
 

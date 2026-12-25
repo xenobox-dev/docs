@@ -1,0 +1,210 @@
+---
+title: "Move macOS jobs to XenoBox by changing one line"
+description: "Change runs-on from macos-latest to xenobox-macos-latest in iOS, Flutter and React Native workflows. $0.03 a minute of Mac time."
+icon: "piggy-bank"
+sidebarTitle: "Move off macos-latest"
+---
+
+On GitHub Actions macOS jobs you change one line: `runs-on`. Install the app and edit that line; the next push runs on XenoBox Mac. GitHub's price list uses billing SKU names: `macos_l` is the 12-core Intel runner (label `macos-15-large`) and `macos_xl` is the 5-core Apple silicon runner (label `macos-15-xlarge`). A SKU is not a `runs-on` label. See [Which labels to change](#labels).
+
+## What it costs
+
+Mac time on `xenobox-macos-latest` is $0.03 per minute.
+
+| macOS minutes per month | Cost |
+|---|---|
+| 500 min | $15 |
+| 5,000 min | $150 |
+| 10,000 min | $300 |
+
+The full rules are on [Pricing](/reference/pricing).
+
+## Migration steps
+
+<Steps>
+  <Step title="Install the app">
+  Install the [xenobox.dev app](https://github.com/apps/xenobox-dev/installations/new) on the repo and select repositories. Only an org owner can install. For personal repos, move to a free GitHub org and install there.
+
+  See [Personal repo vs org in one minute](/guides/personal-vs-org-start) to choose.
+  </Step>
+  <Step title="Add a card">
+  Add a card in the [XenoBox console](https://console.xenobox.dev/). Waiting time is not billed. See [Pricing](/reference/pricing).
+  </Step>
+  <Step title="Change one runs-on line">
+  Change only `runs-on` on macOS jobs; leave other steps as they are.
+
+  ```diff
+   jobs:
+     ios:
+  -    runs-on: macos-latest
+  +    runs-on: xenobox-macos-latest
+       steps:
+         - uses: actions/checkout@v4
+  ```
+
+  `actions/checkout`, `actions/cache`, and `upload-artifact` keep working. Leave Linux and Windows jobs on their original runners.
+  </Step>
+  <Step title="Push and verify">
+  Push or open a PR and the macOS job starts on XenoBox Mac. The first lines of the job log show the machine received.
+  </Step>
+</Steps>
+
+For many repos, paste `my-org - https://docs.xenobox.dev/runner-setup` into Claude Code, Codex, or Cursor. The agent can open one PR per repo that only changes `runs-on`. Details are in [Agent runner setup](/runner-setup).
+
+<span id="labels" />
+
+## Which labels to change
+
+The chip decides, not the size. XenoBox Macs are Apple silicon, so change labels that run on Apple silicon to `xenobox-macos-latest` and leave Intel labels as they are.
+
+| Label in `runs-on` | Change it? | Chip | Billing SKU on GitHub |
+|---|---|---|---|
+| `macos-latest`, `macos-26`, `macos-15` | Yes | Apple silicon | `actions_macos` |
+| `macos-14` ([retired by GitHub](https://github.com/actions/runner-images/issues/13518)) | Yes | Apple silicon | `actions_macos` |
+| Ends in `-xlarge`, such as `macos-15-xlarge` | Yes | Apple silicon | `macos_xl` |
+| Ends in `-large`, such as `macos-15-large` | No | Intel | `macos_l` |
+| Ends in `-intel`, such as `macos-15-intel` | No | Intel | `actions_macos` |
+
+`-large` and `-xlarge` look like two sizes of one machine, but they are different chips: `-large` is Intel and `-xlarge` is Apple silicon. The labels are in GitHub's [larger runners reference](https://docs.github.com/en/actions/reference/runners/larger-runners), and the SKUs are in its [runner pricing](https://docs.github.com/en/billing/reference/actions-runner-pricing).
+
+## Examples by framework
+
+In these examples, `timeout-minutes: 30` ends a stuck job after 30 minutes. Without it, the job can run, and be billed, for up to 360 minutes. Raise it if your build needs longer.
+
+### Flutter
+
+```yaml
+jobs:
+  ios:
+    runs-on: xenobox-macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+      - run: flutter pub get
+      - run: flutter build ios --no-codesign
+```
+
+### React Native
+
+```yaml
+jobs:
+  ios:
+    runs-on: xenobox-macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: cd ios && pod install
+      - run: xcodebuild -workspace ios/App.xcworkspace -scheme App -sdk iphonesimulator -configuration Debug build
+```
+
+### Swift, Xcode
+
+```yaml
+jobs:
+  test:
+    runs-on: xenobox-macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: xcodebuild test -scheme App -destination 'platform=iOS Simulator,name=iPhone 17'
+```
+
+Replace `App` and `App.xcworkspace` with your project names. Longer framework guides: [Flutter iOS build](/guides/flutter-build-ios-github-actions) and [React Native iOS build](/guides/react-native-ios-github-actions).
+
+## Check before you migrate
+
+| Item | XenoBox Mac |
+|---|---|
+| Machine | Apple silicon. Do not migrate Intel labels (`macos-*-intel`, `macos-*-large`). `macos-*-xlarge` is Apple silicon and can move. See [Which labels to change](#labels) |
+| macOS and Xcode | macOS 27.2.1, default Xcode 27.2. Xcode 27.2 and 26.6 are on every Mac. Jobs pinned to `macos-15`, or to the retired `macos-14`, that select an older Xcode or simulator may need that line changed too |
+| iOS Simulator | Available |
+| Apple signing | Your existing signing steps and GitHub secrets keep working. XenoBox does not store Apple keys. See [Apple signing and TestFlight](/apple-signing) |
+| Cache and sticky disk | Attached with no extra setup. Every org gets 25GB Actions cache and 10GB sticky disk free. Sticky disk overage is $0.50 per GB-month |
+| `concurrency` in your workflow | Remove it from workflows that run only on `pull_request`, unless you need its rule. Without it, XenoBox cancels the older run when a new commit arrives, and jobs still waiting or running cost $0. With it, GitHub applies your rule instead, and the time the older run uses is charged. Keep it for [branch pushes](/mac-runner#concurrency) |
+| Max job runtime | 6 hours (360 minutes) |
+| Failed jobs | Your code fails: billed for the time it ran. XenoBox fault: no charge. [Failures, cancel, timeout](/reference/pricing#outcomes) |
+
+Simulator tests do not start with Xcode 26.6 on these Macs, but builds and archives work. Leave a job that must run simulator tests with Xcode 26 on its current runner. See [Pin the Xcode version](/guides/ios-toolchain-after-switching#xcode).
+
+Full compatibility table: [Mac runner](/mac-runner#migrate). Before paying: [Before you pay](/reference/before-you-pay). Refunds: [Refund policy](/about/refund-policy).
+
+<span id="checklist" />
+
+## Checklist
+
+Before you change `runs-on`:
+
+- **Find every macOS job.** Run `grep -rn "macos-" .github/workflows`. Look at `matrix` values too. If a job calls a reusable workflow in another repository, its `runs-on` line is in that repository.
+- **Leave Intel jobs where they are.** See [Which labels to change](#labels).
+- **Check the Xcode version and simulator names** that each job selects. See [Pin the Xcode version](/guides/ios-toolchain-after-switching#xcode).
+- **Check for a firewall.** If a job connects to a server that accepts only listed IP addresses, read [No fixed outbound IP](#outbound-ip) first.
+- **Decide what forks can run.** In a public repository, Mac jobs on pull requests from forks are billed to your organization. See [Keep fork pull requests off your bill](/guides/public-repos#fork).
+
+When you change it:
+
+- **Move one job first,** in a pull request from a branch in the same repository. Choose a build or test job, not the release job.
+- **Set `timeout-minutes`,** such as 30, so that a stuck job does not run for 6 hours.
+- **Check required checks.** The check name stays the same when only `runs-on` changes. If the label is a `matrix` value, it is part of the default job name, so update the required check in your branch rules.
+- **Compare a run with the old runner:** the same tests ran, and the job time fits your budget at $0.03 per minute.
+- **Move the release job last,** after one signed build has passed.
+
+To go back, change `runs-on` to the old label and push.
+
+<span id="outbound-ip" />
+
+## No fixed outbound IP
+
+XenoBox jobs do not have a fixed outbound IP address, so there is no address to put on a firewall allowlist. A rule for the IP ranges that GitHub publishes does not cover XenoBox Macs. Do not add an address you saw in one job, because the next job can have a different one.
+
+This matters when a job connects to a private package registry, an internal API, or a signing server behind a firewall. Services that are open to the internet and use a token or key do not need a change.
+
+Keep the step that needs a listed address on a runner whose address you control, and give its result to the Mac job as an artifact:
+
+```yaml title=".github/workflows/ios.yml"
+name: iOS
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  fetch:
+    runs-on: [self-hosted, linux]
+    timeout-minutes: 10
+    steps:
+      - run: curl -fsSL https://files.example.com/sdk.zip -o sdk.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sdk
+          path: sdk.zip
+          retention-days: 1
+
+  build:
+    needs: fetch
+    runs-on: xenobox-macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: sdk
+      - run: unzip -q sdk.zip -d Vendor
+      - run: xcodebuild -scheme App -destination 'platform=iOS Simulator,name=iPhone 17' build
+```
+
+Replace the URL with your server and `App` with your scheme. Use this in a private repository. People who can read a repository can download its artifacts, so do not put keys or passwords in one. GitHub [advises against self-hosted runners in public repositories](https://docs.github.com/en/actions/reference/security/secure-use).
+
+If the Mac job itself must connect to the restricted server, keep that job on its current runner.
+
+[Get started with XenoBox](https://xenobox.dev/?ref=docs-move-macos-jobs)
+
+Apple, Mac, macOS, iPhone, and Xcode are trademarks of Apple Inc., registered in the U.S. and other countries and regions. XenoBox is an independent service and is not affiliated with, sponsored by, or endorsed by Apple Inc. or GitHub, Inc.

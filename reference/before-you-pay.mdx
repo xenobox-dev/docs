@@ -1,67 +1,86 @@
 ---
 title: "Before you pay"
-description: "Check the $10 free credit, credit you add, pay-as-you-go billing, refunds, receipts, concurrency, and cache and sticky disk before you pay"
+"og:title": "Before you pay: charges and refunds - XenoBox"
+description: "Answers before you add a card: when you are charged, failed jobs, refunds, receipts, tax, concurrency, cache and sticky disk."
 icon: "circle-question"
 sidebarTitle: "Before you pay"
 ---
 
-Common questions before billing, collected here. Amounts and billing terms are set by [terms of service](/about/terms-of-service) and [Pricing](/reference/pricing); this page points to them.
+Common questions before you add a card. Rates and rules are on [Pricing](/reference/pricing), and the binding terms are the [terms of service](/about/terms-of-service).
 
 <span id="refund-summary" />
 
-## Billing and free usage summary
+## The short version
 
-| Item | Details |
-|---|---|
-| Billing | Per GitHub organization, through Polar. Add credit in advance, turn on pay-as-you-go, or use both. Credit is used first; on pay-as-you-go, usage past it is billed on the 1st at 00:00 UTC for the previous month |
-| Free usage | Card on file ($0 verification, no immediate charge) unlocks a one-time $10 free credit on a first GitHub organization, valid for the first 30 days. During the credit Mac time is $0.03 per minute in whole started minutes, one job at a time, and pay-as-you-go is OFF ($0.00 charged) |
-| Rate on added credit and pay-as-you-go | $0.03 per minute, by the second (shown as US$0.03 / 60 sec on Polar checkout). No 1-minute minimum. No base fee |
-| Credit you add | Never expires. Not refundable once any of it is used. If none of the amount was used, email help@xenobox.dev for a refund. Adding credit does not turn pay-as-you-go on or off |
-| Pay-as-you-go | An organization owner or admin can turn it on or off at any time; turning it on needs a registered card. It lifts the one-job limit. Free credit that is left stays and is used first until its 30 days end |
-| If credit runs out with pay-as-you-go off | New jobs do not start and nothing is charged past $0. A running job on added credit finishes; a job on the free credit is stopped. Add credit or turn on pay-as-you-go within 24 hours, or that organization's Actions cache and sticky disks are deleted. The organization and GitHub app stay |
-| Sticky disk overage | $0.50 per GB-month prorated on amount above 10GB. A disk is deleted 7 days after a job last used it. Nothing is charged past $0 while pay-as-you-go is off |
-| Actions cache | 25GB free per organization. Entries unused for 7 days are deleted |
-| Monthly boundary | Pay-as-you-go invoices and Enterprise monthly included minutes split on the 1st at 00:00 UTC |
-| Receipts | Polar invoices. For cash receipts email help@xenobox.dev |
-| Tax invoices (Korea) | Not issued (Polar is the Merchant of Record) |
-
-Clause references are in [refund policy at a glance](/about/refund-policy#summary).
+- Add a card and pay for what you use. Mac time is $0.03 per minute. The monthly base fee is $0, and tax is added if any.
+- Your saved card is charged automatically after use ([When your card is charged](/reference/pricing#charges)).
+- There is no spending limit that stops jobs. See [Keep track of cost](/reference/pricing#limits).
 
 <span id="charge" />
 
 ## Am I charged when a job fails?
 
-While the $10 free credit is in use, nothing is charged; the credit pays. After that you pay only for seconds the job actually ran on a Mac. Your code failing still uses time. Jobs that end because of XenoBox are not billed, and we remove charges if already billed. See the table in [Failure, cancel, and time limits](/reference/pricing#outcomes).
+You pay for the time the job ran on a Mac, so a job that fails because of your code is still charged. Jobs that end because of XenoBox are not billed. See the table in [Failure, cancel, and time limits](/reference/pricing#outcomes).
 
 <span id="outage" />
 
 ## Jobs stopped by an outage?
 
-Jobs that end because of XenoBox are not billed. That includes VM setup failure, runner errors, disconnects, disk I/O errors, network proxy outages, and server errors while receiving sources. We remove amounts already billed. If it looks like our side, send the failed GitHub workflow run link and description to [help@xenobox.dev](mailto:help@xenobox.dev) and report a billing error via [Support](/support#refund).
+Jobs that end because of XenoBox are not billed. That includes VM setup failure, runner errors, disconnects, disk I/O errors, and network proxy outages. If already charged, the amount is returned. If it looks like our side, send the failed GitHub workflow run link and description to [support@xenobox.dev](mailto:support@xenobox.dev) and report a billing error via [Support](/support#refund).
+
+<span id="payment-methods" />
+
+## Which cards and payment methods work?
+
+Every charge is in US dollars, in every country. Use a credit or debit card that accepts online payments in US dollars. If your bank blocks international payments, allow them before you add the card.
+
+Local payment methods that need another currency are not supported. In Brazil, for example, you cannot pay with Pix or Boleto. In the United Kingdom, you cannot pay with RevolutPay, Faster Payments, or Bacs Direct Debit.
+
+In Germany and other eurozone countries, you cannot pay with SEPA Direct Debit, Giropay, or SOFORT.
+
+If your card uses another currency, your card issuer sets the exchange rate and any fee. Your country may also tax card payments in a foreign currency. These costs are not part of the XenoBox price or the Dodo Payments invoice.
+
+<span id="bank-authentication" />
+
+### If your bank asks for authentication
+
+Your bank may require 3D Secure (3DS) authentication for an automatic charge. You are not at a checkout to complete it, so the payment can fail. The subscription can then be put on hold (`on_hold`), and all jobs stop until the unpaid amount is paid.
+
+To recover, an owner or admin selects **Manage billing** in the [XenoBox console](https://console.xenobox.dev/), then adds the card again or switches to another payment method. The unpaid amount is charged to it. Once the payment succeeds, re-run your jobs. See [If a payment fails or is disputed](/reference/pricing#failed).
 
 <span id="receipt" />
 
-## Receipts and tax invoices
+## Receipts and invoices
 
-Invoices and receipts are issued by Polar; download them from the Polar customer portal. For cash receipts, email [help@xenobox.dev](mailto:help@xenobox.dev). Korean tax invoices are not issued because Polar Software Inc. is the Merchant of Record. Basis: [terms of service Article 4(3)](/about/terms-of-service).
+Dodo Payments is the Merchant of Record and issues an invoice for every payment. Owners and admins see past payments and download receipts with **Manage billing** in the [XenoBox console](https://console.xenobox.dev/).
+
+### Customers in South Korea only
+
+For a Korean cash receipt, email [support@xenobox.dev](mailto:support@xenobox.dev). XenoBox does not issue Korean tax invoices, because Dodo Payments is the seller. Basis: [terms of service Article 4(3)](/about/terms-of-service).
 
 <span id="vat" />
 
-## VAT
+## VAT, GST, and sales tax
 
-Whether VAT applies to the rate and amounts on invoices appear as shown on Polar invoices. No bundled fees or service charges; only Mac time used is billed.
+Prices are in US dollars and do not include tax. Dodo Payments, the Merchant of Record, works out VAT, GST, or sales tax from the country and address you enter at checkout, adds it to each charge where it applies, and pays it to the tax authority. The invoice shows the tax. Tax does not count toward the usage amounts on this page.
+
+Buying for a company? On the Dodo Payments checkout, select **Purchasing as a business** and enter your business name and tax ID, such as a VAT or GST number. A valid tax ID is shown on the invoice, and the tax follows your country's rules for businesses. For tax IDs from the EU, Great Britain, and Australia, the checkout also looks the number up in the official register. For other countries, it [checks only the format and check digits](https://docs.dodopayments.com/features/b2b-payments).
+
+Charges are in US dollars. See [Which cards and payment methods work?](#payment-methods) for cards in another currency.
 
 <span id="concurrency" />
 
 ## How many jobs run at once?
 
-While the free credit is in use, one job runs at a time. Add credit or turn on pay-as-you-go if you need concurrent jobs. Organizations on pay-as-you-go have no concurrency limit; jobs wait only when no Mac is free, and waiting is not billed. Repeated pushes on the same branch start separate runs and use one Mac each. For keeping only the latest run per branch with `concurrency`, see [One run per branch](/mac-runner#concurrency).
+There is no limit. Jobs wait only when no Mac is free. Waiting is not billed. Every running job adds to the same organization's usage. When a new commit on a pull request makes XenoBox cancel the older run of the same workflow, XenoBox jobs still waiting or running in that run are not billed, including the time they had already run. Jobs that had already ended are billed. A run cancelled by you or by `concurrency` is billed for the time its jobs ran. Pushes outside a pull request start separate runs and use one Mac each. See [Older runs on a pull request](/mac-runner#concurrency).
+
+The `concurrency_limit` code is from before XenoBox billed after use. It does not limit an organization that has added a card. See [Billing error codes](/support#concurrency_limit).
 
 <span id="monthly" />
 
 ## Monthly cost examples
 
-$0.03 per minute, by the second. Figures below assume each job running exactly the minutes in the table.
+Mac time is $0.03 per minute. The figures below assume each job running exactly the minutes in the table.
 
 | Per month | Calculation | Amount |
 |---|---|---|
@@ -69,19 +88,18 @@ $0.03 per minute, by the second. Figures below assume each job running exactly t
 | 1,500 runs, 8 minutes each | 12,000 minutes x $0.03 | $360 |
 | 5,000 runs, 5 minutes each | 25,000 minutes x $0.03 | $750 |
 
-Compared with GitHub-hosted macOS ($0.062 per minute, jobs rounded up to minutes), XenoBox costs less. GitHub $0.062 per minute was checked on [GitHub Actions runner pricing](https://docs.github.com/en/billing/reference/actions-runner-pricing) on 2026-10-25.
-
-The $10 free credit is once per account, for its first organization, and lasts 30 days. Public repositories use the same rate.
+Public repositories use the same rate. Standard GitHub-hosted runners are [free for public repositories](https://docs.github.com/en/billing/concepts/product-billing/github-actions), so if yours run there now, these amounts are a new cost. See [Public repositories](/guides/public-repos).
 
 <span id="caps" />
 
 ## Can I keep spending from running away?
 
-① While on the one-time $10 free credit, pay-as-you-go is OFF by default so $0.00 is charged even with a card on file. When the credit is used up or expires, new jobs do not start instead of billing automatically.
+Yes, in your workflows. XenoBox has no spending limit that stops jobs. Two things keep the cost down:
 
-② For a hard stop, add credit and keep pay-as-you-go off: new jobs stop at $0 and the balance never goes below $0.
+- **Stuck jobs:** set `timeout-minutes` on each job, such as 30. Without it, a stuck job can run, and be billed, for up to 360 minutes.
+- **Old runs:** on pull requests, leave `concurrency` out. XenoBox already cancels the older run when a new commit arrives, and jobs still waiting or running in it are not billed, including the time they had already run. Adding `concurrency` turns that off, and the time the older run used is billed. Use `concurrency` with `cancel-in-progress: true` only in workflows that run only on `push`. See [Older runs on a pull request](/mac-runner#concurrency) for the exceptions.
 
-③ On pay-as-you-go, check current usage and per-job charges in the [XenoBox console](https://console.xenobox.dev/) or the Polar customer portal, add `concurrency` (`cancel-in-progress: true`) and `timeout-minutes` to your workflows, or turn pay-as-you-go off at any time. New jobs then run only while you have credit.
+To estimate cost from job run times, see [Keep track of cost](/reference/pricing#limits).
 
 <span id="reinstall" />
 
@@ -89,7 +107,7 @@ The $10 free credit is once per account, for its first organization, and lasts 3
 
 | Item | After uninstalling the app |
 |---|---|
-| Time used and billing | Unchanged. Usage and billing stay on the GitHub organization, separate from app installation |
+| Card and usage | Unchanged. They stay on the GitHub organization, separate from app installation. Usage that is still unpaid is charged later. To stop paid use, see [End paid use](/reference/pricing#leave) |
 | Cache and sticky disk | Org-scoped. Reinstall, pick the same org's repos, and existing data is still there. Cleanup rules match [Cache and sticky disk](#cache) below |
 
 <span id="runner-or-local" />
@@ -100,14 +118,44 @@ If it works on a local Mac but fails only on XenoBox jobs, check these in order.
 
 | Check | What's different on the runner |
 |---|---|
-| Xcode version | Default Xcode on production Macs is 27.2. With `maxim-lobanov/setup-xcode`, pick 27.2 or 26.6, the versions on every Mac |
+| Xcode version | Default Xcode on production Macs is 27.2. With `maxim-lobanov/setup-xcode`, pick 27.2 or 26.6, the versions on every Mac. Simulator tests do not start with 26.6. See [Pin the Xcode version](/guides/ios-toolchain-after-switching#xcode) |
+| Vision text recognition | On macOS 27, `VNRecognizeTextRequest` fails at the `.accurate` level with `nilError`. The `.fast` level works. [Text recognition](#vision-text-recognition) |
 | Keychain | Each job gets a new VM; no keychain from previous jobs. Locked keychains show as `errSecInternalComponent`. [Signing errors index](/guides/signing-errors) |
 | Secrets | Pull requests from forks do not receive secrets |
-| Cache | Xcode compilation cache is read-only on PRs from forks and non-default branches |
+| Cache | Pull requests from forks can read the cache but cannot save to it |
 | SSH into that job's Mac | Not available. Use the GitHub Actions log, and upload files you need with `actions/upload-artifact`. For more help, email [Support](/support) |
+
+<span id="vision-text-recognition" />
+
+### Text recognition with Vision
+
+Each job runs in a macOS virtual machine (VM). On macOS 27, `VNRecognizeTextRequest` at `.accurate`, its default level, fails in a VM even when the same code works on your own Mac. The newer `RecognizeTextRequest` fails too, with `e5rtError`. The failure is inside Apple's Vision framework, and we have not found a setting that avoids it.
+
+Use `.fast` when `.accurate` throws:
+
+```swift
+import Vision
+
+func recognize(_ image: CGImage, level: VNRequestTextRecognitionLevel) throws -> [String] {
+    let request = VNRecognizeTextRequest()
+    request.recognitionLevel = level
+    try VNImageRequestHandler(cgImage: image).perform([request])
+    return (request.results ?? []).compactMap { $0.topCandidates(1).first?.string }
+}
+
+func recognizeText(in image: CGImage) throws -> [String] {
+    do {
+        return try recognize(image, level: .accurate)
+    } catch {
+        return try recognize(image, level: .fast)
+    }
+}
+```
+
+`.fast` can confuse similar characters, such as `0` and `O`, and can misread or miss small text. Render the image larger and avoid exact matches on digits. In UI tests, check accessibility labels with XCUITest instead of reading text from a screenshot.
 
 <span id="cache" />
 
 ## Cache and sticky disk
 
-Cache attaches with no setup. Each GitHub organization gets 25GB Actions cache and 10GB sticky disk free. Cache is not billed separately; entries unused for 7 days are deleted. Sticky disk is not trimmed at 10GB; amount above is $0.50 per GB-month prorated. A disk is deleted 7 days after a job last used it, or 24 hours after credit ends with pay-as-you-go off. Full table in [Sticky disk on Pricing](/reference/pricing#sticky). Pull requests from forks are cache read-only. Hardware failure can clear cache; keep important files in the repo or artifacts. Rules table in [Cache](/mac-runner#cache).
+Cache attaches with no setup. Each GitHub organization gets 25GB Actions cache and 10GB sticky disk free. What is charged and when each is deleted is in [Sticky disk and Actions cache](/reference/pricing#sticky). Pull requests from forks are cache read-only. Hardware failure can clear cache; keep important files in the repo or artifacts. Rules table in [Cache](/mac-runner#cache).

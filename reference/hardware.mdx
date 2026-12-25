@@ -1,6 +1,6 @@
 ---
 title: "Hardware in production"
-description: "Chips, vCPU and memory per job, and per-minute rate for jobs XenoBox runs"
+description: "Chips, vCPU, memory and free disk for each macOS job, the Xcode and iOS Simulator versions, and the tools already installed."
 icon: "microchip"
 sidebarTitle: "Hardware in production"
 ---
@@ -11,29 +11,164 @@ Each XenoBox Mac runner job runs in a virtual machine on hardware we operate. Cu
 
 ## Hardware in production
 
-| Platform | Chip | vCPU per session | Memory per session | Per-minute rate |
+| Chip | vCPU per job | Memory per job | Free VM disk at job start | Per-minute rate |
 | --- | --- | --- | --- | --- |
-| iOS (macOS VM) | M5 Pro | 7 | 11 GB | $0.03 |
-| iOS (macOS VM) | M4 | 10 | 14–22 GB | $0.03 |
+| M5 Pro | 7 | 11 GB | 97 GB | $0.03 |
+| M4 | 10 | 14–22 GB | 71 GB or more | $0.03 |
 
-A session is the VM one job uses. vCPU and memory are what the job can use inside the VM, not the whole machine.
+Each job uses one VM. vCPU, memory and free disk are what the job gets inside the VM, not the whole machine.
 
-On pay-as-you-go you are billed the per-minute rate for each second the job runs. No 1-minute minimum. A first organization runs on its one-time $10 free credit first. See [Pricing](/reference/pricing).
+You are billed the per-minute rate for the time the job runs. See [Pricing](/reference/pricing).
 
-<span id="new" />
+<span id="disk" />
 
-## New capacity
+## Disk space in a job
 
-New capacity we add is M5 Pro class or better. We only add Macs at that tier and above; M4 machines stay in the pool.
+Any Mac can take a job, so plan for 71 GB of free VM disk. macOS, Xcode and the simulators are already installed and are not part of that number. It is the free space when a job starts on the current macOS 27.2.1 image, in decimal GB, and it can change when the image is updated.
+
+The VM disk is separate from the storage that stays between jobs:
+
+| Storage | Size | Shared by | Kept after the job |
+| --- | --- | --- | --- |
+| VM disk | 71 GB or more free at job start | One job | No. Deleted with the VM |
+| Sticky disk | 10GB free, then $0.50 per GB-month | The organization | Yes. Deleted 7 days after a job last used it |
+| Actions cache | 25GB free | The organization | Yes. Entries unused for 7 days are deleted |
+
+The sticky disk and the cache do not add to the free VM disk. The default `DerivedData` folder is on the sticky disk, which is mounted as its own volume, so `df` shows a different size there. That size is not your included storage. Storage rules are on [Pricing](/reference/pricing#sticky).
+
+To see the free space in your own job, add this step:
+
+```yaml
+- run: df -H "$GITHUB_WORKSPACE"
+```
+
+<span id="upcoming" />
+
+## Upcoming: Apple M6
+
+We plan to add Apple M6 VMs to `xenobox-macos-latest`, with 6 vCPU and 11 GB of memory per job. They are not available yet. You will not need to change `runs-on`.
 
 <span id="assignment" />
 
 ## Which machine runs a job
 
-XenoBox has no extra `runs-on` labels to pick machine size. When a macOS job arrives on [`xenobox-macos-latest`](/mac-runner#labels), we run each job on the least busy machine with a free slot for that platform.
+XenoBox has one label, [`xenobox-macos-latest`](/mac-runner#labels), and no labels to pick machine size.
 
-- iOS workflow steps like `xcodebuild`, `flutter`, and `npx expo` run on one of the Macs above. Any Mac can take a job, so one run might use 10 vCPUs and the next 7. An M5 Pro core is faster than an M4 core, so for most builds 7 vCPUs on M5 Pro is not slower than the alternative.
-- Mac runner jobs (`runs-on: xenobox-macos-latest`) are assigned the same way. The label does not pick size; a job can land on any of these Macs.
+- iOS workflow steps like `xcodebuild`, `flutter`, and `npx expo` run on one of the Macs above. Any Mac can take a job, so one run might use 10 vCPUs and the next 7.
 - The first lines of the job log show chip, vCPU, and memory for that job's machine.
 
 All iOS machines cost the same, so the Mac that runs the job does not change the rate. See [Pricing](/reference/pricing).
+
+<span id="xcode" />
+
+## Xcode and iOS Simulator versions
+
+Jobs run on macOS 27.2.1 (26B131). These versions are on every Mac:
+
+| Xcode | Build | iOS Simulator SDK | iOS Simulator runtime | Runtime build |
+| --- | --- | --- | --- | --- |
+| 27.2 (default) | 27B52 | 27.2 | iOS 27.2 | 24B8117 |
+| 26.6 | 17F113 | 26.5 | iOS 26.5 | 23F77 |
+
+Xcode 26.6 comes with the iOS 26.5 simulator, so write `OS=26.5` in the destination, not `OS=26.6`.
+
+A job may also find other Xcode or iOS versions. Do not rely on them: only the versions in this table are there for every job. To use Xcode 26.6, see [Xcode selection](/guides/ios-toolchain-after-switching#xcode). It works for builds and archives, but simulator tests do not start with it.
+
+<span id="ios-26" />
+
+### Test on iOS 26
+
+Keep Xcode 27.2 and choose the iOS 26.5 simulator:
+
+```bash
+xcodebuild test -scheme App \
+  -destination 'platform=iOS Simulator,name=iPhone 17,OS=26.5'
+```
+
+iOS 18 and iOS 17 simulators are not installed. If a test needs one of them, leave that job on its current runner.
+
+### Other platforms
+
+There is no tvOS, watchOS or visionOS simulator runtime on these Macs. Xcode needs the runtime of a platform to build, archive or test for it, even when the build is for a device. XenoBox does not support these jobs now. This includes an iOS app that embeds a watch app. Leave them on their GitHub-hosted runner.
+
+<span id="simulators" />
+
+### Simulator devices
+
+These simulators exist before your first step. Use the names exactly as written.
+
+| Device | iOS 27.2 | iOS 26.5 |
+| --- | --- | --- |
+| iPhone 18 Pro | Yes | No |
+| iPhone 18 Pro Max | Yes | No |
+| iPhone 17 Pro | No | Yes |
+| iPhone 17 Pro Max | No | Yes |
+| iPhone 17 | Yes | Yes |
+| iPhone 17e | Yes | Yes |
+| iPhone Air | Yes | Yes |
+| iPad Pro 13-inch (M5) | Yes | Yes |
+| iPad Pro 11-inch (M5) | Yes | Yes |
+| iPad Air 13-inch (M4) | Yes | Yes |
+| iPad Air 11-inch (M4) | Yes | Yes |
+| iPad mini (A20 Pro) | Yes | No |
+| iPad mini (A17 Pro) | No | Yes |
+| iPad (A16) | Yes | Yes |
+
+`iPhone 17` is on both versions, so it is the safest name for a workflow that builds with both.
+
+<span id="simulator-check" />
+
+### Check the simulator before tests
+
+Add this step before the build. It stops the job in seconds if the device or iOS version is missing, instead of after a long build. If the device is there, the step boots it and saves its ID for later steps.
+
+```yaml title=".github/workflows/ios-test.yml"
+name: iOS test
+on:
+  push:
+    branches: [main]
+  pull_request:
+jobs:
+  test:
+    runs-on: xenobox-macos-latest
+    env:
+      SIM_OS: "27.2"
+      SIM_DEVICE: "iPhone 17"
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check the simulator
+        timeout-minutes: 5
+        run: |
+          xcodebuild -version
+          udid=$(xcrun simctl list devices available -j | jq -r \
+            --arg os "SimRuntime.iOS-${SIM_OS/./-}" --arg name "$SIM_DEVICE" '
+            [.devices | to_entries[] | select(.key | endswith($os))
+              | .value[] | select(.name == $name) | .udid][0] // empty')
+          if [ -z "$udid" ]; then
+            echo "::error::$SIM_DEVICE with iOS $SIM_OS is not on this runner"
+            xcrun simctl list devices available
+            exit 1
+          fi
+          xcrun simctl bootstatus "$udid" -b
+          echo "SIM_UDID=$udid" >> "$GITHUB_ENV"
+      - run: xcodebuild test -scheme App -destination "id=$SIM_UDID"
+```
+
+Run simulator tests with Xcode 27.2. Simulator tests do not start with Xcode 26.6 on these Macs, but builds and archives work. See [Pin the Xcode version](/guides/ios-toolchain-after-switching#xcode).
+
+<span id="tools" />
+
+## Preinstalled tools
+
+These command line tools are on every Mac:
+
+| Use | Commands |
+| --- | --- |
+| Swift and Xcode | `xcodebuild`, `swift`, `xcbeautify`, `swiftlint`, `swiftformat`, `mint`, `xcodes`, `xcodegen`, `tuist` |
+| Dependencies and release | `brew`, `pod`, `carthage`, `fastlane`, `bundle` |
+| Languages | `node`, `npm`, `python3`, `ruby`, `java`, `rustc`, `cargo` |
+| Other | `git`, `git-lfs`, `gh`, `jq`, `cmake`, `ninja`, `aws` |
+
+Tool versions change when we update the image. If your build needs an exact version, install or pin it in the workflow.
+
+Install anything not in this table in a step, even if one job already had it. For example, `command -v gradle || brew install gradle`.

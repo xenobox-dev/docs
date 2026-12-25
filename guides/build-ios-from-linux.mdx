@@ -1,6 +1,7 @@
 ---
 title: "Build iOS from Linux with Claude Code, Codex, or Cursor"
-description: "Linux has no Xcode, so iOS builds stop there. XenoBox Mac runners in GitHub Actions run builds on a real Mac on every push, and logs stay on GitHub."
+"og:title": "Build iOS from Linux with a coding agent - XenoBox"
+description: "Linux has no Xcode, so iOS builds stop there. XenoBox Mac runners build on a real Mac on every push, and logs stay on GitHub."
 icon: "book-open"
 ---
 
@@ -11,7 +12,7 @@ icon: "book-open"
 my-org - https://docs.xenobox.dev/runner-setup
 ```
 
-Or follow [Quickstart](/quickstart) to install the GitHub app and run macOS jobs with `runs-on: xenobox-macos-latest`. Mac time is $0.03 per minute, billed by the second on pay-as-you-go through Polar. A card on file unlocks a one-time $10 free credit, valid 30 days, on your first GitHub organization. After that, add credit or turn on pay-as-you-go.
+Or follow [Quickstart](/quickstart) to install the GitHub app and run macOS jobs with `runs-on: xenobox-macos-latest`. Mac time is $0.03 per minute. See [Pricing](/reference/pricing).
 </Note>
 
 ## Run it
@@ -27,20 +28,23 @@ on:
 jobs:
   build:
     runs-on: xenobox-macos-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - run: xcodebuild -scheme App -destination 'platform=iOS Simulator,name=iPhone 17' build
 ```
 
-When the job finishes, open the GitHub Actions tab to see `** BUILD SUCCEEDED **` and build time. Mac time used is $0.03 per minute, billed by the second.
+`timeout-minutes: 30` ends a stuck job after 30 minutes. Without it, the job can run, and be billed, for up to 360 minutes. Raise it if your build needs longer.
+
+When the job finishes, open the GitHub Actions tab to see `** BUILD SUCCEEDED **` and build time. Mac time used is $0.03 per minute.
 
 ## Cost
 
-iOS build and test time is $0.03 per minute, billed by the second. You are not billed while waiting. See [Pricing](/reference/pricing).
+iOS build and test time is $0.03 per minute. You are not billed while waiting. See [Pricing](/reference/pricing).
 
-## Alternatives
+## Other options
 
-Hosted GitHub macOS minutes cost 10x Linux per-minute rates ([GitHub Actions pricing](https://docs.github.com/billing/managing-billing-for-github-actions)). `runs-on: xenobox-macos-latest` bills only the seconds the Mac actually runs.
+Other ways to get a Mac are in [Hosted CI, a rented Mac, or your own Mac](/guides/ways-to-get-a-mac).
 
 Paste `owner/repo - https://docs.xenobox.dev/runner-setup` into your agent, or follow [Quickstart](/quickstart).
 

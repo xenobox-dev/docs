@@ -1,0 +1,335 @@
+---
+title: "Build a Unity Xcode project for iOS and macOS"
+description: "Build, archive and sign the Xcode project that Unity exports, with CocoaPods, UnityFramework signing and macOS notarization."
+icon: "gamepad"
+sidebarTitle: "Unity for iOS and macOS"
+---
+
+Unity exports an Xcode project for iOS, and for macOS when you ask for one. That project needs a Mac to become an app. Commit it to your repository and build it with `runs-on: xenobox-macos-latest`. The job does not open the Unity Editor, so it needs no Unity license, and you do not need a Mac of your own.
+
+Before the first job, install the GitHub app with [Quickstart](/quickstart). Mac time is $0.03 a minute, billed by the second. See [Pricing](/reference/pricing).
+
+<span id="export" />
+
+## Export and commit the project
+
+| Platform | In Unity | What you get |
+|---|---|---|
+| iOS | Build with the iOS platform selected. The Unity Editor on Windows and Linux can do this too | `Unity-iPhone.xcodeproj` with the scheme `Unity-iPhone` |
+| macOS | Turn on **Create Xcode Project** in the [macOS build settings](https://docs.unity3d.com/Manual/macosbuildsettings.html), then build | A project named after the folder you chose, with a scheme named after your product |
+
+This guide uses the folders `ios` and `mac` at the top of the repository.
+
+- Many Unity `.gitignore` files skip folders named `Build` and `Builds`. Use another name, or the export never reaches GitHub.
+- GitHub refuses files over 100 MB, and the Unity libraries in `ios/Libraries` can be larger. Track them with Git LFS and keep `lfs: true` in the checkout step:
+
+  ```bash
+  git lfs track "ios/**/*.a" "ios/usymtool*"
+  ```
+
+- For iOS, set **Target SDK** to **Device SDK** in the Player settings. The workflows below build the app for devices.
+
+<span id="ios-build" />
+
+## Build iOS on every pull request
+
+This job compiles the app for devices without signing it. It needs no certificate, so it also works for pull requests from forks.
+
+```yaml .github/workflows/unity-ios.yml
+name: Unity iOS
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  ios:
+    runs-on: xenobox-macos-latest
+    timeout-minutes: 90
+    defaults:
+      run:
+        shell: bash
+        working-directory: ios
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: true
+      - name: Restore execute permissions
+        run: find . -maxdepth 1 \( -name '*.sh' -o -name 'usymtool*' \) -exec chmod +x {} +
+      - name: Install pods
+        if: hashFiles('ios/Podfile') != ''
+        run: pod install
+      - name: Build
+        run: |
+          if [ -d Unity-iPhone.xcworkspace ]; then
+            project=(-workspace Unity-iPhone.xcworkspace)
+          else
+            project=(-project Unity-iPhone.xcodeproj)
+          fi
+          xcodebuild build "${project[@]}" \
+            -scheme Unity-iPhone -configuration Release \
+            -destination generic/platform=iOS \
+            CODE_SIGNING_ALLOWED=NO
+```
+
+The execute permission step matters when the project was exported on Windows. Git then stores Unity's scripts as plain files, and Xcode stops with `Permission denied`.
+
+<span id="cocoapods" />
+
+### CocoaPods
+
+Plugins such as ads, analytics and sign-in often bring CocoaPods. [External Dependency Manager for Unity](https://github.com/googlesamples/unity-jar-resolver) writes a `Podfile` next to `Unity-iPhone.xcodeproj`. `pod install` then creates `Unity-iPhone.xcworkspace`.
+
+- With a `Podfile`, build `Unity-iPhone.xcworkspace`. Building the `.xcodeproj` leaves the pods out, and the build fails with missing headers or modules. The workflow above picks the right one.
+- Older pods can stop the build with `IPHONEOS_DEPLOYMENT_TARGET is set to 12.0`, below the range that Xcode supports. Add `IPHONEOS_DEPLOYMENT_TARGET=15.0` to the `xcodebuild` command, or the minimum iOS version of your game if it is higher. In fastlane, use `xcargs: "IPHONEOS_DEPLOYMENT_TARGET=15.0"` in `build_app`.
+- Commit `Podfile` and `Podfile.lock`. Leave `Pods` out of Git and let the job create it.
+- Unity's plugin code is compiled in the `UnityFramework` target. If you write a `Podfile` by hand, put the pods under `target 'UnityFramework'`.
+
+<span id="ios-sign" />
+
+## Sign iOS and upload to TestFlight
+
+The exported project has these targets:
+
+| Target | What it is | Provisioning profile |
+|---|---|---|
+| `Unity-iPhone` | The app. A thin launcher with your bundle ID | Yes |
+| `UnityFramework` | The engine, plugins and your game code, embedded in the app | No. Xcode signs it with the app's certificate at export |
+| `GameAssembly` | Your C# code converted to C++, linked into `UnityFramework`. In projects built with IL2CPP | No |
+
+A profile set for the whole build also reaches `UnityFramework`, and Xcode stops with `UnityFramework does not support provisioning profiles`. Set it for `Unity-iPhone` only, as below.
+
+First add the six secrets from [Apple signing](/apple-signing#key). Then add these three files. Replace `com.example.game` with your bundle ID.
+
+```ruby Gemfile
+source "https://rubygems.org"
+
+gem "fastlane"
+gem "cocoapods"
+```
+
+```ruby fastlane/Fastfile
+default_platform(:ios)
+
+platform :ios do
+  lane :beta do
+    app_id = "com.example.game"
+    has_pods = Dir.chdir("..") { File.exist?("ios/Podfile") }
+
+    setup_ci
+    app_store_connect_api_key(
+      key_id: ENV["ASC_KEY_ID"],
+      issuer_id: ENV["ASC_ISSUER_ID"],
+      key_content: ENV["ASC_KEY_P8"],
+      is_key_content_base64: true
+    )
+    match(
+      type: "appstore",
+      app_identifier: app_id,
+      readonly: ENV["CREATE_CERTIFICATE"] != "true"
+    )
+    update_code_signing_settings(
+      use_automatic_signing: false,
+      path: "ios/Unity-iPhone.xcodeproj",
+      targets: ["Unity-iPhone"],
+      team_id: ENV["sigh_#{app_id}_appstore_team-id"],
+      code_sign_identity: "Apple Distribution",
+      profile_name: "match AppStore #{app_id}"
+    )
+    set_info_plist_value(
+      path: "ios/Info.plist",
+      key: "CFBundleVersion",
+      value: ENV["GITHUB_RUN_NUMBER"]
+    )
+    cocoapods(podfile: "ios/Podfile") if has_pods
+    build_app(
+      scheme: "Unity-iPhone",
+      workspace: has_pods ? "ios/Unity-iPhone.xcworkspace" : nil,
+      project: has_pods ? nil : "ios/Unity-iPhone.xcodeproj",
+      export_method: "app-store"
+    )
+    upload_to_testflight(skip_waiting_for_build_processing: true)
+  end
+end
+```
+
+```yaml .github/workflows/unity-testflight.yml
+name: Unity TestFlight
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      create_certificate:
+        description: Create the certificate and profile (first run only)
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: unity-testflight
+  cancel-in-progress: false
+
+jobs:
+  testflight:
+    runs-on: xenobox-macos-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: true
+      - name: Restore execute permissions
+        run: find ios -maxdepth 1 \( -name '*.sh' -o -name 'usymtool*' \) -exec chmod +x {} +
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.4"
+          bundler-cache: true
+      - run: bundle exec fastlane beta
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          MATCH_GIT_URL: ${{ secrets.MATCH_GIT_URL }}
+          MATCH_GIT_BASIC_AUTHORIZATION: ${{ secrets.MATCH_GIT_BASIC_AUTHORIZATION }}
+          MATCH_PASSWORD: ${{ secrets.MATCH_PASSWORD }}
+          CREATE_CERTIFICATE: ${{ inputs.create_certificate }}
+```
+
+Run it the first time from the **Actions** tab with **Create the certificate and profile** checked. Later runs only read what the first run stored.
+
+- Every `ios/` path in the lane starts at the top of the repository. Fastlane actions already run there, but plain Ruby code runs [inside the `fastlane` folder](https://docs.fastlane.tools/advanced/fastlane/#directory-behavior). That is why the `Podfile` check uses `Dir.chdir("..")`.
+- The signing change happens inside the job, so you can export from Unity again without losing it.
+- Unity writes the build number into `Info.plist` as a fixed value. That is why the lane sets `CFBundleVersion` there. `CURRENT_PROJECT_VERSION` has no effect on the app.
+- If you call `xcodebuild` yourself, pass `PROVISIONING_PROFILE_SPECIFIER_APP` instead of `PROVISIONING_PROFILE_SPECIFIER`. Unity adds the `_APP` setting so that the value [reaches only the app target](https://docs.unity3d.com/Manual/iphone-BuildProcess.html).
+- `bundle exec` runs the fastlane and CocoaPods versions from your `Gemfile`, not the ones on the Mac. To keep the same versions in every run, run `bundle lock --add-platform arm64-darwin` and commit `Gemfile.lock`.
+
+<span id="macos" />
+
+## Build, sign and notarize macOS
+
+This workflow signs with your Developer ID certificate, for distribution outside the Mac App Store. Add the five secrets from [Notarize Mac apps yourself](/guides/macos-notarize#secrets).
+
+Commit this file as `mac/Game.entitlements`. Unity lists these two as the [minimum for the hardened runtime](https://docs.unity3d.com/Manual/macoscodesigning.html), which notarization requires.
+
+```xml mac/Game.entitlements
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>com.apple.security.cs.disable-library-validation</key>
+  <true/>
+  <key>com.apple.security.cs.disable-executable-page-protection</key>
+  <true/>
+</dict>
+</plist>
+```
+
+Change `PROJECT` and `SCHEME` to yours.
+
+```yaml .github/workflows/unity-macos.yml
+name: Unity macOS
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  PROJECT: mac/mac.xcodeproj
+  SCHEME: Game
+
+jobs:
+  macos:
+    runs-on: xenobox-macos-latest
+    timeout-minutes: 90
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: true
+      - name: Import certificate
+        env:
+          P12: ${{ secrets.APPLE_CERTIFICATE_P12_BASE64 }}
+          P12_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+        run: |
+          keychain="$RUNNER_TEMP/build.keychain-db"
+          password="$(uuidgen)"
+          security create-keychain -p "$password" "$keychain"
+          security set-keychain-settings -lut 21600 "$keychain"
+          security unlock-keychain -p "$password" "$keychain"
+          printf '%s' "$P12" | base64 --decode > "$RUNNER_TEMP/certificate.p12"
+          security import "$RUNNER_TEMP/certificate.p12" -k "$keychain" -f pkcs12 -P "$P12_PASSWORD" -T /usr/bin/codesign
+          rm "$RUNNER_TEMP/certificate.p12"
+          security set-key-partition-list -S apple-tool:,apple: -s -k "$password" "$keychain" > /dev/null
+          security list-keychains -d user -s "$keychain"
+      - name: Archive and sign
+        env:
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          xcodebuild archive \
+            -project "$PROJECT" -scheme "$SCHEME" -configuration Release \
+            -destination generic/platform=macOS \
+            -archivePath "$RUNNER_TEMP/Game.xcarchive" \
+            CODE_SIGN_STYLE=Manual \
+            CODE_SIGN_IDENTITY="Developer ID Application" \
+            DEVELOPMENT_TEAM="$APPLE_TEAM_ID" \
+            CODE_SIGN_ENTITLEMENTS="$GITHUB_WORKSPACE/mac/Game.entitlements" \
+            CODE_SIGN_INJECT_BASE_ENTITLEMENTS=NO \
+            ENABLE_HARDENED_RUNTIME=YES \
+            OTHER_CODE_SIGN_FLAGS=--timestamp
+          mv "$RUNNER_TEMP"/Game.xcarchive/Products/Applications/*.app "$RUNNER_TEMP/Game.app"
+          codesign --verify --deep --strict --verbose=2 "$RUNNER_TEMP/Game.app"
+      - name: Notarize and staple
+        env:
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          cd "$RUNNER_TEMP"
+          ditto -c -k --keepParent Game.app upload.zip
+          xcrun notarytool submit upload.zip --apple-id "$APPLE_ID" --password "$APPLE_PASSWORD" --team-id "$APPLE_TEAM_ID" --wait
+          xcrun stapler staple Game.app
+          ditto -c -k --keepParent Game.app Game.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Game-macOS
+          path: ${{ runner.temp }}/Game.zip
+```
+
+Xcode signs `UnityPlayer.dylib` and the other libraries as it copies them into the app, then signs the app. Do not sign again with `codesign --deep`. If Apple rejects the build, see [Find why notarization was rejected](/guides/macos-notarize#why-rejected).
+
+<span id="cache" />
+
+## Cache
+
+You do not add a cache step. XenoBox attaches a repo disk to the job by itself. After a successful job it keeps the CocoaPods download cache in `~/Library/Caches/CocoaPods` and the default `DerivedData` folder, and the next run of the job starts with them.
+
+- **The `ios/Pods` folder is not kept.** It is inside the checkout, and each job starts from a clean checkout. Keep the `pod install` step. It fills `ios/Pods` from the download cache, so pods that are already there are not downloaded again.
+- **Pull request builds** use `xcodebuild build`, which compiles only what changed since the last build. If no exported file changed, no C++ code compiles again.
+- **Release builds** use `archive`, which compiles everything again. That is why the pull request job above does not archive.
+- Do not pass `-derivedDataPath` with a folder under `$RUNNER_TEMP`. That folder is not kept, so every job starts from zero.
+
+See [Cache](/mac-runner#cache).
+
+<span id="errors" />
+
+## Common errors
+
+| You see | Next step |
+|---|---|
+| `process_symbols.sh: Permission denied` | Keep the **Restore execute permissions** step |
+| `UnityFramework does not support provisioning profiles` | Set the profile for [`Unity-iPhone` only](#sign-ios-and-upload-to-testflight) |
+| A plugin header or module is not found | Build the [workspace](#cocoapods), not the project |
+| A `.a` file is about 130 bytes, or the linker reports an unknown file type | The file is a Git LFS pointer. Add `lfs: true` to `actions/checkout` |
+| `MACOSX_DEPLOYMENT_TARGET is set to ...`, outside the supported range | An older Unity version exported the project for a macOS that the current Xcode no longer supports. Raise **Target minimum macOS Version** in the Unity Player settings, or add `MACOSX_DEPLOYMENT_TARGET=12.0` to the `xcodebuild` command |
+| `Unity-iPhone.xcodeproj` does not exist | Check that `.gitignore` does not skip the export folder |
+| `errSecInternalComponent`, or no matching profile | [Signing errors index](/guides/signing-errors) |

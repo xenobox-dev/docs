@@ -1,35 +1,89 @@
 ---
 title: "Public repositories and fork pull requests"
-description: "Public repos are billed the same at $0.03 per minute. An example of keeping fork pull requests from using the organization's free credit and pay-as-you-go billing."
+description: "Public repositories cost the same $0.03 a minute. See how to keep fork pull requests from adding to your organization's bill."
 icon: "code-branch"
 sidebarTitle: "Public repos and forks"
 ---
 
-Public and private repositories cost the same: $0.03 per minute, billed by the second on pay-as-you-go, with no minimum minute charge. A first GitHub organization with a card on file uses its one-time $10 free credit on public repos too, then pays the same rate from credit it adds or on pay-as-you-go. Public does not mean free or discounted. There is no open-source support program.
+Public and private repositories cost the same: $0.03 per minute ([Pricing](/reference/pricing)). Public does not mean free or discounted. There is no open-source support program.
+
+Standard GitHub-hosted runners, including macOS, are [free for public repositories](https://docs.github.com/en/billing/concepts/product-billing/github-actions). If your public repository uses them now, every minute you move to XenoBox is a new cost: 1,000 minutes a month is $30 before tax. To add up your own minutes, see [Estimate your macOS CI cost](/guides/estimate-macos-ci-cost).
 
 <span id="fork" />
 
-## Keep fork pull requests off the free credit and billing
+## Keep fork pull requests off your bill
 
-Pull requests from forks arrive as `pull_request` events. Running macOS jobs on that event bills the organization that owns the repository. To run only pull requests within the same repository, add a condition:
+Pull requests from forks arrive as `pull_request` events. Running macOS jobs on that event is billed to the organization that owns the repository. To run only pull requests within the same repository, add a condition:
 
 ```yaml
 on:
   pull_request:
 
+permissions:
+  contents: read
+
 jobs:
   build:
     if: github.event.pull_request.head.repo.full_name == github.repository
     runs-on: xenobox-macos-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - run: xcodebuild -scheme App -destination 'platform=iOS Simulator,name=iPhone 17' build
 ```
 
+`timeout-minutes: 30` ends a stuck job after 30 minutes. Without it, the job can run, and be billed, for up to 360 minutes. Raise it if your build needs longer.
+
 Do not use `pull_request_target`; it can run fork code with repository secrets. Fork runs only read cache. See [Cache](/mac-runner#cache).
+
+GitHub reports a skipped job as [successful](https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/control-jobs-with-conditions), even when it is a required check. A fork pull request can then be merged without a Mac build, so test its changes yourself before you merge.
+
+<span id="push" />
+
+### When the workflow also runs on push
+
+A push has no pull request, so the condition above is false and the job is skipped on `main` too. If one job handles both events, check the event name first:
+
+```yaml title=".github/workflows/ios.yml"
+name: iOS
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: xenobox-macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: xcodebuild -scheme App -destination 'platform=iOS Simulator,name=iPhone 17' test
+```
+
+Replace `App` with your scheme. Pushes to `main` and pull requests from the same repository run. Pull requests from forks are skipped.
+
+<span id="approval" />
+
+### Require approval for fork runs
+
+The `if:` line is in the workflow file, and a pull request from a fork can change that file: it can remove the line or move another job to a Mac. In a public repository, also turn on GitHub's approval setting, which a pull request cannot change:
+
+1. In the repository, open **Settings > Actions > General**.
+2. Under **Approval for running fork pull request workflows from contributors**, select **Require approval for all external contributors**.
+3. Select **Save**.
+
+By default, GitHub asks for approval only for first-time contributors. After one merged pull request, such as a typo fix, that person's next runs start without approval. See [GitHub's approval settings](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/enabling-features-for-your-repository/managing-github-actions-settings-for-a-repository).
+
+A run that waits for approval has not started a job, so it is not billed. Before you approve one, read its changes to `.github/workflows/` and to any script the job runs. From then on, its Mac jobs are billed to your organization.
+
+To test fork pull requests on a Mac after a review, use the approval setting and leave out the `if:` line. To never run them on a Mac, use both.
 
 <span id="price" />
 
 ## Pricing
 
-A 5-minute job is $0.15. It costs nothing while the organization's $10 free credit covers it. Calculations and free allowances are in [Pricing](/reference/pricing).
+A 5-minute job is $0.15. More examples are in [Pricing](/reference/pricing#examples).

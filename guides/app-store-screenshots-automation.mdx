@@ -1,6 +1,6 @@
 ---
 title: "Automate App Store screenshots in CI"
-description: "Build your iOS app and capture Simulator screenshots on XenoBox Mac runners in GitHub Actions. You can pick named devices and appearance too."
+description: "Build your iOS app and capture App Store screenshots in the iOS Simulator with GitHub Actions. Pick the devices and appearance."
 icon: "book-open"
 ---
 
@@ -19,41 +19,62 @@ on:
 jobs:
   screenshot:
     runs-on: xenobox-macos-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - run: |
-          xcodebuild -scheme App -destination 'platform=iOS Simulator,name=iPhone 17' build
-          xcrun simctl boot "iPhone 17" 2>/dev/null || true
-          APP=$(find "$HOME/Library/Developer/Xcode/DerivedData/" -name '*.app' -path '*iphonesimulator*' | head -1)
-          xcrun simctl install booted "$APP"
-          xcrun simctl launch booted com.example.App || true
+          DERIVED_DATA="$HOME/Library/Developer/Xcode/DerivedData/App"
+          APP="$DERIVED_DATA/Build/Products/Debug-iphonesimulator/App.app"
+          rm -rf "$APP"
+          xcodebuild build -scheme App -configuration Debug \
+            -destination 'platform=iOS Simulator,name=iPhone 17' \
+            -derivedDataPath "$DERIVED_DATA"
+          if [ ! -d "$APP" ]; then
+            echo "::error::The build did not create $APP"
+            exit 1
+          fi
+          xcrun simctl bootstatus "iPhone 17" -b
+          xcrun simctl install "iPhone 17" "$APP"
+          xcrun simctl launch "iPhone 17" com.example.App
           sleep 2
           mkdir -p screenshots
-          xcrun simctl io booted screenshot screenshots/home.png
+          xcrun simctl io "iPhone 17" screenshot screenshots/home.png
       - uses: actions/upload-artifact@v4
         with:
           name: screenshots
           path: screenshots/*.png
 ```
 
+Replace `App` with your scheme, `App.app` with your app's product name, and `com.example.App` with your bundle ID. The step deletes the app left by an earlier job, builds into a fixed `-derivedDataPath`, and stops if the build did not create a new app. The path is under the default `DerivedData` folder, so the [build cache is kept](/mac-runner#derived-data-path). `simctl bootstatus -b` boots the simulator only if it is not already running, then waits until it is ready. If the install or launch command fails, the job fails too.
+
+`timeout-minutes: 30` ends a stuck job after 30 minutes. Without it, the job can run, and be billed, for up to 360 minutes. Raise it if your build needs longer.
+
 PNGs go in the job artifact. Download the artifact and add files to the repo if you use the same paths for commits. Include this workflow in CI if you want screenshots refreshed with every build.
 
 ## Pick a simulator and appearance
 
-Run `xcrun simctl list devices available` to see available simulators. The default Xcode 27.2 image includes iPhone 17, iPhone 17e, iPhone Air, iPhone 18 Pro, iPhone 18 Pro Max, and iPad (A16). A name that is not installed ends the step with exit code 70 and `Unable to find a device matching the provided destination specifier`. Match the device name in `xcodebuild -destination` and `simctl boot`. You can switch dark appearance or locale in steps before the build.
+Run `xcrun simctl list devices available` to see available simulators. The default Xcode 27.2 image includes iPhone 17, iPhone 17e, iPhone Air, iPhone 18 Pro, iPhone 18 Pro Max, and iPad (A16). A name that is not installed ends the step with exit code 70 and `Unable to find a device matching the provided destination specifier`. Match the device name in `xcodebuild -destination` and the `simctl` commands. Switch dark appearance or locale after the simulator boots and before the app starts. [Boot the simulator after the build](/guides/boot-simulator-after-build) so both do not share the CPU.
 
 ```yaml title="Device, dark mode, and locale example"
       - run: |
-          xcrun simctl boot "iPhone 18 Pro" 2>/dev/null || true
-          xcrun simctl ui booted appearance dark
-          xcrun simctl spawn booted defaults write -g AppleLanguages -array en_US
-          xcodebuild -scheme App -destination 'platform=iOS Simulator,name=iPhone 18 Pro' build
-          APP=$(find "$HOME/Library/Developer/Xcode/DerivedData/" -name '*.app' -path '*iphonesimulator*' | head -1)
-          xcrun simctl install booted "$APP"
-          xcrun simctl launch booted com.example.App || true
+          DERIVED_DATA="$HOME/Library/Developer/Xcode/DerivedData/App"
+          APP="$DERIVED_DATA/Build/Products/Debug-iphonesimulator/App.app"
+          rm -rf "$APP"
+          xcodebuild build -scheme App -configuration Debug \
+            -destination 'platform=iOS Simulator,name=iPhone 18 Pro' \
+            -derivedDataPath "$DERIVED_DATA"
+          if [ ! -d "$APP" ]; then
+            echo "::error::The build did not create $APP"
+            exit 1
+          fi
+          xcrun simctl bootstatus "iPhone 18 Pro" -b
+          xcrun simctl ui "iPhone 18 Pro" appearance dark
+          xcrun simctl spawn "iPhone 18 Pro" defaults write -g AppleLanguages -array en_US
+          xcrun simctl install "iPhone 18 Pro" "$APP"
+          xcrun simctl launch "iPhone 18 Pro" com.example.App
           sleep 2
           mkdir -p screenshots
-          xcrun simctl io booted screenshot screenshots/iphone.png
+          xcrun simctl io "iPhone 18 Pro" screenshot screenshots/iphone.png
 ```
 
 See [Quickstart](/quickstart) and [Agent runner setup](/runner-setup).
@@ -68,6 +89,7 @@ on: workflow_dispatch
 jobs:
   test:
     runs-on: xenobox-macos-latest
+    timeout-minutes: 30
     strategy:
       matrix:
         device:
@@ -79,12 +101,12 @@ jobs:
       - run: xcodebuild test -scheme App -destination "platform=iOS Simulator,name=${{ matrix.device }}"
 ```
 
-Each device shows up separately in GitHub Actions logs. See [Test on multiple devices](/runner-setup).
+Each device shows up separately in GitHub Actions logs. Each device is its own job, so `timeout-minutes: 30` applies to each one.
 
 ## Let the agent refresh screenshots
 
 After UI changes, tell Claude Code, Codex, or Cursor the workflow path and screenshot filenames, and have it run the job. If you fix artifact or commit paths ahead of time, the agent can drop new images in the same place.
 
-Related: [Quickstart](/quickstart), [Test on multiple devices](/runner-setup), [Pricing](/reference/pricing).
+Related: [Quickstart](/quickstart), [Run iOS Simulator tests](/guides/github-actions-ios-simulator), [Pricing](/reference/pricing).
 
 [Set up XenoBox](https://xenobox.dev/?ref=docs-app-store-screenshots-automation).

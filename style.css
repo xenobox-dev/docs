@@ -7,6 +7,10 @@
   min-width: 120px;
 }
 
+#content span[id] {
+  scroll-margin-top: 10rem;
+}
+
 .steps [data-component-part="step-number"] {
   margin-left: -12px;
 }
@@ -32,4 +36,11 @@
 
 #localization-select-trigger {
   display: none;
+}
+
+#search-bar-entry [data-search-item],
+[data-layout-item="toc-item"][data-depth]:not([data-depth="0"]) > a:not([data-active]),
+#navbar button .shrink-0 > span,
+#footer a[href*="mintlify.com"] span {
+  color: #5f5f5d;
 }

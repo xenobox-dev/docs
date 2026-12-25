@@ -1,13 +1,56 @@
 ---
 title: "Cookies"
+"og:title": "Cookies on xenobox.dev and the console - XenoBox"
+description: "The first-party cookies xenobox.dev and console.xenobox.dev set, what each one is for, and how long your browser keeps it."
 ---
 
-Last updated: December 22, 2026
+Last updated: December 25, 2026
+
+## Cookies
+
+xenobox.dev and console.xenobox.dev set only the first-party cookies below. They are used only for sign-in and for approving access. All of them have the HttpOnly and Secure attributes. SameSite is Lax, except for `box_live`, where it is Strict.
+
+| Name | Site | Path | Purpose | Kept for |
+|---|---|---|---|---|
+| `xci_hub_sess` | xenobox.dev, console.xenobox.dev | `/` | Keeps you signed in | 7 days, or until you sign out |
+| `xci_hub_req` | xenobox.dev | `/login` | Remembers which page asked for sign-in while you are on GitHub | 10 minutes, or until sign-in completes |
+| `xci_hub_login` | xenobox.dev | `/login` | Checks that the browser that comes back from GitHub is the one that started sign-in | 10 minutes |
+| `__Host-xci_hub_bind` | console.xenobox.dev | `/` | Checks that sign-in passed from xenobox.dev to the console stays in the same browser | 5 minutes |
+| `box_login_state` | xenobox.dev | `/api/v1/auth/github` | State value used during GitHub sign-in for live job pages, connected tools, and retired software | 15 minutes, or until sign-in completes |
+| `box_live` | xenobox.dev | `/live` | Keeps you signed in on live job pages | 24 hours |
+| `box_oauth_consent` | xenobox.dev | `/api/v1/oauth` | Checks that the person who approves a connected tool's access request is the one who signed in | 10 minutes, or until you answer |
+
+<span id="status" />
+
+## Status page cookies
+
+[status.xenobox.dev](https://status.xenobox.dev) is hosted by Better Stack. When you open it, the page loads Better Stack and Google scripts that set the cookies below. They are for visitor analytics and advertising measurement, not for sign-in. Those set on `.xenobox.dev` are also sent to our other sites.
+
+| Name | Domain | Set by | Kept for |
+|---|---|---|---|
+| `_ga`, `_ga_CM1E1N1Q4R` | .xenobox.dev | Google Analytics | 400 days |
+| `_gcl_au` | .xenobox.dev | Google Ads | 90 days |
+| `_bs` | .xenobox.dev | Better Stack | 400 days |
+| `IDE` | .doubleclick.net | Google | 400 days |
+| `test_cookie` | .doubleclick.net | Google | 15 minutes |
+
+You can block or delete these cookies in your browser. Sign-in and jobs work without them.
+
+## Browser storage
+
+These values stay in your browser and are not cookies. Values in sessionStorage are removed when you close the tab.
 
 | Name | Location | Purpose |
 |---|---|---|
-| `box_login_state` | Cookie (xenobox.dev / console.xenobox.dev first-party, HttpOnly) | Short-lived state value used during GitHub sign-in on console.xenobox.dev. Kept for 15 minutes and deleted when sign-in completes |
-| `box-theme` | localStorage (xenobox.dev / console.xenobox.dev) | Stores light or dark theme for xenobox.dev and console.xenobox.dev. Display preference only; not a cookie |
+| `xb-last-amounts` | localStorage (console.xenobox.dev) | Last billing state and any credit shown for each organization, without card details, so the page opens faster |
+| `xb-favorite-orgs` | localStorage (console.xenobox.dev) | Organizations you pinned to the top of the list |
+| `xb-picked-org`, `xb-linked-org` | sessionStorage (console.xenobox.dev) | Organization you opened last or arrived with from a link |
+| `xb-topup-link`, `xb-payg-start` | sessionStorage (console.xenobox.dev) | Billing link you opened, and a one-time value that matches your return from checkout |
+| `xb-sign-in-bounce` | sessionStorage (xenobox.dev, console.xenobox.dev) | Stops repeated redirects to the sign-in page |
+| `xenobox-asset-reload` | sessionStorage (xenobox.dev, console.xenobox.dev) | Limits automatic reload to once when part of a page does not load |
+| `place` | sessionStorage (xenobox.dev) | Scroll position on the home page |
+| `chat-assistant-sheet-open` | localStorage (docs.xenobox.dev) | Whether the side panel on the docs site is open |
+| `_bs`, `_gcl_ls` | localStorage (status.xenobox.dev) | Values the Better Stack and Google scripts keep. See [Status page cookies](#status) |
 
-We do not use advertising or visitor analytics tools.
+xenobox.dev and console.xenobox.dev do not use advertising or visitor analytics tools.
 

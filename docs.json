@@ -2,7 +2,7 @@
   "$schema": "https://mintlify.com/docs.json",
   "theme": "mint",
   "name": "XenoBox",
-  "description": "XenoBox runs the macOS jobs of your GitHub Actions workflows on Apple silicon Macs. Install the xenobox.dev app on your GitHub organization and change runs-on. A first organization starts with a one-time $10 free credit; pay-as-you-go is $0.03 a minute billed by the second",
+  "description": "XenoBox runs the macOS jobs of your GitHub Actions workflows on Apple silicon Macs. Install the xenobox.dev app on your GitHub organization, add a card and change runs-on. $0.03 a minute, with no monthly base fee",
   "colors": {
     "primary": "#393C00",
     "light": "#393C00",
@@ -83,39 +83,68 @@
             "group": "Guides",
             "pages": [
               "guides/index",
-              "guides/compare",
-              "guides/github-actions-macos-cost-cut",
+              "guides/ways-to-get-a-mac",
+              "guides/mac-runner-buyer-questions",
+              "guides/move-macos-jobs",
               "guides/personal-vs-org-start",
+              "guides/switch-mac-runner-without-commits",
               "guides/agent-simulator-screenshots",
+              "guides/ai-agent-ci-guardrails",
               "guides/build-ios-from-linux",
+              "guides/cloud-agent-ios-autofix",
               "guides/build-ios-app-on-windows",
               "guides/capacitor-ios-without-mac",
               "guides/cut-macos-minutes",
-              "guides/expo-ios-without-eas",
+              "guides/estimate-macos-ci-cost",
+              "guides/run-macos-jobs-when-needed",
+              "guides/move-release-job-first",
+              "guides/catch-ios-launch-crashes",
+              "guides/expo-ios-github-actions",
               "guides/flutter-ios-from-windows",
               "guides/frameworks",
+              "guides/unity-ios-macos",
+              "guides/rust-macos-github-actions",
+              "guides/java-on-macos-runners",
               "guides/app-store-screenshots-automation",
-              "guides/codemagic-bitrise-alternative",
-              "guides/eas-build-queue",
+              "guides/hosted-ci-to-github-actions",
+              "guides/intel-macos-jobs",
+              "guides/expo-build-queue",
+              "guides/expo-module-scan-timeout",
               "guides/macos-job-not-acquired",
+              "guides/build-loop-and-trio",
+              "guides/github-macos-runner-queue",
+              "guides/github-actions-macos-queue-time",
               "guides/github-actions-ios-simulator",
+              "guides/ios-ui-tests-fail-in-parallel",
+              "guides/maestro-ios-github-actions",
               "guides/flutter-build-ios-github-actions",
               "guides/react-native-ios-github-actions",
               "guides/react-native-ios-without-mac",
               "guides/ship-ios-from-linux",
               "guides/upload-ipa-without-xcode",
+              "guides/itms-90725-ios-27-sdk",
+              "guides/ios-app-crashes-after-xcode-27",
+              "guides/xcode-27-3-iphone-duo-ci",
+              "guides/ios-toolchain-after-switching",
+              "guides/apple-silicon-ci-errors",
+              "guides/boot-simulator-after-build",
               "guides/cocoapods-trunk-read-only",
               "guides/cocoapods-to-spm",
-              "guides/xcode-cloud-without-mac",
+              "guides/apple-hosted-ci-without-mac",
               "guides/maximum-number-of-certificates",
               "guides/provisioning-profile-missing-certificate",
+              "guides/aps-environment-entitlement",
               "guides/rotate-mobile-ci-secrets",
-              "guides/xcode-cloud-alternative",
+              "guides/ios-builds-github-actions",
               "guides/xcodebuild-not-found",
+              "guides/xcode-rebuilds-after-cache-hit",
               "guides/xcode-on-windows",
               "guides/xctest-without-a-mac",
               "guides/private-packages",
+              "guides/macos-minimum-version",
               "guides/macos-notarize",
+              "guides/notarization-stuck",
+              "guides/macos-release-matrix",
               "guides/public-repos",
               "guides/signing-errors"
             ]
@@ -149,14 +178,27 @@
     }
   },
   "markdown": {
-    "instructions": "Install the xenobox.dev GitHub app (slug xenobox-dev, https://github.com/apps/xenobox-dev/installations/new) on the GitHub organization that owns the repository, and verify the target repository is included under Repository access (https://github.com/organizations/<org>/settings/installations). A personal-account repository must first move to a free GitHub organization. The only macOS runs-on label is xenobox-macos-latest (Apple M4 with 10 vCPU and 14-22GB RAM, or Apple M5 Pro with 7 vCPU and 11GB RAM, assigned automatically). Billing is per organization in USD through Polar. Jobs need a card on file or added credit. A card on file (registered with Polar in the console at https://console.xenobox.dev/, $0 verification, no immediate charge) unlocks a one-time $10 free credit valid for 30 days on a GitHub account's first organization: Mac time is $0.03 per started whole minute, one job at a time, and pay-as-you-go is OFF so $0.00 is charged. The credit also covers sticky disk above 10GB. An owner or admin can add credit in the console: it never expires, is charged by the second, and is not refundable once any of it is used (a wholly unused amount is refunded by emailing help@xenobox.dev). Pay-as-you-go is $0.03 a minute charged by the second (shown as US$0.03 / 60 sec on Polar checkout) with no base fee and no concurrency limit; an owner or admin can turn it on or off at any time, credit (including what is left of the free credit until its 30 days end) is used first, adding credit does not change it, and Polar bills the rest monthly on the 1st (UTC) as Merchant of Record. When credit runs out with pay-as-you-go off, new jobs stop and nothing is charged; 24 hours later that org's Actions cache and sticky disks are deleted unless it adds credit or turns on pay-as-you-go. The sticky disk save of about 15 seconds after a job is not billed, and jobs that fail because of XenoBox are charged $0 automatically. 10GB of sticky disk is free per org; above that $0.50 per GB-month prorated. A sticky disk is deleted 7 days after a job last used it, for every org. 25GB of Actions cache per org is free; entries unused for 7 days are deleted. For an agent-driven setup follow https://docs.xenobox.dev/start.md; it needs only git and gh. The optional xenobox CLI has xenobox login, doctor, status, jobs, logs, why, storage and usage; billing is in the console. A job refused for a missing card or used-up credit is cancelled with a failed check named XenoBox and must be re-run after the user fixes it. XenoBox does not store Apple signing keys: sign in the workflow with your own GitHub secrets. Main site https://xenobox.dev; console https://console.xenobox.dev/; status https://status.xenobox.dev; contact help@xenobox.dev."
+    "instructions": "Install the xenobox.dev GitHub app (slug xenobox-dev, https://github.com/apps/xenobox-dev/installations/new) on the GitHub organization that owns the repository, and verify the target repository is included under Repository access (`https://github.com/organizations/YOUR_ORG/settings/installations`). A personal-account repository must first move to a free GitHub organization. The only macOS runs-on label is xenobox-macos-latest (Apple silicon, 7 or 10 vCPU and 11-22GB RAM, assigned automatically; per-machine numbers are on https://docs.xenobox.dev/reference/hardware). When a job starts, its VM disk has at least 71GB free; this is separate from the sticky disk and the Actions cache. Billing is per organization in USD, after use, through Dodo Payments, the Merchant of Record. An owner or admin adds a card in the console at https://console.xenobox.dev/ before jobs run; adding it costs $0. Paid use starts when the card is added. Mac time on xenobox-macos-latest is $0.03 a minute, with no monthly base fee, and paid use has no concurrency limit; tax is added if any. The saved card is charged automatically after use. There is no spending limit that stops jobs. If a payment fails or is disputed, all jobs stop until it is settled; after a failed payment an owner or admin selects Manage billing in the console and updates the payment method, and the unpaid amount is charged to it. To end paid use, an owner or admin selects Cancel billing in the console or emails support@xenobox.dev (email only if the GitHub app is already uninstalled); jobs stop, unpaid usage is charged, and after that the card is not charged again. Sticky disks and Actions cache are deleted 24 hours after paid use ends, unless a card is added again. The sticky disk save of about 15 seconds after a job is not billed, and jobs that fail because of XenoBox are charged $0 automatically. 10GB of sticky disk is free per org; above that $0.50 per GB-month prorated. A sticky disk is deleted 7 days after a job last used it. 25GB of Actions cache per org is free; entries unused for 7 days are deleted. Full pricing: https://docs.xenobox.dev/reference/pricing. For an agent-driven setup follow https://docs.xenobox.dev/start.md; it needs only git and gh. Owners and admins change the card and get past payments and receipts with Manage billing in the console. A job refused for billing is cancelled and a pull request comment says XenoBox did not start this job; a run without a pull request has no comment, so check the console. It must be re-run after an owner or admin fixes billing in the console. XenoBox does not store Apple signing keys: sign in the workflow with your own GitHub secrets. Main site https://xenobox.dev; console https://console.xenobox.dev/; status https://status.xenobox.dev; contact support@xenobox.dev."
   },
   "search": {
     "prompt": "Search XenoBox docs"
   },
   "seo": {
+    "organization": {
+      "id": "https://xenobox.dev/#organization",
+      "name": "XenoBox",
+      "legalName": "IDEALAB",
+      "url": "https://xenobox.dev/",
+      "logo": "https://xenobox.dev/icon-512.png",
+      "sameAs": [
+        "https://github.com/xenobox-dev",
+        "https://www.threads.com/@xenobox.dev"
+      ]
+    },
     "metatags": {
-      "og:image": "/og.png",
+      "author": "XenoBox",
+      "twitter:image:alt": "XenoBox docs: macOS runners for GitHub Actions",
+      "og:image": "https://docs.xenobox.dev/og.png",
       "canonical": "https://docs.xenobox.dev"
     },
     "indexing": "navigable"
@@ -168,14 +210,42 @@
       "claude"
     ]
   },
-  "footer": {
-    "socials": {
-      "x": "https://x.com/xenobox_dev",
-      "threads": "https://www.threads.com/@xenobox_dev",
-      "instagram": "https://www.instagram.com/xenobox_dev"
-    }
-  },
   "redirects": [
+    {
+      "source": "/guides/compare",
+      "destination": "/guides/ways-to-get-a-mac",
+      "permanent": true
+    },
+    {
+      "source": "/guides/github-actions-macos-cost-cut",
+      "destination": "/guides/move-macos-jobs",
+      "permanent": true
+    },
+    {
+      "source": "/guides/eas-build-queue",
+      "destination": "/guides/expo-build-queue",
+      "permanent": true
+    },
+    {
+      "source": "/guides/expo-ios-without-eas",
+      "destination": "/guides/expo-ios-github-actions",
+      "permanent": true
+    },
+    {
+      "source": "/guides/xcode-cloud-alternative",
+      "destination": "/guides/ios-builds-github-actions",
+      "permanent": true
+    },
+    {
+      "source": "/guides/xcode-cloud-without-mac",
+      "destination": "/guides/apple-hosted-ci-without-mac",
+      "permanent": true
+    },
+    {
+      "source": "/guides/codemagic-bitrise-alternative",
+      "destination": "/guides/hosted-ci-to-github-actions",
+      "permanent": true
+    },
     {
       "source": "/ko/ios/web",
       "destination": "/mac-runner",
@@ -454,6 +524,16 @@
     {
       "source": "/docs/:slug*",
       "destination": "/:slug*",
+      "permanent": true
+    },
+    {
+      "source": "/about/terms",
+      "destination": "/about/box-terms",
+      "permanent": true
+    },
+    {
+      "source": "/about/privacy",
+      "destination": "/about/privacy-policy",
       "permanent": true
     },
     {

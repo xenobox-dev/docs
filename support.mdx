@@ -1,6 +1,7 @@
 ---
 title: "Support"
-description: "Reach us by email, the XenoBox console, or GitHub job logs"
+"og:title": "Contact support and fix blockers - XenoBox"
+description: "Reach XenoBox support by email, find the job log to send with your question, and fix the most common reasons a job is blocked."
 icon: "life-ring"
 sidebarTitle: "Billing and support"
 ---
@@ -12,10 +13,10 @@ How to contact the XenoBox team.
     Paste the failed workflow run URL in your email
   </Card>
   <Card title="Job failed on XenoBox's side" icon="rotate-left" href="#refund">
-    Job link and billing correction to help@xenobox.dev
+    Job link and billing correction to {"support@xenobox.dev"}
   </Card>
   <Card title="Email" icon="envelope" href="#mail">
-    help@xenobox.dev
+    {"support@xenobox.dev"}
   </Card>
   <Card title="Service status" icon="wave-pulse" href="#status">
     status.xenobox.dev
@@ -26,19 +27,19 @@ How to contact the XenoBox team.
 
 ## Contact us with GitHub job logs
 
-Fastest option. Copy a failed run link from the [XenoBox console](https://console.xenobox.dev/) or GitHub **Actions** tab and send it to [help@xenobox.dev](mailto:help@xenobox.dev). For jobs on `runs-on: xenobox-macos-latest` we can check Mac-side logs.
+Fastest option. Copy a failed run link from the GitHub **Actions** tab and send it to [support@xenobox.dev](mailto:support@xenobox.dev). For jobs on `runs-on: xenobox-macos-latest` we can check Mac-side logs.
 
 <span id="refund" />
 
 ## Job failed on XenoBox's side
 
-For failures unrelated to your app code (runner issues, time limits, connectivity) or wrong billing, email [help@xenobox.dev](mailto:help@xenobox.dev) with your GitHub username, repository, workflow run link, and description. Jobs that fail because of us are not billed; we remove charges if already billed. Jobs that fail because of compile errors or tests are not eligible for billing adjustments. See [Failure causes](/mac-runner#test-diagnostics).
+For failures unrelated to your app code (runner issues, time limits, connectivity) or wrong billing, email [support@xenobox.dev](mailto:support@xenobox.dev) with your GitHub username, repository, workflow run link, and description. Jobs that fail because of us are not billed; if already charged, the amount is returned. Jobs that fail because of compile errors or tests are not eligible for billing adjustments. See [Failure, cancel, and time limits](/reference/pricing#outcomes) for what is charged in each case.
 
 <span id="mail" />
 
 ## Email
 
-[help@xenobox.dev](mailto:help@xenobox.dev). For billing errors or account deletion, include your GitHub username. To refund credit you added and have not used at all, include your GitHub organization name. Cards and invoices are managed in the Polar customer portal. [Refund policy](/about/refund-policy).
+[support@xenobox.dev](mailto:support@xenobox.dev). For billing errors or account deletion, include your GitHub username. For a refund question, include your GitHub organization name and the invoice number. To end paid use, an owner or admin selects **Cancel billing** in the [XenoBox console](https://console.xenobox.dev/) or emails us the GitHub organization name. If the GitHub app is already uninstalled, email us. Owners and admins change the card and download receipts with **Manage billing** in the [XenoBox console](https://console.xenobox.dev/). [Refund policy](/about/refund-policy).
 
 <span id="errors" />
 
@@ -47,14 +48,55 @@ For failures unrelated to your app code (runner issues, time limits, connectivit
 | Symptom | Meaning | Check |
 |---|---|---|
 | Job stays queued | App not installed, or repository missing under Repository access | Repository access (`https://github.com/organizations/<org>/settings/installations`) |
-| Run cancelled, and a check named **XenoBox** failed | No working card on file, credit ran out with pay-as-you-go off, or payment failed more than 3 days ago. Nothing charged | Card and credit in the [console](https://console.xenobox.dev/), then re-run the job on GitHub |
+| Run cancelled, and a pull request comment says **XenoBox did not start this job** | No card, or a failed or disputed payment. The comment says which. Nothing charged | Fix it in the [console](https://console.xenobox.dev/), then re-run the job on GitHub |
+| Run cancelled before the job started, and there is no pull request | Billing may need attention. XenoBox gives the reason in a pull request comment, and this run has none | Look at billing and the job in the [console](https://console.xenobox.dev/) |
 | `runs-on` typo | XenoBox does not pick up the job | `xenobox-macos-latest` [labels](/mac-runner#labels) |
 | Max time exceeded | 360 minutes max per job | `timeout-minutes` 1–360 |
-| Payment failed | New jobs still start for 3 days, then stop | Change card in Polar customer portal |
-| Credit ran out, pay-as-you-go off | New jobs do not start, nothing charged | Add credit or turn on pay-as-you-go in the [console](https://console.xenobox.dev/) within 24 hours, or cache and sticky disks are deleted |
+| Payment failed | All jobs stop until the unpaid amount is paid | An owner or admin selects **Manage billing** in the [console](https://console.xenobox.dev/) and updates the payment method. The unpaid amount is charged to it. Then re-run the job |
+| Payment disputed | All jobs stop until the dispute is settled | Email [support@xenobox.dev](mailto:support@xenobox.dev) |
 
 <span id="status" />
 
 ## Service status
 
 [status.xenobox.dev](https://status.xenobox.dev)
+
+## Error codes
+
+The `docs_url` in an API error opens the row for its code. When you email us, include the `request_id` from the same response.
+
+### Billing
+
+Nothing is charged for a job that was refused or is still waiting to start.
+
+| Code | Meaning | What to do |
+|---|---|---|
+| <span id="credit_used_up" />`credit_used_up`, <span id="insufficient_credit" />`insufficient_credit`, <span id="balance_exhausted" />`balance_exhausted` | Older codes from before XenoBox billed after use. The organization used up credit it added back then and has no card for paid use | An owner or admin selects **Add card** in the [console](https://console.xenobox.dev/). Then re-run the job on GitHub |
+| <span id="payment_required" />`payment_required` | A general code for a request refused because of billing. It does not say which reason | An owner or admin checks the billing state in the [console](https://console.xenobox.dev/), then adds a card or settles the unpaid amount. Then re-run the job on GitHub |
+| <span id="card_required" />`card_required`, <span id="plan_required" />`plan_required` | The organization has no working payment method | An owner or admin adds a card or checks the payment settings in the [console](https://console.xenobox.dev/). Then re-run the job on GitHub |
+| <span id="payment_failed" />`payment_failed` | A payment for the organization did not go through. Jobs that depend on this payment do not start until it succeeds | An owner or admin checks the card and pays again in the [console](https://console.xenobox.dev/). If a job was stopped or refused, re-run it on GitHub |
+| <span id="payment_disputed" />`payment_disputed`, <span id="disputed" />`disputed` | A payment for the organization is disputed. Jobs are stopped until this is settled | Email [support@xenobox.dev](mailto:support@xenobox.dev) |
+| <span id="concurrency_limit" />`concurrency_limit` | An older code from before XenoBox billed after use. The job waited because an earlier job was using the last of the organization's credit. With a card added, there is no limit on jobs at once, and a job waits only when no Mac is free | Nothing. A waiting job starts by itself |
+
+### Sign-in and access
+
+| Code | Meaning | What to do |
+|---|---|---|
+| <span id="session_required" />`session_required`, <span id="api_key_required" />`api_key_required`, <span id="login_required" />`login_required`, <span id="unauthorized" />`unauthorized` | The request is not signed in | Sign in to the [console](https://console.xenobox.dev/) |
+| <span id="invalid_api_key" />`invalid_api_key`, <span id="invalid_token" />`invalid_token`, <span id="token_expired" />`token_expired` | The key or token is unknown, revoked, or expired | Sign in again to get a new one |
+| <span id="insufficient_permission" />`insufficient_permission` | Your role in the organization cannot do this | Ask an owner or admin of the organization |
+| <span id="github_reconnect_required" />`github_reconnect_required` | The GitHub connection is no longer valid | Sign in to the [console](https://console.xenobox.dev/) with GitHub again |
+| <span id="organization_suspended" />`organization_suspended` | The organization is suspended | Email [support@xenobox.dev](mailto:support@xenobox.dev) |
+
+### Requests and service
+
+| Code | Meaning | What to do |
+|---|---|---|
+| <span id="invalid_request" />`invalid_request` | A value in the request is missing or not allowed | Fix the value named in `message` |
+| <span id="not_found" />`not_found` | The item does not exist, or your account cannot see it | Check the address and the selected organization |
+| <span id="conflict" />`conflict` | The item changed or is in a state that does not allow this | Reload, then try again |
+| <span id="log_expired" />`log_expired` | The log is no longer stored | Re-run the job to get a new log |
+| <span id="payload_too_large" />`payload_too_large`, <span id="request_too_large" />`request_too_large`, <span id="upload_too_large" />`upload_too_large` | The request body is too large | Send a smaller body or file |
+| <span id="rate_limited" />`rate_limited` | Too many requests in a short time | Wait `retry_after_s` seconds, then try again |
+| <span id="github_error" />`github_error`, <span id="github_rate_limited" />`github_rate_limited` | GitHub did not answer, or its API limit is used up | Try again in a few minutes |
+| <span id="service_restarting" />`service_restarting`, <span id="internal_error" />`internal_error` | The request could not be processed on our side | Try again. If it keeps failing, email [support@xenobox.dev](mailto:support@xenobox.dev) with the `request_id` |

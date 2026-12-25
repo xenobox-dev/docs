@@ -1,82 +1,84 @@
 ---
 title: "Pricing"
-description: "Mac builds are $0.03 per minute. Start with a one-time free credit, then add credit that never expires, turn on pay-as-you-go, or use both. 10GB of sticky disk and 25GB of Actions cache are free"
+"og:title": "macOS GitHub Actions runner pricing: $0.03/min - XenoBox"
+description: "Apple silicon CI is $0.03 a minute, billed after use, with no base fee. 10GB of sticky disk and 25GB of Actions cache are free."
 icon: "circle-dollar"
-sidebarTitle: "Pricing and free credit"
+sidebarTitle: "Pricing"
 ---
 
 <span id="price" />
 
 ## How billing works
 
-XenoBox bills per GitHub organization in US dollars through [Polar](https://polar.sh). Pay in advance, after use, or both, and change it at any time in the [XenoBox console](https://console.xenobox.dev/):
+Add a card, run jobs, and pay for what you used. Mac time is $0.03 per minute. Run time is billed by the second with no one-minute minimum, so a 30-second job is charged as half a minute.
 
-| How you pay | Mac time | Concurrency | Charged |
-|---|---|---|---|
-| Free credit (default) | $0.03 per minute, each started minute charged as a whole minute | 1 job at a time | $0.00 charged while pay-as-you-go is OFF. Card on file unlocks the $10 credit |
-| Credit you add | $0.03 per minute, billed by the second | No fixed limit | When you add it. New jobs stop at $0 |
-| Pay-as-you-go | $0.03 per minute, billed by the second, no 1-minute minimum (shown as US$0.03 / 60 sec on Polar checkout) | No limit | Usage past your credit, monthly on the 1st at 00:00 UTC for the previous month |
+| Item | Details |
+|---|---|
+| Rate | `xenobox-macos-latest` is $0.03 per minute. If another runner label has a different rate, it is listed on this page |
+| Monthly base fee | $0 |
+| Before the first job | An owner or admin adds a card in the console. Adding it costs $0 |
+| When you pay | After use. Your saved card is charged automatically |
+| Tax | Not included in the prices here. VAT, GST, or sales tax is added to each charge where it applies. See [VAT, GST, and sales tax](/reference/before-you-pay#vat) |
+| Jobs at once | No limit. A job waits only when no Mac is free |
 
-Credit is always used first: the free credit, then credit you added, then your card if pay-as-you-go is on.
-
-Card on file unlocks a one-time $10 free credit (valid 30 days on your first GitHub org; $0.00 charged while pay-as-you-go is OFF). Register a payment card with Polar in the [XenoBox console](https://console.xenobox.dev/) ($0 verification, no immediate charge) or add credit before running jobs. While pay-as-you-go is OFF, your card is not charged for usage, even after the credit runs out; new jobs stop instead. Polar is the Merchant of Record: card, invoices, and payment records are in the Polar customer portal.
+Usage and charges belong to one GitHub organization and are in US dollars. Payments go through [Dodo Payments](https://dodopayments.com), the Merchant of Record: Dodo Payments charges your card, works out and collects VAT, GST, or sales tax for your country, and issues the invoice.
 
 Queue time, Mac startup, and the sticky disk save after a job (about 15 seconds) are not billed. Jobs that fail because of XenoBox are charged $0 automatically.
 
 <span id="free" />
-
-## The $10 free credit
-
-Card on file unlocks a one-time $10 free credit for the first GitHub organization an account uses ($0 verification, no immediate charge). It is valid for the first 30 days after it is received and does not carry over or renew.
-
-| Item | Details |
-|---|---|
-| Amount | $10, once per account. Not renewed monthly |
-| Validity | First 30 days after the credit is received. Unused credit expires after that |
-| Mac builds | $0.03 per minute, each started minute charged as a whole minute |
-| Sticky disk above 10GB | $0.50 per GB-month, prorated. Also paid from the credit |
-| Concurrency | 1 job at a time. The next job waits until the current one ends |
-| Charging | Pay-as-you-go is OFF, so $0.00 is charged even with a card on file. A job is stopped when the credit runs out, and new jobs do not start |
-| Adding credit or turning on pay-as-you-go | What is left of the free credit stays, is used first, and still ends after its 30 days. The 1-job limit is lifted |
-| Personal accounts | Not available. Create a free GitHub organization and install the app there |
-| Another organization | An organization created after the first one is not a first organization. It starts with credit you add or on pay-as-you-go |
-
-The credit is one pool. A Mac build and sticky disk above 10GB are taken from the same $10, with no per-item limit. The [XenoBox console](https://console.xenobox.dev/) shows the amount left and the days left.
-
-<div style={{ fontSize: "1.5rem", fontWeight: 700 }}>{"$10 = 333 minutes"}</div>
-
-$10 / $0.03 = 333 started minutes. A 5-minute job uses 5 minutes. A 90-second job uses 2 minutes because each started minute is a whole minute.
-
 <span id="credit" />
 
-## Credit you add
+## Add a card
 
-| Item | Details |
+An organization owner or admin opens the [XenoBox console](https://console.xenobox.dev/), selects **Add card**, and saves a card on the Dodo Payments checkout. Paid use starts when the card is saved. Adding it costs $0, and only usage is charged. Jobs can start once the console says the card is saved.
+
+The checkout is in US dollars and does not offer another currency. If your card uses another currency, your card issuer sets the exchange rate and any fee.
+
+The saved card is charged later, when nobody is at the checkout. Use a credit or debit card on an international network, such as Visa or Mastercard. We have not confirmed that a debit card that works only on a national network, such as Interac in Canada, can be saved and charged this way. Dodo Payments lists the [card networks it accepts](https://docs.dodopayments.com/features/payment-methods/cards).
+
+<span id="charges" />
+
+## When your card is charged
+
+You never pay in advance. As usage adds up, Dodo Payments charges the saved card for what is still unpaid, plus any tax, and issues an invoice for each payment.
+
+Charges appear on your card statement as `DODOPAY_XENOBOX`.
+
+Past payments and receipts are behind **Manage billing** in the [XenoBox console](https://console.xenobox.dev/), which opens the Dodo Payments customer portal.
+
+<Note>
+  The Dodo Payments checkout and customer portal may show your saved card as a subscription. Its monthly fee is $0, and only usage is charged.
+</Note>
+
+<span id="limits" />
+<span id="auto-top-up" />
+
+## Keep track of cost
+
+XenoBox has no spending limit that stops jobs, so check usage yourself. GitHub shows how long each job ran on its workflow run page. Multiply the minutes by $0.03 to estimate the cost.
+
+To use fewer minutes, set `timeout-minutes` on each job. On pull requests, leave `concurrency` out: XenoBox already cancels the older run when you push a new commit and does not bill its unfinished jobs, and `concurrency` turns that off. See [Older runs on a pull request](/mac-runner#concurrency).
+
+<span id="failed" />
+
+## If a payment fails or is disputed
+
+| Situation | What happens |
 |---|---|
-| Expiry | None. What you do not use carries over to the next month |
-| At $0 with pay-as-you-go off | Running jobs finish and the part past $0 is not charged. New jobs do not start. The balance never goes below $0 |
-| Several jobs at once | No fixed limit. Each running job holds up to $1.80 of credit (one hour) until it ends, so a low balance runs fewer jobs at once |
-| Pay-as-you-go | Stays as you set it. Adding credit does not turn it on or off |
-| Refunds | None once any of it is used. If none of the amount was used, email [help@xenobox.dev](mailto:help@xenobox.dev). See the [refund policy](/about/refund-policy) |
-| Who can add it | An organization owner or admin only |
+| Payment fails | All jobs stop. An owner or admin selects **Manage billing** in the console and updates the payment method. The unpaid amount is charged to it. Then re-run your jobs |
+| Payment is disputed | All jobs stop until the dispute is settled. Email [support@xenobox.dev](mailto:support@xenobox.dev) |
 
-<span id="payg" />
+<span id="leave" />
 
-## Pay-as-you-go
+## End paid use
 
-Turn on pay-as-you-go to keep jobs running when credit runs out. You can turn it on or off at any time.
+To stop using XenoBox, an owner or admin selects **Cancel billing** in the [XenoBox console](https://console.xenobox.dev/), or emails [support@xenobox.dev](mailto:support@xenobox.dev) with the GitHub organization name. Jobs stop, and usage that is still unpaid is charged to the saved card. After that, your card is not charged again.
 
-| When it is on | What happens |
-|---|---|
-| Concurrency | Multiple jobs run at once with no limit |
-| Billing | Credit is used first. Past it, $0.03 per minute billed by the second (shown as US$0.03 / 60 sec on Polar checkout) |
-| Base fee | None |
-| Remaining free credit | Kept and used first, until its 30 days end |
-| Turning it off | New jobs run only while you have credit. Jobs that started while it was on are billed in full |
-| Invoice | Monthly on the 1st at 00:00 UTC through Polar |
-| Who can change it | An organization owner or admin only. Turning it on needs a registered card |
+To start again later, use **Add card**. Jobs that stopped do not start again by themselves, so re-run them.
 
-Turn it on or off and see its current state in the [XenoBox console](https://console.xenobox.dev/).
+If a payment failed or is disputed, [settle it first](#failed).
+
+Uninstalling the GitHub app does not end paid use. Usage that is still unpaid is charged to the saved card later. **Cancel billing** is not available after the app is uninstalled, so email [support@xenobox.dev](mailto:support@xenobox.dev) instead.
 
 <span id="sticky" />
 <span id="storage" />
@@ -87,78 +89,60 @@ Both come with no setup. The amounts below are per organization.
 
 | Storage | Free | Above the free amount | Deleted automatically |
 |---|---|---|---|
-| Sticky disk | 10GB | $0.50 per GB-month, prorated by time stored. Paid from credit first; past it, billed only when pay-as-you-go is on | Disks no job has used for 7 days. Each use starts the 7 days again. |
-| Actions cache | 25GB | Entries unused for 7 days are deleted. No charge | Entries unused for 7 days |
+| Sticky disk | 10GB | $0.50 per GB per month, in proportion to time stored, by the hour | Disks no job has used for 7 days. Each use starts the 7 days again |
+| Actions cache | 25GB | No charge | Entries unused for 7 days |
 
 Example: 14GB of sticky disk all month is 4GB over at 4 x $0.50 = $2. Half a month at 14GB is $1.
 
-<span id="trial-end" />
+<span id="zero" />
 
-## When credit runs out
+## When cache and sticky disks are deleted
 
-When credit reaches $0, or the 30 days of the free credit end with no other credit left, and pay-as-you-go is off:
+When paid use ends and no card is added again, sticky disks and Actions cache are kept free of charge for 24 hours, then deleted.
 
-| Item | What happens |
-|---|---|
-| Jobs | New jobs do not start: the run is cancelled with a failed check named **XenoBox**, and you re-run it after adding credit or turning on pay-as-you-go. A running job on credit you added finishes, and the part past $0 is not charged. A job on the free credit is stopped when the credit runs out |
-| Sticky disk storage | Not charged past $0 |
-| 24 hours later | Only that organization's Actions cache and sticky disk are deleted, unless you add credit or turn on pay-as-you-go first |
-| Organization and app | Stay installed. Add credit or turn on pay-as-you-go later and new jobs start again |
-
-<span id="enterprise" />
+The organization and the GitHub app stay installed. While jobs are stopped, a new run is cancelled and a pull request comment says **XenoBox did not start this job**. A run without a pull request has no comment, so check the [console](https://console.xenobox.dev/). Stopped and refused jobs do not start again by themselves. Re-run them on GitHub.
 
 ## Enterprise
 
-For monthly included minutes, a larger included sticky disk, or a custom contract, contact us at [help@xenobox.dev](mailto:help@xenobox.dev).
-
-| Item | Enterprise |
-|---|---|
-| Monthly included minutes | Set in contract. Refills on the 1st at 00:00 UTC each month |
-| Included sticky disk | Set in contract. A disk is deleted 7 days after a job last used it |
-| After the card is registered | Included minutes and included sticky capacity stay the same |
-| Overage billing | Organization can turn on or off. When on, usage above included amounts is billed at the same rate; when off, new jobs do not start after included amounts are used |
+For monthly included minutes, a larger included sticky disk, or a custom contract, contact us at [support@xenobox.dev](mailto:support@xenobox.dev). Included amounts, and what happens past them, are set in the contract. Monthly included minutes refill on the 1st at 00:00 UTC.
 
 <span id="outcomes" />
 
 ## Failure, cancel, and time limits
 
-Jobs are billed only for run time. Time waiting before start, Mac setup, and the sticky save after the job are not billed. Your code failing still uses time. Jobs that end because of XenoBox are charged $0; if already billed, we remove the charge.
+Jobs are charged only for run time. Time waiting before start, Mac setup, and the sticky save after the job are not charged. Your code failing still uses time. Jobs that end because of XenoBox are charged $0; if already charged, the amount is returned.
 
 | Situation | Billing |
 |---|---|
-| User code exits non-zero | Time used is taken from the credit or billed |
-| Cancelled while running | Billed until cancel is accepted |
+| User code exits non-zero | Time used is charged |
+| Cancelled while running, by you or by `concurrency` | Charged until cancel is accepted |
+| Cancelled by XenoBox because [a new commit on the same pull request](/mac-runner#concurrency) replaced the run | No charge for jobs still waiting or running |
 | Cancelled while queued (before Mac start) | No charge |
-| XenoBox side (VM setup failure, runner error, disconnect, disk I/O error, network proxy outage) | Automatic $0. Removed if already billed |
-| Waiting for capacity | No charge while waiting |
-| Max run time (6 hours per job, 360 minutes) | Billed until that moment, then the job ends |
+| XenoBox side (VM setup failure, runner error, disconnect, disk I/O error, network proxy outage) | Automatic $0. Returned if already charged |
+| Waiting for a Mac | No charge while waiting |
+| Max run time (6 hours per job, 360 minutes) | Charged until that moment, then the job ends |
 | Could not start within 24 hours | Cancelled from queue. No charge |
 
 <span id="machines" />
 
 ## Same rate whichever Mac runs the job
 
-Pricing is the same whichever Mac takes the job. Each job uses one VM from the list below ([hardware in production](/reference/hardware)).
+Pricing is the same whichever Mac takes the job. Each job uses one VM on Apple silicon with 7 or 10 vCPU, 11 to 22 GB of memory and at least 71 GB of free disk. The numbers for each machine are in [Hardware in production](/reference/hardware).
 
-| Chip | vCPU per job | Memory per job | Per-minute rate |
-|---|---|---|---|
-| M5 Pro | 7 | 11 GB | $0.03 |
-| M4 | 10 | 14–22 GB | $0.03 |
+The VM disk comes with the job and is not billed. It is separate from the [sticky disk and Actions cache](#sticky). See [Disk space in a job](/reference/hardware#disk).
 
 <span id="examples" />
 
 ## What it costs
-
-Pay-as-you-go and credit you add count by the second; the free credit counts whole started minutes. Examples below are by the second.
 
 <CardGroup cols={2}>
   <Card title="5-minute iOS build" icon="hammer">
     <div style={{ fontSize: "1.5rem", fontWeight: 700 }}>{"$0.15"}</div>
     5 minutes x $0.03 = $0.15
   </Card>
-  <Card title="90-second iOS screenshot" icon="camera">
-    <div style={{ fontSize: "1.5rem", fontWeight: 700 }}>{"$0.045"}</div>
-    1.5 minutes x $0.03 = $0.045
+  <Card title="2-minute iOS screenshot" icon="camera">
+    <div style={{ fontSize: "1.5rem", fontWeight: 700 }}>{"$0.06"}</div>
+    2 minutes x $0.03 = $0.06
   </Card>
 </CardGroup>
 
@@ -170,59 +154,35 @@ Pay-as-you-go and credit you add count by the second; the free credit counts who
 
 <CardGroup cols={2}>
   <Card title="Billed" icon="check">
-    - Seconds jobs run on a Mac (whole started minutes on the free credit)
-    - Sticky disk above 10GB ($0.50 per GB-month, prorated)
+    - Time jobs run on a Mac
+    - Sticky disk above 10GB ($0.50 per GB per month, in proportion to time stored, by the hour)
   </Card>
   <Card title="Not billed" icon="xmark">
-    - The one-time $10 free credit
     - Queue time, Mac startup, sticky save after jobs (~15 seconds)
     - 25GB Actions cache and the first 10GB of sticky disk
-    - Jobs that fail on XenoBox's side (Mac, network, maintenance, or runner). Removed if already billed. See [Support](/support#refund)
+    - Jobs that fail on XenoBox's side (Mac, network, maintenance, or runner). Returned if already charged. See [Support](/support#refund)
   </Card>
 </CardGroup>
 
-<Note>
-  Job results are on the GitHub Actions job page. XenoBox does not store job output separately or bill for it
-</Note>
-
 <span id="card" />
-
-## Start, view usage, change card
-
-<Steps>
-  <Step title="Sign in with GitHub organization">
-    Sign in to the [XenoBox console](https://console.xenobox.dev/) with GitHub and select the organization you want to bill.
-  </Step>
-  <Step title="Register a card and start on the free credit">
-    Register a payment card with Polar in the [XenoBox console](https://console.xenobox.dev/) ($0 verification, no immediate charge). Card on file unlocks a one-time $10 free credit (valid 30 days on your first GitHub org; $0.00 charged while pay-as-you-go is OFF).
-  </Step>
-  <Step title="View usage and invoices">
-    Usage, invoices, payment history, and card changes are in the Polar customer portal. Use the Polar customer portal link in the console.
-  </Step>
-  <Step title="View per-job usage">
-    In the [XenoBox console](https://console.xenobox.dev/) you can see time used this month, the credit left, run seconds and charges per job.
-  </Step>
-</Steps>
-
-Organization owners and admins handle payment, credit, card changes, and invoices. Other members see usage and the credit left only. Payment handling and refund requests are in the [refund policy](/about/refund-policy).
-
 <span id="console" />
 
-## What you see in the console
+## Where to find usage, payments, and invoices
 
-After signing in to the [XenoBox console](https://console.xenobox.dev/) with GitHub, select an organization.
+Sign in to the [XenoBox console](https://console.xenobox.dev/) with GitHub and find your organization in the list.
 
-| Screen | What you see |
-|---|---|
-| Usage | Time used this month, credit left, storage usage |
-| Per-job history | Run seconds and charges per job |
-| Free credit | Credit left, days left, concurrency cap, pay-as-you-go state, cache and sticky disk usage |
-| Polar customer portal | Card, invoices, payment history, card change |
+| What | Where | Who |
+|---|---|---|
+| Add a card | **Add card** in the console | Owners and admins |
+| Change the card, see past payments, download invoices and receipts | **Manage billing** in the console, which opens the Dodo Payments customer portal | Owners and admins |
+| End paid use | **Cancel billing** in the console, or email [support@xenobox.dev](mailto:support@xenobox.dev). Email if the GitHub app is already uninstalled | Owners and admins |
+| Billing state | Console | Every member |
+| How long each job ran | The workflow run page on GitHub | Everyone who can see the repository |
 
 <span id="plans" />
 
 ## Billing is per organization
 
-Usage and pay-as-you-go billing are separate per GitHub organization, and charges go to the organization that owns the repository. The first organization an account uses gets the one-time $10 free credit. 25GB of Actions cache and 10GB of sticky disk are free for every organization.
+Usage and charges are separate per GitHub organization, and charges go to the organization that owns the repository. For a personal account, create a free GitHub organization, transfer the repository there, and install the app. 25GB of Actions cache and 10GB of sticky disk are free for every organization.
 
-For invoices, payments, and refund questions, email [help@xenobox.dev](mailto:help@xenobox.dev). Terms are in [terms of service](/about/terms-of-service), [box terms](/about/box-terms), and [refund policy](/about/refund-policy). See [Before you pay](/reference/before-you-pay) for questions before billing.
+For billing errors, disputes, and refund questions, email [support@xenobox.dev](mailto:support@xenobox.dev). Terms are in [terms of service](/about/terms-of-service), [runner terms](/about/box-terms), and [refund policy](/about/refund-policy). See [Before you pay](/reference/before-you-pay) for common questions.

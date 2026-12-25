@@ -1,6 +1,6 @@
 ---
 title: "Build a Capacitor iOS app without a Mac"
-description: "Build and test Capacitor iOS apps from Windows or Linux on XenoBox Mac runners in GitHub Actions."
+description: "Build and test Capacitor iOS apps from Windows or Linux on XenoBox Mac runners in GitHub Actions, with fixes for common errors."
 icon: "book-open"
 ---
 
@@ -11,43 +11,51 @@ icon: "book-open"
 owner/repo - https://docs.xenobox.dev/runner-setup
 ```
 
-XenoBox bills through Polar. iOS build and test is $0.03 per minute, billed by the second on pay-as-you-go. A card on file unlocks a one-time $10 free credit on your first GitHub org. See [Quickstart](/quickstart).
+Mac time is $0.03 per minute. See [Pricing](/reference/pricing). Start with the [Quickstart](/quickstart).
 </Note>
 
 Capacitor iOS apps use Apple Xcode tooling that runs on macOS. Develop on Windows or Linux and use a `runs-on: xenobox-macos-latest` workflow to build, test, and screenshot the iOS app on a real Mac.
 
-Example project: [xenobox-dev/box-examples](https://github.com/xenobox-dev/box-examples/tree/main/capacitor) is a minimal Capacitor app that can build, test, and capture screenshots the same way.
-
 ## Before you start
 
-Have a Capacitor project with `capacitor.config.ts`, `.js`, or `.json`, and make sure `@capacitor/cli` is in project dependencies. If the repo has no `ios/`, the workflow can create it with `npx cap add ios`. Install the [xenobox.dev app](https://github.com/apps/xenobox-dev/installations/new) on the repo (shown as xenobox.dev on GitHub). For a personal repo, create a free GitHub org, transfer the repo, and install the app. Before running jobs, register a payment card with Polar in the [XenoBox console](https://console.xenobox.dev/) ($0 verification, no immediate charge): card on file unlocks a one-time $10 free credit (valid 30 days on your first GitHub org; $0.00 charged while pay-as-you-go is OFF).
+Have a Capacitor project with `capacitor.config.ts`, `.js`, or `.json`, and make sure `@capacitor/cli` and `@capacitor/ios` are in project dependencies. If the repo has no `ios/`, the workflow can create it with `npx cap add ios`. Install the [xenobox.dev app](https://github.com/apps/xenobox-dev/installations/new) on the repo (shown as xenobox.dev on GitHub). For a personal repo, create a free GitHub org, transfer the repo, and install the app. Before running jobs, add a card in the [XenoBox console](https://console.xenobox.dev/) ([Pricing](/reference/pricing)).
 
 ## Build and test
 
-Put the workflow below at the repo root and push.
+Put the workflow below at the repo root, then push to `main` or open a pull request.
+
+`timeout-minutes: 30` ends a stuck job after 30 minutes. Without it, the job can run, and be billed, for up to 360 minutes. Raise it if your build needs longer.
 
 ```yaml title=".github/workflows/capacitor-ios.yml"
 name: Capacitor iOS
-on: [push, pull_request]
+on:
+  push:
+    branches: [main]
+  pull_request:
 jobs:
   ios:
     runs-on: xenobox-macos-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
       - run: |
           npm ci
           npm run build --if-present
           if [ ! -d ios ]; then npx cap add ios; fi
           npx cap sync ios
-          xcodebuild -workspace ios/App/App.xcworkspace -scheme App -destination 'platform=iOS Simulator,name=iPhone 17' build test
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -destination 'platform=iOS Simulator,name=iPhone 17' build
 ```
 
-To capture simulator screenshots, add `xcrun simctl io booted screenshot app.png` after the build and upload with [upload-artifact](https://github.com/actions/upload-artifact). Check logs and artifacts on the GitHub Actions tab. See [Frameworks](/guides/frameworks) and [Mac runner](/mac-runner).
+Current Capacitor versions create an iOS project that uses Swift Package Manager and has no `App.xcworkspace`. If your `ios/App` has a `Podfile`, use `-workspace ios/App/App.xcworkspace` instead of `-project`. The generated project has no test target; add `test` after `build` once you create one.
+
+`xcodebuild build` does not open the app. To capture a screenshot, boot a simulator, install the app and launch it first, as in the [iOS Simulator screenshots](/guides/agent-simulator-screenshots) workflow. Check logs and artifacts on the GitHub Actions tab. See [Frameworks](/guides/frameworks) and [Mac runner](/mac-runner).
 
 ## Troubleshooting
 
-Confirm `@capacitor/cli` is in dependencies. If you did not commit `ios/`, start from the `npx cap add ios` line in the log. If you wired native build steps yourself, call a repo script from the workflow `run`, e.g. `bash scripts/ci-ios.sh`. See [Cache](/mac-runner#cache). Package install, sync, or Xcode build errors show in the job log.
+Confirm `@capacitor/cli` and `@capacitor/ios` are in dependencies. If you did not commit `ios/`, start from the `npx cap add ios` line in the log. If you wired native build steps yourself, call a repo script from the workflow `run`, e.g. `bash scripts/ci-ios.sh`. See [Cache](/mac-runner#cache). Package install, sync, or Xcode build errors show in the job log.
 
 Related: [Framework builds](/guides/frameworks), [Build an iOS app on Windows](/guides/build-ios-app-on-windows), [Use Xcode on Windows](/guides/xcode-on-windows), [Build](/mac-runner#migrate).
 
