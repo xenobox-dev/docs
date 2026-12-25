@@ -1,0 +1,18 @@
+apple-signing.mdx
+  h_e90f0321dd544b 414
+guides/react-native-ios-github-actions.mdx
+  h_e90f0321dd544b 42,52,54-59,65,79
+guides/react-native-ios-without-mac.mdx
+  h_e90f0321dd544b 49-51
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "36593611cde45fd1e16d353d197e9dd921e805ca",
+  "prompts": {},
+  "humans": {
+    "h_e90f0321dd544b": {
+      "author": "001005HS <99410048+001005HS@users.noreply.github.com>"
+    }
+  }
+}
