@@ -82,6 +82,18 @@ The cause is a [bug in `expo-modules-jsi`](https://github.com/expo/expo/issues/5
 
 iOS build and test time is $0.03 per minute.
 
+<span id="fewer-minutes" />
+
+### Use fewer minutes
+
+- **Already kept for you:** after a successful run, CocoaPods downloads and Xcode's default `DerivedData` folder stay on the [repo disk](/mac-runner#cache-steps), a sticky disk. The next run of the same job starts with them, so they need no cache step.
+- **npm and Yarn downloads:** public packages in the default cache folder under the home folder also stay on the repo disk, up to 2GB together with Homebrew and Ruby gem downloads. You do not need `cache: npm` or `cache: yarn` for them. `npm ci` still runs in every job.
+- **Private registry and pnpm:** npm packages from a private registry, and pnpm downloads, are not on the repo disk. For those, set `cache: npm` or `cache: pnpm` on `actions/setup-node`, and later runs read them from the Actions cache.
+- **Checks that do not need a Mac:** run lint, type checks and JavaScript tests in a Linux job, and add `needs` to the Mac job. A mistake found there uses no Mac time.
+- **Storage:** 25GB of Actions cache and 10GB of sticky disk are free for each organization. Sticky disk above that is billed. See [Sticky disk and Actions cache](/reference/pricing#sticky).
+
+When you re-run a failed job, it starts again from the first step, and that time is billed too. A failed run does not update the repo disk.
+
 ## Other options
 
 A hosted build service for Expo apps takes your project, builds it on its own machines and can manage the signing credentials for you. Its queue, build settings and logs are outside your repository's workflows.
