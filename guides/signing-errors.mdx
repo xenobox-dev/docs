@@ -29,6 +29,7 @@ Signing is what your job steps do. The strings below come from Xcode, `security`
 | Log string | Meaning | Check |
 |---|---|---|
 | `Provisioning profile "..." doesn't include signing certificate "..."` | That certificate is not in the profile | [Provisioning profile missing certificate](/guides/provisioning-profile-missing-certificate) |
+| `Provisioning profile "..." doesn't include the aps-environment entitlement` or `... doesn't support the Push Notifications capability` | The profile was made before push was turned on for the App ID | [Missing aps-environment](/guides/aps-environment-entitlement#profile) |
 | `No profiles for '...' were found` | No profile for that bundle ID in this job | Install the profile in that job, for example with fastlane match. [Apple signing](/apple-signing) |
 | `No profile for team '...' matching '...' found` | Xcode did not find that profile, or it belongs to another team | Copy it to `~/Library/Developer/Xcode/UserData/Provisioning Profiles/<UUID>.mobileprovision` in the same job and check `DEVELOPMENT_TEAM` |
 | `... does not support provisioning profiles` | `PROVISIONING_PROFILE_SPECIFIER` on the command line also reached Swift packages | Set the profile for each target. The `signing.xcconfig` file in [Sign without fastlane](/apple-signing#xcodebuild) does this by bundle ID |
@@ -44,6 +45,8 @@ Signing is what your job steps do. The strings below come from Xcode, `security`
 | `NOT_AUTHORIZED` with `status = 401` | App Store Connect refused the API key | Check that the Key ID, Issuer ID and `.p8` belong to the same team key and that it was not revoked |
 | `Unable to find Apple ID for Bundle ID '...'` or `Cannot determine the Apple ID from Bundle ID '...'` | There is no app record for that bundle ID, or the key was refused | If a 401 comes first, fix the key. Otherwise create the app in App Store Connect |
 | `The bundle version must be higher than the previously uploaded version` | That build number was already used for this version | Raise `CURRENT_PROJECT_VERSION`, or raise `MARKETING_VERSION` to start a new version. Flutter and Expo set both in another place: see [Flutter, Expo and React Native](/apple-signing#frameworks) |
+| `ITMS-90078: Missing Push Notification Entitlement`, or the TestFlight build receives no notifications | The app was signed without `aps-environment` | [Add the entitlement to the app](/guides/aps-environment-entitlement#app) |
+| `ITMS-90725: SDK version issue` | The app was built with an older iOS SDK. This is not a signing problem | [Build with the iOS 27 SDK](/guides/itms-90725-ios-27-sdk) |
 | The step passes but no build appears | Some `altool` versions [exit with 0 after a failed upload](https://github.com/fastlane/fastlane/issues/29739) | Fail the step unless the log says `UPLOAD SUCCEEDED` |
 | The log says `UPLOAD SUCCEEDED` but the step or `upload_to_testflight` fails | The build was uploaded. Some `altool` versions [report an error after a successful upload](https://github.com/fastlane/fastlane/issues/30130) | Look for the build in App Store Connect before you upload it again |
 
