@@ -92,9 +92,9 @@ In a copy of your fork on your computer, this makes every change above. It works
 
 ```bash
 perl -pi -e '
-  s/^(\s*)runs-on: xcode-27$/$1runs-on: xenobox-macos-latest\n$1timeout-minutes: 60/;
-  s/run: bundle install$/run: RUBYOPT=-rcgi bundle install/;
-  s/run: (sudo sntp -sS time\.windows\.com)$/run: $1 || true/;
+  s/^(\s*)runs-on: xcode-27(\r?)$/$1runs-on: xenobox-macos-latest$2\n$1timeout-minutes: 60$2/;
+  s/run: bundle install(\r?)$/run: RUBYOPT=-rcgi bundle install$1/;
+  s/run: (sudo sntp -sS time\.windows\.com)(\r?)$/run: $1 || true$2/;
 ' .github/workflows/{validate_secrets,add_identifiers,create_certs,build_*}.yml
 git diff
 ```
