@@ -11,6 +11,8 @@ Put a `workflow_dispatch` job in the repo and have the agent start it with `gh w
 ```yaml title=".github/workflows/ios-screenshot.yml"
 name: iOS screenshot
 on: workflow_dispatch
+permissions:
+  contents: read
 jobs:
   shot:
     runs-on: xenobox-macos-latest

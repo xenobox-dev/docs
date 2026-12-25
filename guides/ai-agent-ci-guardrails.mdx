@@ -152,6 +152,20 @@ GitHub hides a secret in the log only when the printed text matches the stored v
 - [ ] **Do not use `pull_request_target`** to build pull request code. It can give code from a fork your secrets. See [Public repositories and forks](/guides/public-repos#fork).
 - [ ] **Write secret files to `$RUNNER_TEMP`.** Do not put them in `DerivedData` or `.build`, which are [saved for your next job](/mac-runner#cache-steps).
 
+<span id="pin-actions" />
+
+### Pin actions to a commit SHA
+
+An action runs with your job's token and with the secrets you pass to it. A tag such as `v4` can be moved to different code later. A full 40-character commit SHA cannot, so GitHub recommends [pinning actions to a full-length commit SHA](https://docs.github.com/en/actions/reference/security/secure-use#using-third-party-actions).
+
+The examples in these guides use tags such as `actions/checkout@v4` to stay short. To pin one, get the commit that the tag points to now:
+
+```bash
+gh api repos/actions/checkout/commits/v4 --jq .sha
+```
+
+Then put that SHA in place of the tag, as in `uses: actions/checkout@<commit-sha>`. Do this for every action in a workflow that has secrets, and start with actions from other publishers. A pinned action does not update by itself. Review the new code before you change the SHA.
+
 <span id="kept" />
 
 ### What XenoBox keeps after a job
@@ -168,7 +182,8 @@ GitHub hides a secret in the log only when the printed text matches the stored v
 
 1. Revoke the secret at the service that issued it, then create a new one. Do this first: deleting the log does not make the old value safe.
 2. [Delete the log on GitHub](https://docs.github.com/en/actions/how-tos/monitor-workflows/use-workflow-run-logs#deleting-logs).
-3. Find the step that printed it and fix the step before you run the workflow again.
+3. Ask XenoBox to delete its copy before the 7 days end. Deleting the log on GitHub does not delete this copy, and there is no button or API for it. Email [support@xenobox.dev](mailto:support@xenobox.dev) with the organization, the repository and the link to the job on GitHub. Do not put the secret or the log text in the email.
+4. Find the step that printed it and fix the step before you run the workflow again.
 
 <span id="agent-rules" />
 
