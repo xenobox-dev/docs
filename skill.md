@@ -40,12 +40,9 @@ Read the page that fits the request and follow its steps in order.
 
 Each job runs in its own VM. XenoBox assigns the Mac, and the rate is the same.
 
-| Chip | vCPU | Memory | Free VM disk at job start |
-|---|---|---|---|
-| M5 Pro | 7 | 11 GB | 97 GB |
-| M4 | 10 | 14–22 GB | 71 GB or more |
+Each VM runs on Apple silicon with 7 or 10 vCPU and 11 to 22 GB of memory.
 
-Plan for 71 GB of free VM disk. The sticky disk and the Actions cache are separate from it. Apple M6 VMs (6 vCPU, 11 GB of memory) are planned for the same label and are not available yet. Details: https://docs.xenobox.dev/reference/hardware.md
+Plan for 71 GB of free VM disk. The sticky disk and the Actions cache are separate from it. Numbers for each machine: https://docs.xenobox.dev/reference/hardware.md
 
 ## Billing in short
 
