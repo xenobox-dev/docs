@@ -16,6 +16,8 @@ on:
   push:
     branches: [main]
   pull_request:
+permissions:
+  contents: read
 jobs:
   build:
     runs-on: xenobox-macos-latest
@@ -32,7 +34,7 @@ A coding agent can open a PR or run jobs with `gh workflow run`. Get IPAs from a
 
 ## Cost
 
-XenoBox Mac runners cost $0.03 per minute, and you are not billed while waiting. See [Pricing](/reference/pricing).
+XenoBox Mac runners cost $0.03 per minute, and you are not billed while waiting. See [Pricing](/reference/pricing). Before you add a card, read [Before you pay](/reference/before-you-pay) for failed jobs, receipts and tax, and the [Refund policy](/about/refund-policy).
 
 Related: [Mac runner](/mac-runner#cache), [Why jobs fail](/mac-runner#test-diagnostics).
 
