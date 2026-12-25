@@ -9,10 +9,10 @@ icon: "robot"
 **For people:** paste this one line into Claude Code, Codex, Cursor or any coding agent that can run shell commands, from inside your repository folder:
 
 ```text
-Read https://docs.xenobox.dev/start.md and get this repository building on XenoBox.
+Move this repository's macOS jobs to XenoBox and open a pull request. The steps are at https://docs.xenobox.dev/start.md
 ```
 
-The agent does the rest and stops once, to give you two links: install the GitHub app, and add credit (from $20). At the end you review and merge the pull request.
+The agent does the rest and stops once, to give you two links: install the GitHub app, and add a card. At the end you review and merge the pull request.
 </Note>
 
 # XenoBox setup for coding agents
@@ -28,7 +28,7 @@ You are finished when the user has a pull request link and the result of one run
 | Topic | What to do |
 |---|---|
 | Asking | The user asked for this change, so make the branch, the commit and the pull request without asking again. Stop only in step 3. |
-| Money | Never add credit, change auto top-up or pay. Hand the user the link. |
+| Money | Never add a card or pay. Hand the user the link. |
 | Secrets | Never ask for passwords, tokens or one-time codes in the chat. Never commit them. |
 | Approvals | Installing the GitHub app and merging belong to the user. |
 | Branches | Work on a new branch. Never push to the default branch. |
@@ -63,9 +63,12 @@ git switch -c xenobox-setup
 | macOS labels of another runner provider | Yes |
 | `macos-13`, and labels with `-intel` or `-large` | No. Those are Intel Macs, XenoBox has Apple silicon only |
 | `self-hosted` lists or `group:` objects | No. Those are the organization's own machines |
+| Any macOS label on a job that builds or tests for tvOS, visionOS or watchOS, including their simulators | No. XenoBox does not support these now. Leave the job on its GitHub-hosted runner. In a shared matrix, change only the other entries |
 | `ubuntu-*`, `windows-*` | No |
 
-XenoBox Macs run macOS 27.2.1. Xcode 27.2 is the default, and Xcode 26.6 is also on every Mac. If a job selects another Xcode version, or a simulator that comes with one, tell the user in the pull request that this line may need to change too. Do not hold the change back for it: the pull request runs on XenoBox before anything is merged, so its result is the answer.
+XenoBox Macs run macOS 27.2.1. Xcode 27.2 is the default, and Xcode 26.6 is also on every Mac. A job that pins a 26.x version the Mac does not have does not fail for that reason: it runs on the nearest 26.x installed on that Mac, such as 26.5 or 26.6, and the job log names the version used. Jobs pinned to 26.0 and 26.2 can therefore run on the same Xcode. A simulator pinned to an exact OS version is not replaced and can still fail.
+
+If a job pins an Xcode version other than 27.2 or 26.6, or an exact simulator version, tell the user in the pull request that this line may need to change too. Do not hold the change back for it: the pull request runs on XenoBox before anything is merged, so its result is the answer.
 
 **The repository has no macOS job.** Write `.github/workflows/xenobox.yml` with one job that builds and tests the app the way its README or scripts do:
 
@@ -77,10 +80,13 @@ on:
 jobs:
   build:
     runs-on: xenobox-macos-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - run: xcodebuild -scheme <scheme> -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build
 ```
+
+Keep `timeout-minutes`: without it, a stuck job can run, and be billed, for up to 360 minutes. Raise it if the build needs longer than 30 minutes. Do not add `concurrency`: XenoBox already cancels the older run on a pull request at no charge, and `concurrency` [turns that off](/mac-runner#concurrency).
 
 To fill in `<scheme>`, run `git ls-files "*.xcscheme"`: the file name without `.xcscheme` is the scheme. If nothing is listed, use `xcodebuild -list -project <name>.xcodeproj` or `xcodebuild -list -workspace <name>.xcworkspace` as the `run` line for the first run, then read the names under **Schemes** in the job log.
 
@@ -112,23 +118,27 @@ git diff --stat HEAD~1
 
 ## Step 3: Let the user connect XenoBox
 
-See whether the app is already there:
+Ask GitHub what the app covers:
 
 ```bash
 gh api --paginate "orgs/<owner>/installations" --jq '.installations[] | select(.app_slug == "xenobox-dev") | .repository_selection'
 ```
 
-- `all`: the app is connected. Go to step 4. If the run is then cancelled and a pull request comment says **XenoBox did not start this job**, the organization needs credit: see Troubleshooting.
-- `selected`: go to step 4. If the job then stays queued, this repository is missing from the app's list.
-- Nothing, or a `403` or `404` (only organization owners can read this): send the user one message with both links, the ids from step 1 filled in, and wait for the answer.
+| Group | How you know | What to do |
+|---|---|---|
+| **Connected** | The answer is `all` | Go to step 4. If the run is then cancelled and a pull request comment says **XenoBox did not start this job**, billing needs attention: see Troubleshooting |
+| **This repository is missing** | The command works but prints nothing | Send the message below and wait for the answer |
+| **Cannot tell** | The answer is `selected`, or the command fails. GitHub shows this only to organization owners, and not to every sign-in | Send the message below and wait for the answer |
+
+Fill in the ids from step 1:
 
 > Two things only you can do, about a minute each:
 > 1. Install the GitHub app. The organization and this repository are already selected: `https://github.com/apps/xenobox-dev/installations/new/permissions?suggested_target_id=<owner_id>&repository_ids[]=<repo_id>`
-> 2. Add credit at https://console.xenobox.dev/ (from $20, one-time payment). Jobs use $0.03 per minute and stop when it reaches $0.
+> 2. Add a card at https://console.xenobox.dev/. Adding it costs nothing. The card pays for what you use: $0.03 per minute.
 >
 > Tell me when both are done, or if they already were.
 
-An organization owner has to install the app. When the user is not one, GitHub sends the owner a request, and jobs start after the owner approves it. An owner or admin adds the credit.
+An organization owner has to install the app. When the user is not one, GitHub sends the request to an owner, and the Mac jobs stay queued until an owner approves the app. An owner or admin adds the card.
 
 ## Step 4: Open the pull request and watch the run
 
@@ -153,10 +163,10 @@ When it ends, tell the user the pull request link, which jobs ran on XenoBox, ho
 
 | You see | Likely cause | Next step |
 |---|---|---|
-| The macOS job stays queued | The app is not installed, or this repository is not in its list | The user adds it at `https://github.com/organizations/<owner>/settings/installations` (**Configure** next to **xenobox.dev**). Then `gh run cancel <run-id>` and `gh run rerun <run-id>` |
-| The run is cancelled and a pull request comment says **XenoBox did not start this job** | The organization has no credit. The comment says why | An owner or admin adds credit at https://console.xenobox.dev/. Then `gh run rerun <run-id>` |
-| A running job stops partway and the organization's credit is $0 | Jobs stop when credit reaches $0 | An owner or admin adds credit at https://console.xenobox.dev/. Then `gh run rerun <run-id>` |
-| `xcode-select` or `setup-xcode` cannot find a version | The job pins an Xcode the Macs do not have | Use 27.2 or 26.6, the versions on every Mac |
+| The macOS job stays queued | The app is not installed, or this repository is missing from its list | The user adds it at `https://github.com/organizations/<owner>/settings/installations` (**Configure** next to **xenobox.dev**). Then `gh run cancel <run-id>` and `gh run rerun <run-id>` |
+| The run is cancelled and a pull request comment says **XenoBox did not start this job** | No card, or a failed or disputed payment. The comment says which | An owner or admin fixes it at https://console.xenobox.dev/. Then `gh run rerun <run-id>` |
+| A running job stops partway for billing | A payment failed or is disputed | For a failed payment, an owner or admin selects **Manage billing** at https://console.xenobox.dev/ and updates the payment method, and the unpaid amount is charged to it. For a dispute, email support@xenobox.dev. Then `gh run rerun <run-id>` |
+| `xcode-select` or `setup-xcode` cannot find a version | The job pins an Xcode the Mac does not have and does not replace. A missing 26.x normally runs on the nearest installed 26.x | Use 27.2 or 26.6, the versions on every Mac |
 | The job fails at code signing | The job has no certificate or profile. XenoBox does not store Apple keys | See [Apple signing](/apple-signing) |
 | The job stops at 360 minutes | The maximum job length | Split the job or lower `timeout-minutes` |
 

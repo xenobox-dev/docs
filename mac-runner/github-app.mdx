@@ -67,7 +67,7 @@ We do not provide fixed egress IPs. There is no XenoBox address to put on a comp
 | GitHub | Only APIs from the permission table above. For Contents, see [what XenoBox uses](#contents) |
 | Job Mac | The checkout your workflow gets, and URLs that job calls itself |
 | XenoBox | For GitHub Actions jobs, only the workflow checkout is on the Mac; env vars, keychain, and `.env` are not sent unless you committed them to Git |
-| Dodo Payments | Billing email, organization identifier, and amounts of credit added and used. Dodo Payments processes card numbers and XenoBox does not store them |
+| Dodo Payments | Billing email, organization identifier, GitHub account number and IP address of the person who adds a card, usage amounts, and a billing reference for each usage record. Dodo Payments processes card numbers and XenoBox does not store them |
 
 Job logs (XenoBox copies of logs kept on GitHub) are deleted after 7 days. Logs older than 7 days are not visible in the console or API.
 
@@ -75,14 +75,14 @@ Job logs (XenoBox copies of logs kept on GitHub) are deleted after 7 days. Logs 
 
 ### When you uninstall the app
 
-If you remove the GitHub app install, new jobs do not start from that point and jobs that never started are not billed. Jobs already running on Mac are billed only for the seconds until that job ends.
+If you remove the GitHub app install, new jobs do not start from that point and jobs that never started are not billed. Jobs already running on Mac are billed only until that job ends.
 
 | Stage | What remains | When it is removed |
 |---|---|---|
 | Right after uninstall | Usage history, sticky disk, cache, job logs | Usage history stays. New jobs do not start |
-| Sticky and cache | Sticky disk and cache entries | Cache: entries unused for 7 days. Sticky disk: 7 days after a job last used it. At $0 credit, the 24-hour rule in [When credit runs out](/reference/pricing#zero) applies |
+| Sticky and cache | Sticky disk and cache entries | Cache: entries unused for 7 days. Sticky disk: 7 days after a job last used it. When paid use ends, the 24-hour rule in [When cache and sticky disks are deleted](/reference/pricing#zero) applies |
 | Job logs | XenoBox copy of GitHub job logs | 7 days |
-| Credit | Credit left and usage records | They stay on the org. For refunds or billing errors email support@xenobox.dev. [Refund policy](/about/refund-policy) |
+| Billing | Card, usage, and payment records | They stay on the org. Usage that is still unpaid is charged later. For billing errors email support@xenobox.dev. [Refund policy](/about/refund-policy) |
 | Account deletion | Login and remaining data | Request account deletion at the same address. Payment and contract records are kept for the period required by law |
 
-Uninstalling the app does not return credit already used, and does not remove credit that is left.
+Uninstalling the app does not end paid use. End it first with **Cancel billing** in the [XenoBox console](https://console.xenobox.dev/). If the app is already uninstalled, an owner or admin emails [support@xenobox.dev](mailto:support@xenobox.dev). See [End paid use](/reference/pricing#leave).

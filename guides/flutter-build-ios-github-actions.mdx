@@ -11,7 +11,7 @@ icon: "book-open"
 my-org - https://docs.xenobox.dev/runner-setup
 ```
 
-Or follow [Quickstart](/quickstart) to install the GitHub app and run macOS jobs with `runs-on: xenobox-macos-latest`. Mac time is $0.03 per minute, billed by the second from credit you add. See [Pricing](/reference/pricing).
+Or follow [Quickstart](/quickstart) to install the GitHub app and run macOS jobs with `runs-on: xenobox-macos-latest`. Mac time is $0.03 per minute. See [Pricing](/reference/pricing).
 </Note>
 
 Flutter iOS builds need a Mac. Instead of hosted `macos-latest`, you can run the same workflow on XenoBox Mac with `runs-on: xenobox-macos-latest`.
@@ -42,6 +42,8 @@ jobs:
 
 Installing the Flutter SDK can add 2-3 minutes to a job. Set `cache: true` on `flutter-action` to store it with `actions/cache` for later runs. See [Flutter, Capacitor, KMP](/guides/frameworks).
 
+To sign the app and upload it to TestFlight, follow [Flutter, Expo and React Native](/apple-signing#frameworks) in Apple signing.
+
 ## Keep your GitHub Actions workflow
 
 If you already build on GitHub Actions, change only the macOS job's `runs-on` to `xenobox-macos-latest`.
@@ -52,12 +54,12 @@ jobs:
     runs-on: xenobox-macos-latest
 ```
 
-Job usage bills to the GitHub org that owns the repo. Install the [xenobox.dev app](https://github.com/apps/xenobox-dev/installations/new) on the repo (shown as xenobox.dev on GitHub). For a personal repo, create a free GitHub org, transfer the repo, and install the app. Before running jobs, add credit in the [XenoBox console](https://console.xenobox.dev/) ([Pricing](/reference/pricing)). See [Mac runner setup](/runner-setup).
+Job usage bills to the GitHub org that owns the repo. Install the [xenobox.dev app](https://github.com/apps/xenobox-dev/installations/new) on the repo (shown as xenobox.dev on GitHub). For a personal repo, create a free GitHub org, transfer the repo, and install the app. Before running jobs, add a card in the [XenoBox console](https://console.xenobox.dev/) ([Pricing](/reference/pricing)). See [Mac runner setup](/runner-setup).
 
 ## Check results
 
 Logs and test results stay on the GitHub job page. For failure causes, see [Failure diagnostics](/mac-runner#test-diagnostics).
 
-iOS build and test is $0.03 per minute, billed by the second. See [Pricing](/reference/pricing).
+iOS build and test is $0.03 per minute. See [Pricing](/reference/pricing).
 
 [Set up XenoBox](https://xenobox.dev/?ref=docs-flutter-build-ios-github-actions).
