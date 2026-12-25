@@ -1,19 +1,21 @@
 ---
 title: Flutter, Capacitor, Kotlin Multiplatform
-description: "Flutter, Capacitor, and Kotlin Multiplatform iOS jobs build and test on real Macs in GitHub Actions with `runs-on: xenobox-macos-latest`"
+description: "Build and test Flutter, Capacitor and Kotlin Multiplatform iOS apps on real Macs with one line: `runs-on: xenobox-macos-latest`."
 icon: "layer-group"
 sidebarTitle: "Flutter, Capacitor, KMP"
 ---
 
-With a workflow in the repo, XenoBox Mac runners read the framework from your project files and run prep and builds on the same Mac. You do not need to upload `node_modules`, Pods, or the Flutter SDK separately. See [Mac runner](/mac-runner) and [Agent runner setup](/runner-setup).
+A XenoBox Mac runs the steps in your GitHub Actions workflow. It does not detect the framework or prepare the project for you, so your steps install the packages, prepare the iOS project and start the build, as in the examples below. CocoaPods downloads, Gradle caches and `DerivedData` stay on [repo disk](/mac-runner#cache-steps) for the next run of the job. For what repo disk does not keep, such as the Flutter SDK, use `actions/cache`. See [Mac runner](/mac-runner) and [Agent runner setup](/runner-setup).
 
-| Framework | Detected by | iOS project to build |
+| Framework | Project file | iOS project to build |
 | --- | --- | --- |
 | Flutter | `pubspec.yaml` containing `sdk: flutter` | `ios/Runner.xcworkspace` |
 | Capacitor | `capacitor.config.ts`, `.js`, or `.json` | `ios/App/App.xcodeproj`, or `ios/App/App.xcworkspace` with CocoaPods |
 | Kotlin Multiplatform | Multiplatform plugin in `build.gradle.kts` or `iosApp/*.xcodeproj` | `iosApp` |
 
 If you have multiple workspaces or schemes, set the matching path and `-scheme` in workflow steps.
+
+In the workflows below, `timeout-minutes: 30` ends a stuck job after 30 minutes. Without it, the job can run, and be billed, for up to 360 minutes. Raise it if your build needs longer.
 
 ## Flutter
 
@@ -23,12 +25,18 @@ on:
   push:
     branches: [main]
   pull_request:
+permissions:
+  contents: read
 jobs:
   ios:
     runs-on: xenobox-macos-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
       - run: |
           flutter pub get
           flutter precache --ios
@@ -37,7 +45,7 @@ jobs:
           flutter test
 ```
 
-Downloading the Flutter SDK and Dart packages can add 2-3 minutes to a job. Neither is kept on [repo disk](/mac-runner#cache-steps). Set `cache: true` on `flutter-action` to store both with `actions/cache` for later jobs. CocoaPods downloads and `DerivedData` stay on repo disk with no setup. Match the Flutter version in `.fvmrc`, `.flutter-version`, or `environment:` / `flutter:` in `pubspec.yaml` with `flutter-version` in `flutter-action`. If there is no `ios/`, run `flutter create --platforms=ios .` once in the job.
+Downloading the Flutter SDK and Dart packages can add 2-3 minutes to a job. Neither is kept on [repo disk](/mac-runner#cache-steps). The workflow above sets `cache: true` on `flutter-action`, which stores both with `actions/cache` for later jobs. CocoaPods downloads and `DerivedData` stay on repo disk with no setup. `channel: stable` installs the newest stable release. To stay on one version, match the Flutter version in `.fvmrc`, `.flutter-version`, or `environment:` / `flutter:` in `pubspec.yaml` with `flutter-version` in `flutter-action`. If there is no `ios/`, run `flutter create --platforms=ios .` once in the job.
 
 `flutter test` runs only `test/`. `integration_test/` needs a simulator; add `flutter test integration_test` and a booted simulator `udid` to the workflow above.
 
@@ -54,12 +62,16 @@ on:
 jobs:
   ios:
     runs-on: xenobox-macos-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
       - run: |
           npm ci
           npm run build --if-present
+          if [ ! -d ios ]; then npx cap add ios; fi
           npx cap sync ios
           xcodebuild -project ios/App/App.xcodeproj -scheme App -destination 'platform=iOS Simulator,name=iPhone 17' build
 ```
@@ -77,6 +89,7 @@ on:
 jobs:
   ios:
     runs-on: xenobox-macos-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - run: |
@@ -88,6 +101,6 @@ Gradle downloads and caches (`~/.gradle/caches`, `~/.gradle/wrapper`) stay on [r
 
 ## Custom steps
 
-Instead of shared prep, call a script from a workflow `run` step, e.g. `bash scripts/ci-ios.sh` in the repo.
+To keep the commands in a script instead of the workflow file, add the script to your repository and call it from a `run` step, such as `run: bash scripts/ci-ios.sh`.
 
 Follow [Quickstart](/quickstart) or paste `owner/repo - https://docs.xenobox.dev/runner-setup` into your agent. [Set up XenoBox](https://xenobox.dev/?ref=docs-frameworks).

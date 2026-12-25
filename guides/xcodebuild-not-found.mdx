@@ -1,6 +1,6 @@
 ---
 title: "Fix xcodebuild: command not found on Linux CI"
-description: "xcodebuild ships with Xcode, and Xcode runs only on Mac, so Linux CI reports command not found. Run the same xcodebuild on XenoBox Mac runners; logs stay on GitHub."
+description: "xcodebuild ships with Xcode, which runs only on a Mac, so Linux CI cannot find it. Run the same command on a Mac runner."
 icon: "book-open"
 ---
 
@@ -33,10 +33,13 @@ on:
 jobs:
   build:
     runs-on: xenobox-macos-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - run: xcodebuild -scheme App -destination 'platform=iOS Simulator,name=iPhone 17' build
 ```
+
+`timeout-minutes: 30` ends a stuck job after 30 minutes. Without it, the job can run, and be billed, for up to 360 minutes. Raise it if your build needs longer.
 
 On success, GitHub Actions logs show `** BUILD SUCCEEDED **`.
 

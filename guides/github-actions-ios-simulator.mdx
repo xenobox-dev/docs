@@ -1,6 +1,7 @@
 ---
-title: "Run iOS Simulator tests without a GitHub Actions macOS runner"
-description: "Run xcodebuild tests on the iOS Simulator with XenoBox Mac runners in GitHub Actions so changes do not sit in the hosted macOS queue."
+title: "Run iOS Simulator tests in GitHub Actions on a XenoBox Mac"
+"og:title": "Run iOS Simulator tests in GitHub Actions - XenoBox"
+description: "Run xcodebuild tests on the iOS Simulator with XenoBox Mac runners, so changes do not wait in the hosted macOS runner queue."
 icon: "book-open"
 ---
 
@@ -19,14 +20,21 @@ on:
 jobs:
   test:
     runs-on: xenobox-macos-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - run: xcodebuild test -scheme App -destination 'platform=iOS Simulator,name=iPhone 17'
 ```
 
+`timeout-minutes: 30` ends a stuck job after 30 minutes. Without it, the job can run, and be billed, for up to 360 minutes. Raise it if your build needs longer.
+
 If the project has multiple schemes or workspaces, set `-scheme` or `-workspace` in the step. To run on several simulators, split devices with `strategy.matrix` or add per-device `run` steps. See [Testing](/mac-runner#test-diagnostics) and [Test on multiple devices](/guides/app-store-screenshots-automation#test-on-multiple-devices).
 
 ```yaml title="Multiple simulators example"
+jobs:
+  test:
+    runs-on: xenobox-macos-latest
+    timeout-minutes: 30
     strategy:
       matrix:
         device: ["iPhone 17e", "iPhone 18 Pro Max"]
@@ -34,6 +42,8 @@ If the project has multiple schemes or workspaces, set `-scheme` or `-workspace`
       - uses: actions/checkout@v4
       - run: xcodebuild test -scheme App -destination "platform=iOS Simulator,name=${{ matrix.device }}"
 ```
+
+Keep Xcode 27.2, the default, for this job. `iPhone 18 Pro Max` is only on iOS 27.2, so with Xcode 26.6 and iOS 26.5 the device is missing and the test fails. Simulator tests do not start with Xcode 26.6 on these Macs, whichever device you pick.
 
 For the device names on each iOS version, see [Simulator devices](/reference/hardware#simulators). To stop early when a simulator is missing, add the [simulator check](/reference/hardware#simulator-check) before the test step.
 

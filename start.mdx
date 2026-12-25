@@ -1,7 +1,8 @@
 ---
 title: "Agent setup"
+"og:title": "Agent setup: macOS GitHub Actions runner - XenoBox"
 sidebarTitle: "Agent setup (start.md)"
-description: "One prompt for Claude Code, Codex or Cursor: point the macOS jobs at XenoBox, open the pull request and watch the first build. Nothing to install"
+description: "One prompt for a coding agent: move your macOS GitHub Actions jobs to XenoBox, open a pull request and watch the first build."
 icon: "robot"
 ---
 
@@ -15,7 +16,7 @@ Move this repository's macOS jobs to XenoBox and open a pull request. The steps 
 The agent does the rest and stops once, to give you two links: install the GitHub app, and add a card. At the end you review and merge the pull request.
 </Note>
 
-# XenoBox setup for coding agents
+## XenoBox setup for coding agents
 
 This page is written for you, the agent. Work through the steps in order.
 
@@ -34,7 +35,7 @@ You are finished when the user has a pull request link and the result of one run
 | Branches | Work on a new branch. Never push to the default branch. |
 | Scope | Touch only files under `.github/workflows`. Leave Linux and Windows jobs alone. |
 | Language | Reply in the language the user writes in. |
-| Numbers | For prices, link to https://docs.xenobox.dev/reference/pricing instead of quoting from memory. |
+| Numbers | For prices, link to the [XenoBox pricing page](https://docs.xenobox.dev/reference/pricing) instead of quoting from memory. |
 
 ## Step 1: Look at the repository
 
@@ -45,8 +46,8 @@ gh api "repos/{owner}/{repo}" --jq '"repo_id=\(.id) owner_id=\(.owner.id) owner_
 grep -nE "runs-on|macos-|xcode" -i -r .github/workflows
 ```
 
-- `owner_type=User`: stop. XenoBox runs jobs only for GitHub organizations. The user creates a free one at https://github.com/organizations/plan and moves the repository with **Settings > General > Transfer ownership** (see [Personal account or organization](/guides/personal-vs-org-start)).
-- `gh` is missing or signed out: ask the user to install it from https://cli.github.com or run `gh auth login`.
+- `owner_type=User`: stop. XenoBox runs jobs only for GitHub organizations. The user creates a free one on the [GitHub new organization page](https://github.com/organizations/plan) and moves the repository with **Settings > General > Transfer ownership** (see [Personal account or organization](/guides/personal-vs-org-start)).
+- `gh` is missing or signed out: ask the user to install the [GitHub CLI](https://cli.github.com) or run `gh auth login`.
 - `gh auth status` prints a `Token scopes` line without `workflow`: GitHub refuses a push over HTTPS that changes workflow files. Ask the user to run `gh auth refresh -h github.com -s workflow`. Put it in the step 3 message, or ask on its own before you push if step 3 needs no message. Skip this when the `origin` address starts with `git@` or `ssh://`.
 
 ## Step 2: Change runs-on and commit
@@ -55,7 +56,7 @@ grep -nE "runs-on|macos-|xcode" -i -r .github/workflows
 git switch -c xenobox-setup
 ```
 
-**The repository has macOS jobs.** Change only their `runs-on` value, or the matrix entries that feed it, to `xenobox-macos-latest`. Keep every other line as it is. Cache steps come after the first commit.
+**The repository has macOS jobs.** Change only their `runs-on` value, or the matrix entries that feed it, to `xenobox-macos-latest`. Keep every other line as it is, including cache steps, unless the table says otherwise.
 
 | Current value | Change it? |
 |---|---|
@@ -63,10 +64,13 @@ git switch -c xenobox-setup
 | macOS labels of another runner provider | Yes |
 | `macos-13`, and labels with `-intel` or `-large` | No. Those are Intel Macs, XenoBox has Apple silicon only |
 | `self-hosted` lists or `group:` objects | No. Those are the organization's own machines |
+| Any macOS label on a job that runs iOS Simulator tests with Xcode 26 | Yes, and select Xcode 27.2 for the tests in the same commit. If the tests must run with Xcode 26, no. Leave the job on its current runner |
 | Any macOS label on a job that builds or tests for tvOS, visionOS or watchOS, including their simulators | No. XenoBox does not support these now. Leave the job on its GitHub-hosted runner. In a shared matrix, change only the other entries |
 | `ubuntu-*`, `windows-*` | No |
 
-XenoBox Macs run macOS 27.2.1. Xcode 27.2 is the default, and Xcode 26.6 is also on every Mac. A job that pins a 26.x version the Mac does not have does not fail for that reason: it runs on the nearest 26.x installed on that Mac, such as 26.5 or 26.6, and the job log names the version used. Jobs pinned to 26.0 and 26.2 can therefore run on the same Xcode. A simulator pinned to an exact OS version is not replaced and can still fail.
+XenoBox Macs run macOS 27.2.1. Every Mac has Xcode 27.2, the default, and Xcode 26.6. A Mac can also have other versions, such as 26.5. A job that pins an older 26.x version the Mac does not have does not fail for that reason: it builds with a newer 26.x on that Mac, such as 26.5 or 26.6, and the job log names the version used. The version can change between runs, and jobs pinned to 26.0 and 26.2 can run on the same Xcode. A simulator pinned to an exact OS version is not replaced and can still fail.
+
+Simulator tests do not start with any Xcode 26 version on these Macs. Builds and archives work. To keep building with Xcode 26.6, run `xcodebuild build-for-testing` with it, then `xcodebuild test-without-building` with Xcode 27.2. See [Pin the Xcode version](/guides/ios-toolchain-after-switching#xcode).
 
 If a job pins an Xcode version other than 27.2 or 26.6, or an exact simulator version, tell the user in the pull request that this line may need to change too. Do not hold the change back for it: the pull request runs on XenoBox before anything is merged, so its result is the answer.
 
@@ -83,12 +87,16 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
-      - run: xcodebuild -scheme <scheme> -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build
+      - run: xcodebuild -scheme <scheme> -destination 'generic/platform=iOS Simulator' ARCHS=arm64 CODE_SIGNING_ALLOWED=NO build
 ```
 
 Keep `timeout-minutes`: without it, a stuck job can run, and be billed, for up to 360 minutes. Raise it if the build needs longer than 30 minutes. Do not add `concurrency`: XenoBox already cancels the older run on a pull request at no charge, and `concurrency` [turns that off](/mac-runner#concurrency).
 
 To fill in `<scheme>`, run `git ls-files "*.xcscheme"`: the file name without `.xcscheme` is the scheme. If nothing is listed, use `xcodebuild -list -project <name>.xcodeproj` or `xcodebuild -list -workspace <name>.xcworkspace` as the `run` line for the first run, then read the names under **Schemes** in the job log.
+
+`iOS Simulator` here is an `xcodebuild` destination. It builds the app for the simulator that comes with Xcode, inside the GitHub Actions job.
+
+`ARCHS=arm64` builds the app for Apple silicon simulators only. Without it, this destination can compile the app a second time for Intel simulators. Remove it if the project needs an Intel simulator build, or if a dependency does not support arm64 simulators.
 
 Install Flutter, Node or CocoaPods dependencies in steps before `xcodebuild` when the project needs them.
 
@@ -100,21 +108,7 @@ git commit -m "Run macOS jobs on XenoBox"
 git diff --stat HEAD~1
 ```
 
-**Drop the cache steps XenoBox already covers.** After a job succeeds, XenoBox keeps its downloaded packages and `DerivedData` on a sticky disk for the next run of the same job, with nothing to set up. An `actions/cache` step for the same files only adds download time. Remove the step when all three are true:
-
-- Its job now runs only on `xenobox-macos-latest`.
-- Every path it lists is one of these: `~/Library/Caches/org.swift.swiftpm`, `~/Library/Developer/Xcode/DerivedData`, `~/Library/Caches/CocoaPods`, `~/.cocoapods/repos`.
-- No other step uses its `id`.
-
-Keep every other cache step, including Homebrew, npm, and folders inside the checkout such as `Pods` and `SourcePackages`. The [full list of paths](/mac-runner#cache-steps) says which ones the disk keeps.
-
-If you removed a step, make it a second commit, so the user can review it or undo it separately:
-
-```bash
-git add .github/workflows
-git commit -m "Remove cache steps the sticky disk covers"
-git diff --stat HEAD~1
-```
+**Leave the cache steps as they are.** `actions/cache` keeps working on XenoBox. Some of these steps are no longer needed after the move, but removing them is a separate change for later. Step 4 says when to suggest it.
 
 ## Step 3: Let the user connect XenoBox
 
@@ -134,7 +128,7 @@ Fill in the ids from step 1:
 
 > Two things only you can do, about a minute each:
 > 1. Install the GitHub app. The organization and this repository are already selected: `https://github.com/apps/xenobox-dev/installations/new/permissions?suggested_target_id=<owner_id>&repository_ids[]=<repo_id>`
-> 2. Add a card at https://console.xenobox.dev/. Adding it costs nothing. The card pays for what you use: $0.03 per minute.
+> 2. Add a card in the [XenoBox console](https://console.xenobox.dev/). Adding it costs nothing. The card pays for what you use: $0.03 per minute.
 >
 > Tell me when both are done, or if they already were.
 
@@ -142,7 +136,7 @@ An organization owner has to install the app. When the user is not one, GitHub s
 
 ## Step 4: Open the pull request and watch the run
 
-Push only now. A job queued before the app is installed may never reach XenoBox. If you removed cache steps, name them in the pull request body.
+Push only now. A job queued before the app is installed may never reach XenoBox.
 
 ```bash
 git push -u origin xenobox-setup
@@ -155,18 +149,26 @@ gh run watch <run-id> --exit-status
 - The list is empty: GitHub can take a few seconds to create the run. Wait 5 seconds and run the same `gh run list` command again, for up to a minute. Keep `--commit`: without it, the list can show an older run from the same branch. Watch and report only runs of the current commit.
 - Still no run after a minute: the workflow does not start on pull requests. If it has `workflow_dispatch`, run `gh workflow run <file> --ref xenobox-setup`. Otherwise tell the user which event starts it.
 - The macOS job is still queued after 3 minutes: see Troubleshooting.
-- The run is cancelled before the macOS job starts: run `gh pr view --comments`. XenoBox writes the reason in a pull request comment, not in the run log. A run started with `gh workflow run` may have no comment. Then ask the user to look at https://console.xenobox.dev/.
+- The run is cancelled before the macOS job starts: run `gh pr view --comments`. XenoBox writes the reason in a pull request comment, not in the run log. A run started with `gh workflow run` may have no comment. Then ask the user to look at the [XenoBox console](https://console.xenobox.dev/).
 
-When it ends, tell the user the pull request link, which jobs ran on XenoBox, how long they took and whether they passed, and which jobs you left on their old runner and why. For a failure, read `gh run view <run-id> --log-failed` and say what to fix. Compile errors, failing tests and missing secrets belong to the project. To go back, the user closes the pull request or restores the old `runs-on` value. If you removed cache steps, restore them too: other runners do not have the sticky disk.
+When it ends, tell the user the pull request link, which jobs ran on XenoBox, how long they took and whether they passed, and which jobs you left on their old runner and why. For a failure, read `gh run view <run-id> --log-failed` and say what to fix. Compile errors, failing tests and missing secrets belong to the project. To go back, the user closes the pull request or restores the old `runs-on` value.
+
+**Cache steps the user can remove later.** After a job succeeds, XenoBox keeps its downloaded packages and `DerivedData` on a sticky disk for the next run of the same job, with nothing to set up. An `actions/cache` step for the same files only adds download time. When the job has passed on XenoBox, name each step that meets all three conditions, and offer to remove them in a separate pull request after this one is merged:
+
+- Its job now runs only on `xenobox-macos-latest`.
+- Every path it lists is one of these: `~/Library/Caches/org.swift.swiftpm`, `~/Library/Developer/Xcode/DerivedData`, `~/Library/Caches/CocoaPods`, `~/.cocoapods/repos`.
+- No other step uses its `id`.
+
+Keep every other cache step, including Homebrew, npm, and folders inside the checkout such as `Pods` and `SourcePackages`. The [full list of paths](/mac-runner#cache-steps) says which ones the disk keeps. If the job later goes back to another runner, restore the removed steps too: other runners do not have the sticky disk.
 
 ## Troubleshooting
 
 | You see | Likely cause | Next step |
 |---|---|---|
 | The macOS job stays queued | The app is not installed, or this repository is missing from its list | The user adds it at `https://github.com/organizations/<owner>/settings/installations` (**Configure** next to **xenobox.dev**). Then `gh run cancel <run-id>` and `gh run rerun <run-id>` |
-| The run is cancelled and a pull request comment says **XenoBox did not start this job** | No card, or a failed or disputed payment. The comment says which | An owner or admin fixes it at https://console.xenobox.dev/. Then `gh run rerun <run-id>` |
-| A running job stops partway for billing | A payment failed or is disputed | For a failed payment, an owner or admin selects **Manage billing** at https://console.xenobox.dev/ and updates the payment method, and the unpaid amount is charged to it. For a dispute, email support@xenobox.dev. Then `gh run rerun <run-id>` |
-| `xcode-select` or `setup-xcode` cannot find a version | The job pins an Xcode the Mac does not have and does not replace. A missing 26.x normally runs on the nearest installed 26.x | Use 27.2 or 26.6, the versions on every Mac |
+| The run is cancelled and a pull request comment says **XenoBox did not start this job** | No card, or a failed or disputed payment. The comment says which | An owner or admin fixes it in the [XenoBox console](https://console.xenobox.dev/). Then `gh run rerun <run-id>` |
+| A running job stops partway for billing | A payment failed or is disputed | For a failed payment, an owner or admin selects **Manage billing** in the [XenoBox console](https://console.xenobox.dev/) and updates the payment method, and the unpaid amount is charged to it. For a dispute, email support@xenobox.dev. Then `gh run rerun <run-id>` |
+| `xcode-select` or `setup-xcode` cannot find a version | The job pins an Xcode the Mac does not have and does not replace. An older 26.x normally builds with a newer 26.x on that Mac | Use 27.2 or 26.6, the versions on every Mac |
 | The job fails at code signing | The job has no certificate or profile. XenoBox does not store Apple keys | See [Apple signing](/apple-signing) |
 | The job stops at 360 minutes | The maximum job length | Split the job or lower `timeout-minutes` |
 

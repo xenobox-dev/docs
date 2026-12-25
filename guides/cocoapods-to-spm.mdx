@@ -1,6 +1,7 @@
 ---
 title: "Move an iOS app from CocoaPods to Swift Package Manager"
-description: "Step-by-step: list your pods, move to SPM, then verify the build in CI."
+"og:title": "Move from CocoaPods to Swift Package Manager - XenoBox"
+description: "Move a native iOS app from CocoaPods to Swift Package Manager: list your pods, add packages, fix build errors and verify in CI."
 icon: "book-open"
 ---
 
@@ -70,12 +71,16 @@ The first build in step 6 writes the exact versions to `YourApp.xcodeproj/projec
 
 ```bash
 xcodebuild -resolvePackageDependencies -project YourApp.xcodeproj
-xcodebuild -project YourApp.xcodeproj -scheme YourApp -destination 'generic/platform=iOS Simulator' build
+xcodebuild -project YourApp.xcodeproj -scheme YourApp -destination 'generic/platform=iOS Simulator' ARCHS=arm64 build
 ```
+
+`ARCHS=arm64` builds the app for Apple silicon simulators only. Without it, this destination can compile the app a second time for Intel simulators. Remove it if you need an Intel simulator build, or if a dependency does not support arm64 simulators.
 
 ## Verify on a Mac
 
 Each step needs a macOS build. Push a branch and a XenoBox Mac runner builds it.
+
+`timeout-minutes: 30` ends a stuck job after 30 minutes. Without it, the job can run, and be billed, for up to 360 minutes. Raise it if your build needs longer.
 
 ```yaml title=".github/workflows/spm-migrate.yml"
 name: SPM migrate check
@@ -87,11 +92,12 @@ permissions:
 jobs:
   build:
     runs-on: xenobox-macos-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - run: |
           xcodebuild -resolvePackageDependencies -project YourApp.xcodeproj
-          xcodebuild -project YourApp.xcodeproj -scheme YourApp -destination 'generic/platform=iOS Simulator' build
+          xcodebuild -project YourApp.xcodeproj -scheme YourApp -destination 'generic/platform=iOS Simulator' ARCHS=arm64 build
 ```
 
 You can put `pod deintegrate` in a `run` step in the same job. See [Mac runner](/mac-runner#migrate).

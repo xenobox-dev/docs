@@ -1,6 +1,6 @@
 ---
 title: "Notarize Mac apps directly in GitHub Actions"
-description: "XenoBox does not perform Developer ID signing or notarization. Run notarytool, stapler, and DMG in your workflow with your own certificate, and use notarytool log when notarization is rejected."
+description: "Run notarytool, stapler and DMG steps in your own GitHub Actions workflow with your own certificate, and read rejection logs."
 icon: "stamp"
 sidebarTitle: "Notarize Mac apps yourself"
 ---
@@ -19,14 +19,16 @@ XenoBox does not Developer ID sign or notarize Mac apps. Unsigned `.app` bundles
 | `APPLE_APP_SPECIFIC_PASSWORD` | App-specific password for that Apple ID |
 | `APPLE_TEAM_ID` | Team ID |
 
-<span id="workflow" />
-
 ## Workflow
 
 ```yaml
+permissions:
+  contents: read
+
 jobs:
   notarize:
     runs-on: xenobox-macos-latest
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - name: Import certificate
@@ -35,18 +37,27 @@ jobs:
           P12_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
         run: |
           KEYCHAIN="$RUNNER_TEMP/build.keychain"
-          security create-keychain -p "" "$KEYCHAIN"
+          KEYCHAIN_PASSWORD="$(uuidgen)"
+          security create-keychain -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN"
           security set-keychain-settings -lut 21600 "$KEYCHAIN"
           security default-keychain -s "$KEYCHAIN"
-          security unlock-keychain -p "" "$KEYCHAIN"
+          security unlock-keychain -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN"
           echo "$P12" | base64 --decode > "$RUNNER_TEMP/cert.p12"
           security import "$RUNNER_TEMP/cert.p12" -k "$KEYCHAIN" -f pkcs12 -P "$P12_PASSWORD" -T /usr/bin/codesign
-          security set-key-partition-list -S apple-tool:,apple: -s -k "" "$KEYCHAIN"
+          security set-key-partition-list -S apple-tool:,apple: -s -k "$KEYCHAIN_PASSWORD" "$KEYCHAIN"
           rm -f "$RUNNER_TEMP/cert.p12"
       - name: Build and sign
+        env:
+          IDENTITY: "Developer ID Application: <Name> (<Team ID>)"
         run: |
           xcodebuild -scheme MyMacApp -destination platform=macOS -archivePath "$RUNNER_TEMP/app.xcarchive" archive
-          codesign --force --options runtime --timestamp --sign "Developer ID Application" "$RUNNER_TEMP/app.xcarchive/Products/Applications/MyMacApp.app"
+          APP="$RUNNER_TEMP/app.xcarchive/Products/Applications/MyMacApp.app"
+          for item in "$APP"/Contents/Frameworks/* "$APP"/Contents/MacOS/*; do
+            if [ -e "$item" ] && [ "$item" != "$APP/Contents/MacOS/MyMacApp" ]; then
+              codesign --force --options runtime --timestamp --sign "$IDENTITY" "$item"
+            fi
+          done
+          codesign --force --options runtime --timestamp --sign "$IDENTITY" "$APP"
       - name: DMG
         run: hdiutil create -volname MyMacApp -srcfolder "$RUNNER_TEMP/app.xcarchive/Products/Applications/MyMacApp.app" -ov -format UDZO "$RUNNER_TEMP/MyMacApp.dmg"
       - name: Notarize and staple
@@ -55,7 +66,11 @@ jobs:
           APPLE_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
         run: |
-          xcrun notarytool submit "$RUNNER_TEMP/MyMacApp.dmg" --apple-id "$APPLE_ID" --password "$APPLE_PASSWORD" --team-id "$APPLE_TEAM_ID" --wait
+          login=(--apple-id "$APPLE_ID" --password "$APPLE_PASSWORD" --team-id "$APPLE_TEAM_ID")
+          xcrun notarytool submit "$RUNNER_TEMP/MyMacApp.dmg" "${login[@]}" --output-format json > "$RUNNER_TEMP/notary.json"
+          id=$(jq -er '.id' "$RUNNER_TEMP/notary.json")
+          echo "Notary submission ID: $id" | tee -a "$GITHUB_STEP_SUMMARY"
+          xcrun notarytool wait "$id" "${login[@]}" --timeout 15m
           xcrun stapler staple "$RUNNER_TEMP/MyMacApp.dmg"
       - uses: actions/upload-artifact@v4
         with:
@@ -63,9 +78,19 @@ jobs:
           path: ${{ runner.temp }}/MyMacApp.dmg
 ```
 
+`timeout-minutes: 60` ends a stuck job after 60 minutes. Without it, the job can run, and be billed, for up to 360 minutes. Raise it if your build needs longer.
+
 Create the keychain only under `$RUNNER_TEMP` and delete the `.p12` right after import. The VM is wiped when the job ends, but do not `echo` secret values or print them with `set -x`. See [Keep secrets out of logs](/guides/private-packages#logs).
 
 The notarization step waits while Apple processes the submission. Waiting time counts as Mac run time and is billed. The maximum job length is 360 minutes. If rejected, find the cause with [Find why notarization was rejected](#why-rejected).
+
+<span id="timeout" />
+
+## Limit the wait and finish later
+
+`notarytool` has no time limit unless you set one. The examples on this page stop waiting after 15 minutes, and the job fails. Apple keeps processing the submission, but the DMG is deleted with the Mac when the job ends.
+
+To finish later without a new build, use the two-job workflow in [Fix Mac notarization stuck In Progress](/guides/notarization-stuck#workflow). It keeps the DMG and the submission ID, so you re-run only the job that waits. For the first notarization on a new Apple developer account, see [Before your first release](/guides/notarization-stuck#first).
 
 <span id="api-key" />
 
@@ -80,10 +105,17 @@ The notarization step waits while Apple processes the submission. Waiting time c
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
           ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
         run: |
+          trap 'rm -f "$RUNNER_TEMP/AuthKey.p8"' EXIT
           printf '%s' "$ASC_KEY_P8" | base64 --decode > "$RUNNER_TEMP/AuthKey.p8"
-          xcrun notarytool submit "$RUNNER_TEMP/MyMacApp.dmg" --key "$RUNNER_TEMP/AuthKey.p8" --key-id "$ASC_KEY_ID" --issuer "$ASC_ISSUER_ID" --wait
+          login=(--key "$RUNNER_TEMP/AuthKey.p8" --key-id "$ASC_KEY_ID" --issuer "$ASC_ISSUER_ID")
+          xcrun notarytool submit "$RUNNER_TEMP/MyMacApp.dmg" "${login[@]}" --output-format json > "$RUNNER_TEMP/notary.json"
+          id=$(jq -er '.id' "$RUNNER_TEMP/notary.json")
+          echo "Notary submission ID: $id" | tee -a "$GITHUB_STEP_SUMMARY"
+          xcrun notarytool wait "$id" "${login[@]}" --timeout 15m
           xcrun stapler staple "$RUNNER_TEMP/MyMacApp.dmg"
 ```
+
+The `trap` line deletes the key file when the step ends, including when notarization fails.
 
 <span id="why-rejected" />
 
@@ -94,7 +126,7 @@ When notarization is rejected, Apple often returns a single line like "The softw
 ```bash
 xcrun notarytool submit "$RUNNER_TEMP/MyMacApp.dmg" \
   --apple-id "$APPLE_ID" --password "$APPLE_PASSWORD" --team-id "$APPLE_TEAM_ID" \
-  --wait --output-format json > notary.json
+  --wait --timeout 15m --output-format json > notary.json
 cat notary.json
 ```
 
@@ -115,13 +147,23 @@ The log JSON `issues` array has one entry per rejection reason. `path` is the fi
 | `The executable does not have the hardened runtime enabled` | Signed without Hardened Runtime | Add `codesign --options runtime` when signing. In Xcode signing, turn on Hardened Runtime under Signing & Capabilities |
 | `The signature does not include a secure timestamp` | Signed without a timestamp | Add `codesign --timestamp`. Without `--timestamp`, `--options runtime` alone is not enough to pass notarization |
 | `The binary is not signed with a valid Developer ID certificate` | Signed with Apple Development or ad-hoc certificate | Re-sign with Developer ID Application and confirm the name appears in `security find-identity -v -p codesigning` first |
-| `The binary is not signed` with a path under `.app/Contents/Frameworks/...` or `Contents/Resources` | Unsigned frameworks, dylibs, helpers, or executable scripts inside the app | Sign inside-out. Sign frameworks, dylibs, and helpers first with `codesign --force --options runtime --timestamp --sign "Developer ID Application" <file>`, then sign `.app` last |
+| `The binary is not signed` with a path under `.app/Contents/Frameworks/...` or `Contents/Resources` | Unsigned frameworks, dylibs, helpers, or executable scripts inside the app | Sign inside-out. Sign frameworks, dylibs, and helpers first with `codesign --force --options runtime --timestamp --sign "Developer ID Application: <Name> (<Team ID>)" <file>`, then sign `.app` last |
 | `The signature of the binary is invalid` | File changed after signing, or inner signatures broke after bundling | Re-sign after changing the app or adding resources, and recreate the DMG from the signed app |
 | `A sealed resource is missing or invalid` | Added or removed resources after signing | Sign only after build and resource copy are finished |
 | `The executable requests the com.apple.security.get-task-allow entitlement` | Debug entitlement left in | Rebuild Release and confirm `get-task-allow` is absent with `codesign -d --entitlements :- <file>` |
 | `The bundle identifier ... is not consistent` | Profile, Info.plist, and signed app bundle ID disagree | Match provisioning profile App ID and `CFBundleIdentifier` in `Info.plist` |
 
-Verify signing before submitting for notarization.
+<span id="error-7000" />
+
+### Error 7000: Team is not yet configured for notarization
+
+The log shows `"statusCode": 7000` and `Team is not yet configured for notarization`, often with `"issues": null`. The problem is in your Apple developer account, not in the app or on the Mac. A new build or another run does not fix it.
+
+Stop submitting. The Account Holder should check for agreements to accept at [developer.apple.com/account](https://developer.apple.com/account), then [contact Apple Developer Programs Support](https://developer.apple.com/contact/) with the Team ID and submission ID. Submit again after Apple confirms the fix.
+
+<span id="verify" />
+
+### Check the signature before you submit
 
 ```bash
 codesign --verify --deep --strict --verbose=2 "$RUNNER_TEMP/app.xcarchive/Products/Applications/MyMacApp.app"
@@ -134,12 +176,52 @@ spctl --assess --type execute --verbose=4 "$RUNNER_TEMP/app.xcarchive/Products/A
 
 [Notarization fails if the app bundle changes after you sign it](https://developer.apple.com/documentation/security/resolving-common-notarization-issues). Sign from the inside out, so that signing a framework or helper never changes a bundle you already signed.
 
+The **Build and sign** step in the [workflow](#workflow) follows this order:
+
 1. Sign frameworks and dylibs under `Contents/Frameworks` and helper executables under `Contents/MacOS`
 2. Sign the app bundle `.app` with `--options runtime --timestamp`
 3. Create the DMG from the signed app
 4. Notarize the DMG and run `stapler staple`
 
-To sign the DMG itself, after adding the app run `codesign --timestamp` on the DMG. Changing the app inside a signed DMG breaks the DMG signature.
+The step skips the main executable, `Contents/MacOS/MyMacApp`, because signing the `.app` signs it too. Replace `IDENTITY` with the full certificate name that `security find-identity -v -p codesigning` prints. If the app also has code in `Contents/PlugIns` or `Contents/XPCServices`, or a framework contains its own helpers, sign those first.
+
+`codesign --force` does not keep the old entitlements. If the app or a helper needs entitlements, add `--entitlements <file>` to the command that signs it.
+
+To sign the DMG itself, run this after you create the DMG and before you notarize it:
+
+```bash
+codesign --force --timestamp --sign "Developer ID Application: <Name> (<Team ID>)" "$RUNNER_TEMP/MyMacApp.dmg"
+```
+
+Changing the app inside a signed DMG breaks the DMG signature.
+
+<span id="pkg" />
+
+## Sign a PKG installer
+
+A `.pkg` needs a **Developer ID Installer** certificate. The Developer ID Application certificate signs the app and the DMG, but not the `.pkg`.
+
+1. Export both certificates with their private keys into one `.p12`, and use it for `APPLE_CERTIFICATE_P12_BASE64`
+2. Add `-T /usr/bin/pkgbuild -T /usr/bin/productsign` to the `security import` command in the workflow
+3. Sign the app as above, then replace the **DMG** step with this one:
+
+```yaml
+      - name: PKG
+        env:
+          INSTALLER_IDENTITY: "Developer ID Installer: <Name> (<Team ID>)"
+        run: |
+          APP="$RUNNER_TEMP/app.xcarchive/Products/Applications/MyMacApp.app"
+          pkgbuild --component "$APP" --install-location /Applications --timestamp --sign "$INSTALLER_IDENTITY" "$RUNNER_TEMP/MyMacApp.pkg"
+          pkgutil --check-signature "$RUNNER_TEMP/MyMacApp.pkg"
+```
+
+If another tool already made an unsigned installer, sign it with `productsign`:
+
+```bash
+productsign --timestamp --sign "Developer ID Installer: <Name> (<Team ID>)" unsigned.pkg "$RUNNER_TEMP/MyMacApp.pkg"
+```
+
+Then use `MyMacApp.pkg` instead of `MyMacApp.dmg` in the notarize, staple and upload steps. To see the installer certificate, run `security find-identity -v`. With `-p codesigning` it is not listed.
 
 <span id="workflow-reject" />
 
@@ -156,11 +238,18 @@ When notarization returns `Invalid`, upload the log JSON as a job artifact so yo
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
         run: |
           set +e
-          xcrun notarytool submit "$RUNNER_TEMP/MyMacApp.dmg" --apple-id "$APPLE_ID" --password "$APPLE_PASSWORD" --team-id "$APPLE_TEAM_ID" --wait --output-format json > "$RUNNER_TEMP/notary.json"
+          login=(--apple-id "$APPLE_ID" --password "$APPLE_PASSWORD" --team-id "$APPLE_TEAM_ID")
+          xcrun notarytool submit "$RUNNER_TEMP/MyMacApp.dmg" "${login[@]}" --output-format json > "$RUNNER_TEMP/notary.json"
           cat "$RUNNER_TEMP/notary.json"
           id=$(jq -r '.id // empty' "$RUNNER_TEMP/notary.json")
           if [ -n "$id" ]; then
-            xcrun notarytool log "$id" --apple-id "$APPLE_ID" --password "$APPLE_PASSWORD" --team-id "$APPLE_TEAM_ID" "$RUNNER_TEMP/notary-log.json" || true
+            echo "Notary submission ID: $id" | tee -a "$GITHUB_STEP_SUMMARY"
+            xcrun notarytool wait "$id" "${login[@]}" --timeout 15m
+            if xcrun notarytool info "$id" "${login[@]}" --output-format json > "$RUNNER_TEMP/notary-info.json"; then
+              mv "$RUNNER_TEMP/notary-info.json" "$RUNNER_TEMP/notary.json"
+              cat "$RUNNER_TEMP/notary.json"
+            fi
+            xcrun notarytool log "$id" "${login[@]}" "$RUNNER_TEMP/notary-log.json" || true
           fi
           test "$(jq -r '.status // empty' "$RUNNER_TEMP/notary.json")" = Accepted
       - name: Notarization log
@@ -175,6 +264,24 @@ When notarization returns `Invalid`, upload the log JSON as a job artifact so yo
         run: xcrun stapler staple "$RUNNER_TEMP/MyMacApp.dmg"
 ```
 
-If `jq` is missing on the Mac, get the submission ID with `python3 -c "import json,sys;print(json.load(open(sys.argv[1]))['id'])" "$RUNNER_TEMP/notary.json"`. XenoBox Mac images include `jq`. Log files do not contain secret values; only submission ID, paths, and reasons.
+XenoBox Mac images include `jq`. If `jq` is missing on another Mac, add this function after `set +e`, indented like the lines around it. It prints an empty line when the file is empty, is not JSON or has no such key:
+
+```bash
+notary_field() {
+  python3 -c '
+import json, sys
+try:
+    with open(sys.argv[1]) as f:
+        data = json.load(f)
+    print(data.get(sys.argv[2], ""))
+except (OSError, ValueError, AttributeError):
+    print("")
+' "$RUNNER_TEMP/notary.json" "$1"
+}
+```
+
+Then replace the two `jq` lines with `id=$(notary_field id)` and `test "$(notary_field status)" = Accepted`.
+
+Log files do not contain secret values; only submission ID, paths, and reasons.
 
 Most rejections are fixable once you read that line and file path. After fixing, rerun the job on the same commit. Notarization wait time is billed too, so do not rerun repeatedly before you understand the cause.

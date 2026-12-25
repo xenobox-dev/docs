@@ -1,0 +1,166 @@
+---
+title: "Build Rust on macOS in GitHub Actions and fix E0463"
+"og:title": "Build Rust on macOS in GitHub Actions, fix E0463 - XenoBox"
+description: "Run cargo test and release builds on a XenoBox Mac, and fix the E0463 error when an older Rust version builds on macOS 27."
+icon: "gear"
+sidebarTitle: "Rust and Cargo on macOS"
+---
+
+A Rust release build that passed on `macos-15` or `macos-26` can fail on macOS 27 with `can't find crate`, although `Cargo.toml` and `Cargo.lock` are correct. Rust 1.98.0 fixes the cause. This guide shows the fix, what to do if you cannot update Rust yet, and a workflow to start from.
+
+XenoBox Macs run macOS 27 on Apple silicon, so a project that pins an older Rust version can meet this error on its first job.
+
+<span id="errors" />
+
+## Find your error
+
+| You see | Cause | Fix |
+|---|---|---|
+| ``error[E0463]: can't find crate for `serde_derive` ``, or another crate that contains a macro. `cargo build` works and `cargo build --release` fails | Rust before 1.98 made a macro library that macOS 27 does not load | [Update Rust](#update) |
+| `mis-aligned LINKEDIT string pool` | The same cause. This line names it directly | [Update Rust](#update) |
+| ``error[E0463]: can't find crate for `core` `` or `` `std` `` | The build target is not installed | [Add the target](#toolchain) |
+| `Symbol not found` or `built for macOS 27.2 which is newer than running OS` on an older Mac | The binary was built for a newer macOS than the one it runs on | [Set the minimum macOS version](/guides/macos-minimum-version) |
+
+<span id="cause" />
+
+### Why the error names a crate that is there
+
+Crates such as `serde_derive` contain macros. Cargo builds them as `.dylib` files, and the compiler loads those files on the Mac while it builds your code. A release build also removes debug information from them. Rust before 1.98 did that in a way that left part of the file in the wrong position ([rust-lang/rust#157750](https://github.com/rust-lang/rust/issues/157750)).
+
+macOS 27 refuses to load such a file if it was linked with the macOS 27 SDK, which is part of Xcode 27. Most of the time the compiler reports only that the crate is missing.
+
+Whether a build fails also depends on the size of each file, so a small change can bring the error out. In our test project, Rust 1.94.0 built without `MACOSX_DEPLOYMENT_TARGET` and failed after it was set to `12.0` or later. The setting is not the cause, so keep it and fix the Rust version.
+
+<span id="update" />
+
+## Update Rust to 1.98 or later
+
+Pin the version in `rust-toolchain.toml`, next to `Cargo.toml`:
+
+```toml title="rust-toolchain.toml"
+[toolchain]
+channel = "1.98.0"
+```
+
+A later version works too. If the workflow has a step that installs Rust, change the version there as well.
+
+<span id="workaround" />
+
+## If you cannot update Rust yet
+
+Keep the debug information in macros and build scripts. They run only during the build, so your own program stays the same size. Choose one of these two ways.
+
+In the workflow, with no change to the project:
+
+```yaml
+env:
+  CARGO_PROFILE_RELEASE_BUILD_OVERRIDE_STRIP: none
+```
+
+Or in the `Cargo.toml` of the workspace root:
+
+```toml title="Cargo.toml"
+[profile.release.build-override]
+strip = false
+```
+
+<span id="package-override" />
+
+### If it still fails: check `package."*"`
+
+A `[profile.release.package."*"]` section wins over `build-override`. If yours sets `debug = false`, the macros are stripped again and the error comes back. The two variables on this page do not change that, so set `strip` in the file:
+
+```toml title="Cargo.toml"
+[profile.release.build-override]
+strip = false
+
+[profile.release.package."*"]
+debug = false
+strip = false
+```
+
+If you build with another profile, such as `[profile.dist]`, make the same change for that profile.
+
+<span id="cdylib" />
+
+### If you ship a `.dylib`
+
+A library with `crate-type = ["cdylib"]`, such as a plugin or a native module, can have the same problem. The build passes, and the program that loads the library fails on macOS 27. The settings above do not cover it, because it is your own output. Turn stripping off for the whole build:
+
+```yaml
+env:
+  CARGO_PROFILE_RELEASE_STRIP: none
+```
+
+This also makes your programs larger, by about 9% in our small test project. Remove it after you update Rust.
+
+Load the finished library once in the job, so that a broken file does not reach a release:
+
+```yaml
+      - run: python3 -c 'import ctypes, sys; ctypes.CDLL(sys.argv[1])' "$PWD/target/release/libmyplugin.dylib"
+```
+
+<span id="workflow" />
+
+## A workflow to start from
+
+```yaml title=".github/workflows/rust.yml"
+name: Rust
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  macos:
+    runs-on: xenobox-macos-latest
+    timeout-minutes: 30
+    env:
+      MACOSX_DEPLOYMENT_TARGET: "14.0"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            ~/.cargo/git/db
+            target
+          key: rust-${{ runner.os }}-${{ hashFiles('rust-toolchain.toml', 'Cargo.lock') }}
+      - run: rustc --version
+      - run: cargo test --locked
+      - run: cargo build --release --locked
+```
+
+- **`MACOSX_DEPLOYMENT_TARGET`** is the oldest macOS your program supports. Without it, Rust code is built for macOS 11, but C code inside your dependencies is built for the macOS 27 of the runner. See [Set the minimum macOS version](/guides/macos-minimum-version#rust).
+- **Keep the cache step.** The [sticky disk](/mac-runner#cache-steps) does not save `~/.cargo` or `target`, so `actions/cache` brings them back.
+- **Test the release build.** The error on this page does not appear in a debug build, so `cargo test` alone does not find it.
+
+Mac time is $0.03 per minute, billed after use. See [Pricing](/reference/pricing).
+
+<span id="toolchain" />
+
+### Rust version and targets
+
+Every XenoBox Mac has `rustup` and a stable Rust. That version changes when the Mac image is updated. With a `rust-toolchain.toml` file, `rustup` installs the version you ask for in the job.
+
+The Mac has only the Apple silicon target at first. List other targets in the same file:
+
+```toml title="rust-toolchain.toml"
+[toolchain]
+channel = "1.98.0"
+targets = ["aarch64-apple-darwin", "x86_64-apple-darwin", "aarch64-apple-ios"]
+```
+
+A Rust library for an iOS app needs the same fix as a Mac program, because its macros also run on the Mac during the build.
+
+<span id="confirm" />
+
+## Check that it is fixed
+
+1. Run `cargo build --release` in a pull request, with the `rustc --version` step before it.
+2. Check that the log shows 1.98 or later, or that one of the settings above is in place.
+3. If E0463 is still there, look at the crate it names. If it is `core` or `std`, [add the target](#toolchain). Otherwise, check for a [`package."*"` section](#package-override), then set `CARGO_PROFILE_RELEASE_STRIP: none` for one run. If the error stays, the cause is a different one: check that the crate is in `Cargo.toml` and that its features are on.
+
+Related: [Set the minimum macOS version](/guides/macos-minimum-version), [Xcode, cache and tools after switching runners](/guides/ios-toolchain-after-switching), [Notarize Mac apps](/guides/macos-notarize). Questions: [support@xenobox.dev](mailto:support@xenobox.dev).

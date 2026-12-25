@@ -1,6 +1,6 @@
 ---
 title: "Run iOS builds and tests in GitHub Actions"
-description: "When your hosted CI runs out of compute time or builds queue, run iOS builds, tests, and Simulator screenshots on XenoBox Mac runners in GitHub Actions."
+description: "When builds wait in a queue, run iOS builds, tests and Simulator screenshots on XenoBox Mac runners inside GitHub Actions."
 icon: "book-open"
 ---
 
@@ -13,26 +13,32 @@ Install the GitHub app via [Quickstart](/quickstart), then push to `main` or ope
 ```yaml title=".github/workflows/ios.yml"
 name: iOS
 on:
+  workflow_dispatch:
   push:
     branches: [main]
   pull_request:
+permissions:
+  contents: read
 jobs:
   build:
     runs-on: xenobox-macos-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - run: xcodebuild -scheme App -destination 'platform=iOS Simulator,name=iPhone 17' build
 ```
 
+`timeout-minutes: 30` ends a stuck job after 30 minutes. Without it, the job can run, and be billed, for up to 360 minutes. Raise it if your build needs longer.
+
 For tests and screenshots, see [XCTest](/guides/xctest-without-a-mac) and [Simulator screenshots](/guides/agent-simulator-screenshots) workflows.
 
 ## Let an agent run them
 
-A coding agent can open a PR or run jobs with `gh workflow run`. Get IPAs from an archive script on a Mac job plus `actions/upload-artifact`. For TestFlight, use the workflow in [Apple signing](/apple-signing). See [Ship an iOS app from Linux](/guides/ship-ios-from-linux).
+A coding agent can open a PR, or start the workflow above with `gh workflow run ios.yml`. That command needs the `workflow_dispatch:` trigger, and the workflow file must be on the default branch. Get IPAs from an archive script on a Mac job plus `actions/upload-artifact`. For TestFlight, use the workflow in [Apple signing](/apple-signing). See [Ship an iOS app from Linux](/guides/ship-ios-from-linux).
 
 ## Cost
 
-XenoBox Mac runners cost $0.03 per minute, and you are not billed while waiting. See [Pricing](/reference/pricing).
+XenoBox Mac runners cost $0.03 per minute, and you are not billed while waiting. See [Pricing](/reference/pricing). Before you add a card, read [Before you pay](/reference/before-you-pay) for failed jobs, receipts and tax, and the [Refund policy](/about/refund-policy).
 
 Related: [Mac runner](/mac-runner#cache), [Why jobs fail](/mac-runner#test-diagnostics).
 

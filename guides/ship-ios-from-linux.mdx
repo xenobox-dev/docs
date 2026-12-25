@@ -1,6 +1,6 @@
 ---
 title: "Ship an iOS app from Linux"
-description: "Keep workflows on Linux, build and test on XenoBox Mac runners, then deploy to TestFlight with an organization workflow."
+description: "Keep your work on Linux, build and test on XenoBox Mac runners, then deploy to TestFlight with an organization workflow."
 icon: "book-open"
 ---
 
@@ -31,14 +31,125 @@ on:
 jobs:
   ci:
     runs-on: xenobox-macos-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - run: xcodebuild -scheme App -destination 'platform=iOS Simulator,name=iPhone 17' build test
 ```
 
+`timeout-minutes: 30` ends a stuck job after 30 minutes. Without it, the job can run, and be billed, for up to 360 minutes. Raise it if your build needs longer.
+
 ## Device build and archive
 
-Run unsigned Release builds or your own archive scripts on a Mac job.
+This job archives the app, signs it and keeps the `.ipa` file as an artifact. It does not upload to TestFlight.
+
+1. Follow [Create the certificate and profile](/apple-signing#create-the-certificate-and-profile). The commands work on Linux.
+2. [Add the secrets](/apple-signing#add-the-secrets) `APPLE_CERTIFICATE_P12_BASE64`, `APPLE_CERTIFICATE_PASSWORD` and `APPLE_PROFILES_BASE64`. This job does not need the App Store Connect key.
+3. Save the script below as `scripts/archive.sh` in your repository. Change `project` and `scheme` to yours.
+4. Add the workflow, push both files to the default branch and start **iOS archive** from the **Actions** tab.
+
+```bash title="scripts/archive.sh"
+#!/usr/bin/env bash
+set -euo pipefail
+umask 077
+
+project="App.xcodeproj"
+scheme="App"
+
+fail() { echo "::error::$1"; exit 1; }
+
+rm -f build/*.ipa
+for name in APPLE_CERTIFICATE_P12_BASE64 APPLE_CERTIFICATE_PASSWORD APPLE_PROFILES_BASE64; do
+  [ -n "${!name:-}" ] || fail "The secret $name is not set"
+done
+set -- $APPLE_PROFILES_BASE64
+[ "$#" -eq 1 ] || fail "This script signs an app with one provisioning profile"
+
+work="$(mktemp -d "${RUNNER_TEMP:-/tmp}/archive.XXXXXX")"
+keychain="$work/build.keychain-db"
+installed_profile=""
+
+cleanup() {
+  security delete-keychain "$keychain" > /dev/null 2>&1 || true
+  if [ -n "$installed_profile" ]; then rm -f "$installed_profile"; fi
+  rm -rf "$work"
+}
+trap cleanup EXIT
+
+printf '%s' "$APPLE_CERTIFICATE_P12_BASE64" | base64 --decode > "$work/certificate.p12" || fail "APPLE_CERTIFICATE_P12_BASE64 is not Base64"
+printf '%s' "$1" | base64 --decode > "$work/profile" || fail "APPLE_PROFILES_BASE64 is not Base64"
+
+password="$(uuidgen)"
+security create-keychain -p "$password" "$keychain"
+security set-keychain-settings -lut 21600 "$keychain"
+security unlock-keychain -p "$password" "$keychain"
+security import "$work/certificate.p12" -k "$keychain" -f pkcs12 -P "$APPLE_CERTIFICATE_PASSWORD" -T /usr/bin/codesign || fail "The .p12 did not open. Check APPLE_CERTIFICATE_PASSWORD"
+rm "$work/certificate.p12"
+unset APPLE_CERTIFICATE_P12_BASE64 APPLE_CERTIFICATE_PASSWORD APPLE_PROFILES_BASE64
+security set-key-partition-list -S apple-tool:,apple: -s -k "$password" "$keychain" > /dev/null
+security list-keychains -d user -s "$keychain" $(security list-keychains -d user | tr -d '"')
+identity="$(security find-identity -v -p codesigning "$keychain" | awk '/"(Apple|iPhone) Distribution: / && !found++ { print $2 }')"
+[ -n "$identity" ] || fail "The .p12 has no valid Apple Distribution certificate with its private key"
+
+security cms -D -i "$work/profile" -o "$work/profile.plist" || fail "APPLE_PROFILES_BASE64 is not a .mobileprovision file"
+read_profile() { plutil -extract "$1" raw -o - "$work/profile.plist"; }
+uuid="$(read_profile UUID)"
+team="$(read_profile TeamIdentifier.0)"
+bundle="$(read_profile Entitlements.application-identifier)"
+bundle="${bundle#*.}"
+
+profiles="$HOME/Library/Developer/Xcode/UserData/Provisioning Profiles"
+mkdir -p "$profiles"
+if [ ! -e "$profiles/$uuid.mobileprovision" ]; then
+  installed_profile="$profiles/$uuid.mobileprovision"
+  cp "$work/profile" "$installed_profile"
+fi
+
+cat > "$work/signing.xcconfig" <<EOF
+CODE_SIGN_STYLE = Manual
+CODE_SIGN_IDENTITY = $identity
+DEVELOPMENT_TEAM = $team
+PROVISIONING_PROFILE_SPECIFIER = \$(PROFILE_\$(PRODUCT_BUNDLE_IDENTIFIER:c99extidentifier))
+PROFILE_${bundle//[^A-Za-z0-9]/_} = $uuid
+EOF
+
+cat > "$work/ExportOptions.plist" <<EOF
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>method</key><string>app-store-connect</string>
+  <key>destination</key><string>export</string>
+  <key>signingStyle</key><string>manual</string>
+  <key>signingCertificate</key><string>$identity</string>
+  <key>teamID</key><string>$team</string>
+  <key>manageAppVersionAndBuildNumber</key><false/>
+  <key>provisioningProfiles</key>
+  <dict>
+    <key>$bundle</key><string>$uuid</string>
+  </dict>
+</dict>
+</plist>
+EOF
+
+xcodebuild archive \
+  -project "$project" -scheme "$scheme" -configuration Release \
+  -destination generic/platform=iOS \
+  -archivePath "$work/App.xcarchive" \
+  -xcconfig "$work/signing.xcconfig"
+
+xcodebuild -exportArchive \
+  -archivePath "$work/App.xcarchive" \
+  -exportOptionsPlist "$work/ExportOptions.plist" \
+  -exportPath "$work/export"
+
+mkdir -p build
+cp "$work"/export/*.ipa build/
+```
+
+If a command fails, the script stops, the job fails and no `.ipa` is uploaded. When the script ends, it deletes the temporary keychain, certificate, profile and archive, also after an error. Only the `.ipa` stays in `build/`. Add `build/` to `.gitignore`.
+
+The script is for an app with one bundle ID. For a widget or another extension, use [Sign without fastlane](/apple-signing#xcodebuild). With CocoaPods, run `pod install` before the script and replace `-project "$project"` with `-workspace App.xcworkspace`. If signing fails, see [Signing errors index](/guides/signing-errors).
 
 ```yaml title=".github/workflows/ios-archive.yml"
 name: iOS archive
@@ -46,14 +157,21 @@ on: workflow_dispatch
 jobs:
   archive:
     runs-on: xenobox-macos-latest
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - run: bash scripts/archive.sh
+        env:
+          APPLE_CERTIFICATE_P12_BASE64: ${{ secrets.APPLE_CERTIFICATE_P12_BASE64 }}
+          APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+          APPLE_PROFILES_BASE64: ${{ secrets.APPLE_PROFILES_BASE64 }}
       - uses: actions/upload-artifact@v4
         with:
           name: ipa
           path: build/*.ipa
 ```
+
+The archive job has a limit of 60 minutes because a Release build and export can take longer than a simulator build.
 
 ## TestFlight
 

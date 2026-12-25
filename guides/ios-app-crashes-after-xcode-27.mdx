@@ -1,0 +1,205 @@
+---
+title: "Fix an iOS app that builds with Xcode 27 but crashes at launch"
+"og:title": "Fix an iOS app that crashes at launch on iOS 27 - XenoBox"
+description: "UIKit apps built with Xcode 27 but without scene support crash at launch on iOS 27. Find the message, add a scene, check in CI."
+icon: "mobile"
+sidebarTitle: "Launch crash after Xcode 27"
+---
+
+Your app worked when you built it with Xcode 26. Built with Xcode 27, it still compiles, but it closes as soon as it opens on iOS 27.
+
+If the app uses UIKit and creates its window in the app delegate, the likely cause is missing scene support. Apple [requires the scene-based life cycle](https://developer.apple.com/documentation/uikit/transitioning-to-the-uikit-scene-based-life-cycle) for apps built with the iOS 27 SDK. The build does not warn you.
+
+XenoBox Macs use Xcode 27.2 by default, so you may first see this after you change `runs-on` to `xenobox-macos-latest`. The cause is the SDK, not the Mac: the same app fails anywhere it is built with Xcode 27.
+
+<span id="affected" />
+
+## Check if your app is affected
+
+We built small test apps on a XenoBox Mac with macOS 27.2.1 and opened them in the iOS Simulator:
+
+| App | Built with | iOS 27.2 | iOS 26.5 |
+|---|---|---|---|
+| UIKit, no scene support | Xcode 27.2 | **Crashes at launch** | Opens |
+| UIKit, no scene support | Xcode 26.6 | Opens | Opens |
+| UIKit with a scene | Xcode 27.2 | Opens | Not tested |
+| SwiftUI `App` with `WindowGroup` | Xcode 27.2 | Opens | Not tested |
+
+A storyboard app without scene support crashes in the same way. Test on iOS 27, because the app can look fine on iOS 26.
+
+<span id="errors" />
+
+## Find the message
+
+| Where you look | What you see |
+|---|---|
+| `xcodebuild build` | `BUILD SUCCEEDED` |
+| `xcodebuild test` with the app as the test host | `The test runner crashed before establishing connection` |
+| The app log | `Application failed to launch: UIScene life cycle is required for apps built with this SDK.` |
+| The crash report | `EXC_BREAKPOINT (SIGTRAP)` and a frame that contains `NoSceneLifecycleAdoption` |
+
+If you see neither the log message nor that frame, the crash has another cause, and this guide does not fix it.
+
+<span id="fix" />
+
+## Add a scene
+
+### 1. Add the scene manifest
+
+Add this key to the `Info.plist` of the app target:
+
+```xml title="Info.plist"
+<key>UIApplicationSceneManifest</key>
+<dict>
+    <key>UIApplicationSupportsMultipleScenes</key>
+    <false/>
+    <key>UISceneConfigurations</key>
+    <dict>
+        <key>UIWindowSceneSessionRoleApplication</key>
+        <array>
+            <dict>
+                <key>UISceneConfigurationName</key>
+                <string>Default Configuration</string>
+                <key>UISceneDelegateClassName</key>
+                <string>$(PRODUCT_MODULE_NAME).SceneDelegate</string>
+            </dict>
+        </array>
+    </dict>
+</dict>
+```
+
+### 2. Move the window to a scene delegate
+
+Add `SceneDelegate.swift` to the app target:
+
+<Tabs>
+  <Tab title="Window in code">
+  Replace `HomeViewController` with your first view controller:
+
+  ```swift title="SceneDelegate.swift"
+  import UIKit
+
+  class SceneDelegate: UIResponder, UIWindowSceneDelegate {
+      var window: UIWindow?
+
+      func scene(
+          _ scene: UIScene,
+          willConnectTo session: UISceneSession,
+          options connectionOptions: UIScene.ConnectionOptions
+      ) {
+          guard let windowScene = scene as? UIWindowScene else { return }
+          let window = UIWindow(windowScene: windowScene)
+          window.rootViewController = HomeViewController()
+          window.makeKeyAndVisible()
+          self.window = window
+      }
+  }
+  ```
+
+  Then remove the code that creates the window from `AppDelegate`. Keep the rest of `didFinishLaunchingWithOptions`, such as SDK setup.
+  </Tab>
+  <Tab title="Storyboard">
+  UIKit creates the window from the storyboard, so the class only needs the property:
+
+  ```swift title="SceneDelegate.swift"
+  import UIKit
+
+  class SceneDelegate: UIResponder, UIWindowSceneDelegate {
+      var window: UIWindow?
+  }
+  ```
+
+  Name the storyboard in `Info.plist`, next to `UISceneDelegateClassName`:
+
+  ```xml title="Info.plist"
+  <key>UISceneStoryboardFile</key>
+  <string>Main</string>
+  ```
+  </Tab>
+</Tabs>
+
+### 3. Move the life-cycle methods
+
+After you add a scene, UIKit stops calling some app delegate methods, even if they are still in your code. The app opens, but work you do in them no longer runs. Move them:
+
+| In `AppDelegate` | In `SceneDelegate` |
+|---|---|
+| `applicationDidBecomeActive` | `sceneDidBecomeActive` |
+| `applicationWillResignActive` | `sceneWillResignActive` |
+| `applicationWillEnterForeground` | `sceneWillEnterForeground` |
+| `applicationDidEnterBackground` | `sceneDidEnterBackground` |
+| `application(_:open:options:)` | `scene(_:openURLContexts:)` |
+| `application(_:continue:restorationHandler:)` | `scene(_:continue:)` |
+
+When a link starts the app, read it from `connectionOptions` in `scene(_:willConnectTo:options:)`. Test links and push notifications again after the change.
+
+For a Flutter app, follow the [Flutter guide for UIScene](https://docs.flutter.dev/release/breaking-changes/uiscenedelegate) instead of these steps. Flutter 3.41 and later migrates the app for you if you have not changed `AppDelegate`.
+
+<span id="workflow" />
+
+## Check the launch in CI
+
+This workflow builds the app, opens it on iOS 27.2 and fails if it is not running 10 seconds later. Replace the three values under `env`. `APP` is the file name of the built app without `.app`.
+
+```yaml title=".github/workflows/ios-launch.yml"
+name: iOS launch check
+on: pull_request
+permissions:
+  contents: read
+defaults:
+  run:
+    shell: bash
+env:
+  SCHEME: App
+  APP: App
+  BUNDLE_ID: com.example.App
+jobs:
+  launch:
+    runs-on: xenobox-macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        run: |
+          xcodebuild build -scheme "$SCHEME" -configuration Debug \
+            -destination "platform=iOS Simulator,name=iPhone 17,OS=27.2" \
+            -derivedDataPath build/DerivedData
+      - name: Open the app on iOS 27.2
+        run: |
+          udid=$(xcrun simctl list devices available -j | jq -r \
+            '[.devices | to_entries[] | select(.key | endswith("iOS-27-2")) | .value[] | select(.name == "iPhone 17") | .udid][0]')
+          xcrun simctl bootstatus "$udid" -b
+          xcrun simctl install "$udid" "build/DerivedData/Build/Products/Debug-iphonesimulator/$APP.app"
+          started=$(SIMCTL_CHILD_OS_ACTIVITY_DT_MODE=enable xcrun simctl launch \
+            --stderr="$PWD/launch.log" "$udid" "$BUNDLE_ID")
+          sleep 10
+          if ! kill -0 "${started##* }"; then
+            echo "::error::$BUNDLE_ID closed within 10 seconds"
+            tail -n 20 launch.log
+            exit 1
+          fi
+```
+
+With CocoaPods, run `pod install` before **Build** and add `-workspace App.xcworkspace` to `xcodebuild`.
+
+An app without scene support fails the last step, and the log names the cause:
+
+```text
+Error: com.example.App closed within 10 seconds
+... Application failed to launch: UIScene life cycle is required for apps built with this SDK. ...
+```
+
+<span id="wait" />
+
+## If you cannot change the app yet
+
+Build with Xcode 26.6, which is also on every XenoBox Mac:
+
+```yaml
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
+```
+
+Use this only for a while. Starting April 2027, App Store Connect [requires the iOS 27 SDK or later](https://developer.apple.com/app-store/submitting/). Simulator tests [do not start with Xcode 26.6](/guides/ios-toolchain-after-switching#xcode) on these Macs, but builds and archives work.
+
+Related: [iOS toolchain after switching](/guides/ios-toolchain-after-switching), [Xcode and simulator versions](/reference/hardware#xcode), [Test failure diagnostics](/mac-runner#test-diagnostics). Questions: [support@xenobox.dev](mailto:support@xenobox.dev).

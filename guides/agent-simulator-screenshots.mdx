@@ -1,6 +1,7 @@
 ---
-title: "Take iOS Simulator screenshots from Claude Code, Codex, or Cursor"
-description: "Coding agent environments don't have an iOS Simulator. Run your app on a XenoBox Mac runner in GitHub Actions and pull screenshots as job artifacts."
+title: "Take iOS Simulator screenshots in GitHub Actions from a coding agent"
+"og:title": "iOS Simulator screenshots from a coding agent - XenoBox"
+description: "Coding agent environments have no iOS Simulator. Run your app on a XenoBox Mac runner and download the screenshots as artifacts."
 icon: "book-open"
 ---
 
@@ -16,23 +17,36 @@ permissions:
 jobs:
   shot:
     runs-on: xenobox-macos-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - run: |
-          xcodebuild -scheme App -destination 'platform=iOS Simulator,name=iPhone 17' build
-          APP=$(find "$HOME/Library/Developer/Xcode/DerivedData/" -name '*.app' -path '*iphonesimulator*' | head -1)
-          xcrun simctl boot "iPhone 17" 2>/dev/null || true
-          xcrun simctl install booted "$APP"
-          xcrun simctl launch booted com.example.App || true
+          DERIVED_DATA="$HOME/Library/Developer/Xcode/DerivedData/App"
+          APP="$DERIVED_DATA/Build/Products/Debug-iphonesimulator/App.app"
+          rm -rf "$APP"
+          xcodebuild build -scheme App -configuration Debug \
+            -destination 'platform=iOS Simulator,name=iPhone 17' \
+            -derivedDataPath "$DERIVED_DATA"
+          if [ ! -d "$APP" ]; then
+            echo "::error::The build did not create $APP"
+            exit 1
+          fi
+          xcrun simctl bootstatus "iPhone 17" -b
+          xcrun simctl install "iPhone 17" "$APP"
+          xcrun simctl launch "iPhone 17" com.example.App
           sleep 2
-          xcrun simctl io booted screenshot screen.png
+          xcrun simctl io "iPhone 17" screenshot screen.png
       - uses: actions/upload-artifact@v4
         with:
           name: screenshot
           path: screen.png
 ```
 
-The PNG is in job artifact `screenshot`. For dark mode or locale, add steps like `xcrun simctl ui booted appearance dark`.
+Replace `App` with your scheme, `App.app` with your app's product name, and `com.example.App` with your bundle ID. The step deletes the app left by an earlier job, builds into a fixed `-derivedDataPath`, and stops if the build did not create a new app. The path is under the default `DerivedData` folder, so the [build cache is kept](/mac-runner#derived-data-path). `simctl bootstatus -b` boots the simulator only if it is not already running, then waits until it is ready. If the install or launch command fails, the job fails too.
+
+`timeout-minutes: 30` ends a stuck job after 30 minutes. Without it, the job can run, and be billed, for up to 360 minutes. Raise it if your build needs longer.
+
+The PNG is in job artifact `screenshot`. For dark mode or locale, add commands like `xcrun simctl ui "iPhone 17" appearance dark` between `bootstatus` and `launch`.
 
 ## Cost
 

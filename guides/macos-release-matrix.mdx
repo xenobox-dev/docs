@@ -1,0 +1,187 @@
+---
+title: "Move only the macOS build of a release workflow"
+description: "Keep Linux and Windows release builds where they are, and run only the macOS jobs, for arm64 and x86_64, on a XenoBox Mac."
+icon: "tags"
+sidebarTitle: "macOS build in a release matrix"
+---
+
+A command line tool or a library often ships for Linux, Windows and macOS from one release workflow. The release is published when all of them are built, so one macOS job without a runner holds up every platform.
+
+You can move just that job. This guide uses a Rust command line tool, and has a section for [Python wheels](#python).
+
+<span id="change" />
+
+## Change the macOS entry of the matrix
+
+```yaml
+strategy:
+  matrix:
+    include:
+      - target: x86_64-unknown-linux-gnu
+        os: ubuntu-latest
+      - target: aarch64-apple-darwin
+        os: macos-latest # [!code --]
+        os: xenobox-macos-latest # [!code ++]
+      - target: x86_64-apple-darwin
+        os: macos-15-intel # [!code --]
+        os: xenobox-macos-latest # [!code ++]
+```
+
+Linux and Windows jobs stay on their runners. XenoBox bills only the macOS jobs, at $0.03/min of run time, by the second. Waiting is not billed. See [Pricing](/reference/pricing).
+
+XenoBox works with repositories that belong to a [GitHub organization](/guides/personal-vs-org-start). Before the first run, an owner [installs the app and adds a card](/quickstart).
+
+<span id="intel" />
+
+### Intel binaries
+
+XenoBox Macs are Apple silicon. They can **build** an `x86_64` binary, because Xcode includes the macOS SDK for both chips. To **test** that binary on an Intel Mac, keep a test job on GitHub's `macos-15-intel` label. GitHub plans to offer that label [until August 2027](https://github.com/actions/runner-images/issues/13045).
+
+If a dependency links to a library from Homebrew, the `x86_64` build fails on an Apple silicon Mac, because Homebrew installs the `arm64` version there. Build that library from source for both targets, or leave the Intel job where it is.
+
+<span id="workflow" />
+
+## A complete release workflow
+
+Replace `mytool` with the name of your binary:
+
+```yaml title=".github/workflows/release.yml"
+name: Release
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+permissions:
+  contents: read
+defaults:
+  run:
+    shell: bash
+jobs:
+  build:
+    name: build (${{ matrix.target }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: x86_64-unknown-linux-gnu
+            os: ubuntu-latest
+          - target: x86_64-pc-windows-msvc
+            os: windows-latest
+            ext: .exe
+          - target: aarch64-apple-darwin
+            os: xenobox-macos-latest
+          - target: x86_64-apple-darwin
+            os: xenobox-macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+      - run: cargo build --release --locked --target ${{ matrix.target }}
+      - name: Check the chip of the macOS binary
+        if: runner.os == 'macOS'
+        env:
+          WANT: ${{ startsWith(matrix.target, 'aarch64') && 'arm64' || 'x86_64' }}
+        run: |
+          got=$(lipo -archs "target/${{ matrix.target }}/release/mytool")
+          echo "Built for: $got"
+          test "$got" = "$WANT"
+      - name: Pack
+        run: |
+          mkdir dist
+          tar -czf "dist/mytool-${{ matrix.target }}.tar.gz" \
+            -C "target/${{ matrix.target }}/release" "mytool${{ matrix.ext }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mytool-${{ matrix.target }}
+          path: dist
+          if-no-files-found: error
+  publish:
+    if: github.ref_type == 'tag'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          (cd dist && sha256sum -- *.tar.gz > SHA256SUMS)
+          gh release create "$GITHUB_REF_NAME" --verify-tag --generate-notes dist/*
+```
+
+- **One job publishes.** `publish` starts only when every build passed, so a release never goes out with a platform missing.
+- **Only `publish` can write to the repository.** The build jobs run code from your dependencies and have read access.
+- **`fail-fast: false`** lets the other platforms finish when one fails. You then re-run only the failed job.
+- **The job name has no runner label**, so it stays the same when you change the runner.
+
+These binaries are not signed with a Developer ID. If people download them in a browser, macOS can refuse to open them. To sign and notarize, see [Notarize Mac apps](/guides/macos-notarize).
+
+<span id="try" />
+
+## Try it without a release
+
+When this workflow is on your default branch, start it by hand on any branch. `publish` is skipped, because the run is not for a tag:
+
+```bash
+gh workflow run release.yml --ref <branch>
+gh run list --workflow release.yml --limit 1
+gh run download <run-id> --dir release-test
+```
+
+The first lines of the macOS job logs show the XenoBox Mac each one ran on. Unpack the macOS files and run them on a Mac if you have one. A build that finished does not prove that the program starts.
+
+<span id="stuck" />
+
+## If a release is already stuck
+
+A waiting job keeps the label it was created with, and a re-run uses [the same commit](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/re-run-workflows-and-jobs). The new label needs a new run:
+
+1. Cancel the run with `gh run cancel <run-id>`.
+2. Merge the new label into the branch you release from.
+3. Push a new tag on that commit, for example `v1.4.1`.
+
+If nothing was published for the old tag, nobody has files from it. A new version number is still safer than moving a tag that other people may have fetched.
+
+A run for a tag has no pull request. If XenoBox cancels a job because of billing, no comment tells you, so check the [console](https://console.xenobox.dev/). See [Common blockers](/support#errors).
+
+<span id="python" />
+
+## Python wheels
+
+With [cibuildwheel](https://cibuildwheel.pypa.io/en/stable/platforms/#macos), one Apple silicon job can build the wheels for both chips:
+
+```yaml
+jobs:
+  macos-wheels:
+    runs-on: xenobox-macos-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pypa/cibuildwheel@v4.4.0
+        env:
+          CIBW_ARCHS_MACOS: arm64 x86_64
+          CIBW_TEST_SKIP: "*-macosx_x86_64"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wheels-macos
+          path: wheelhouse/*.whl
+```
+
+`CIBW_TEST_SKIP` leaves out the tests of the Intel wheels, which need an Intel Mac or Rosetta. If Intel users depend on your package, install and test those wheels in a `macos-15-intel` job before you publish them.
+
+<span id="back" />
+
+## Go back
+
+Change the `os` values back. To switch without a commit, read the label from a [configuration variable](/guides/github-macos-runner-queue#switch-back-without-another-commit).
+
+Related: [Which labels to change](/guides/move-macos-jobs#labels), [Measure macOS queue time](/guides/github-actions-macos-queue-time), [Notarize Mac apps](/guides/macos-notarize). Questions: [support@xenobox.dev](mailto:support@xenobox.dev).

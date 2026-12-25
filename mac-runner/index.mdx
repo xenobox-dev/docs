@@ -1,6 +1,6 @@
 ---
 title: "Mac runners for GitHub Actions"
-description: "Change one runs-on line and your macOS GitHub Actions job runs on XenoBox Mac. $0.03 per minute"
+description: "Change one runs-on line and your macOS GitHub Actions job runs on an Apple silicon Mac at XenoBox. Mac time is $0.03 a minute."
 icon: "github"
 sidebarTitle: "Mac runner"
 ---
@@ -41,8 +41,6 @@ jobs:
 
 Use `xenobox-macos-latest` on its own. Lists that mix in GitHub-hosted labels like `ubuntu-latest` are rejected. Each job starts on a fresh macOS VM and the VM is deleted when the job ends.
 
-<span id="labels" />
-
 ### Labels
 
 | `runs-on` label | Machine |
@@ -65,7 +63,7 @@ Change `runs-on: macos-latest` to `runs-on: xenobox-macos-latest` and leave the 
 | `actions/cache` | Works as before. Storage is on the xenobox cache server |
 | `actions/upload-artifact`, `actions/download-artifact` | Same GitHub artifacts |
 | `sudo` | `sudo` in job steps works the same as on GitHub-hosted macOS |
-| Xcode selection | Pick Xcode 27.2 or 26.6, the versions on every Mac, with `DEVELOPER_DIR`, `xcode-select -s` or `maxim-lobanov/setup-xcode`. Use only one of them. See [Pin the Xcode version](/guides/ios-toolchain-after-switching#xcode) |
+| Xcode selection | Pick Xcode 27.2 or 26.6, the versions on every Mac, with `DEVELOPER_DIR`, `xcode-select -s` or `maxim-lobanov/setup-xcode`. Use only one of them. Simulator tests do not start with 26.6, but builds and archives work. See [Pin the Xcode version](/guides/ios-toolchain-after-switching#xcode) |
 | Intel, x86 macOS (`macos-*-intel`, `macos-*-large`) | Not supported. Apple silicon only |
 | Linux runners, Android runners | Not supported. Keep those jobs on `ubuntu-latest` |
 | Fixed outbound IP | Not provided. No fixed address for firewall allowlists. [Security and permissions](/mac-runner/github-app) |
@@ -83,8 +81,6 @@ These steps are the same whether your jobs run on another hosted runner, a rente
 5. Open a PR. The first run has no saved cache and takes longer than the ones after it.
 
 Jobs you do not change keep running where their label points, so you can move one job at a time. To weigh the options first, see [Hosted CI, a rented Mac, or your own Mac](/guides/ways-to-get-a-mac).
-
-<span id="pricing" />
 
 ## Pricing
 
@@ -108,16 +104,18 @@ We do not bill while a job is waiting. We do not announce how long you wait befo
 <span id="balance" />
 
 
-<span id="cache" />
-
 ## Cache
 
 You do not configure cache separately. Each job starts on a new VM and restores repo cache before the first step.
 
 | Cache | Jobs that read | Jobs that write |
 |---|---|---|
-| Repo disk (downloaded packages, `DerivedData`) | Later runs of the same job. Each job in a workflow file has its own repo disk, and its matrix variants share it | That repo's jobs on `push`, `schedule`, `workflow_dispatch`, and pull requests opened from the same repo |
+| Repo disk (downloaded packages, `DerivedData`) | Later runs of the same job. Each job in a workflow file has its own repo disk. Matrix jobs can share one, as described below | That repo's jobs on `push`, `schedule`, `workflow_dispatch`, and pull requests opened from the same repo |
 | `actions/cache` | Same as GitHub | Same as GitHub. Stored on the xenobox cache server |
+
+XenoBox picks the repo disk by the workflow file name and the job name, and leaves out parentheses at the end of the job name. Matrix jobs with GitHub's default names, such as `ios (shop)` and `ios (admin)`, therefore share one repo disk. A job that starts while another one is using the disk reads the last saved copy, and its own changes are not saved.
+
+To give each matrix job its own repo disk, put the value in the name, as in `name: ios-${{ matrix.app }}`. The value needs at least one Latin letter or digit. For a full workflow, see [Build only the apps that changed](/guides/ios-toolchain-after-switching#monorepo).
 
 Cache is attached with no customer setup. Each GitHub organization gets 10GB sticky disk and 25GB cache (`actions/cache`) free. Prices above that are on [Pricing](/reference/pricing#sticky).
 
@@ -126,7 +124,7 @@ Cache is attached with no customer setup. Each GitHub organization gets 10GB sti
 | Branch | `actions/cache` entries are read on the branch (scope) that created them. If the same key exists only on another branch, this branch does not use it |
 | Pull requests from forks | Read cache only, no writes. Code outside the repo cannot change what the next job restores |
 | Cache entry unused for 7 days | Deleted automatically |
-| Sticky disk over 10GB | Not deleted for its size. The excess is billed at $0.50 per GB-month, prorated |
+| Sticky disk over 10GB | Not deleted for its size. The excess is billed at $0.50 per GB per month, in proportion to time stored, by the hour |
 | Sticky disk no job used for 7 days | Deleted. Each use starts the 7 days again. |
 | Paid use ended and no card added again | Kept free for 24 hours, then that org's cache and sticky disks are deleted |
 | Branch deleted, PR closed | Clean cache for that scope |
@@ -171,10 +169,15 @@ The checkout folder is not saved. Every job checks out the code again, and files
 | Kotlin/Native | `~/.konan` | No | Keep the step |
 | Flutter SDK | Where `flutter-action` installs it | No | Keep `cache: true` on `flutter-action` |
 | Dart and Flutter packages | `~/.pub-cache` | No | Keep the step |
-| Homebrew | `~/Library/Caches/Homebrew`, `/opt/homebrew` | No | Keep the step |
-| Other paths (npm, Bundler `vendor/bundle`, Carthage, etc.) | Home, checkout, or system folders | No | Keep the step |
+| npm downloads | `~/.npm/_cacache` | Yes, public packages only | Safe to remove, unless you use a private registry |
+| Yarn downloads | `~/Library/Caches/Yarn/v6`, `~/.yarn/berry/cache` | Yes. For Yarn 1, public packages only | Safe to remove, unless you use a private registry |
+| Homebrew downloads | `~/Library/Caches/Homebrew/downloads` | Yes | Safe to remove |
+| Tools installed with Homebrew | `/opt/homebrew` | No | Keep the step |
+| Other paths (pnpm, Bundler `vendor/bundle`, Carthage, etc.) | Home, checkout, or system folders | No | Keep the step |
 
-Homebrew is not kept on repo disk. Tools baked into the Mac image are ready to use; anything you `brew install` in the job is installed again each job. If you already cache Homebrew with `actions/cache`, keep that step.
+npm, Yarn, Homebrew and Ruby gem downloads share 2GB on the repo disk. If they need more, the largest is left out first, and the next job downloads it again.
+
+Tools baked into the Mac image are ready to use. Anything you `brew install` in the job is installed again each job, because `/opt/homebrew` is not kept on the repo disk. If you already cache `/opt/homebrew` with `actions/cache`, keep that step.
 
 Repo disk is saved only when the job succeeds. Failed or cancelled jobs and PRs from forks are read-only.
 
@@ -192,7 +195,9 @@ If you set a non-default path with `xcodebuild -derivedDataPath <path>` or fastl
 
 Default-path `DerivedData` is a symbolic link to the repo disk, and `find` does not follow a link given without a trailing slash. In scripts write `find "$HOME/Library/Developer/Xcode/DerivedData/" -name '*.app'`, with the slash.
 
-When repo disk is full, project folders under default-path `DerivedData` are evicted least-recently-used first. `DerivedData` inside the checkout folder is saved separately and is left out of the save if it does not fit.
+Each repo disk holds up to 200 GiB. This is separate from the 10GB free allowance: going over 10GB deletes nothing, and the excess is [billed](/reference/pricing#sticky). If a repo disk is more than 80% full when a job that can save to it starts, project folders under default-path `DerivedData` are deleted, the least recently changed first, until the disk is at most 60% full or none are left. Xcode builds a deleted project from scratch the next time.
+
+`DerivedData` inside the checkout folder is saved separately and is left out of the save if it does not fit.
 
 <span id="lfs" />
 
@@ -207,7 +212,7 @@ Checkout is your workflow's `actions/checkout` as-is. XenoBox does not separatel
 | `fetch-depth: 1` or shallower clone | Only that depth is fetched. The repository's own Git objects stay on repo disk, so the next checkout downloads less. If a job needs full history, set `fetch-depth: 0` in the workflow |
 | `clean: false` | The whole checkout folder, including LFS files and submodules, is saved to repo disk when it fits |
 
-Free allowance is 10GB sticky disk and 25GB cache (25,000,000,000 bytes). Cache entries unused for 7 days are removed and the job itself is not blocked. Going past 10GB of sticky disk does not delete anything; the part above it is charged ([Pricing](/reference/pricing#sticky)). If the checked-out tree (including LFS and submodules) fits on that job's VM disk, the build runs. These limits are not a per-repo rejection threshold.
+Free allowance is 10GB sticky disk and 25GB cache (25,000,000,000 bytes). Cache entries unused for 7 days are removed and the job itself is not blocked. Going past 10GB of sticky disk does not delete anything; the part above it is charged ([Pricing](/reference/pricing#sticky)). The 10GB is a free amount for the whole organization, not the size of a repo disk. Only when a single repo disk runs low on its own space are old project folders in its `DerivedData` deleted. See [Custom derivedDataPath](#derived-data-path). If the checked-out tree (including LFS and submodules) fits on that job's VM disk, the build runs. These limits are not a per-repo rejection threshold.
 
 A sticky disk is deleted 7 days after a job last used it, and each use starts the 7 days again. When an org's paid use ends and no card is added again, its cache and sticky disks are kept free for 24 hours, then deleted ([When cache and sticky disks are deleted](/reference/pricing#zero)). Deleting a branch or closing a PR cleans cache for that scope.
 
@@ -218,7 +223,7 @@ Job logs print `[xenobox]` lines with results.
 
 ### Xcode compilation cache
 
-Production Macs run macOS 27.2.1 and default Xcode is 27.2. Xcode 27.2 and 26.6 are on every Mac. For the current list, see Specs in the [console](https://console.xenobox.dev/).
+Production Macs run macOS 27.2.1 and default Xcode is 27.2. Xcode 27.2 and 26.6 are on every Mac. Simulator tests do not start with 26.6, but builds and archives work. For the current list, see Specs in the [console](https://console.xenobox.dev/).
 
 The shared Xcode compilation cache is off by default, so jobs do not get compiled files from the XenoBox cache server. Builds reuse earlier work from `DerivedData` on the repo disk instead.
 
@@ -278,19 +283,34 @@ There is no limit on how many jobs an org runs at once. A job waits only when no
 
 ## Test failure diagnostics
 
-GitHub Actions jobs use Xcode defaults for `xcodebuild test` diagnostics collection; xenobox does not change them. Early in the job log you see `[xenobox] This Mac: ...; test diagnostics Xcode default`.
+XenoBox adds `-collect-test-diagnostics never` to `xcodebuild test` and `xcodebuild test-without-building` when your command does not set that option. Xcode then skips the diagnostics it would collect after a failed test, which can take up to 600 seconds. Other `xcodebuild` commands are not changed.
 
-Xcode default collects diagnostics into `.xcresult` when tests fail. In one job with failing tests, `.xcresult` was 122MB (6s collection); with `-collect-test-diagnostics never` on the same job it was 160KB (2s). Failed test names and error messages remain in both cases.
+The first time XenoBox adds the option in a job, the log shows this line:
 
-If you upload `.xcresult` as an artifact or want failing jobs to finish faster, set the option on the test step yourself.
+```text
+[xenobox] Test failure diagnostics collection (up to 600s) is off; add -collect-test-diagnostics on-failure yourself if you need it
+```
+
+In one job with failing tests, `.xcresult` was 160KB (2s collection) with `never` and 122MB (6s) with the Xcode default. Failed test names and error messages remain in both cases.
+
+To collect diagnostics, set the option on the test step. XenoBox keeps the value you pass.
 
 ```yaml
-      - run: xcodebuild test -scheme App -destination 'platform=iOS Simulator,name=iPhone 17' -collect-test-diagnostics never
+      - run: xcodebuild test -collect-test-diagnostics on-failure -scheme App -destination 'platform=iOS Simulator,name=iPhone 17'
 ```
+
+To use the Xcode default without changing the command, for example when another tool runs `xcodebuild` for you, set `XENO_TEST_DIAGNOSTICS` to `1` on the job or step.
+
+```yaml
+    env:
+      XENO_TEST_DIAGNOSTICS: "1"
+```
+
+XenoBox adds the option through `PATH`. A command that calls `/usr/bin/xcodebuild` by its full path runs with the Xcode default.
 
 <span id="faq" />
 
-## FAQ
+## Common questions
 
 <AccordionGroup>
   <Accordion title="Do I need to configure cache?">

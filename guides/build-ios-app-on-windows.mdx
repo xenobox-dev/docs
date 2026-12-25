@@ -1,6 +1,6 @@
 ---
 title: "Build an iOS app on Windows"
-description: "Xcode does not run on Windows, but add `runs-on: xenobox-macos-latest` to GitHub Actions and commits you push from Windows build and test iOS on real Macs."
+description: "Xcode does not run on Windows. Set `runs-on: xenobox-macos-latest` and each push from Windows builds and tests on a real Mac."
 icon: "book-open"
 ---
 
@@ -37,10 +37,13 @@ permissions:
 jobs:
   build:
     runs-on: xenobox-macos-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - run: xcodebuild -scheme App -destination 'platform=iOS Simulator,name=iPhone 17' build
 ```
+
+Keep `timeout-minutes`: without it, a stuck job can run, and be billed, for up to 360 minutes. Raise it if your build needs longer than 30 minutes.
 
 ## Check the result
 
@@ -57,16 +60,19 @@ permissions:
 jobs:
   test:
     runs-on: xenobox-macos-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - run: xcodebuild -scheme App -destination 'platform=iOS Simulator,name=iPhone 17' test
 ```
 
-For screenshots, see a `workflow_dispatch` job and the [simulator screenshots guide](/guides/agent-simulator-screenshots). To store a certificate, profile or key as a GitHub secret, use the [PowerShell Base64 command](/apple-signing#windows).
+To take screenshots, follow the [simulator screenshots guide](/guides/agent-simulator-screenshots). To store a certificate, profile or key as a GitHub secret, use the [PowerShell Base64 command](/apple-signing#windows).
+
+The Simulator workflows on this page do not need a paid Apple account. To upload to TestFlight or the App Store, you need an Apple Developer Program membership, which costs $99 a year and is paid to Apple.
 
 ## Troubleshooting
 
-If the workflow does not start, check that the XenoBox app is installed on the repo and the organization has a card in the XenoBox console. Run `xcodebuild` from the root (or `working-directory`) that has `.xcodeproj` or `.xcworkspace`, and align scheme and paths. See [Why jobs fail](/mac-runner#test-diagnostics).
+If the workflow does not start, check that the XenoBox app is installed on the repo and the organization has a card in the XenoBox console. Run `xcodebuild` from the root (or `working-directory`) that has `.xcodeproj` or `.xcworkspace`, and align scheme and paths. For other causes, see [Common blockers](/support#errors).
 
 Related: [Use Xcode on Windows](/guides/xcode-on-windows), [Build iOS from Linux](/guides/build-ios-from-linux), [Agent runner setup](/runner-setup), [Mac runner](/mac-runner#migrate).
 

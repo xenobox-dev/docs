@@ -1,11 +1,12 @@
 ---
 title: "Estimate your monthly macOS CI cost from the last 30 days"
-description: "Add up the macOS job time in your GitHub repository or organization with the gh CLI and see what the same time costs on XenoBox at $0.03 per minute."
+"og:title": "Estimate your monthly macOS CI cost - XenoBox"
+description: "Add up the macOS job time in your GitHub repository or organization with the gh CLI and see the same time at $0.03 a minute."
 icon: "calculator"
 sidebarTitle: "Estimate your macOS CI cost"
 ---
 
-This script reads your GitHub Actions history for the last 30 days, adds up how long each macOS job ran, and prices that time at the XenoBox rate. It runs on your computer, only reads from GitHub, and sends nothing to XenoBox. You do not need a XenoBox account.
+This script reads your GitHub Actions history for the last 30 days, adds up how long each macOS job ran, and prices that time at the XenoBox rate. It also shows how long those jobs waited for a runner and how many ended without one. It runs on your computer, only reads from GitHub, and sends nothing to XenoBox. You do not need a XenoBox account.
 
 ## Before you start
 
@@ -34,10 +35,17 @@ This script reads your GitHub Actions history for the last 30 days, adds up how 
   esac
 
   macos_jobs='.jobs[]
-    | select((.runner_id // 0) > 0 and .completed_at != null)
+    | select(.runner_id != null and .completed_at != null)
     | select(any(.labels[]; test("macos"; "i")))
-    | [(.html_url | split("/")[3:5] | join("/")), .workflow_name, .run_id, .name, .runner_id, .started_at,
-       (.completed_at | fromdateiso8601) - (.started_at | fromdateiso8601)]
+    | (.created_at | fromdateiso8601) as $created
+    | (.completed_at | fromdateiso8601) as $completed
+    | [(.html_url | split("/")[3:5] | join("/")), .workflow_name, .run_id, .name]
+      + if .runner_id > 0 then
+          (.started_at | fromdateiso8601) as $started
+          | [.runner_id, .started_at, $completed - $started, ([$started - $created, 0] | max)]
+        elif .conclusion != "skipped" and $completed >= $created then
+          ["none \(.id)", "", 0, 0]
+        else empty end
     | @tsv'
 
   read_runs() {
@@ -64,16 +72,38 @@ This script reads your GitHub Actions history for the last 30 days, adds up how 
     read_runs "$repo" "$start" "$end"
   done
 
-  echo "macOS job time, $window (UTC)"
-  printf '%10s %7s %10s  %s\n' MINUTES JOBS COST WORKFLOW
-  sort -u "$jobs_file" | awk -F '\t' '
-    { key = $1 "  " $2; seconds[key] += $7; jobs[key]++; total += $7 }
+  sort -t "$(printf '\t')" -k8,8nr "$jobs_file" | awk -F '\t' -v window="$window (UTC)" '
+    function add(key) {
+      if ($5 ~ /^none/) { missed[key]++; return }
+      seconds[key] += $7
+      wait[key, ++jobs[key]] = $8
+    }
+    function cost_row(key) {
+      return sprintf("%10.1f %7d %10s  %s", seconds[key] / 60, jobs[key], sprintf("$%.2f", seconds[key] / 60 * 0.03), key)
+    }
+    function wait_row(key,    n, median, longest) {
+      n = jobs[key]
+      median = n ? sprintf("%.1f", (wait[key, int((n + 1) / 2)] + wait[key, int(n / 2) + 1]) / 120) : "-"
+      longest = n ? sprintf("%.1f", wait[key, 1] / 60) : "-"
+      return sprintf("%10d %7s %10s  %s", missed[key], median, longest, key)
+    }
+    seen[$1, $2, $3, $4, $5, $6, $7]++ { next }
+    { workflow = $1 "  " $2; workflows[workflow]; add(workflow); add("TOTAL") }
     END {
+      print "macOS job time, " window
+      printf "%10s %7s %10s  %s\n", "MINUTES", "JOBS", "COST", "WORKFLOW"
+      fflush()
       by_minutes = "sort -k1,1nr"
-      for (key in seconds)
-        printf "%10.1f %7d %10s  %s\n", seconds[key] / 60, jobs[key], sprintf("$%.2f", seconds[key] / 60 * 0.03), key | by_minutes
+      for (key in workflows) if (jobs[key]) print cost_row(key) | by_minutes
       close(by_minutes)
-      printf "%10.1f %7d %10s  %s\n", total / 60, NR, sprintf("$%.2f", total / 60 * 0.03), "TOTAL"
+      print cost_row("TOTAL")
+      print "\nMinutes macOS jobs waited for a runner, " window
+      printf "%10s %7s %10s  %s\n", "NO RUNNER", "MEDIAN", "LONGEST", "WORKFLOW"
+      fflush()
+      by_missed = "sort -k1,1nr -k3,3nr"
+      for (key in workflows) print wait_row(key) | by_missed
+      close(by_missed)
+      print wait_row("TOTAL")
     }'
   ```
   </Step>
@@ -95,6 +125,8 @@ This script reads your GitHub Actions history for the last 30 days, adds up how 
 
 The numbers below are an example.
 
+`COST` is calculated from seconds and rounded to cents only when it is printed. An amount that falls exactly on half a cent can print one cent lower, because `awk` stores it as a binary number slightly below the half. Here, 1.5 minutes is $0.045 and prints as $0.04, and 171.5 minutes is $5.145 and prints as $5.14.
+
 ```text
 macOS job time, 2026-11-25..2026-12-24 (UTC)
    MINUTES    JOBS       COST  WORKFLOW
@@ -102,27 +134,53 @@ macOS job time, 2026-11-25..2026-12-24 (UTC)
       20.0       3      $0.60  my-org/my-app  iOS tests
        1.5       1      $0.04  my-org/design-kit  Snapshot
      171.5     154      $5.14  TOTAL
+
+Minutes macOS jobs waited for a runner, 2026-11-25..2026-12-24 (UTC)
+ NO RUNNER  MEDIAN    LONGEST  WORKFLOW
+         4     0.4       31.0  my-org/my-app  Release
+         1    12.5       18.0  my-org/my-app  iOS tests
+         0     0.1        0.1  my-org/design-kit  Snapshot
+         5     0.4       31.0  TOTAL
 ```
 
 `COST` on the `TOTAL` line is the estimate for a month like the last 30 days. The math is macOS minutes × $0.03. See [Pricing](/reference/pricing) for the current rate.
 
+The second table shows whether waiting for a Mac slows your team down:
+
+- `NO RUNNER` is the number of macOS jobs that ended before any runner picked them up. This includes jobs that a person or a newer commit cancelled while they waited, so it does not say why they ended.
+- `MEDIAN` and `LONGEST` are the minutes from when GitHub created a job to when a runner started it, for the jobs that got a runner. `-` means that no job in the workflow got one.
+
+If all three numbers are low, waiting is not what slows your macOS CI down.
+
 ## What is counted
 
-| Job | In the total? |
-|---|---|
-| Finished job with a label that contains `macos`, such as `macos-latest`, or `macOS` on a self-hosted runner | Yes, from the time the runner started it until it finished |
-| Failed or cancelled job that ran on a Mac | Yes, for the time it ran |
-| Re-run job | Yes, each time it ran. A job that GitHub copies unchanged into the new attempt counts once |
-| Job that was skipped, is still running, or never got a runner | No |
-| Linux or Windows job | No |
+| Job | In the job time and cost? | In the wait table? |
+|---|---|---|
+| Finished job with a label that contains `macos`, such as `macos-latest`, or `macOS` on a self-hosted runner | Yes, from the time the runner started it until it finished | Yes, from when GitHub created it until a runner started it |
+| Failed or cancelled job that ran on a Mac | Yes, for the time it ran | Yes, for the time it waited |
+| Re-run job | Yes, each time it ran. A job that GitHub copies unchanged into the new attempt counts once | Yes, each attempt. A copied job counts once |
+| Job that ended while it waited for a runner | No | Yes, in `NO RUNNER` only |
+| Job that was skipped, is still waiting or running, or was cancelled while it waited for another job | No | No |
+| Linux or Windows job | No | No |
+
+This table is about the script, which counts every cancelled job for the time it ran. XenoBox bills cancelled jobs like this:
+
+- **Cancelled by you or by `concurrency`:** billed for the time the job ran.
+- **Cancelled by XenoBox because a new commit on the same pull request replaced the run:** jobs still waiting or running are not billed, including the time they had already run. Jobs that had already ended are billed.
+
+When XenoBox cancels older runs for you, the bill can be lower than this estimate. See [Older runs on a pull request](/mac-runner#concurrency) for when that applies.
 
 If your macOS runners use a custom label without `macos` in it, add the label to the pattern, for example `test("macos|my-mac-label"; "i")`.
 
 ## Limits of the estimate
 
 - It assumes each job takes as long on XenoBox as it did on the Mac that ran it. Job time changes with the machine and the cache, so move one workflow and compare before you plan a budget.
+- The wait table describes past jobs. It does not predict the wait on XenoBox, where a job also waits when every Mac is busy.
 - It covers job time only. Sticky disk is separate and is listed in [Pricing](/reference/pricing#sticky).
 - Standard GitHub-hosted runners are [free for public repositories](https://docs.github.com/en/billing/concepts/product-billing/github-actions). For a public repository, read the total as the cost of moving, not as a saving.
+- Waiting inside a job is job time. If a release job runs `xcrun notarytool submit --wait`, the time Apple takes is billed too. The total includes that wait only if your past jobs waited on a Mac. See [Sign and notarize a macOS app](/guides/macos-notarize).
+- GitHub does not record sticky disk size, tax, or card fees, so the script cannot add them. Sticky disk above the free 10GB, tax, and any currency fee from your card issuer come on top of the total.
+- The script rounds `COST` to cents on each line it prints. XenoBox bills run time by the second and does not round each job to a cent, so the last cent can differ from your invoice.
 - The script makes at least one GitHub API request per workflow run, and GitHub allows [5,000 requests an hour](https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api) for most signed-in users. A run with about 70 jobs takes around 3 seconds to read, so a busy repository can take several minutes. If a request fails, the script stops without printing a total.
 - GitHub returns at most 1,000 workflow runs per search. When a period has more, the script splits it into shorter periods until each one fits, so you may see several `Reading` lines for one repository.
 - For a large organization, run it one repository at a time.

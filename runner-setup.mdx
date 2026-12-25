@@ -1,7 +1,8 @@
 ---
 title: "Agent runner setup"
+"og:title": "Runner setup for coding agents - XenoBox"
 sidebarTitle: "Agent runner setup"
-description: "For coding agents: find the macOS jobs across a GitHub organization, change their runs-on label to XenoBox, and open one pull request per repository"
+description: "For coding agents: find the macOS jobs across a GitHub organization, change runs-on, and open one pull request per repository."
 icon: "github"
 ---
 
@@ -26,7 +27,7 @@ The rest of this page is written for you, the agent.
 ## What moving means
 
 - **Only Mac jobs move.** XenoBox runs macOS jobs on Apple silicon. Linux and Windows jobs stay where they are.
-- **One value changes.** Each Mac job gets `runs-on: xenobox-macos-latest`. Steps, Xcode selection, secrets and cache settings stay as written. Caching works without extra steps: see [Cache](/mac-runner#cache).
+- **One value changes.** Each Mac job gets `runs-on: xenobox-macos-latest`. Steps, Xcode selection, secrets and cache settings stay as written. Caching works without extra steps: see [Cache](/mac-runner#cache). Some `actions/cache` steps are no longer needed after the move. Remove them in a later pull request, not in this one: see [Keep or drop `actions/cache` steps](/mac-runner#cache-steps).
 - **Every repository is its own case.** The GitHub app can be on the organization and still not cover a repository. Check, change and report each one separately.
 - **Jobs need a card on file.** An organization owner or admin adds it. The card pays for what is used after that. [Pricing](/reference/pricing) has the rate and the rules.
 
@@ -56,7 +57,8 @@ You need `git` and `gh`. Reply in the user's language. Never ask for a password,
   | `macos-latest`, `macos-26`, `macos-15`, `macos-14`, with or without `-xlarge` | Move |
   | A macOS label of another hosted runner service | Move |
   | A matrix value that is one of the above | Move that value, leave the other values |
-  | `macos-13`, or a label ending in `-intel` or `-large` | Leave. These are Intel Macs |
+  | `macos-13`, `macos-13-large`, `macos-14-large` | Needs a decision. [GitHub has retired these labels](/guides/github-macos-runner-queue#move-the-job), so the job cannot stay on them. Move it if it can run on Apple silicon. If it must run on an Intel Mac, tell the user to change the label to `macos-15-intel` on GitHub |
+  | Any other label ending in `-intel` or `-large` | Leave. These are Intel Macs |
   | `self-hosted` or a runner `group` | Leave. These are the organization's own machines |
   | An input, a variable, or a call to another workflow | Leave, and tell the user where the value is set |
   | `xenobox-macos-latest` | Already done |
@@ -137,7 +139,7 @@ You need `git` and `gh`. Reply in the user's language. Never ask for a password,
   To go back, restore the label in the "Before" column.
   ```
 
-  XenoBox Macs run macOS 27.2.1 with Xcode 27.2, the default, and Xcode 26.6. If a job asks for another Xcode or an older simulator, add a line that names the step that may need to change.
+  XenoBox Macs run macOS 27.2.1 with Xcode 27.2, the default, and Xcode 26.6. If a job asks for another Xcode or an older simulator, add a line that names the step that may need to change. Simulator tests do not start with Xcode 26.6, but builds and archives work. Leave a job that must run simulator tests with Xcode 26 on its current runner.
   </Step>
 
   <Step title="Watch the first runs">
@@ -148,7 +150,7 @@ You need `git` and `gh`. Reply in the user's language. Never ask for a password,
   1. **The repository is not in the app's list.** Go back to the three groups above. Once an owner has added it, run `gh run cancel <run-id>`, then `gh run rerun <run-id>`.
   2. **The repository is in the list.** Every Mac may be busy, and waiting costs nothing. Check the [status page](https://status.xenobox.dev).
 
-  If the run was cancelled, read `gh pr view <number> --repo <owner>/<repo> --comments`. If a comment says **XenoBox did not start this job**, billing needs attention; an owner or admin fixes it at https://console.xenobox.dev/ and re-runs the job. A run without a pull request has no comment, so check the console.
+  If the run was cancelled, read `gh pr view <number> --repo <owner>/<repo> --comments`. If a comment says **XenoBox did not start this job**, billing needs attention; an owner or admin fixes it in the [XenoBox console](https://console.xenobox.dev/) and re-runs the job. A run without a pull request has no comment, so check the console.
 
   If no run appears, the workflow does not start on pull requests. Tell the user which event starts it.
   </Step>
@@ -173,8 +175,8 @@ You need `git` and `gh`. Reply in the user's language. Never ask for a password,
 |---|---|---|
 | A job stays queued, or worked before and no longer starts | The app was removed, or this repository is missing from its list | An organization owner adds the repository. Then cancel the run and start it again |
 | The run is cancelled and a pull request comment says **XenoBox did not start this job** | No card, or a failed or disputed payment. The comment says which. A run without a pull request has no comment, so check the console | An owner or admin opens the [console](https://console.xenobox.dev/). Then `gh run rerun <run-id>`. For a dispute, email support@xenobox.dev |
-| A step cannot find the Xcode version it asks for | The Macs have Xcode 27.2 and 26.6. A job that pins another 26.x version runs on the nearest 26.x installed on that Mac, such as 26.5 or 26.6, and the job log names the version used | Ask for one of those two in the step that selects Xcode |
-| `xcodebuild` cannot find the simulator destination | The step names a device or iOS version that the selected Xcode does not have | Run `xcrun simctl list devices available` in the job and use a name from its output |
+| A step cannot find the Xcode version it asks for | Every Mac has Xcode 27.2 and 26.6. A Mac can also have other versions, such as 26.5. A job that pins an older 26.x version the Mac does not have builds with a newer 26.x on that Mac, such as 26.5 or 26.6, and the job log names the version used | Ask for 27.2 or 26.6 in the step that selects Xcode. Use 27.2 for simulator tests: they do not start with 26.6 |
+| `xcodebuild` cannot find the simulator destination | The Mac has no simulator with that name and iOS version | Run `xcrun simctl list devices available` in the job and use a name from its output |
 | `command not found` | The tool is not on the Mac, or it exists only on Linux | Install it in an earlier step, or keep that job on Linux |
 | Signing fails with a missing certificate or profile | The job has no signing files. XenoBox does not store Apple keys | Add them from the repository's own secrets: [Apple signing](/apple-signing) |
 | The XenoBox side ended the job, such as a lost connection | A problem on our side. The job is not charged | `gh run rerun <run-id>`. If it happens again, send the run link to support@xenobox.dev |

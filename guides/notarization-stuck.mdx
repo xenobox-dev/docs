@@ -1,0 +1,194 @@
+---
+title: "Fix Mac notarization stuck In Progress in CI"
+description: "Set a time limit on notarytool, keep the submission ID and the DMG, and finish later without a new build when Apple is slow."
+icon: "hourglass-half"
+sidebarTitle: "Notarization is stuck"
+---
+
+`notarytool submit --wait` has no time limit of its own. If Apple does not finish, the Mac job waits until GitHub ends it, and you pay for the wait. Stop waiting after 15 minutes, keep the submission ID and the file, and finish later.
+
+The Mac is not the cause. Apple's notary service does the work, so a different or faster Mac does not shorten the wait. For signing, secrets and rejected apps, see [Notarize Mac apps](/guides/macos-notarize).
+
+<span id="limits" />
+
+## Which limit to use
+
+Apple says that notarization [finishes within 15 minutes for 98 percent of software](https://developer.apple.com/documentation/security/customizing-the-notarization-workflow#Avoid-long-notarization-response-times-and-size-limits). That makes 15 minutes a good limit.
+
+| Limit | What it stops | What happens at Apple |
+|---|---|---|
+| `--timeout 15m` | `notarytool` stops waiting | Apple keeps processing the submission |
+| `timeout-minutes` | GitHub cancels the job | The same, if the upload was complete |
+
+Use both. Without `timeout-minutes`, a stuck job can run for 360 minutes, which costs $10.80 at the [Mac rate](/reference/pricing).
+
+<span id="quick" />
+
+## Add a limit to the job you have
+
+Add `--timeout` after `--wait`:
+
+```bash
+xcrun notarytool submit "$RUNNER_TEMP/MyMacApp.dmg" \
+  --apple-id "$APPLE_ID" --password "$APPLE_PASSWORD" --team-id "$APPLE_TEAM_ID" \
+  --wait --timeout 15m
+```
+
+`--timeout` works only with `--wait`. The number can end in `s`, `m` or `h`, and means seconds without a letter.
+
+This limits the cost, but the DMG is deleted with the Mac when the job ends. To finish later you need that exact DMG, because a new build needs its own submission. The workflow below keeps it.
+
+<span id="workflow" />
+
+## Submit once, finish later
+
+The `submit` job builds the DMG, sends it to Apple and saves it with its submission ID. The `finish` job waits up to 15 minutes, then staples the DMG. If Apple needs longer, only `finish` fails, and you re-run only that job.
+
+The workflow uses the secrets from [Notarize Mac apps](/guides/macos-notarize#secrets). Replace `MyMacApp` and `IDENTITY` with your own names.
+
+```yaml .github/workflows/notarize.yml
+name: Notarize
+on: workflow_dispatch
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+
+jobs:
+  submit:
+    runs-on: xenobox-macos-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Import certificate
+        env:
+          P12: ${{ secrets.APPLE_CERTIFICATE_P12_BASE64 }}
+          P12_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+        run: |
+          keychain="$RUNNER_TEMP/build.keychain-db"
+          password="$(uuidgen)"
+          trap 'rm -f "$RUNNER_TEMP/cert.p12"' EXIT
+          printf '%s' "$P12" | base64 --decode > "$RUNNER_TEMP/cert.p12"
+          security create-keychain -p "$password" "$keychain"
+          security set-keychain-settings -lut 21600 "$keychain"
+          security unlock-keychain -p "$password" "$keychain"
+          security default-keychain -s "$keychain"
+          security import "$RUNNER_TEMP/cert.p12" -k "$keychain" -f pkcs12 -P "$P12_PASSWORD" -T /usr/bin/codesign
+          security set-key-partition-list -S apple-tool:,apple: -s -k "$password" "$keychain" > /dev/null
+      - name: Build, sign and create the DMG
+        env:
+          IDENTITY: "Developer ID Application: <Name> (<Team ID>)"
+        run: |
+          xcodebuild -scheme MyMacApp -destination generic/platform=macOS -archivePath "$RUNNER_TEMP/app.xcarchive" archive
+          app="$RUNNER_TEMP/app.xcarchive/Products/Applications/MyMacApp.app"
+          codesign --force --options runtime --timestamp --sign "$IDENTITY" "$app"
+          mkdir notary
+          hdiutil create -volname MyMacApp -srcfolder "$app" -format UDZO notary/MyMacApp.dmg
+      - name: Submit without waiting
+        env:
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
+        run: |
+          xcrun notarytool submit notary/MyMacApp.dmg \
+            --apple-id "$APPLE_ID" --password "$APPLE_PASSWORD" --team-id "$APPLE_TEAM_ID" \
+            --no-wait --output-format json | tee notary/submission.json
+          id=$(jq -er '.id' notary/submission.json)
+          echo "Notary submission ID: $id" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: notary-submission
+          path: notary
+          if-no-files-found: error
+          retention-days: 30
+
+  finish:
+    needs: submit
+    runs-on: xenobox-macos-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: notary-submission
+          path: notary
+      - name: Wait for Apple
+        env:
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
+        run: |
+          login=(--apple-id "$APPLE_ID" --password "$APPLE_PASSWORD" --team-id "$APPLE_TEAM_ID")
+          id=$(jq -er '.id' notary/submission.json)
+          xcrun notarytool wait "$id" "${login[@]}" --timeout 15m || echo "notarytool wait ended with exit code $?"
+          status=$(xcrun notarytool info "$id" "${login[@]}" --output-format json | jq -r '.status // "unknown"')
+          if [ "$status" = "In Progress" ]; then
+            echo "::error::Apple is still processing $id. Re-run the failed job later"
+            exit 1
+          fi
+          if [ "$status" != "Accepted" ]; then
+            xcrun notarytool log "$id" "${login[@]}" || true
+            echo "::error::The notary status of $id is $status"
+            exit 1
+          fi
+      - name: Staple
+        run: |
+          xcrun stapler staple notary/MyMacApp.dmg
+          xcrun stapler validate notary/MyMacApp.dmg
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MyMacApp-dmg
+          path: notary/MyMacApp.dmg
+          if-no-files-found: error
+```
+
+- **Frameworks and helpers:** if your app contains any, sign them before the app. See [Signing order](/guides/macos-notarize#order).
+- **API key:** to use an App Store Connect key instead of an Apple ID, see [Use an App Store Connect API key](/guides/macos-notarize#api-key).
+- **The result:** the workflow reads `status` and does not trust the exit code. `notarytool wait` can exit with 0 when the status is `Invalid`.
+
+<span id="resume" />
+
+## Finish a submission that took too long
+
+1. Open the failed run on GitHub.
+2. Select **Re-run jobs**, then **Re-run failed jobs**.
+
+GitHub runs `finish` again with the same DMG and submission ID. It does not build, sign or submit again. You can re-run a job [for up to 30 days after the first run](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/re-run-workflows-and-jobs), and `retention-days: 30` keeps the files that long unless your organization sets a lower limit.
+
+Leave some time between tries. Each try is billed for the minutes it runs, and `timeout-minutes: 25` ends it after 25 minutes.
+
+If you have a Mac, check the status there first. The ID is in the summary of the run:
+
+```bash
+xcrun notarytool info <submission ID> --apple-id "$APPLE_ID" --team-id "$APPLE_TEAM_ID"
+```
+
+Without a Mac, Apple's [Notary API](https://developer.apple.com/documentation/notaryapi) returns the same status from any system.
+
+<span id="status" />
+
+## What to do for each status
+
+| What you see | What it means | What to do |
+|---|---|---|
+| `In Progress` | Apple is not finished | Check **Developer ID Notary Service** on [Apple's system status page](https://developer.apple.com/system-status/). Re-run `finish` later. Do not submit the same build again |
+| `Accepted` | The app is notarized | `finish` staples the DMG |
+| `Invalid` | Apple found a problem in the app | Read the log in the `finish` job, then see [Rejection reasons and fixes](/guides/macos-notarize#rejections) |
+| `statusCode` `7000`, `Team is not yet configured for notarization` | The problem is in your Apple developer account, not in the app | Contact Apple Developer Programs Support, as the message says. A new build or another run does not fix it |
+
+If a submission stays `In Progress` for days, contact Apple with the submission ID. Apple needs it for most notary service problems.
+
+<span id="first" />
+
+## Before your first release
+
+- **Submit early.** Apple [holds some uploads for a longer check](https://developer.apple.com/forums/thread/821749), and new teams on its forum report waits of more than a day. Send a signed test build several days before you need it.
+- **Do not submit in a loop.** Apple asks you to stay under 75 notarizations a day.
+- **Keep the DMG small.** Apple recommends fewer files, no heavy compression and no large data files that change often.
+
+Related: [Notarize Mac apps](/guides/macos-notarize), [Fix signing errors](/guides/signing-errors), [Use fewer Mac minutes](/guides/cut-macos-minutes).
+
+[Set up XenoBox](https://xenobox.dev/?ref=docs-notarization-stuck).

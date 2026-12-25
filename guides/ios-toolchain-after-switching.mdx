@@ -1,6 +1,7 @@
 ---
 title: "Fix Xcode, CocoaPods, Tuist, cache and monorepo problems after switching runners"
-description: "What to check in an iOS or macOS workflow after you change macos-15 or macos-latest to xenobox-macos-latest: Xcode version, dependency tools, actions/cache and monorepo jobs."
+"og:title": "Fix Xcode and CocoaPods after switching runners - XenoBox"
+description: "What to check after a workflow moves to xenobox-macos-latest: Xcode version, dependency tools, actions/cache and monorepo jobs."
 icon: "wrench"
 sidebarTitle: "iOS toolchain after switching"
 ---
@@ -17,7 +18,11 @@ You changed `runs-on: macos-15` or `runs-on: macos-latest` to `runs-on: xenobox-
 | `Could not find Xcode version that satisfied version spec` | The same, from `setup-xcode` | [Ask for 27.2 or 26.6](#xcode) |
 | `The iOS Simulator deployment target ... is set to 12.0, but the range of supported deployment target versions is 15.0 to 27.2` | Xcode 27.2 does not build for iOS 14 or earlier, and a dependency still asks for it | [Raise the deployment target](#deployment-target) |
 | `The test runner hung before establishing connection` | Simulator tests do not start with Xcode 26.6 on these Macs. Builds do | [Run simulator tests with 27.2](#xcode) |
-| `Unable to find a device matching the provided destination` | The simulator name or iOS version does not exist in the selected Xcode | Run `xcrun simctl list devices available` in the job and use a name from its output |
+| `tvOS 26.5 is not installed` or `watchOS 26.5 must be installed`, with any version, and the same for visionOS | These Macs have [no simulator runtime](/reference/hardware#xcode) for that platform, and Xcode needs one even for a device build or archive | If the job builds for tvOS, watchOS or visionOS, or the iOS app embeds a watch app, leave it on its GitHub-hosted runner. In an iOS-only job, `xcodebuild` can print these lines after a wrong simulator name. Fix the name as in the next row |
+| `Unable to find a device matching the provided destination` | The Mac has no simulator with that name and iOS version | Run `xcrun simctl list devices available` in the job and use a name from its output |
+| `iOS 18.6 is not available for download` | [Developers report](https://developer.apple.com/forums/thread/847134) that `xcodebuild -downloadPlatform` in Xcode 27 does not find iOS versions before 26.0 | Test on [iOS 26.5](/reference/hardware#ios-26) or 27.2, or leave the iOS 18 job on its current runner |
+| `pod install` stops with `Response: 429` or `returned error: 429` | The CocoaPods CDN or GitHub got too many requests in a short time | [Reuse downloads and retry](#pod-install-429) |
+| `API rate limit exceeded` from `api.github.com` | A tool called the GitHub API without a token, or the token's hourly limit is used up | [Pass `GITHUB_TOKEN`](#github-api-limit) |
 | The step is green, but the log says `BUILD FAILED` | `xcodebuild` is piped into another command, and the shell ignores its exit code | [Turn on `pipefail`](#pipefail) |
 
 <span id="xcode" />
@@ -31,7 +36,7 @@ Every XenoBox Mac has Xcode 27.2, the default, and Xcode 26.6. Without a selecti
 | 27.2 | Builds, archives and simulator tests |
 | 26.6 | Builds and archives. Simulator tests do not start |
 
-If a job must run simulator tests on Xcode 26 or build with Xcode 16, leave that job on its current runner.
+If a job must run simulator tests with Xcode 26 itself, or build with Xcode 16, leave that job on its current runner. To test on iOS 26, use Xcode 27.2 with the [iOS 26.5 simulator](/reference/hardware#ios-26).
 
 ### Choose one way to select it
 
@@ -70,7 +75,7 @@ If a job asks for a 26.x or 27.x version that the Mac does not have, such as 26.
       - name: Select the Xcode in .xcode-version
         shell: bash
         run: |
-          want=$(cat .xcode-version)
+          want=$(tr -d '[:space:]' < .xcode-version)
           export DEVELOPER_DIR="/Applications/Xcode_$want.app/Contents/Developer"
           got=$(xcodebuild -version | awk '/^Xcode/ {print $2}') || true
           if [ "$got" != "$want" ]; then
@@ -80,7 +85,7 @@ If a job asks for a 26.x or 27.x version that the Mac does not have, such as 26.
           echo "DEVELOPER_DIR=$DEVELOPER_DIR" >> "$GITHUB_ENV"
 ```
 
-Later steps in the job use the same Xcode, including `swift`, `xcrun` and fastlane.
+`tr` removes spaces and line breaks, including the ones Windows editors add, so the number fits in the path. Later steps in the job use the same Xcode, including `swift`, `xcrun` and fastlane.
 
 <span id="deployment-target" />
 
@@ -116,7 +121,7 @@ Xcode 27.2 builds for iOS 15.0 and later. Your app may already meet that while a
 
 ## Check each tool
 
-CocoaPods, fastlane, Bundler, XcodeGen, Tuist, Mint and SwiftLint are installed on every Mac. Their versions change when the Mac image is updated, so pin the ones your project depends on.
+CocoaPods, fastlane, Bundler, XcodeGen, Tuist, Mint, SwiftLint and xcbeautify are installed on every Mac. Their versions change when the Mac image is updated, so pin the ones your project depends on.
 
 | Tool | What to check |
 |---|---|
@@ -146,6 +151,53 @@ For Ruby tools, add the Ruby step. It installs the gems in your `Gemfile` and st
           ruby-version: "3.4"
           bundler-cache: true
 ```
+
+<span id="pod-install-429" />
+
+### Retry pod install after a 429 error
+
+`429` means that the server received too many requests in a short time. CocoaPods retries some server errors by itself, but it stops at the first 429 from its CDN.
+
+To send fewer requests:
+
+- Commit `Podfile.lock`.
+- Do not add `--repo-update` to every run. It checks files that are already on the Mac again. Use it only when CocoaPods cannot find a new pod version.
+- Let the job pass once. The [repo disk](#cache) then keeps the pod specs and downloads for its next run.
+
+If the error still happens, replace your `pod install` step with this one. It retries only after a 429 and stops at once on any other error:
+
+```yaml
+      - name: Install pods
+        shell: bash
+        run: |
+          log="$RUNNER_TEMP/pod-install.log"
+          for wait in 60 120 240 0; do
+            if bundle exec pod install 2>&1 | tee "$log"; then
+              exit 0
+            fi
+            if [ "$wait" = 0 ] || ! grep -Eq 'Response: 429|returned error: 429' "$log"; then
+              exit 1
+            fi
+            echo "::warning::pod install got a 429. Trying again in $wait seconds."
+            sleep "$wait"
+          done
+```
+
+Without a `Gemfile`, use `pod install`. If the `Podfile` is in `ios`, add `working-directory: ios` to the step. Each try reuses the files that the last one downloaded. The waits add up to 7 minutes and count as [job time](/reference/pricing).
+
+<span id="github-api-limit" />
+
+### Pass a token to tools that call the GitHub API
+
+Without a token, GitHub allows [60 API requests an hour](https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api) from one IP address. With the job's `GITHUB_TOKEN`, the limit is 1,000 an hour for each repository. Many tools read the token from the environment:
+
+```yaml
+      - run: ./scripts/install-tools.sh
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+```
+
+This token does not change the limit of the CocoaPods CDN.
 
 <span id="pipefail" />
 
@@ -184,7 +236,10 @@ Some steps store files that the repo disk already keeps:
 | `~/Library/Caches/CocoaPods`, `~/.cocoapods/repos`, `~/Library/Caches/org.swift.swiftpm` | You can remove it | The repo disk keeps these folders |
 | `~/Library/Developer/Xcode/DerivedData` | Remove it | The repo disk keeps this folder. A cache hit writes older build files over it |
 | `Pods`, `Tuist/.build`, `vendor/bundle` in the checkout | Keep it | Each job starts from a clean checkout |
-| Homebrew, npm, Carthage, mise and other tools | Keep it | See the [full list of paths](/mac-runner#cache-steps) |
+| npm, Yarn and Homebrew downloads in their default folders | You can remove it, unless npm or Yarn uses a private registry | The repo disk keeps them, up to 2GB together with Ruby gem downloads |
+| pnpm, Carthage, mise, installed Homebrew tools and other tools | Keep it | See the [full list of paths](/mac-runner#cache-steps) |
+
+The default `DerivedData` folder is a symbolic link to the repo disk. If a script searches it with `find`, end the path with a slash, as in `find "$HOME/Library/Developer/Xcode/DerivedData/" -name '*.app'`. Without the slash, `find` returns nothing. See [Custom derivedDataPath](/mac-runner#derived-data-path).
 
 Three rules avoid most cache surprises:
 
@@ -247,7 +302,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Select the Xcode in .xcode-version
         run: |
-          want=$(cat .xcode-version)
+          want=$(tr -d '[:space:]' < .xcode-version)
           export DEVELOPER_DIR="/Applications/Xcode_$want.app/Contents/Developer"
           got=$(xcodebuild -version | awk '/^Xcode/ {print $2}') || true
           if [ "$got" != "$want" ]; then
@@ -292,7 +347,7 @@ set -euo pipefail
 tuist install
 tuist generate --no-open
 xcodebuild build -workspace Admin.xcworkspace -scheme Admin \
-  -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO | xcbeautify
+  -destination 'generic/platform=iOS Simulator' ARCHS=arm64 CODE_SIGNING_ALLOWED=NO | xcbeautify
 ```
 
 | The pull request changes | Mac jobs | `ios-result` |
@@ -303,18 +358,17 @@ xcodebuild build -workspace Admin.xcworkspace -scheme Admin \
 
 Keep these details when you adapt it:
 
-- **Name the job `ios-${{ matrix.app }}`.** Each app then has its own repo disk. If the matrix value appears only in parentheses, as in `ios (shop)`, all apps share one disk.
+- **Name the job `ios-${{ matrix.app }}`.** Each app then has its own repo disk. If the matrix value appears only in parentheses at the end, as in GitHub's default name `ios (shop)`, all apps [share one disk](/mac-runner#cache).
 - **Require only `ios-result`** in your branch rules. The names of the matrix jobs come and go with the changed files, and a required check that never runs blocks the pull request.
 - **Do not put `paths` under `on: pull_request`** in a required workflow. GitHub skips the whole workflow, and its required checks [stay Pending](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#onpushpull_requestpull_request_targetpathspaths-ignore).
+- **Keep `ARCHS=arm64` in the Tuist build** unless you need an Intel simulator build or a dependency does not support arm64 simulators. Without it, the generic simulator destination can compile the app a second time for Intel.
 - **List shared files in every filter.** Add any file that several apps use, or a change to it builds nothing.
-
-<span id="checklist" />
 
 ## Checklist
 
 1. Change only `runs-on` and open a pull request.
 2. Search the workflow and Fastfile for `Xcode_`, `xcode-version`, `xcode-select` and `DEVELOPER_DIR`. Keep one way to select Xcode, with version 27.2 or 26.6.
-3. Run simulator tests with Xcode 27.2, and use simulator names that exist in it.
+3. Run simulator tests with Xcode 27.2, and use simulator names that exist on the Mac.
 4. Raise deployment targets below iOS 15.0, including those of your dependencies.
 5. Pin XcodeGen, Tuist, CocoaPods and fastlane in files in the repository.
 6. Set `shell: bash` if a step pipes `xcodebuild` into another command.
@@ -323,4 +377,4 @@ Keep these details when you adapt it:
 
 If the job still fails, see [Common blockers](/support#errors) or email support@xenobox.dev with the link to the run.
 
-Related: [Mac runner](/mac-runner), [Apple signing](/apple-signing), [Move from CocoaPods to SwiftPM](/guides/cocoapods-to-spm).
+Related: [Apple silicon errors](/guides/apple-silicon-ci-errors), [Mac runner](/mac-runner), [Apple signing](/apple-signing), [Move from CocoaPods to SwiftPM](/guides/cocoapods-to-spm).

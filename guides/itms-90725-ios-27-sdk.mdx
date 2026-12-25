@@ -1,0 +1,165 @@
+---
+title: "Fix ITMS-90725: build your iOS app with the iOS 27 SDK"
+"og:title": "Fix ITMS-90725: build with the iOS 27 SDK - XenoBox"
+description: "What ITMS-90725 means, what changes in April 2027, and how to build with Xcode 27 and check the SDK version before upload."
+icon: "calendar-clock"
+sidebarTitle: "ITMS-90725 and the iOS 27 SDK"
+---
+
+ITMS-90725 means that your app was built with an SDK that is older than Apple's current or next minimum. Build it with Xcode 27 or later, then upload a new build. New certificates or profiles do not fix it.
+
+<span id="warning" />
+
+## Is it a warning or a rejection?
+
+Read the sentence after "This app was built with":
+
+| Apple says | What happened | What to do |
+|---|---|---|
+| `This app was built with the iOS 26.5 SDK. Starting April 2027, iOS and iPadOS apps must be built with the iOS 27 SDK or later` | A warning. The build was delivered | Move to Xcode 27 before April 2027 |
+| `This app was built with the iOS 18.5 SDK. iOS and iPadOS apps must be built with the iOS 26 SDK or later` | A rejection. The build is below today's minimum | Move to Xcode 27 now and upload again |
+
+The SDK number in your message can be different.
+
+<span id="requirements" />
+
+## What Apple requires, and when
+
+| Uploads to App Store Connect | SDK for iOS and iPadOS apps | Minimum iOS version of the app |
+|---|---|---|
+| Today | [iOS 26 or later](https://developer.apple.com/news/upcoming-requirements/) | [iOS 13 or later](https://developer.apple.com/news/upcoming-requirements/) |
+| Starting April 2027 | [iOS 27 or later](https://developer.apple.com/app-store/submitting/) | [iOS 15 or later](https://developer.apple.com/app-store/submitting/) |
+
+The SDK is the one inside the Xcode that builds the app. The minimum iOS version is your deployment target. They are separate settings: an app built with the iOS 27 SDK can still run on iOS 15.
+
+Apple also asks for the version 27 SDKs for tvOS, visionOS and watchOS apps from April 2027.
+
+<span id="fix" />
+
+## Build with Xcode 27
+
+### 1. Find what selects the old Xcode
+
+Run this in the repository:
+
+```bash
+grep -rnE 'runs-on|Xcode_|xcode-version|xcode-select|DEVELOPER_DIR|xcodes\(' .github fastlane .xcode-version
+```
+
+`grep` prints a message for a path you do not have. You can ignore it.
+
+### 2. Use a Mac that has Xcode 27
+
+Any Mac with Xcode 27 meets the requirement. XenoBox Macs use Xcode 27.2 with the iOS 27.2 SDK by default:
+
+```yaml
+    runs-on: xenobox-macos-latest
+```
+
+New to XenoBox? Do the [runner setup](/runner-setup) first.
+
+### 3. Remove the old version
+
+Changing `runs-on` is not enough if another line still selects Xcode 26. Remove `DEVELOPER_DIR`, `xcode-select` and `setup-xcode` lines that name Xcode 26, or change them to 27.2. If you have a `.xcode-version` file, write `27.2` in it.
+
+XenoBox Macs also have Xcode 26.6. It builds with the iOS 26.5 SDK, so Apple accepts its builds only until the April 2027 change.
+
+### 4. Raise the deployment target to iOS 15
+
+Set `IPHONEOS_DEPLOYMENT_TARGET` to `15.0` or later in every target, including extensions. For CocoaPods, Tuist and XcodeGen, see [Fix old deployment targets](/guides/ios-toolchain-after-switching#deployment-target).
+
+<span id="workflow" />
+
+## Check the SDK before you upload
+
+Do not wait for Apple's email. This script reads the SDK and the minimum iOS version from the built app, and fails if either is too old. It takes an `.ipa` or an `.app`:
+
+```bash title="scripts/check-ios-sdk.sh"
+#!/bin/bash
+set -euo pipefail
+app=$1
+if [[ "$app" == *.ipa ]]; then
+  folder=$(mktemp -d)
+  unzip -q "$app" -d "$folder"
+  app=$(echo "$folder"/Payload/*.app)
+fi
+sdk=$(plutil -extract DTSDKName raw -o - "$app/Info.plist")
+minimum=$(plutil -extract MinimumOSVersion raw -o - "$app/Info.plist")
+echo "Built with $sdk for iOS $minimum and later"
+version=${sdk#iphoneos}
+if [ "${version%%.*}" -lt 27 ]; then
+  echo "::error::Built with $sdk. Select Xcode 27 or later"
+  exit 1
+fi
+if [ "${minimum%%.*}" -lt 15 ]; then
+  echo "::error::The minimum is iOS $minimum. Set IPHONEOS_DEPLOYMENT_TARGET to 15.0 or later"
+  exit 1
+fi
+```
+
+This workflow runs it on every pull request. It needs no certificate, because it does not sign or upload the app. Replace the values under `env`:
+
+```yaml title=".github/workflows/ios-sdk.yml"
+name: iOS SDK check
+on: pull_request
+permissions:
+  contents: read
+env:
+  PROJECT: App.xcodeproj
+  SCHEME: App
+jobs:
+  sdk:
+    runs-on: xenobox-macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build without signing
+        run: |
+          xcodebuild build -project "$PROJECT" -scheme "$SCHEME" -configuration Release \
+            -destination generic/platform=iOS \
+            -derivedDataPath build/DerivedData CODE_SIGNING_ALLOWED=NO
+      - name: Check the SDK
+        run: bash scripts/check-ios-sdk.sh build/DerivedData/Build/Products/Release-iphoneos/*.app
+```
+
+With CocoaPods, run `pod install` before the build and replace `-project "$PROJECT"` with `-workspace App.xcworkspace`.
+
+An app built with Xcode 26.6 stops the job:
+
+```text
+Built with iphoneos26.5 for iOS 15.0 and later
+Error: Built with iphoneos26.5. Select Xcode 27 or later
+```
+
+### Check the IPA in your release job
+
+In the workflow from [Sign without fastlane](/apple-signing#xcodebuild), add this step between **Export the signed IPA** and **Upload to TestFlight**:
+
+```yaml
+      - name: Check the SDK
+        run: bash scripts/check-ios-sdk.sh "$RUNNER_TEMP"/export/*.ipa
+```
+
+With fastlane, add this line between `build_app` and `upload_to_testflight`:
+
+```ruby title="fastlane/Fastfile"
+    sh("bash", "../scripts/check-ios-sdk.sh", lane_context[SharedValues::IPA_OUTPUT_PATH])
+```
+
+<span id="after" />
+
+## Test the app after the change
+
+A new SDK can change how the app behaves, so run your tests before you release. If a UIKit app builds but closes at launch on iOS 27, check that it uses the [scene-based life cycle](https://developer.apple.com/documentation/uikit/transitioning-to-the-uikit-scene-based-life-cycle), which Apple requires with the iOS 27 SDK.
+
+<span id="checklist" />
+
+## Checklist
+
+1. Read the message: a warning gives you until April 2027, a rejection needs a new build now.
+2. Run the release job on a Mac with Xcode 27 and remove every line that selects Xcode 26.
+3. Set the deployment target to iOS 15.0 or later.
+4. Check the IPA before the upload.
+5. Test on iOS 27 and on the oldest iOS version you support.
+
+Related: [Pin the Xcode version](/guides/ios-toolchain-after-switching#xcode), [Xcode versions on the Macs](/reference/hardware#xcode), [Signing errors index](/guides/signing-errors). Questions: [support@xenobox.dev](mailto:support@xenobox.dev).

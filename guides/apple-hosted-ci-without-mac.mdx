@@ -1,6 +1,6 @@
 ---
 title: "Can you set up Apple's hosted CI without a Mac?"
-description: "The first setup of Apple's hosted CI needs Xcode on a Mac. After that, much work is possible from App Store Connect and the API."
+description: "The first setup of Apple's hosted CI needs Xcode on a Mac. After that, App Store Connect and the API cover much of the work."
 icon: "book-open"
 ---
 
@@ -30,12 +30,19 @@ on:
   push:
     branches: [main]
   pull_request:
+permissions:
+  contents: read
 jobs:
   ci:
     runs-on: xenobox-macos-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - run: xcodebuild -scheme App -destination 'platform=iOS Simulator,name=iPhone 17' build test
 ```
+
+`timeout-minutes: 30` ends a stuck job after 30 minutes. Without it, the job can run, and be billed, for up to 360 minutes. Raise it if your build needs longer.
+
+If you already use Apple's hosted CI and its builds are cancelled or cannot sign, see [what to check and how to build in GitHub Actions](/guides/hosted-ci-to-github-actions#cancelled-or-unsigned).
 
 See [Mac runner](/mac-runner#migrate).

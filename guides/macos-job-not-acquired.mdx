@@ -1,6 +1,6 @@
 ---
 title: "Hosted runner type did not acquire the macOS job"
-description: "What the GitHub Actions macOS queue cancellation means, why it happens on arm64 macOS jobs, and how to keep iOS checks from blocking merges."
+description: "What the GitHub Actions macOS queue cancellation means, why it happens, and how to keep iOS checks from blocking a merge."
 icon: "book-open"
 ---
 
@@ -23,7 +23,7 @@ Due to capacity constraints, jobs targeting macOS arm64 runners may experience l
 
 ## What it means
 
-GitHub could not find a hosted macOS machine for that job. Your code did not fail; nothing ran. If the job also has `timeout-minutes` set, waiting can burn the limit and cancel the run with no step log at all.
+GitHub could not find a hosted macOS machine for that job. Your code did not fail; nothing ran. `timeout-minutes` does not limit this wait, because it counts only after the job starts.
 
 Either way the outcome is the same. A required check stays failed or missing, branch protection blocks the merge, and someone has to rerun the workflow.
 
@@ -37,6 +37,95 @@ gh run rerun <run id> --failed
 
 That is fine for an occasional glitch. It does not help when the queue is backed up for hours.
 
+<span id="auto-rerun" />
+
+**Rerun it automatically, with a limit.** This workflow waits for `iOS CI` to finish and reruns it only when every unfinished job lost its runner. Put it on your default branch, and set `workflows` to the name of your own workflow.
+
+```yaml title=".github/workflows/rerun-lost-jobs.yml"
+name: Rerun lost jobs
+on:
+  workflow_run:
+    workflows: [iOS CI]
+    types: [completed]
+permissions:
+  actions: write
+  checks: read
+concurrency:
+  group: rerun-${{ github.event.workflow_run.id }}
+jobs:
+  rerun:
+    if: github.event.workflow_run.conclusion != 'success' && github.event.workflow_run.run_attempt < 3
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Rerun only if every unfinished job lost its runner
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+          ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
+          WORKFLOW_ID: ${{ github.event.workflow_run.workflow_id }}
+          BRANCH: ${{ github.event.workflow_run.head_branch }}
+          EVENT: ${{ github.event.workflow_run.event }}
+        run: |
+          newest=$(gh api -X GET "repos/$REPO/actions/workflows/$WORKFLOW_ID/runs" \
+            -f branch="$BRANCH" -f event="$EVENT" -F per_page=1 --jq '.workflow_runs[0].id')
+          if [ "$newest" != "$RUN_ID" ]; then
+            echo "A newer run exists. Not rerunning."
+            exit 0
+          fi
+          jobs=$(gh api --paginate "repos/$REPO/actions/runs/$RUN_ID/attempts/$ATTEMPT/jobs?per_page=100" \
+            --jq '.jobs[] | select(.conclusion != "success" and .conclusion != "skipped") | .id')
+          if [ -z "$jobs" ]; then
+            echo "No unfinished jobs. Not rerunning."
+            exit 0
+          fi
+          for job in $jobs; do
+            lost=$(gh api "repos/$REPO/check-runs/$job/annotations?per_page=100" \
+              --jq 'any(.[]; .message | test("not acquired by Runner|lost communication with the server"))')
+            if [ "$lost" != "true" ]; then
+              echo "Job $job ended for another reason. Not rerunning."
+              exit 0
+            fi
+          done
+          gh run rerun "$RUN_ID" --failed --repo "$REPO"
+```
+
+What keeps it from looping or adding cost:
+
+- **At most three attempts.** `run_attempt < 3` allows the first run and two reruns. Manual reruns count too.
+- **Real failures stay failed.** A failed build or test, a job someone cancelled, and a job XenoBox did not start for [billing](/reference/pricing) are not rerun.
+- **A newer run wins.** If the branch already has a newer run, the old one is not rerun, so it cannot cancel the newer one through a shared `concurrency` group.
+- **It never runs pull request code.** The token can rerun jobs, so do not add a checkout step here.
+
+A job that never started uses no Mac time. A job that started and then lost its runner did, and its rerun runs from the first step. Jobs that fail because of XenoBox are not charged.
+
+`continue-on-error` does not help a job that never gets a runner: [the run still fails](https://github.com/python-rope/rope/pull/1096). If you send alerts, check for `cancelled` as well as `failure`, because a job that got no runner ends as `cancelled`.
+
+**Retry a flaky download inside the job.** For a step that sometimes fails on the network, retry that step instead of the whole job. This one tries three times and stops after 10 minutes. Each try is billed as Mac time, so do not wrap a build or test in it.
+
+Do not add `concurrency` to a pull request workflow for this. XenoBox already cancels the older run when you push a new commit. See [Older runs on a pull request](/mac-runner#concurrency).
+
+```yaml
+permissions:
+  contents: read
+jobs:
+  mac:
+    runs-on: xenobox-macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Resolve Swift packages
+        timeout-minutes: 10
+        run: |
+          for try in 1 2 3; do
+            if xcodebuild -resolvePackageDependencies -scheme App; then exit 0; fi
+            echo "Try $try failed"
+            sleep 10
+          done
+          exit 1
+```
+
 **Move jobs that do not need a Mac.** Lint, format, Swift package resolution, and many unit tests for pure logic can run on `ubuntu-latest`. Fewer macOS jobs on every pull request means less time waiting.
 
 **Run only Mac-needed jobs on macOS.** Xcode builds, the iOS Simulator, and TestFlight signing and upload need a Mac. Running only on pushes to the main branch cuts queued macOS jobs but slows feedback.
@@ -46,8 +135,7 @@ That is fine for an occasional glitch. It does not help when the queue is backed
 ```yaml
 jobs:
   build:
-    runs-on: macos-latest # [!code --]
-    runs-on: xenobox-macos-latest # [!code ++]
+    runs-on: xenobox-macos-latest
 ```
 
 **Use your own Mac.** A self-hosted runner on your Mac avoids the hosted queue, but on public repos fork pull request code can run on that machine, so be careful. You also need a plan for when the machine is offline.
@@ -60,16 +148,21 @@ on:
   push:
     branches: [main]
   pull_request:
+permissions:
+  contents: read
 jobs:
   mac:
     runs-on: xenobox-macos-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - run: xcodebuild -scheme App -destination 'platform=iOS Simulator,name=iPhone 17' build test
 ```
 
+`timeout-minutes: 30` ends a stuck job after 30 minutes. Without it, the job can run, and be billed, for up to 360 minutes. Raise it if your build needs longer.
+
 Logs and test results stay on the GitHub Actions tab. See [Cut macOS minutes](/guides/cut-macos-minutes).
 
 Related: [Move a stuck macOS job with one line](/guides/github-macos-runner-queue), [Cut macOS minutes](/guides/cut-macos-minutes), [Testing](/mac-runner#test-diagnostics), [Build iOS from Linux](/guides/build-ios-from-linux).
 
-[Set up XenoBox](https://docs.xenobox.dev/start?ref=docs-macos-job-not-acquired).
+[Set up XenoBox](/start).

@@ -1,6 +1,6 @@
 ---
 title: "GitHub app permissions"
-description: "Permissions the xenobox.dev app requests from GitHub, and which repo files XenoBox reads"
+description: "The permissions the xenobox.dev app requests from GitHub, what each one is used for, and which repository files XenoBox reads."
 icon: "shield"
 sidebarTitle: "GitHub app permissions"
 ---
@@ -18,7 +18,7 @@ The app slug is `xenobox-dev` and the only subscription event is `workflow_job`.
 | Permission | Level | Why |
 |---|---|---|
 | Actions | Write | Run jobs, cancel, re-run failed jobs, check runs |
-| Contents | Write | GitHub grants this for every file in the repos you select. XenoBox only reads [workflow files, branches and tags](#contents) with it |
+| Contents | Write | GitHub grants this for every file in the repos you select. XenoBox only reads [workflow files, branches and tags](#what-contents-allows-and-what-xenobox-uses) with it |
 | Emails | Read | Email addresses linked to the account |
 | Members | Read | Organization members and roles |
 | Metadata | Read | Basic repo metadata |
@@ -64,10 +64,16 @@ We do not provide fixed egress IPs. There is no XenoBox address to put on a comp
 
 | Destination | What |
 |---|---|
-| GitHub | Only APIs from the permission table above. For Contents, see [what XenoBox uses](#contents) |
+| GitHub | Only APIs from the permission table above. For Contents, see [what XenoBox uses](#what-contents-allows-and-what-xenobox-uses) |
 | Job Mac | The checkout your workflow gets, and URLs that job calls itself |
-| XenoBox | For GitHub Actions jobs, only the workflow checkout is on the Mac; env vars, keychain, and `.env` are not sent unless you committed them to Git |
+| XenoBox | Actions cache entries and sticky disks from your jobs. GitHub passes the secrets your workflow uses to the job Mac. XenoBox does not read the environment variables, keychain or `.env` files on your own computer |
 | Dodo Payments | Billing email, organization identifier, GitHub account number and IP address of the person who adds a card, usage amounts, and a billing reference for each usage record. Dodo Payments processes card numbers and XenoBox does not store them |
+| Amazon Web Services | Runs the XenoBox servers, database and database backups in the Seoul region: GitHub login name, account number, email, profile name, job records, copies of job logs, and billing records |
+| Cloudflare | Delivers xenobox.dev and console.xenobox.dev and forwards requests to the XenoBox API: IP address, request headers, and request contents, including sign-in cookies and tokens |
+| Resend | Sends notification email: recipient email address and the message, which can include organization and repository names and job IDs |
+| Mixpanel | Only when XenoBox records a credit payment: numeric ID of the GitHub organization, payment amount, time, a hash of the payment ID, and an internal account flag. Jobs, logs and usage charges are not sent |
+
+Regions and company names are on [Sub-processors](/about/sub-processors).
 
 Job logs (XenoBox copies of logs kept on GitHub) are deleted after 7 days. Logs older than 7 days are not visible in the console or API.
 
@@ -80,9 +86,9 @@ If you remove the GitHub app install, new jobs do not start from that point and 
 | Stage | What remains | When it is removed |
 |---|---|---|
 | Right after uninstall | Usage history, sticky disk, cache, job logs | Usage history stays. New jobs do not start |
-| Sticky and cache | Sticky disk and cache entries | Cache: entries unused for 7 days. Sticky disk: 7 days after a job last used it. When paid use ends, the 24-hour rule in [When cache and sticky disks are deleted](/reference/pricing#zero) applies |
+| Sticky and cache | Sticky disk and cache entries | Cache: entries unused for 7 days. Sticky disk: 7 days after a job last used it. When paid use ends, the 24-hour rule in [When cache and sticky disks are deleted](/reference/pricing#when-cache-and-sticky-disks-are-deleted) applies |
 | Job logs | XenoBox copy of GitHub job logs | 7 days |
 | Billing | Card, usage, and payment records | They stay on the org. Usage that is still unpaid is charged later. For billing errors email support@xenobox.dev. [Refund policy](/about/refund-policy) |
 | Account deletion | Login and remaining data | Request account deletion at the same address. Payment and contract records are kept for the period required by law |
 
-Uninstalling the app does not end paid use. End it first with **Cancel billing** in the [XenoBox console](https://console.xenobox.dev/). If the app is already uninstalled, an owner or admin emails [support@xenobox.dev](mailto:support@xenobox.dev). See [End paid use](/reference/pricing#leave).
+Uninstalling the app does not end paid use. End it first with **Cancel billing** in the [XenoBox console](https://console.xenobox.dev/). If the app is already uninstalled, an owner or admin emails [support@xenobox.dev](mailto:support@xenobox.dev). See [End paid use](/reference/pricing#end-paid-use).

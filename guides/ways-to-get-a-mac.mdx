@@ -1,13 +1,13 @@
 ---
 title: "Hosted CI, a rented Mac, or your own Mac"
-description: "Three ways to build and test an iOS app when Xcode does not run on your machine, what each one leaves to you, and where XenoBox fits."
+description: "Three ways to build and test an iOS app when your machine cannot run Xcode, what each leaves to you, and where XenoBox fits."
 icon: "scale-balanced"
 sidebarTitle: "Ways to get a Mac for iOS builds"
 ---
 
 iOS builds need Xcode, and Xcode runs only on a Mac. From Linux, Windows, or a cloud agent, there are three ways to get one. They differ in who looks after the Mac and in what you pay for.
 
-| | Hosted CI | Rented Mac | Your own Mac |
+| Question | Hosted CI | Rented Mac | Your own Mac |
 |---|---|---|---|
 | What you get | A Mac for the length of one job | A whole Mac for as long as you rent it | A Mac you bought and keep running |
 | How work reaches it | A push, a pull request, or a manual run | You log in, or register it as a CI runner | You log in, or register it as a CI runner |
@@ -27,6 +27,7 @@ Choose this when builds and tests should run on every push or pull request, or w
 With GitHub Actions, the `runs-on` line decides which Mac a job gets. `runs-on: xenobox-macos-latest` sends the job to a XenoBox Mac. The rate is on [Pricing](/reference/pricing).
 
 - Already on GitHub Actions: [change one line](/guides/move-macos-jobs)
+- With a public repository: [check the cost first](/guides/public-repos). Standard GitHub-hosted runners are free for public repositories, and XenoBox bills them at the same rate as private ones
 - On a CI service outside GitHub: [move the build to GitHub Actions](/guides/hosted-ci-to-github-actions)
 - On Expo: [build an Expo iOS app](/guides/expo-ios-github-actions)
 - On Apple's hosted CI: [run the same builds in GitHub Actions](/guides/ios-builds-github-actions)

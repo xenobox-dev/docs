@@ -1,0 +1,168 @@
+---
+title: "Switch your macOS runner without a commit"
+description: "Move your iOS and macOS jobs to XenoBox and back with one repository variable, and keep required checks from staying Pending."
+icon: "book-open"
+sidebarTitle: "Switch macOS runner without a commit"
+---
+
+When GitHub cannot assign a macOS runner, or your own Mac is down for an update, your iOS checks stop and pull requests wait. If the workflow reads its runner label from a repository variable, you can move those jobs to XenoBox and back without a commit.
+
+Set this up before you need it. Mac time on XenoBox is $0.03 per minute. See [Pricing](/reference/pricing).
+
+<span id="setup" />
+
+## Set up the switch
+
+<Steps>
+  <Step title="Prepare the organization">
+  An owner of the GitHub organization installs the [xenobox.dev app](https://github.com/apps/xenobox-dev/installations/new) and selects the repository. Then an owner or admin adds a card in the [XenoBox console](https://console.xenobox.dev/). Jobs do not start on XenoBox until both are done.
+
+  If the repository is on a personal account, [move it to an organization](/guides/personal-vs-org-start) first.
+  </Step>
+
+  <Step title="Read the label from a variable">
+  Change `runs-on` in each macOS job and merge the change:
+
+  ```yaml
+  jobs:
+    test:
+      name: iOS test
+      runs-on: macos-latest # [!code --]
+      runs-on: ${{ vars.MACOS_RUNNER || 'macos-latest' }} # [!code ++]
+  ```
+
+  While the variable does not exist, the job runs on `macos-latest` as before.
+
+  Keep the runner label out of the job name. If the name changes with the label, a required check waits for the old name.
+  </Step>
+
+  <Step title="Try it once">
+  Turn the switch on, start a run, and check that the build passes on XenoBox. Then turn it off. If a step selects an Xcode version or a simulator, compare it with the [versions on XenoBox Macs](/quickstart#cache).
+  </Step>
+</Steps>
+
+<span id="switch" />
+
+## Turn it on and off
+
+You need write access to the repository. Send macOS jobs to XenoBox:
+
+```bash
+gh variable set MACOS_RUNNER --body xenobox-macos-latest --repo owner/repo
+```
+
+Send them back:
+
+```bash
+gh variable delete MACOS_RUNNER --repo owner/repo
+```
+
+You can also edit the variable in the repository under **Settings > Secrets and variables > Actions > Variables**.
+
+The switch is manual, and it applies to new runs. A job that is already waiting does not move. Cancel its run, then close and reopen the pull request to start a new run on the same commit:
+
+```bash
+gh run cancel <run-id> --repo owner/repo
+gh pr close <number> --repo owner/repo
+gh pr reopen <number> --repo owner/repo
+```
+
+This works for workflows that use `on: pull_request` with the default activity types. If auto-merge was on, turn it on again. Do not count on **Re-run jobs** to read the new value.
+
+If jobs on every operating system are waiting, check [GitHub Status](https://www.githubstatus.com) first. The switch does not help when GitHub is not starting any jobs.
+
+<span id="own-mac" />
+
+## If you run your own Mac
+
+Put your own label after `||`. Jobs stay on your Mac, and you switch only while it is being repaired or updated:
+
+```yaml
+jobs:
+  test:
+    name: iOS test
+    runs-on: ${{ vars.MACOS_RUNNER || 'ios-mac' }}
+```
+
+- The variable holds one label. If your job uses a list such as `[self-hosted, macOS, ARM64]`, add a custom label such as `ios-mac` to that runner under **Settings > Actions > Runners**, and use only that label.
+- Every XenoBox job starts on a fresh macOS VM. Certificates in your Mac's keychain and tools you installed by hand are not there. Install the tools in the workflow, and [import signing certificates from GitHub secrets](/apple-signing#match).
+- Set the variable first. Then let the running job finish before you take your Mac offline.
+
+<span id="forks" />
+
+## Pull requests from forks
+
+GitHub does not pass repository variables to `pull_request` runs from forks. Those runs keep using the label after `||`, even while the switch is on.
+
+If that label is your own Mac, code from a fork can run on it. For a public repository, [skip macOS jobs on fork pull requests](/guides/public-repos#fork).
+
+<span id="required-checks" />
+
+## Keep required checks from staying Pending
+
+Many teams skip macOS tests when only documentation changed. This version blocks the pull request if `iOS test` is a required check:
+
+```yaml
+on:
+  pull_request:
+    paths-ignore:
+      - "docs/**"
+      - "**/*.md"
+```
+
+GitHub skips the whole workflow, so the check is never reported. It [stays Pending](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#onpushpull_requestpull_request_targetpathspaths-ignore) and the pull request cannot merge. Changing the runner does not fix this.
+
+Start the workflow on every pull request and skip the job instead. GitHub [reports a skipped job as Success](https://docs.github.com/en/pull-requests/reference/status-checks), and the skipped job does not use a Mac:
+
+```yaml title=".github/workflows/ios.yml"
+name: iOS
+on: pull_request
+permissions:
+  contents: read
+jobs:
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      app: ${{ steps.diff.outputs.app }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - id: diff
+        run: |
+          if git diff --quiet HEAD^1 HEAD -- . ':(exclude)docs' ':(exclude)*.md'; then
+            echo "app=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "app=true" >> "$GITHUB_OUTPUT"
+          fi
+  test:
+    name: iOS test
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.app != 'false' }}
+    runs-on: ${{ vars.MACOS_RUNNER || 'macos-latest' }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: xcodebuild test -scheme App -destination 'platform=iOS Simulator,name=iPhone 17'
+```
+
+On a pull request, `HEAD` is the merge commit and `HEAD^1` is the base branch, so `fetch-depth: 2` is enough to compare them.
+
+| The pull request changes | `app` | iOS test |
+|---|---|---|
+| Only `docs/` or `.md` files | `false` | Skipped, reported as Success |
+| Documentation and code | `true` | Runs |
+| A code file moved into `docs/` | `true` | Runs |
+| A folder with a similar name, such as `docs-tool/` | `true` | Runs |
+| The comparison fails | `true` | Runs |
+| The `changes` job fails before the comparison | Empty | Runs |
+
+Keep these details when you adapt it:
+
+- **Compare with `!= 'false'`, not `== 'true'`.** If the `changes` job fails, `== 'true'` skips the test and the required check passes without testing anything.
+- **List only paths that cannot change your app.** If your app or its tests read `.md` files, remove `':(exclude)*.md'`.
+- **Do not put this `if` on a matrix job whose required checks contain matrix values.** GitHub skips the job before it creates the matrix, so checks such as `test (iPhone)` are never reported. Require one job with a fixed name.
+- **If you use a merge queue**, add `merge_group` to `on`, and add `if: github.event_name == 'pull_request'` to the `diff` step. The queue then always runs the test.
+
+To unblock a pull request that is already Pending, merge this workflow into the default branch, then merge the default branch into the pull request branch and push.
+
+Related: [Why the macOS job was not acquired](/guides/macos-job-not-acquired), [Quickstart](/quickstart), [Mac runner](/mac-runner), [Common blockers](/support#errors).

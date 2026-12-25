@@ -1,0 +1,191 @@
+---
+title: "Set the minimum macOS version when you build on a newer Mac"
+"og:title": "Set the minimum macOS version of a Mac app in CI - XenoBox"
+description: "Set MACOSX_DEPLOYMENT_TARGET for Mac apps built in CI, read minos with vtool, and stop the job when a binary is too new."
+icon: "layer-group"
+sidebarTitle: "Minimum macOS version"
+---
+
+The job is green, and then a customer with an older Mac cannot open your app. A common reason is that nothing told the compiler which macOS versions to support, so it chose the version of the runner.
+
+This matters when you move from `macos-15` or `macos-26` to a newer Mac. XenoBox Macs run macOS 27 with Xcode 27.2, so a plain `clang` command there builds for macOS 27.2.
+
+This guide is for Mac apps, command line tools and libraries. For an iPhone app, see [Fix old deployment targets](/guides/ios-toolchain-after-switching#deployment-target).
+
+<span id="symptoms" />
+
+## What goes wrong on an older Mac
+
+| What you ship | What the user sees |
+|---|---|
+| An app whose `Info.plist` asks for a newer macOS | macOS does not open the app. In Terminal, `open` fails with error `-10825` |
+| A command line tool or library that uses something only the newer macOS has | `dyld: Symbol not found`, with `built for macOS 27.2 which is newer than running OS` |
+| A command line tool that uses nothing new | It can start normally. That makes the problem easy to miss until a later release |
+
+<span id="check" />
+
+## Read the version from the file
+
+`minos` is the oldest macOS that the file was built for:
+
+```bash
+vtool -show-build build/mytool
+```
+
+```text
+build/mytool:
+Load command 10
+      cmd LC_BUILD_VERSION
+  cmdsize 32
+ platform MACOS
+    minos 27.2
+      sdk 27.2
+```
+
+`sdk` is the SDK of the Xcode you used. A high `sdk` is fine. Only `minos` has to match the oldest macOS you support.
+
+Files for Intel Macs that support macOS 10.13 or earlier show `LC_VERSION_MIN_MACOSX` and `version` instead of `minos`.
+
+<span id="set" />
+
+## Set it for your build tool
+
+Set the variable for the whole job, so that every step uses the same value:
+
+```yaml
+jobs:
+  build:
+    runs-on: xenobox-macos-latest
+    env:
+      MACOSX_DEPLOYMENT_TARGET: "14.0"
+```
+
+**Not every tool reads it.** This is what we got on a XenoBox Mac with macOS 27.2.1 and Xcode 27.2:
+
+| Tool | `minos` without a setting | Does the variable work? | Where to set it |
+|---|---|---|---|
+| `clang` | 27.2 | Yes | The variable, or `-mmacosx-version-min=14.0` |
+| CMake | 27.2 | Yes | The variable, or `-DCMAKE_OSX_DEPLOYMENT_TARGET=14.0` |
+| `swiftc` | 27.2 | **No** | `-target arm64-apple-macos14.0` |
+| Xcode project with no value | 27.2 | **No** | The project's build settings, or `MACOSX_DEPLOYMENT_TARGET=14.0` at the end of the `xcodebuild` command |
+| Swift package | 12.0 | **No** | `platforms: [.macOS(.v14)]` in `Package.swift` |
+| `cargo` | 11.0 | Yes | The variable. See [Rust](#rust) |
+
+If a tool is not in the table, build once and read `minos`.
+
+<span id="xcode" />
+
+### Xcode projects
+
+A project made in Xcode normally has a value already, and then you have nothing to change. The value in the project wins over the variable. To see it:
+
+```bash
+xcodebuild -showBuildSettings -scheme MyApp | grep ' MACOSX_DEPLOYMENT_TARGET'
+```
+
+Xcode 27.2 accepts macOS 12.0 and later. If a project or a dependency asks for less, `xcodebuild` stops with `the range of supported deployment target versions is 12.0 to 27.2`.
+
+If you wrote `Info.plist` yourself, use the same value for `LSMinimumSystemVersion`. In an Xcode project, `$(MACOSX_DEPLOYMENT_TARGET)` fills it in.
+
+<span id="rust" />
+
+### Rust
+
+Rust builds its own code for macOS 11 on Apple silicon, and for 10.12 on Intel. C code inside a crate is different: without the variable, the `cc` crate builds it for macOS 27.2. Your program still shows `minos 11.0`, so reading the version does not find this. Set the variable for every release build that has C dependencies.
+
+If a release build then stops with `can't find crate`, check the Rust version. Versions before 1.98 have a problem on macOS 27. See [Fix E0463](/guides/rust-macos-github-actions#errors).
+
+<span id="homebrew" />
+
+## Check the libraries you ship
+
+Homebrew installs libraries for the macOS it runs on. On our Macs, `libssl` and `libzstd` from Homebrew have `minos 27.0`. If you copy one into your app, that part of the app is built for macOS 27, whatever your own setting is, and it can fail on an older Mac. The linker prints a warning, and the build still passes:
+
+```text
+ld: warning: building for macOS-14.0, but linking with dylib 'libzstd.dylib' which was built for newer version 27.0
+```
+
+Build that library from source in the same job, with the same `MACOSX_DEPLOYMENT_TARGET`, or use a copy that its authors built for older macOS versions. Tools that only run during the build, such as `cmake` or `ninja`, are not affected.
+
+<span id="workflow" />
+
+## Stop the job when a file is too new
+
+This workflow builds a CMake project and reads the version of every Mac binary in `TARGET`. That can be one file or a whole `.app`, with its frameworks. It then runs the tool on an older macOS.
+
+Replace `mytool` and `14.0` with your own values:
+
+```yaml title=".github/workflows/macos-build.yml"
+name: macOS build
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+env:
+  MACOSX_DEPLOYMENT_TARGET: "14.0"
+jobs:
+  build:
+    runs-on: xenobox-macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: cmake -B build -DCMAKE_BUILD_TYPE=Release
+      - run: cmake --build build
+      - name: Check the minimum macOS version
+        shell: bash
+        env:
+          TARGET: build/mytool
+        run: |
+          found=0
+          bad=0
+          while IFS= read -r -d '' file; do
+            for version in $(vtool -show-build "$file" 2>/dev/null | awk '
+              $1 == "cmd" { old = ($2 == "LC_VERSION_MIN_MACOSX") }
+              $1 == "minos" || (old && $1 == "version") { print $2 }'); do
+              found=1
+              newest=$(printf '%s\n' "$version" "$MACOSX_DEPLOYMENT_TARGET" | sort -V | tail -n 1)
+              if [ "$newest" != "$MACOSX_DEPLOYMENT_TARGET" ]; then
+                echo "::error::$file needs macOS $version, not $MACOSX_DEPLOYMENT_TARGET"
+                bad=1
+              fi
+            done
+          done < <(find "$TARGET" -type f -print0)
+          if [ "$found" = 0 ]; then
+            echo "::error::No Mac binary found in $TARGET"
+            exit 1
+          fi
+          exit "$bad"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mytool
+          path: build/mytool
+          if-no-files-found: error
+  run-on-older-macos:
+    needs: build
+    runs-on: macos-15
+    timeout-minutes: 10
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: mytool
+      - run: |
+          sw_vers -productVersion
+          chmod +x mytool
+          ./mytool --version
+```
+
+Write the version with one dot, such as `14.0`, so that it compares correctly with `minos`.
+
+**Why there are two checks.** The first finds a wrong setting in seconds, but it cannot see C code inside a Rust program or a function that is missing on older versions. The second runs the program. It proves only the macOS version of that runner, which is GitHub's `macos-15` here, so also try the oldest version you promise on a Mac that has it.
+
+The build job costs $0.03 per minute of Mac time, billed after use. The second job runs on GitHub, under GitHub's own rates. See [Pricing](/reference/pricing).
+
+<span id="released" />
+
+## If the release is already out
+
+A new `MACOSX_DEPLOYMENT_TARGET` does not change files you already published. Build again, check `minos`, and publish a new version number. If the app is signed, sign and [notarize](/guides/macos-notarize) the new build, because changing a signed file breaks its signature.
+
+Related: [Rust and Cargo on macOS](/guides/rust-macos-github-actions), [Xcode, cache and tools after switching runners](/guides/ios-toolchain-after-switching), [Xcode versions on XenoBox Macs](/reference/hardware#xcode). Questions: [support@xenobox.dev](mailto:support@xenobox.dev).

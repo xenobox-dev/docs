@@ -1,6 +1,7 @@
 ---
 title: "Pricing"
-description: "Mac builds are $0.03 per minute, billed after use, with no monthly base fee. 10GB of sticky disk and 25GB of Actions cache are free"
+"og:title": "macOS GitHub Actions runner pricing: $0.03/min - XenoBox"
+description: "Apple silicon CI is $0.03 a minute, billed after use, with no base fee. 10GB of sticky disk and 25GB of Actions cache are free."
 icon: "circle-dollar"
 sidebarTitle: "Pricing"
 ---
@@ -9,7 +10,7 @@ sidebarTitle: "Pricing"
 
 ## How billing works
 
-Add a card, run jobs, and pay for what you used. Mac time is $0.03 per minute.
+Add a card, run jobs, and pay for what you used. Mac time is $0.03 per minute. Run time is billed by the second with no one-minute minimum, so a 30-second job is charged as half a minute.
 
 | Item | Details |
 |---|---|
@@ -29,7 +30,11 @@ Queue time, Mac startup, and the sticky disk save after a job (about 15 seconds)
 
 ## Add a card
 
-An organization owner or admin opens the [XenoBox console](https://console.xenobox.dev/), selects **Add card**, and saves a card on the Dodo Payments checkout. Jobs can start once the console says the card is saved, and paid use starts with the first one.
+An organization owner or admin opens the [XenoBox console](https://console.xenobox.dev/), selects **Add card**, and saves a card on the Dodo Payments checkout. Paid use starts when the card is saved. Adding it costs $0, and only usage is charged. Jobs can start once the console says the card is saved.
+
+The checkout is in US dollars and does not offer another currency. If your card uses another currency, your card issuer sets the exchange rate and any fee.
+
+The saved card is charged later, when nobody is at the checkout. Use a credit or debit card on an international network, such as Visa or Mastercard. We have not confirmed that a debit card that works only on a national network, such as Interac in Canada, can be saved and charged this way. Dodo Payments lists the [card networks it accepts](https://docs.dodopayments.com/features/payment-methods/cards).
 
 <span id="charges" />
 
@@ -84,7 +89,7 @@ Both come with no setup. The amounts below are per organization.
 
 | Storage | Free | Above the free amount | Deleted automatically |
 |---|---|---|---|
-| Sticky disk | 10GB | $0.50 per GB-month, prorated | Disks no job has used for 7 days. Each use starts the 7 days again |
+| Sticky disk | 10GB | $0.50 per GB per month, in proportion to time stored, by the hour | Disks no job has used for 7 days. Each use starts the 7 days again |
 | Actions cache | 25GB | No charge | Entries unused for 7 days |
 
 Example: 14GB of sticky disk all month is 4GB over at 4 x $0.50 = $2. Half a month at 14GB is $1.
@@ -96,8 +101,6 @@ Example: 14GB of sticky disk all month is 4GB over at 4 x $0.50 = $2. Half a mon
 When paid use ends and no card is added again, sticky disks and Actions cache are kept free of charge for 24 hours, then deleted.
 
 The organization and the GitHub app stay installed. While jobs are stopped, a new run is cancelled and a pull request comment says **XenoBox did not start this job**. A run without a pull request has no comment, so check the [console](https://console.xenobox.dev/). Stopped and refused jobs do not start again by themselves. Re-run them on GitHub.
-
-<span id="enterprise" />
 
 ## Enterprise
 
@@ -152,7 +155,7 @@ The VM disk comes with the job and is not billed. It is separate from the [stick
 <CardGroup cols={2}>
   <Card title="Billed" icon="check">
     - Time jobs run on a Mac
-    - Sticky disk above 10GB ($0.50 per GB-month, prorated)
+    - Sticky disk above 10GB ($0.50 per GB per month, in proportion to time stored, by the hour)
   </Card>
   <Card title="Not billed" icon="xmark">
     - Queue time, Mac startup, sticky save after jobs (~15 seconds)

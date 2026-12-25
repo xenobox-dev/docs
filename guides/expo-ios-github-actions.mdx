@@ -1,6 +1,6 @@
 ---
 title: "Build an Expo iOS app in GitHub Actions"
-description: "Generate the iOS project from your Expo app and build it on a XenoBox Mac runner in GitHub Actions. No local Mac needed."
+description: "Generate the iOS project from your Expo app and build it on a XenoBox Mac runner in GitHub Actions. No local Mac is needed."
 icon: "book-open"
 ---
 
@@ -16,6 +16,8 @@ Or follow [Quickstart](/quickstart) to install the GitHub app and run macOS jobs
 
 ## Run it
 
+`timeout-minutes: 30` ends a stuck job after 30 minutes. Without it, the job can run, and be billed, for up to 360 minutes. Raise it if your build needs longer.
+
 ```yaml title=".github/workflows/expo-ios.yml"
 name: Expo iOS
 on:
@@ -25,6 +27,7 @@ on:
 jobs:
   ios:
     runs-on: xenobox-macos-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -32,22 +35,72 @@ jobs:
           node-version: '22'
       - run: |
           npm ci
-          npx expo prebuild --platform ios
+          if [ ! -d ios ]; then npx expo prebuild --platform ios; fi
           (cd ios && pod install)
-          xcodebuild -workspace ios/*.xcworkspace -scheme $(basename ios/*.xcworkspace .xcworkspace) -destination 'platform=iOS Simulator,name=iPhone 17' build
+          xcodebuild -workspace ios/*.xcworkspace -scheme "$(basename ios/*.xcworkspace .xcworkspace)" -destination 'platform=iOS Simulator,name=iPhone 17' build
 ```
 
-See the [simulator screenshots](/guides/agent-simulator-screenshots) workflow for screenshot jobs. If there is no `ios/`, the job runs `npx expo prebuild --platform ios` and `pod install`. If you have a setup script, add it to the workflow `run`, e.g. `bash scripts/setup-ios.sh`.
+See the [simulator screenshots](/guides/agent-simulator-screenshots) workflow for screenshot jobs. If there is no `ios/`, the job runs `npx expo prebuild --platform ios` to generate it. If you commit `ios/`, the job skips that step and builds your folder, so run `prebuild` again and commit the result when you change native settings in the app config. On Windows, Expo skips `prebuild` for iOS, so leave `ios/` out of the repository and let the job generate it. `pod install` runs in both cases. If you have a setup script, add it to the workflow `run`, e.g. `bash scripts/setup-ios.sh`.
 
 To sign the app and upload it to TestFlight, follow [Flutter, Expo and React Native](/apple-signing#frameworks) in Apple signing.
+
+<span id="swift-package-manager" />
+
+## Expo SDK 59 and Swift Package Manager
+
+[Expo SDK 59](https://expo.dev/changelog/sdk-59-beta), in beta since December 16, 2026, uses React Native 0.89. New apps made with `create-expo-app` set `ios.useCocoaPods` to `false` in the app config, and `npx expo prebuild` then sets up Swift Package Manager. Existing apps stay on CocoaPods until you add that setting.
+
+If your app config has `"useCocoaPods": false`, leave out `pod install` and build the project file. `MyApp` is the name of the `.xcodeproj` file that `prebuild` writes:
+
+```yaml
+      - run: |
+          npm ci
+          npx expo prebuild --platform ios
+          xcodebuild -project ios/MyApp.xcodeproj -scheme MyApp -destination 'platform=iOS Simulator,name=iPhone 17' build
+```
+
+If `ios/` is in the repository, use `npx expo prebuild --platform ios --no-clean`. It updates the folder instead of recreating it, and writes the Swift packages that are not in git.
+
+<span id="xcode-27-archive" />
+
+## If a release archive fails on Xcode 27.2
+
+With Expo SDK 59, `xcodebuild archive` can end with `** ARCHIVE FAILED **` although the framework in the log was built. The log shows nullability warnings for `RuntimeScheduler.h`, then these lines:
+
+```text
+error: the following command failed with exit code 0 but produced no further output
+Command PhaseScriptExecution emitted errors but did not return a nonzero exit code to indicate failure
+```
+
+The cause is a [bug in `expo-modules-jsi`](https://github.com/expo/expo/issues/55582), fixed in version 59.0.3. It does not happen in every build, so a run that passes does not mean your version has the fix.
+
+1. Run `npm ls expo-modules-jsi` to see your version.
+2. If it is 59.0.0, 59.0.1 or 59.0.2, run `npx expo install expo@next --fix`. After the stable release of SDK 59, use `expo@^59.0.0` instead of `expo@next`.
+3. Check the version again, commit `package.json` and the lockfile, and run the archive again.
 
 ## Cost
 
 iOS build and test time is $0.03 per minute.
 
+<span id="fewer-minutes" />
+
+### Use fewer minutes
+
+- **Already kept for you:** after a successful run, CocoaPods downloads and Xcode's default `DerivedData` folder stay on the [repo disk](/mac-runner#cache-steps), a sticky disk. The next run of the same job starts with them, so they need no cache step.
+- **npm and Yarn downloads:** public packages in the default cache folder under the home folder also stay on the repo disk, up to 2GB together with Homebrew and Ruby gem downloads. You do not need `cache: npm` or `cache: yarn` for them. `npm ci` still runs in every job.
+- **Private registry and pnpm:** npm packages from a private registry, and pnpm downloads, are not on the repo disk. For those, set `cache: npm` or `cache: pnpm` on `actions/setup-node`, and later runs read them from the Actions cache.
+- **Checks that do not need a Mac:** run lint, type checks and JavaScript tests in a Linux job, and add `needs` to the Mac job. A mistake found there uses no Mac time.
+- **Storage:** 25GB of Actions cache and 10GB of sticky disk are free for each organization. Sticky disk above that is billed. See [Sticky disk and Actions cache](/reference/pricing#sticky).
+
+When you re-run a failed job, it starts again from the first step, and that time is billed too. A failed run does not update the repo disk.
+
 ## Other options
 
-A hosted build service for Expo apps keeps the build outside your repository's workflows. A rented Mac or your own Mac works too, if you keep Xcode and Node.js updated on it. See [Hosted CI, a rented Mac, or your own Mac](/guides/ways-to-get-a-mac).
+A hosted build service for Expo apps takes your project, builds it on its own machines and can manage the signing credentials for you. Its queue, build settings and logs are outside your repository's workflows.
+
+With the workflow on this page, the build is a GitHub Actions job. `npx expo prebuild` generates `ios/` on the Mac runner, then `pod install` and `xcodebuild` build it. You can change each command in the workflow file, the log is on the GitHub Actions tab, and signing uses your own GitHub secrets. You do not need an account with a build service.
+
+A rented Mac or your own Mac works too, if you keep Xcode and Node.js updated on it. See [Hosted CI, a rented Mac, or your own Mac](/guides/ways-to-get-a-mac).
 
 Set up via [Quickstart](/quickstart) or `owner/repo - https://docs.xenobox.dev/runner-setup`.
 

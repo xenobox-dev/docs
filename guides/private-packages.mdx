@@ -1,6 +1,6 @@
 ---
 title: "Authenticate private Swift packages and CocoaPods"
-description: "How to pull private SPM and CocoaPods repos with GitHub Actions secrets, and how to keep secrets out of build logs."
+description: "Pull private Swift packages and CocoaPods repositories with GitHub Actions secrets, and keep those secrets out of build logs."
 icon: "key"
 sidebarTitle: "Private package auth"
 ---
@@ -13,17 +13,22 @@ Authenticate private Swift packages and private CocoaPods repos with GitHub secr
 
 Put a deploy key in GitHub secret `PRIVATE_PACKAGES_KEY` and load it into `ssh-agent` only inside a step. Do not print the key with `echo`.
 
+`webfactory/ssh-agent` is a third-party action that reads this key. The example pins it to the full commit SHA of version 0.10.0, because a version tag can be moved to different code. Before you change the SHA, check the source of the new version.
+
 ```yaml
 jobs:
   build:
     runs-on: xenobox-macos-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
-      - uses: webfactory/ssh-agent@v0.9.0
+      - uses: webfactory/ssh-agent@e83874834305fe9a4a2997156cb26c5de65a8555
         with:
           ssh-private-key: ${{ secrets.PRIVATE_PACKAGES_KEY }}
       - run: xcodebuild -scheme App -destination 'platform=iOS Simulator,name=iPhone 17' build
 ```
+
+`timeout-minutes: 30` ends a stuck job after 30 minutes. Without it, the job can run, and be billed, for up to 360 minutes. Raise it if your build needs longer.
 
 If package URLs are HTTPS, switch to SSH. `insteadOf` applies only for that job and you do not put secret values in commands.
 
@@ -45,7 +50,12 @@ If a private spec repo needs a token, create `.netrc` inside a step and do not l
           umask 077
           printf 'machine pods.example.com login ci password %s\n' "$POD_TOKEN" > "$HOME/.netrc"
       - run: pod install
+      - name: Remove .netrc
+        if: always()
+        run: rm -f "$HOME/.netrc"
 ```
+
+`if: always()` deletes `.netrc` even when `pod install` fails or the run is cancelled. Put this step right after the last step that needs the token, so later steps cannot read the file.
 
 `echo "$POD_TOKEN"` or `cat` on the file leaves the value in build logs. Pass the token only via environment variables, not command-line arguments.
 
@@ -56,6 +66,7 @@ If a private spec repo needs a token, create `.netrc` inside a step and do not l
 - GitHub Actions masks only lines that exactly match a repository secret value. Truncating, encoding, or embedding the value in another string breaks masking.
 - Do not use `set -x`, `bash -x`, `echo "$SECRET"`, `env`, or `printenv` in steps that touch secrets.
 - Do not put tokens in URLs like `git config --global url."https://<token>@github.com/".insteadOf ...`. Those URLs show up in `git remote -v` and error messages.
-- Failed job logs are deleted seven days after the job ends. If a secret appeared in a log, revoke it immediately and create a new one.
+- XenoBox deletes its copy of a job log seven days after the job ends, whether the job passed or failed. GitHub keeps its own log separately, for [90 days by default](https://docs.github.com/en/organizations/managing-organization-settings/configuring-the-retention-period-for-github-actions-artifacts-and-logs-in-your-organization), and your GitHub settings can change that period.
+- If a secret appeared in a log, revoke it immediately and create a new one. Then [delete the log on GitHub](https://docs.github.com/en/actions/how-tos/monitor-workflows/use-workflow-run-logs#deleting-logs). Do not wait for either copy to expire.
 
 Pull requests from forks of public repositories do not receive secrets. Private package steps failing on those runs is expected. See [Public repositories and forks](/guides/public-repos).

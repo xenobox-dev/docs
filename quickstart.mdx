@@ -1,6 +1,7 @@
 ---
 title: "Quickstart"
-description: "Run macOS GitHub Actions jobs on XenoBox Mac. Install the xenobox.dev app on your GitHub organization, add a card, change runs-on, and run"
+"og:title": "Quickstart: macOS GitHub Actions runner - XenoBox"
+description: "Set up Apple silicon CI in GitHub Actions: install the app, add a card, change runs-on, and then run your first macOS job."
 icon: "rocket"
 sidebarTitle: "Quickstart"
 ---
@@ -43,11 +44,12 @@ For each workflow under `.github/workflows/`, change every macOS job's `runs-on`
 | GitHub-hosted label | XenoBox label |
 |---|---|
 | `macos-latest` | `xenobox-macos-latest` |
-| `macos-15`, `macos-14` | `xenobox-macos-latest` (it runs macOS 27.2.1. A step that selects an older Xcode or simulator may need to change too) |
+| `macos-15` | `xenobox-macos-latest` (it runs macOS 27.2.1. A step that selects an older Xcode or simulator may need to change too) |
+| `macos-14` ([retired by GitHub](https://github.com/actions/runner-images/issues/13518)) | `xenobox-macos-latest`, with the same check for an older Xcode or simulator |
 | `macos-26` | `xenobox-macos-latest` |
 | Other `macos-…` labels like `macos-15-xlarge` | `xenobox-macos-latest` |
-| `macos-13` | Leave unchanged (Intel. XenoBox Mac is Apple silicon) |
-| `-intel`, `-large` labels like `macos-15-intel` | Leave unchanged (XenoBox Mac is Apple silicon) |
+| `macos-13`, `macos-13-large`, `macos-14-large` | [Retired by GitHub](/guides/github-macos-runner-queue#move-the-job). Use `xenobox-macos-latest` if the job can run on Apple silicon, or `macos-15-intel` on GitHub if it must run on an Intel Mac |
+| Other `-intel`, `-large` labels like `macos-15-intel` | Leave unchanged (XenoBox Mac is Apple silicon) |
 
 In a workflow you already have, edit only the `runs-on` line. Do not paste this block: it shows both the old and the new line.
 
@@ -76,7 +78,7 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
-      - run: xcodebuild -scheme App -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build
+      - run: xcodebuild -scheme App -destination 'generic/platform=iOS Simulator' ARCHS=arm64 CODE_SIGNING_ALLOWED=NO build
 ```
 
 `timeout-minutes: 30` ends a stuck job after 30 minutes. Without it, the job can run, and be billed, for up to 360 minutes. Raise it if your build needs longer.
@@ -89,6 +91,10 @@ To find your scheme, run `git ls-files "*.xcscheme"` in the repository. The file
 xcodebuild -list -project App.xcodeproj
 xcodebuild -list -workspace App.xcworkspace
 ```
+
+`iOS Simulator` in these examples is an `xcodebuild` destination. It builds the app for the simulator that comes with Xcode, inside your GitHub Actions job.
+
+`ARCHS=arm64` builds the app for Apple silicon simulators only. Without it, this destination can compile the app a second time for Intel simulators. Remove it if you need an Intel simulator build, or if a dependency does not support arm64 simulators.
 
 <Note>
   Workflows can have multiple jobs, and matrices can list several `runs-on` values. Change all macOS values; leave `ubuntu-…` and `windows-…` jobs on GitHub runners.
@@ -132,9 +138,9 @@ Each job is $0.03 per minute. The [XenoBox console](https://console.xenobox.dev/
 <Step title="Cache with no extra steps">
 <span id="cache" />
 
-Each job starts on a fresh macOS VM; before the first step, repository disk (downloaded packages, `DerivedData`) is restored. `actions/cache` saves to the XenoBox cache server. Production Macs run macOS 27.2.1 with default Xcode 27.2. Xcode 27.2 and 26.6 are on every Mac. None of this needs extra steps; every organization gets 25GB Actions cache (entries unused for 7 days are cleaned) and 10GB sticky disk free. Storage above that and deletion rules are on [Pricing](/reference/pricing#sticky).
+Each job starts on a fresh macOS VM; before the first step, repository disk (downloaded packages, `DerivedData`) is restored. `actions/cache` saves to the XenoBox cache server. Production Macs run macOS 27.2.1 with default Xcode 27.2. Xcode 27.2 and 26.6 are on every Mac. Simulator tests do not start with 26.6, but builds and archives work. None of this needs extra steps; every organization gets 25GB Actions cache (entries unused for 7 days are cleaned) and 10GB sticky disk free. Storage above that and deletion rules are on [Pricing](/reference/pricing#sticky).
 
-See [Cache](/mac-runner#cache). Git LFS, submodules, and `fetch-depth` are [here](/mac-runner#lfs).
+See [Cache](/mac-runner#cache). For submodules and `fetch-depth`, see [Git LFS](/mac-runner#lfs).
 
 The VM disk is separate from this storage. It has at least 71 GB free when a job starts and is deleted with the VM. See [Disk space in a job](/reference/hardware#disk).
 </Step>

@@ -1,6 +1,6 @@
 ---
 title: "What you can do with Xcode on Windows"
-description: "Xcode does not run on Windows. Edit on Windows and run iOS builds, Simulator tests, and screenshots on XenoBox Mac runners in GitHub Actions."
+description: "Xcode does not run on Windows. Edit on Windows and run iOS builds, Simulator tests and screenshots on XenoBox Mac runners."
 icon: "book-open"
 ---
 
@@ -37,10 +37,13 @@ permissions:
 jobs:
   build:
     runs-on: xenobox-macos-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - run: xcodebuild -scheme App -destination 'platform=iOS Simulator,name=iPhone 17' build test
 ```
+
+Keep `timeout-minutes`: without it, a stuck job can run, and be billed, for up to 360 minutes. Raise it if your build needs longer than 30 minutes.
 
 For screenshots, see [Simulator screenshots](/guides/agent-simulator-screenshots). Logs stay in GitHub Actions.
 

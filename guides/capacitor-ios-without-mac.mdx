@@ -1,6 +1,6 @@
 ---
 title: "Build a Capacitor iOS app without a Mac"
-description: "Build and test Capacitor iOS apps from Windows or Linux on XenoBox Mac runners in GitHub Actions."
+description: "Build and test Capacitor iOS apps from Windows or Linux on XenoBox Mac runners in GitHub Actions, with fixes for common errors."
 icon: "book-open"
 ---
 
@@ -24,6 +24,8 @@ Have a Capacitor project with `capacitor.config.ts`, `.js`, or `.json`, and make
 
 Put the workflow below at the repo root, then push to `main` or open a pull request.
 
+`timeout-minutes: 30` ends a stuck job after 30 minutes. Without it, the job can run, and be billed, for up to 360 minutes. Raise it if your build needs longer.
+
 ```yaml title=".github/workflows/capacitor-ios.yml"
 name: Capacitor iOS
 on:
@@ -35,9 +37,12 @@ permissions:
 jobs:
   ios:
     runs-on: xenobox-macos-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
       - run: |
           npm ci
           npm run build --if-present

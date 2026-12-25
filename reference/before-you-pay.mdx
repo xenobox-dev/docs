@@ -1,6 +1,7 @@
 ---
 title: "Before you pay"
-description: "Common questions before you add a card: when you are charged, failed jobs, refunds, receipts, tax, concurrency, and cache and sticky disk"
+"og:title": "Before you pay: charges and refunds - XenoBox"
+description: "Answers before you add a card: when you are charged, failed jobs, refunds, receipts, tax, concurrency, cache and sticky disk."
 icon: "circle-question"
 sidebarTitle: "Before you pay"
 ---
@@ -27,6 +28,26 @@ You pay for the time the job ran on a Mac, so a job that fails because of your c
 
 Jobs that end because of XenoBox are not billed. That includes VM setup failure, runner errors, disconnects, disk I/O errors, and network proxy outages. If already charged, the amount is returned. If it looks like our side, send the failed GitHub workflow run link and description to [support@xenobox.dev](mailto:support@xenobox.dev) and report a billing error via [Support](/support#refund).
 
+<span id="payment-methods" />
+
+## Which cards and payment methods work?
+
+Every charge is in US dollars, in every country. Use a credit or debit card that accepts online payments in US dollars. If your bank blocks international payments, allow them before you add the card.
+
+Local payment methods that need another currency are not supported. In Brazil, for example, you cannot pay with Pix or Boleto. In the United Kingdom, you cannot pay with RevolutPay, Faster Payments, or Bacs Direct Debit.
+
+In Germany and other eurozone countries, you cannot pay with SEPA Direct Debit, Giropay, or SOFORT.
+
+If your card uses another currency, your card issuer sets the exchange rate and any fee. Your country may also tax card payments in a foreign currency. These costs are not part of the XenoBox price or the Dodo Payments invoice.
+
+<span id="bank-authentication" />
+
+### If your bank asks for authentication
+
+Your bank may require 3D Secure (3DS) authentication for an automatic charge. You are not at a checkout to complete it, so the payment can fail. The subscription can then be put on hold (`on_hold`), and all jobs stop until the unpaid amount is paid.
+
+To recover, an owner or admin selects **Manage billing** in the [XenoBox console](https://console.xenobox.dev/), then adds the card again or switches to another payment method. The unpaid amount is charged to it. Once the payment succeeds, re-run your jobs. See [If a payment fails or is disputed](/reference/pricing#failed).
+
 <span id="receipt" />
 
 ## Receipts and invoices
@@ -43,15 +64,17 @@ For a Korean cash receipt, email [support@xenobox.dev](mailto:support@xenobox.de
 
 Prices are in US dollars and do not include tax. Dodo Payments, the Merchant of Record, works out VAT, GST, or sales tax from the country and address you enter at checkout, adds it to each charge where it applies, and pays it to the tax authority. The invoice shows the tax. Tax does not count toward the usage amounts on this page.
 
-Buying for a company? On the Dodo Payments checkout, select **Purchasing as a business** and enter your business name and tax ID, such as a VAT or GST number. A valid tax ID is shown on the invoice, and the tax follows your country's rules for businesses.
+Buying for a company? On the Dodo Payments checkout, select **Purchasing as a business** and enter your business name and tax ID, such as a VAT or GST number. A valid tax ID is shown on the invoice, and the tax follows your country's rules for businesses. For tax IDs from the EU, Great Britain, and Australia, the checkout also looks the number up in the official register. For other countries, it [checks only the format and check digits](https://docs.dodopayments.com/features/b2b-payments).
 
-Charges are in US dollars. If your card uses another currency, your card issuer sets the exchange rate and any fee.
+Charges are in US dollars. See [Which cards and payment methods work?](#payment-methods) for cards in another currency.
 
 <span id="concurrency" />
 
 ## How many jobs run at once?
 
-There is no limit. Jobs wait only when no Mac is free. Waiting is not billed. Every running job adds to the same organization's usage. A new commit on a pull request cancels the older run of the same workflow, and its unfinished XenoBox jobs are not billed. Pushes outside a pull request start separate runs and use one Mac each. See [Older runs on a pull request](/mac-runner#concurrency).
+There is no limit. Jobs wait only when no Mac is free. Waiting is not billed. Every running job adds to the same organization's usage. When a new commit on a pull request makes XenoBox cancel the older run of the same workflow, XenoBox jobs still waiting or running in that run are not billed, including the time they had already run. Jobs that had already ended are billed. A run cancelled by you or by `concurrency` is billed for the time its jobs ran. Pushes outside a pull request start separate runs and use one Mac each. See [Older runs on a pull request](/mac-runner#concurrency).
+
+The `concurrency_limit` code is from before XenoBox billed after use. It does not limit an organization that has added a card. See [Billing error codes](/support#concurrency_limit).
 
 <span id="monthly" />
 
@@ -65,7 +88,7 @@ Mac time is $0.03 per minute. The figures below assume each job running exactly 
 | 1,500 runs, 8 minutes each | 12,000 minutes x $0.03 | $360 |
 | 5,000 runs, 5 minutes each | 25,000 minutes x $0.03 | $750 |
 
-Public repositories use the same rate.
+Public repositories use the same rate. Standard GitHub-hosted runners are [free for public repositories](https://docs.github.com/en/billing/concepts/product-billing/github-actions), so if yours run there now, these amounts are a new cost. See [Public repositories](/guides/public-repos).
 
 <span id="caps" />
 
@@ -74,7 +97,7 @@ Public repositories use the same rate.
 Yes, in your workflows. XenoBox has no spending limit that stops jobs. Two things keep the cost down:
 
 - **Stuck jobs:** set `timeout-minutes` on each job, such as 30. Without it, a stuck job can run, and be billed, for up to 360 minutes.
-- **Old runs:** on pull requests, leave `concurrency` out. A new commit already cancels the older run, and its unfinished XenoBox jobs are not billed. Adding `concurrency` turns that off, and the time the older run used is billed. Use `concurrency` with `cancel-in-progress: true` only in workflows that run only on `push`. See [Older runs on a pull request](/mac-runner#concurrency) for the exceptions.
+- **Old runs:** on pull requests, leave `concurrency` out. XenoBox already cancels the older run when a new commit arrives, and jobs still waiting or running in it are not billed, including the time they had already run. Adding `concurrency` turns that off, and the time the older run used is billed. Use `concurrency` with `cancel-in-progress: true` only in workflows that run only on `push`. See [Older runs on a pull request](/mac-runner#concurrency) for the exceptions.
 
 To estimate cost from job run times, see [Keep track of cost](/reference/pricing#limits).
 
@@ -95,7 +118,7 @@ If it works on a local Mac but fails only on XenoBox jobs, check these in order.
 
 | Check | What's different on the runner |
 |---|---|
-| Xcode version | Default Xcode on production Macs is 27.2. With `maxim-lobanov/setup-xcode`, pick 27.2 or 26.6, the versions on every Mac |
+| Xcode version | Default Xcode on production Macs is 27.2. With `maxim-lobanov/setup-xcode`, pick 27.2 or 26.6, the versions on every Mac. Simulator tests do not start with 26.6. See [Pin the Xcode version](/guides/ios-toolchain-after-switching#xcode) |
 | Vision text recognition | On macOS 27, `VNRecognizeTextRequest` fails at the `.accurate` level with `nilError`. The `.fast` level works. [Text recognition](#vision-text-recognition) |
 | Keychain | Each job gets a new VM; no keychain from previous jobs. Locked keychains show as `errSecInternalComponent`. [Signing errors index](/guides/signing-errors) |
 | Secrets | Pull requests from forks do not receive secrets |
