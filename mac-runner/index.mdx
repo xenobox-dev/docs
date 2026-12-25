@@ -244,9 +244,9 @@ A fresh checkout sets every file's mtime to now, so Xcode and SwiftPM rebuild ev
 
 When a new commit on a pull request queues a XenoBox job, XenoBox cancels older runs of the same workflow on that pull request that still have a XenoBox job waiting or running. This is on by default and needs no setup.
 
-- XenoBox jobs still waiting or running in the older run are not billed, even if they had already started. The job log names the commit that replaced the run.
+- XenoBox jobs still waiting or running in the older run are not billed, even if they had already started.
 - Jobs that had already ended are billed as usual.
-- The whole run is cancelled on GitHub, including its jobs on other runners.
+- The whole run is cancelled on GitHub, including its jobs on other runners. GitHub shows that the run was canceled by `xenobox-dev[bot]`.
 
 <Warning>
   Do not add `concurrency` to a workflow that runs on pull requests. It turns this free cancel off for the whole workflow, at the top level or in a job. GitHub then applies your rule instead, and the time the older run already used is billed.
