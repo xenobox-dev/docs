@@ -44,7 +44,7 @@ Dodo Payments works out sales tax or VAT from your billing address and shows it 
 
 ## How many jobs run at once?
 
-There is no limit. Jobs wait only when no Mac is free, and waiting is not billed. All running jobs draw on the same credit, so more jobs at once use it up faster. A new commit on a pull request cancels the older run of the same workflow, and its unfinished jobs are not billed. Pushes outside a pull request start separate runs. See [Older runs on a pull request](/mac-runner#concurrency).
+There is no limit. Jobs wait only when no Mac is free. Waiting is not billed. Every running job adds to the same organization's usage. A new commit on a pull request cancels the older run of the same workflow, and its unfinished jobs are not billed. Pushes outside a pull request start separate runs. See [Older runs on a pull request](/mac-runner#concurrency).
 
 <span id="monthly" />
 
@@ -68,7 +68,7 @@ Public repositories use the same rate.
 
 Yes. The credit you add is the limit: jobs stop at $0 and the balance never goes below $0. If you turn on auto top-up, set a monthly limit as well.
 
-To use less credit, add `timeout-minutes` to your workflows, and `concurrency` (`cancel-in-progress: true`) to workflows that run only on `push`. Pull requests need no `concurrency`: [a new commit cancels the older run](/mac-runner#concurrency). The [XenoBox console](https://console.xenobox.dev/) shows the charge for each job.
+To use less Mac time, add `timeout-minutes` to your workflows so a stuck job ends early, and `concurrency` with `cancel-in-progress: true` to workflows that run only on `push`. Pull requests need no `concurrency`: [a new commit cancels the older run](/mac-runner#concurrency).
 
 <span id="reinstall" />
 
