@@ -60,6 +60,8 @@ on:
   push:
     branches: [main]
   pull_request:
+permissions:
+  contents: read
 jobs:
   mac:
     runs-on: xenobox-macos-latest
