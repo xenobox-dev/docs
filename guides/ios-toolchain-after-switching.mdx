@@ -72,7 +72,7 @@ If a job asks for a 26.x or 27.x version that the Mac does not have, such as 26.
       - name: Select the Xcode in .xcode-version
         shell: bash
         run: |
-          want=$(cat .xcode-version)
+          want=$(tr -d '[:space:]' < .xcode-version)
           export DEVELOPER_DIR="/Applications/Xcode_$want.app/Contents/Developer"
           got=$(xcodebuild -version | awk '/^Xcode/ {print $2}') || true
           if [ "$got" != "$want" ]; then
@@ -82,7 +82,7 @@ If a job asks for a 26.x or 27.x version that the Mac does not have, such as 26.
           echo "DEVELOPER_DIR=$DEVELOPER_DIR" >> "$GITHUB_ENV"
 ```
 
-Later steps in the job use the same Xcode, including `swift`, `xcrun` and fastlane.
+`tr` removes spaces and line breaks, including the ones Windows editors add, so the number fits in the path. Later steps in the job use the same Xcode, including `swift`, `xcrun` and fastlane.
 
 <span id="deployment-target" />
 
@@ -118,7 +118,7 @@ Xcode 27.2 builds for iOS 15.0 and later. Your app may already meet that while a
 
 ## Check each tool
 
-CocoaPods, fastlane, Bundler, XcodeGen, Tuist, Mint and SwiftLint are installed on every Mac. Their versions change when the Mac image is updated, so pin the ones your project depends on.
+CocoaPods, fastlane, Bundler, XcodeGen, Tuist, Mint, SwiftLint and xcbeautify are installed on every Mac. Their versions change when the Mac image is updated, so pin the ones your project depends on.
 
 | Tool | What to check |
 |---|---|
@@ -236,6 +236,8 @@ Some steps store files that the repo disk already keeps:
 | npm, Yarn and Homebrew downloads in their default folders | You can remove it, unless npm or Yarn uses a private registry | The repo disk keeps them, up to 2GB together with Ruby gem downloads |
 | pnpm, Carthage, mise, installed Homebrew tools and other tools | Keep it | See the [full list of paths](/mac-runner#cache-steps) |
 
+The default `DerivedData` folder is a symbolic link to the repo disk. If a script searches it with `find`, end the path with a slash, as in `find "$HOME/Library/Developer/Xcode/DerivedData/" -name '*.app'`. Without the slash, `find` returns nothing. See [Custom derivedDataPath](/mac-runner#derived-data-path).
+
 Three rules avoid most cache surprises:
 
 - **Keep job names stable.** The repo disk belongs to one job in one workflow file. A new job or file name starts with an empty disk. Use at least one Latin letter or digit in the name.
@@ -297,7 +299,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Select the Xcode in .xcode-version
         run: |
-          want=$(cat .xcode-version)
+          want=$(tr -d '[:space:]' < .xcode-version)
           export DEVELOPER_DIR="/Applications/Xcode_$want.app/Contents/Developer"
           got=$(xcodebuild -version | awk '/^Xcode/ {print $2}') || true
           if [ "$got" != "$want" ]; then
@@ -353,7 +355,7 @@ xcodebuild build -workspace Admin.xcworkspace -scheme Admin \
 
 Keep these details when you adapt it:
 
-- **Name the job `ios-${{ matrix.app }}`.** Each app then has its own repo disk. If the matrix value appears only in parentheses, as in `ios (shop)`, all apps share one disk.
+- **Name the job `ios-${{ matrix.app }}`.** Each app then has its own repo disk. If the matrix value appears only in parentheses at the end, as in GitHub's default name `ios (shop)`, all apps [share one disk](/mac-runner#cache).
 - **Require only `ios-result`** in your branch rules. The names of the matrix jobs come and go with the changed files, and a required check that never runs blocks the pull request.
 - **Do not put `paths` under `on: pull_request`** in a required workflow. GitHub skips the whole workflow, and its required checks [stay Pending](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#onpushpull_requestpull_request_targetpathspaths-ignore).
 - **Keep `ARCHS=arm64` in the Tuist build** unless you need an Intel simulator build or a dependency does not support arm64 simulators. Without it, the generic simulator destination can compile the app a second time for Intel.
