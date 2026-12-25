@@ -16,6 +16,7 @@ XenoBox does not fit every team. These are the usual reasons to stop here:
 |---|---|
 | A runner for a repository on a personal account | Not supported directly. [Move the repository to a free GitHub organization](/guides/personal-vs-org-start) |
 | A spending limit that stops jobs | Not available. [What you can set instead](#spending) |
+| Builds that run in a country you choose | Not available. All Macs are in [South Korea](/reference/hardware#location) |
 | An Intel Mac | Not available. Every Mac is Apple silicon. [Which Intel jobs can move](/guides/intel-macos-jobs) |
 | Linux or Windows runners | macOS only. Keep the other jobs [where they run now](/mac-runner#labels) |
 | A fixed outbound IP address for a firewall allowlist | [Not provided](/mac-runner/github-app#security) |
@@ -64,6 +65,7 @@ A job that cannot start within 24 hours is removed from the queue at no charge. 
 | Question | Answer |
 |---|---|
 | Is each job isolated? | Each job starts on a fresh macOS VM. The VM is [deleted when the job ends](/mac-runner#runs-on) |
+| Which country are the Macs in? | [South Korea](/reference/hardware#location) |
 | What stays after the job? | The sticky disk and Actions cache, so later jobs can reuse packages and build output. [What is saved](/mac-runner#cache) |
 | Can a fork change my cache? | No. Pull requests from forks can read the cache but [cannot write to it](/mac-runner#cache) |
 | Which permissions does the GitHub app ask for? | [Every permission and its reason](/mac-runner/github-app#org) is listed. They include write access to repository contents, which XenoBox uses only to read workflow files, branches and tags |
