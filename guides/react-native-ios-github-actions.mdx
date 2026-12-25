@@ -39,7 +39,10 @@ jobs:
           xcodebuild -workspace ios/*.xcworkspace -scheme "$(basename ios/*.xcworkspace .xcworkspace)" -destination 'platform=iOS Simulator,name=iPhone 17' build test
 ```
 
-If your app uses Swift Package Manager, the default for new React Native 0.89 apps created on a Mac, use [these steps](#swift-package-manager) instead of `pod install`.
+Some apps use Swift Package Manager, and `pod install` stops with an error in them:
+
+- **Expo app with `"useCocoaPods": false` in the app config**, the default for new Expo SDK 59 apps: use [the Expo steps](/guides/expo-ios-github-actions#swift-package-manager).
+- **Community CLI app**, where Swift Package Manager is the default for new React Native 0.89 apps created on a Mac: [check which one your app uses](#swift-package-manager).
 
 Adjust scheme and workspace paths for your repo. Use `npm ci`, `yarn install`, `pnpm install`, or `bun install` to match the lockfile in `package.json`. You do not need `node_modules` and Pods in git; install them in the job after checkout. If you defined steps yourself, call repo scripts from `run`. See [Cache](/mac-runner#cache) and [Build](/mac-runner#migrate).
 
@@ -51,7 +54,9 @@ To sign the app and upload it to TestFlight, follow [Flutter, Expo and React Nat
 
 From [React Native 0.89](https://reactnative.dev/blog/2026/12/09/react-native-0.89#swift-package-manager-default-for-new-projects), new apps made with the Community CLI on a Mac use Swift Package Manager. New apps made on Windows or Linux use CocoaPods. Existing apps stay on CocoaPods until you run `npx react-native spm add --deintegrate`, and CocoaPods still works.
 
-Check which one your app uses. `MyApp` is the name of your `.xcodeproj` file:
+This section is for Community CLI apps. For an Expo app, check `ios.useCocoaPods` in the app config, not the file below. `npx expo prebuild` writes that file during the Mac job, so it can be missing from the repository of an app that uses Swift Package Manager. If the setting is `false`, use [the Expo steps](/guides/expo-ios-github-actions#swift-package-manager). Otherwise, keep the `pod install` line.
+
+For a Community CLI app, check which one it uses. `MyApp` is the name of your `.xcodeproj` file:
 
 - **`ios/MyApp.xcodeproj/.spm-injected.json` does not exist:** the app uses CocoaPods. Keep the `pod install` line in the workflow above. `npx react-native spm update` stops with an error in this app.
 - **`ios/MyApp.xcodeproj/.spm-injected.json` exists:** the app uses Swift Package Manager. Use the steps below.
@@ -62,7 +67,7 @@ A `Podfile` does not tell you which one it is, because an app that uses Swift Pa
 This app uses Swift Package Manager for React Native (MyApp.xcodeproj has .spm-injected.json), so `pod install` would break the Xcode project. To go back to CocoaPods, run `npx react-native spm deinit` first, then `pod install`.
 ```
 
-For an app that uses Swift Package Manager, replace the `run` step in the workflow above with this one:
+For a Community CLI app that uses Swift Package Manager, replace the `run` step in the workflow above with this one:
 
 ```yaml
       - run: |
@@ -76,7 +81,7 @@ For an app that uses Swift Package Manager, replace the `run` step in the workfl
 - Build with `-project`. An app that moved from CocoaPods can still have an old `.xcworkspace` in `ios/`.
 - If `npx react-native spm` is an unknown command, add `@react-native/community-cli-plugin` to `devDependencies` at the same version as `react-native`.
 
-To use CocoaPods in a new app on a Mac, pass `--skip-spm` when you create it. To go back from Swift Package Manager, run `npx react-native spm deinit`, then `pod install`.
+To use CocoaPods in a new Community CLI app on a Mac, pass `--skip-spm` when you create it. To go back from Swift Package Manager, run `npx react-native spm deinit`, then `pod install`.
 
 ## Keep your GitHub Actions workflow
 
