@@ -1,0 +1,116 @@
+AGENTS.md
+  h_e90f0321dd544b 11,13-18,20-22,25,27,32,34
+README.md
+  h_e90f0321dd544b 4
+about/box-terms.mdx
+  h_e90f0321dd544b 5,7,11,18,20,24-27,29,34-37,44-45,64,66,70,74
+about/cookie-policy.mdx
+  h_e90f0321dd544b 5-39,43-51,53
+about/privacy-policy.mdx
+  h_e90f0321dd544b 5,9,15,17,19,21,23-27,33,35,37,49,53-57,59,61-65,71,79,83,85,89,95,97,99,103,105,111-112,115,117,119,135,139,143,147,151,161,165,169
+about/refund-policy.mdx
+  h_e90f0321dd544b 5,13-14,16,18,20,22,24,26,28,30,36,38,40,44,50,54,58,62,66
+about/sub-processors.mdx
+  h_e90f0321dd544b 5,9,11-13,15
+about/terms-of-service.mdx
+  h_e90f0321dd544b 5,15,17,21,25,27,29,38,42,48,50,52,56,58,60,62,66,68,74,76,78,80,82,84,98-100,104,108,118,124,130,132,136,138,144,148,152
+apple-signing.mdx
+  h_e90f0321dd544b 135,343,349-422
+docs.json
+  h_e90f0321dd544b 5,86-87,90,99,104-105,117,121,160,180-214
+guides/agent-simulator-screenshots.mdx
+  h_e90f0321dd544b 37,39,41
+guides/ai-agent-ci-guardrails.mdx
+  h_e90f0321dd544b 1-192
+guides/apple-hosted-ci-without-mac.mdx
+  h_e90f0321dd544b 2-3,7,19,24-25
+guides/build-ios-app-on-windows.mdx
+  h_e90f0321dd544b 16,23,65
+guides/build-ios-from-linux.mdx
+  h_e90f0321dd544b 14,35,39,41,43
+guides/capacitor-ios-without-mac.mdx
+  h_e90f0321dd544b 14,21
+guides/cut-macos-minutes.mdx
+  h_e90f0321dd544b 28,30,32
+guides/expo-build-queue.mdx
+  h_e90f0321dd544b 2-3,7,9,28,40,44,46,48
+guides/expo-ios-github-actions.mdx
+  h_e90f0321dd544b 2-3,14,32,42-43,46,48,50,57
+guides/flutter-build-ios-github-actions.mdx
+  h_e90f0321dd544b 14,45-46,57,63
+guides/flutter-ios-from-windows.mdx
+  h_e90f0321dd544b 16,44-45,48-50,52,54
+guides/frameworks.mdx
+  h_e90f0321dd544b 44-45
+guides/github-actions-ios-simulator.mdx
+  h_e90f0321dd544b 48
+guides/hosted-ci-to-github-actions.mdx
+  h_e90f0321dd544b 2-3,7,9,11,13-26,42-44,46,48,50,52,54
+guides/index.mdx
+  h_e90f0321dd544b 8-9,12,23,28-29,39-40
+guides/ios-builds-github-actions.mdx
+  h_e90f0321dd544b 2-3,7,33,35,39
+guides/macos-job-not-acquired.mdx
+  h_e90f0321dd544b 14
+guides/macos-notarize.mdx
+  h_e90f0321dd544b 39,68
+guides/move-macos-jobs.mdx
+  h_e90f0321dd544b 2-3,5,10,12,14-18,20,30-31,48,125,129
+guides/personal-vs-org-start.mdx
+  h_e90f0321dd544b 17-18,39-40,56-57,67,71,78-80,82,84
+guides/public-repos.mdx
+  h_e90f0321dd544b 3,8,12,14
+guides/react-native-ios-github-actions.mdx
+  h_e90f0321dd544b 14,44-45,56,62
+guides/react-native-ios-without-mac.mdx
+  h_e90f0321dd544b 14,21,41,51-52
+guides/rotate-mobile-ci-secrets.mdx
+  h_e90f0321dd544b 9,13,28,47,49-51,72,77
+guides/ship-ios-from-linux.mdx
+  h_e90f0321dd544b 21
+guides/signing-errors.mdx
+  h_e90f0321dd544b 17,46
+guides/upload-ipa-without-xcode.mdx
+  h_e90f0321dd544b 23
+guides/ways-to-get-a-mac.mdx
+  h_e90f0321dd544b 2-3,5,8,10-17,19,21,23,25,27,29-32,34,36,38,40,42-68
+guides/xcode-on-windows.mdx
+  h_e90f0321dd544b 23
+guides/xcodebuild-not-found.mdx
+  h_e90f0321dd544b 14,57
+guides/xctest-without-a-mac.mdx
+  h_e90f0321dd544b 14,39,43
+index.mdx
+  h_e90f0321dd544b 3,23,33,54-55
+mac-runner/github-app.mdx
+  h_e90f0321dd544b 70,78,83,85,88
+mac-runner/index.mdx
+  h_e90f0321dd544b 3,14,22,25,52,73-75,77,79-83,85,91,102-103,129,131,212,243-261,263,271,275,300
+quickstart.mdx
+  h_e90f0321dd544b 3,20,23,76,82-83,100-108,114,123,128,147
+reference/before-you-pay.mdx
+  h_e90f0321dd544b 3,8,14-16,22,28,32,34-38,42-44,46-48,54,60,74-77,79,87
+reference/hardware.mdx
+  h_e90f0321dd544b 21,57
+reference/pricing.mdx
+  h_e90f0321dd544b 3,12,16-20,23,27,30,32,34,36,38-48,51-57,59,61,63-64,66,68,70-76,87,94,96,98,110,115-116,118,127,140-142,154,160,167,169,173-177,183,185
+runner-setup.mdx
+  h_e90f0321dd544b 4,8-9,12,15,18,21,24,26,28-31,33,35-37,39-42,44,46,48-50,52,54-62,64,66-67,69-72,74-75,77-80,82-84,87,90,92-96,98,100,102,104-107,109-110,112-115,117-121,123-125,128,130-132,134,136-137,140-153,156-157,159,161-166,170-182
+skill.md
+  h_e90f0321dd544b 3,7,37-52,68,70
+start.mdx
+  h_e90f0321dd544b 12,15,31,66,69-71,83,89-90,121,127-133,137,141,166-169
+support.mdx
+  h_e90f0321dd544b 18,29,35,41,50-51,54-55,73
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "fb7fbd603fd9ae25dd956fb0ac77a340a33752bb",
+  "prompts": {},
+  "humans": {
+    "h_e90f0321dd544b": {
+      "author": "001005HS <99410048+001005HS@users.noreply.github.com>"
+    }
+  }
+}
