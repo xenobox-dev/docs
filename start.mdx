@@ -68,6 +68,8 @@ git switch -c xenobox-setup
 
 XenoBox Macs run macOS 27.2.1. Xcode 27.2 is the default, and Xcode 26.6 is also on every Mac. A job that pins a 26.x version the Mac does not have does not fail for that reason: it runs on the nearest 26.x installed on that Mac, such as 26.5 or 26.6, and the job log names the version used. Jobs pinned to 26.0 and 26.2 can therefore run on the same Xcode. A simulator pinned to an exact OS version is not replaced and can still fail.
 
+Simulator tests do not start with Xcode 26.6 on these Macs. Builds and archives work. A job that runs simulator tests needs Xcode 27.2. If it must test with Xcode 26, leave it on its current runner. See [Pin the Xcode version](/guides/ios-toolchain-after-switching#xcode).
+
 If a job pins an Xcode version other than 27.2 or 26.6, or an exact simulator version, tell the user in the pull request that this line may need to change too. Do not hold the change back for it: the pull request runs on XenoBox before anything is merged, so its result is the answer.
 
 **The repository has no macOS job.** Write `.github/workflows/xenobox.yml` with one job that builds and tests the app the way its README or scripts do:

@@ -74,7 +74,7 @@ Nothing is charged for a job that was refused or is still waiting to start.
 | <span id="card_required" />`card_required`, <span id="plan_required" />`plan_required` | The organization has no working payment method | An owner or admin adds a card or checks the payment settings in the [console](https://console.xenobox.dev/). Then re-run the job on GitHub |
 | <span id="payment_failed" />`payment_failed` | A payment for the organization did not go through. Jobs that depend on this payment do not start until it succeeds | An owner or admin checks the card and pays again in the [console](https://console.xenobox.dev/). If a job was stopped or refused, re-run it on GitHub |
 | <span id="payment_disputed" />`payment_disputed`, <span id="disputed" />`disputed` | A payment for the organization is disputed. Jobs are stopped until this is settled | Email [support@xenobox.dev](mailto:support@xenobox.dev) |
-| <span id="concurrency_limit" />`concurrency_limit` | The job is waiting for an earlier job of the organization to end | Nothing. It starts by itself when the earlier job ends |
+| <span id="concurrency_limit" />`concurrency_limit` | An older code from before XenoBox billed after use. The job waited because an earlier job was using the last of the organization's credit. With a card added, there is no limit on jobs at once, and a job waits only when no Mac is free | Nothing. A waiting job starts by itself |
 
 ### Sign-in and access
 
