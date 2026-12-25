@@ -342,7 +342,7 @@ jobs:
 - Each target gets the profile for its own bundle ID. Swift packages get none, so they do not fail with "does not support provisioning profiles".
 - The build number is the workflow run number and attempt, for example `42.1`. It applies when the targets read `CURRENT_PROJECT_VERSION`, which is the Xcode default. Flutter and Expo projects do not: see [Flutter, Expo and React Native](#frameworks).
 - With CocoaPods, add a `pod install` step before **Archive** and replace `-project "$PROJECT"` with `-workspace App.xcworkspace`.
-- To use the other Xcode version, see [Xcode selection](/mac-runner#migrate).
+- To use the other Xcode version, see [Xcode selection](/guides/ios-toolchain-after-switching#xcode).
 - The upload step goes by the text `UPLOAD SUCCEEDED`, not the exit code. Some `altool` versions [exit with 0 after a failed upload](https://github.com/fastlane/fastlane/issues/29739), and some [report an error after a successful one](https://github.com/fastlane/fastlane/issues/30130).
 - Keys, certificates and the archive stay under `$RUNNER_TEMP`. Do not write them into the checkout, which stays on the [repo disk](/mac-runner#cache) for the next job.
 

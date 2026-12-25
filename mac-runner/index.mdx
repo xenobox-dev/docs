@@ -41,8 +41,6 @@ jobs:
 
 Use `xenobox-macos-latest` on its own. Lists that mix in GitHub-hosted labels like `ubuntu-latest` are rejected. Each job starts on a fresh macOS VM and the VM is deleted when the job ends.
 
-<span id="labels" />
-
 ### Labels
 
 | `runs-on` label | Machine |
@@ -65,7 +63,7 @@ Change `runs-on: macos-latest` to `runs-on: xenobox-macos-latest` and leave the 
 | `actions/cache` | Works as before. Storage is on the xenobox cache server |
 | `actions/upload-artifact`, `actions/download-artifact` | Same GitHub artifacts |
 | `sudo` | `sudo` in job steps works the same as on GitHub-hosted macOS |
-| Xcode selection | Pick Xcode 27.2 or 26.6, the versions on every Mac, with `DEVELOPER_DIR`, `xcode-select -s` or `maxim-lobanov/setup-xcode`. Use only one of them. See [Pin the Xcode version](/guides/ios-toolchain-after-switching#xcode) |
+| Xcode selection | Pick Xcode 27.2 or 26.6, the versions on every Mac, with `DEVELOPER_DIR`, `xcode-select -s` or `maxim-lobanov/setup-xcode`. Use only one of them. Simulator tests do not start with 26.6, but builds and archives work. See [Pin the Xcode version](/guides/ios-toolchain-after-switching#xcode) |
 | Intel, x86 macOS (`macos-*-intel`, `macos-*-large`) | Not supported. Apple silicon only |
 | Linux runners, Android runners | Not supported. Keep those jobs on `ubuntu-latest` |
 | Fixed outbound IP | Not provided. No fixed address for firewall allowlists. [Security and permissions](/mac-runner/github-app) |
@@ -83,8 +81,6 @@ These steps are the same whether your jobs run on another hosted runner, a rente
 5. Open a PR. The first run has no saved cache and takes longer than the ones after it.
 
 Jobs you do not change keep running where their label points, so you can move one job at a time. To weigh the options first, see [Hosted CI, a rented Mac, or your own Mac](/guides/ways-to-get-a-mac).
-
-<span id="pricing" />
 
 ## Pricing
 
@@ -220,7 +216,7 @@ Job logs print `[xenobox]` lines with results.
 
 ### Xcode compilation cache
 
-Production Macs run macOS 27.2.1 and default Xcode is 27.2. Xcode 27.2 and 26.6 are on every Mac. For the current list, see Specs in the [console](https://console.xenobox.dev/).
+Production Macs run macOS 27.2.1 and default Xcode is 27.2. Xcode 27.2 and 26.6 are on every Mac. Simulator tests do not start with 26.6, but builds and archives work. For the current list, see Specs in the [console](https://console.xenobox.dev/).
 
 The shared Xcode compilation cache is off by default, so jobs do not get compiled files from the XenoBox cache server. Builds reuse earlier work from `DerivedData` on the repo disk instead.
 
@@ -292,7 +288,7 @@ If you upload `.xcresult` as an artifact or want failing jobs to finish faster, 
 
 <span id="faq" />
 
-## FAQ
+## Common questions
 
 <AccordionGroup>
   <Accordion title="Do I need to configure cache?">

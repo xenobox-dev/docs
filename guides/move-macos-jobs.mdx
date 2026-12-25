@@ -124,6 +124,8 @@ Replace `App` and `App.xcworkspace` with your project names. Longer framework gu
 | Max job runtime | 6 hours (360 minutes) |
 | Failed jobs | Your code fails: billed for the time it ran. XenoBox fault: no charge. [Failures, cancel, timeout](/reference/pricing#outcomes) |
 
+Simulator tests do not start with Xcode 26.6 on these Macs, but builds and archives work. Leave a job that must run simulator tests with Xcode 26 on its current runner. See [Pin the Xcode version](/guides/ios-toolchain-after-switching#xcode).
+
 Full compatibility table: [Mac runner](/mac-runner#migrate). Before paying: [Before you pay](/reference/before-you-pay). Refunds: [Refund policy](/about/refund-policy).
 
 [Get started with XenoBox](https://xenobox.dev/?ref=docs-move-macos-jobs)

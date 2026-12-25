@@ -308,8 +308,6 @@ Keep these details when you adapt it:
 - **Do not put `paths` under `on: pull_request`** in a required workflow. GitHub skips the whole workflow, and its required checks [stay Pending](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#onpushpull_requestpull_request_targetpathspaths-ignore).
 - **List shared files in every filter.** Add any file that several apps use, or a change to it builds nothing.
 
-<span id="checklist" />
-
 ## Checklist
 
 1. Change only `runs-on` and open a pull request.

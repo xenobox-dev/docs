@@ -53,6 +53,8 @@ Charges are in US dollars. If your card uses another currency, your card issuer 
 
 There is no limit. Jobs wait only when no Mac is free. Waiting is not billed. Every running job adds to the same organization's usage. When a new commit on a pull request makes XenoBox cancel the older run of the same workflow, XenoBox jobs still waiting or running in that run are not billed, including the time they had already run. Jobs that had already ended are billed. A run cancelled by you or by `concurrency` is billed for the time its jobs ran. Pushes outside a pull request start separate runs and use one Mac each. See [Older runs on a pull request](/mac-runner#concurrency).
 
+The `concurrency_limit` code is from before XenoBox billed after use. It does not limit an organization that has added a card. See [Billing error codes](/support#concurrency_limit).
+
 <span id="monthly" />
 
 ## Monthly cost examples
@@ -95,7 +97,7 @@ If it works on a local Mac but fails only on XenoBox jobs, check these in order.
 
 | Check | What's different on the runner |
 |---|---|
-| Xcode version | Default Xcode on production Macs is 27.2. With `maxim-lobanov/setup-xcode`, pick 27.2 or 26.6, the versions on every Mac |
+| Xcode version | Default Xcode on production Macs is 27.2. With `maxim-lobanov/setup-xcode`, pick 27.2 or 26.6, the versions on every Mac. Simulator tests do not start with 26.6. See [Pin the Xcode version](/guides/ios-toolchain-after-switching#xcode) |
 | Vision text recognition | On macOS 27, `VNRecognizeTextRequest` fails at the `.accurate` level with `nilError`. The `.fast` level works. [Text recognition](#vision-text-recognition) |
 | Keychain | Each job gets a new VM; no keychain from previous jobs. Locked keychains show as `errSecInternalComponent`. [Signing errors index](/guides/signing-errors) |
 | Secrets | Pull requests from forks do not receive secrets |

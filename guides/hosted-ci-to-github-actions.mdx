@@ -18,7 +18,7 @@ Not sure hosted CI is what you need? See [Hosted CI, a rented Mac, or your own M
 | Signing certificate and profile | GitHub secrets that your workflow reads. See [Apple signing](/apple-signing) |
 | Build outputs | `actions/upload-artifact` |
 | Dependency cache | Nothing to copy. The first run fills the [repo disk and cache](/mac-runner#cache) |
-| Xcode version | 27.2 by default, or 26.6. See [Xcode selection](/mac-runner#migrate) |
+| Xcode version | 27.2 by default, or 26.6 for builds and archives. Simulator tests do not start with 26.6. See [Xcode selection](/guides/ios-toolchain-after-switching#xcode) |
 
 ## Move one build first
 

@@ -72,7 +72,7 @@ Jobs run on macOS 27.2.1 (26B131). These versions are on every Mac:
 
 Xcode 26.6 comes with the iOS 26.5 simulator, so write `OS=26.5` in the destination, not `OS=26.6`.
 
-A job may also find other Xcode or iOS versions. Do not rely on them: only the versions in this table are there for every job. To use Xcode 26.6, see [Xcode selection](/mac-runner#migrate).
+A job may also find other Xcode or iOS versions. Do not rely on them: only the versions in this table are there for every job. To use Xcode 26.6, see [Xcode selection](/guides/ios-toolchain-after-switching#xcode). It works for builds and archives, but simulator tests do not start with it.
 
 <span id="simulators" />
 

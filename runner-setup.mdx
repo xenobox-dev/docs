@@ -137,7 +137,7 @@ You need `git` and `gh`. Reply in the user's language. Never ask for a password,
   To go back, restore the label in the "Before" column.
   ```
 
-  XenoBox Macs run macOS 27.2.1 with Xcode 27.2, the default, and Xcode 26.6. If a job asks for another Xcode or an older simulator, add a line that names the step that may need to change.
+  XenoBox Macs run macOS 27.2.1 with Xcode 27.2, the default, and Xcode 26.6. If a job asks for another Xcode or an older simulator, add a line that names the step that may need to change. Simulator tests do not start with Xcode 26.6, but builds and archives work. Leave a job that must run simulator tests with Xcode 26 on its current runner.
   </Step>
 
   <Step title="Watch the first runs">
@@ -173,7 +173,7 @@ You need `git` and `gh`. Reply in the user's language. Never ask for a password,
 |---|---|---|
 | A job stays queued, or worked before and no longer starts | The app was removed, or this repository is missing from its list | An organization owner adds the repository. Then cancel the run and start it again |
 | The run is cancelled and a pull request comment says **XenoBox did not start this job** | No card, or a failed or disputed payment. The comment says which. A run without a pull request has no comment, so check the console | An owner or admin opens the [console](https://console.xenobox.dev/). Then `gh run rerun <run-id>`. For a dispute, email support@xenobox.dev |
-| A step cannot find the Xcode version it asks for | The Macs have Xcode 27.2 and 26.6. A job that pins another 26.x version runs on the nearest 26.x installed on that Mac, such as 26.5 or 26.6, and the job log names the version used | Ask for one of those two in the step that selects Xcode |
+| A step cannot find the Xcode version it asks for | The Macs have Xcode 27.2 and 26.6. A job that pins another 26.x version runs on the nearest 26.x installed on that Mac, such as 26.5 or 26.6, and the job log names the version used | Ask for one of those two in the step that selects Xcode. Use 27.2 for simulator tests: they do not start with 26.6 |
 | `xcodebuild` cannot find the simulator destination | The step names a device or iOS version that the selected Xcode does not have | Run `xcrun simctl list devices available` in the job and use a name from its output |
 | `command not found` | The tool is not on the Mac, or it exists only on Linux | Install it in an earlier step, or keep that job on Linux |
 | Signing fails with a missing certificate or profile | The job has no signing files. XenoBox does not store Apple keys | Add them from the repository's own secrets: [Apple signing](/apple-signing) |
