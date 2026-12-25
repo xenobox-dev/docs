@@ -35,10 +35,17 @@ const SERVICE_PARTS = [
   ['git', 'lab'], ['team', 'city'], ['app', 'veyor'], ['code', 'build'], ['code', 'pipeline'], ['build', 'kite'], ['bit', 'bucket'], ['app', 'circle'],
   ['jenkins'], ['travis', 'ci'], ['semaphore', 'ci'], ['drone', 'ci'], ['azure'], ['aws'], ['amazon'], ['google', 'cloud'], ['cloud', 'build'], ['digital', 'ocean'],
   ['vercel'], ['netlify'], ['heroku'], ['code', 'ship'], ['cloud', 'bees'], ['wood', 'pecker'], ['jet', 'brains'], ['xcode', 'cloud'], ['app', 'center'], ['expo', 'application', 'services'], ['eas'],
+  ['code', 'fresh'], ['stripe'], ['paddle'], ['polar'], ['creem'], ['pay', 'pal'], ['brain', 'tree'], ['adyen'], ['lemon', 'squeezy'], ['fast', 'spring'], ['charge', 'bee'], ['gumroad'],
 ];
 const SERVICE = new RegExp(`(?<![a-z])(?:${SERVICE_PARTS.map((parts) => parts.join('[\\s._-]*')).join('|')})(?![a-z]|[\\s-]+(?:signing|managed)\\b)`, 'i');
 const SERVICE_NAMED_BY_A_WORD = /\b(?:Render|Railway|Buddy|Drone|Harness|Modal|Semaphore|Travis|Bamboo|Concourse|Spinnaker|Fly)\b(?!\s+(?:the|a|an|each|every|all|this|these|it)\b)/;
-const PLATFORM_SHOWS = /\b(?:github|apple|expo|dodo)(?:\s+(?:actions|payments))?\s+(?:shows?|prints?|displays?|charges|offers)\b/i;
+const PLATFORM = String.raw`\b(?:github|apple|expo|cloudflare|dodo)(?:[\s_-]*(?:actions|payments))?`;
+const PRICE_SCREEN = String.raw`(?:pricing|prices?|payment)\s+(?:pages?|tables?|lists?|columns?)`;
+const PLATFORM_SHOWS = new RegExp([
+  String.raw`${PLATFORM}\s+(?:shows?|prints?|displays?|charges|offers|(?:has|lists|does|uses)\s+(?:one|it|them|this|that|the\s+same))\b`,
+  String.raw`${PLATFORM}(?:['’]s)?\s+(?:ui|output|tables?|${PRICE_SCREEN})\b`,
+  String.raw`\b(?:ui|tables?|column\s+order|${PRICE_SCREEN})\s+(?:of|on|in|from|at|by)\s+(?:the\s+)?${PLATFORM}\b(?!\s+(?:silicon|team|developer)\b)`,
+].join('|'), 'i');
 const MATCH = /(?<![\w-])match(?![\w-])/gi;
 const ANY_MATCH = /(?<![\w-])match(?:es|ed|ing)?(?![\w-])/i;
 
@@ -76,6 +83,7 @@ const OWN_WORDS = new Set(`
   workspace would write written wrong xcode xcodebuild xcodeproj xcresult xcworkspace xenobox yaml year yesterday yml zero
   access agent chore ci cover deployment downloaded drop effective ended exited feat free korean perf place podfile pr quickstart reader refactor regular restored screenshot shorter longer
 `.trim().split(/\s+/));
+const NAME_HAS_ONE = /\b(?!(?:Nothing|Nobody|Neither|Everything|Someone|Something)\b)([A-Z][\w.-]*)\s+(?:shows|prints|displays|lists|has|does|uses|offers|charges)\s+(?:one|it|them|the\s+same)\b/g;
 const TOOL = String.raw`(?:flutter|react native|expo|unity|fastlane|testflight|cocoapods|capacitor|ionic|swiftui|maestro|kotlin|claude code|codex|cursor|firebase)`;
 const PHRASE_END = String.raw`(?=\s*(?:$|[,;:.!?()])|\s+(?:to|in|for|and|or|on|at|with|of|from|that|when|while|because|since|so|but|is|are|was|were|does|stores|creates|renews)\b)`;
 const NOT_AFTER_SCREEN = String.raw`(?<!\b(?:pages?|tables?|columns?|order|output|logs?|summary|lists?)\s+(?:of|on|in|for|to|from)\s+(?:the\s+)?)`;
@@ -89,7 +97,7 @@ const OWN_PHRASES = [
   String.raw`${TOOL}\s+(?:(?:workflow|cache|build|dispatch|signing|install)\s+)?(?:guide|section|example|setup|setting|step|version)s?`,
   String.raw`ui\s+tests?(?:\s+(?:guide|section|example)s?)?`,
   String.raw`deployment\s+targets?`,
-  String.raw`dodo\s+payments(?:\s+portal)?`,
+  String.raw`to\s+(?:prepaid\s+)?(?:billing|credit|refunds?)(?:\s+after\s+use)?\s+through\s+dodo\s+payments`,
   String.raw`(?:guides|pages|sections|files|links|steps|labels)\s+(?:that\s+)?they\s+(?:link\s+to|point\s+to|name|follow|describe)`,
   String.raw`(?:(?:links|titles)\s+in\s+the\s+sidebar|sidebar\s+(?:links|titles))`,
   String.raw`each\s+other`,
@@ -100,7 +108,7 @@ const OWN_PHRASES = [
 ].map((phrase) => new RegExp(String.raw`(?<![\w-])(?:${phrase})${PHRASE_END}`, 'gi'));
 const OWN_URL = /https?:\/\/(?:github\.com\/xenobox-dev|(?:[\w-]+\.)?xenobox\.dev)(?![\w.-])[^\s)]*|(?<![\w.])\/guides\/[\w-]+/gi;
 const TECHNICAL = /^(?:#\d+|[$v]?\d[\d.,:%]*[a-z]{0,3}|(?=[a-f]*\d)[0-9a-f]{7,40}|[a-z]+(?:_[a-z\d]+)+|\/[\w/.#-]+|\.[a-z][\w-]*|[\w./-]+\.(?:mdx?|ya?ml|json|swift|sh|m?js|rb|plist|xcconfig|csv)(?:#[\w-]+)?|actions\/[\w-]+(?:@\w+)?|-{1,2}[a-z][\w-]*)$/i;
-const RUN_SCREEN = /\b(?:runs?|jobs?)\s+(?:pages?|lists?|summar(?:y|ies))\b|\bworkflow\s+(?:runs?|lists?)\b/i;
+const RUN_SCREEN = /\b(?:runs?|jobs?)\s+(?:pages?|lists?|summar(?:y|ies))\b|\bworkflow\s+(?:runs?|lists?|pages?)\b|\b(?:logs?|checks?|app\s+store)\s+pages?\b|\bswift\s+package\s+index\b/i;
 const TWO_NAMES = /\b(?!(?:The|This|These|Each|Every|All|Both|Set|Use)\b)[A-Z][a-z]+\s+[A-Z][a-z]+\b/;
 
 function isOwnWord(word) {
@@ -113,7 +121,7 @@ function isOwnToken(token) {
 }
 
 function namesOnlyOwnThings(sentence) {
-  const text = sentence.replace(OWN_URL, ' ').replace(OWN_TEXT, '$1$2').replace(/\bfastlane\s+match\b/gi, ' ').replace(/\]\((?!https?:(?!\/\/(?:[\w-]+\.)?(?:github|apple)\.com\/))[^)\s]*\)/g, ' ').replace(/[*`[\]"“”~]/g, '');
+  const text = sentence.replace(OWN_URL, ' ').replace(OWN_TEXT, '$1$2').replace(/\bfastlane\s+match\b/gi, ' ').replace(/\]\((?!https?:)[^)\s]*\)/g, ' ').replace(/[*`[\]"“”~]/g, '');
   const plain = OWN_PHRASES.reduce((rest, phrase) => rest.replace(phrase, ' '), text);
   const tokens = plain.replace(/['’]s?(?=\s|$)/g, '').split(/[\s,;|=+&()—–]+/).map((token) => token.replace(/[.!?:']+$/, '')).filter((token) => /[\p{L}\d]/u.test(token));
   return tokens.every(isOwnToken) && !RUN_SCREEN.test(plain) && !TWO_NAMES.test(plain);
@@ -126,7 +134,8 @@ function comparesProducts(text) {
 
 function namesService(text) {
   const plain = text.replace(OWN_URL, ' ');
-  return [SERVICE, SERVICE_NAMED_BY_A_WORD, PLATFORM_SHOWS].some((name) => name.test(plain));
+  return [SERVICE, SERVICE_NAMED_BY_A_WORD, PLATFORM_SHOWS].some((name) => name.test(plain))
+    || [...plain.matchAll(NAME_HAS_ONE)].some(([, name]) => !isOwnToken(name) && !new RegExp(`^${TOOL}$`, 'i').test(name));
 }
 
 function matchesOutside(text) {

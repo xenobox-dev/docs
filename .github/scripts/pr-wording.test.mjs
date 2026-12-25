@@ -150,6 +150,31 @@ test('an outside name anywhere around a match is stopped in every place', (t) =>
   ]);
 });
 
+test('a match with a payment company or partner screen is stopped in every place', (t) => {
+  stoppedInEveryPlace(t, [
+    ...['Dodo Payments', 'Stripe', 'Paddle', 'Cloudflare'].flatMap((name) => [
+      `match the pricing page of ${name}`, `match the price table on ${name}`, `match the table in ${name}`, `match the column order from ${name}`,
+      `match the ${name} portal`, `match the table. ${name} shows one.`, `matches the pricing page of ${name}`,
+    ]),
+    'match the price table of billing through Dodo Payments', 'match the table. See the pricing page of Dodo Payments.',
+    ...['Polar', 'Creem', 'Codefresh', 'Linear'].map((name) => `match the table. ${name} shows one.`),
+    'match the table. GitHub has one.', 'match the order. This is how GitHub does it.', 'match the table. The GitHub UI has one.',
+    'matches the GitHub UI', 'matching GitHub output',
+    'match the [pricing table](https://github.com/pricing)', 'match the [table](https://github.com/features/actions)',
+    'match the workflow page', 'match the run log page', 'match the check page', 'match the app store page', 'match the App Store page', 'match the Swift Package Index',
+  ]);
+});
+
+test('a match in our own billing text passes', (t) => {
+  for (const body of [
+    'docs: match every billing and legal page to prepaid credit through Dodo Payments',
+    'docs: match the pricing page to billing after use through Dodo Payments',
+    'The heading ids match the links.\n\nPayment history is in the Dodo Payments customer portal. Cloudflare delivers the site.',
+    'The guides match their text. Nothing uses it now. Fastlane does it for you.',
+    'The [heading ids](/reference/pricing#rates) match the links.',
+  ]) assert.deepEqual(check(t, { body, commit: body }), { status: 0, places: [] }, body);
+});
+
 test('a product name made of words that the pages use is stopped', (t) => {
   for (const body of ['Rows match Runner Center.', 'match GitHub Actions', 'match the GitHub job page', 'match what customers see elsewhere']) {
     assert.deepEqual(check(t, { body }), { status: 1, places: ['PR body'] }, body);
