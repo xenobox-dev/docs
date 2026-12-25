@@ -1,7 +1,7 @@
 ---
 title: "Quickstart"
-"og:title": "Quickstart: your first macOS job - XenoBox"
-description: "Run your first macOS GitHub Actions job on a XenoBox Mac: install the app on your organization, add a card, change runs-on."
+"og:title": "Quickstart: macOS GitHub Actions runner - XenoBox"
+description: "Set up Apple silicon CI in GitHub Actions: install the app, add a card, change runs-on, and then run your first macOS job."
 icon: "rocket"
 sidebarTitle: "Quickstart"
 ---
@@ -91,6 +91,8 @@ To find your scheme, run `git ls-files "*.xcscheme"` in the repository. The file
 xcodebuild -list -project App.xcodeproj
 xcodebuild -list -workspace App.xcworkspace
 ```
+
+`iOS Simulator` in these examples is an `xcodebuild` destination. It builds the app for the simulator that comes with Xcode, inside your GitHub Actions job.
 
 `ARCHS=arm64` builds the app for Apple silicon simulators only. Without it, this destination can compile the app a second time for Intel simulators. Remove it if you need an Intel simulator build, or if a dependency does not support arm64 simulators.
 

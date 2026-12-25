@@ -135,6 +135,76 @@ Simulator tests do not start with Xcode 26.6 on these Macs, but builds and archi
 
 Full compatibility table: [Mac runner](/mac-runner#migrate). Before paying: [Before you pay](/reference/before-you-pay). Refunds: [Refund policy](/about/refund-policy).
 
+<span id="checklist" />
+
+## Checklist
+
+Before you change `runs-on`:
+
+- **Find every macOS job.** Run `grep -rn "macos-" .github/workflows`. Look at `matrix` values too. If a job calls a reusable workflow in another repository, its `runs-on` line is in that repository.
+- **Leave Intel jobs where they are.** See [Which labels to change](#labels).
+- **Check the Xcode version and simulator names** that each job selects. See [Pin the Xcode version](/guides/ios-toolchain-after-switching#xcode).
+- **Check for a firewall.** If a job connects to a server that accepts only listed IP addresses, read [No fixed outbound IP](#outbound-ip) first.
+- **Decide what forks can run.** In a public repository, Mac jobs on pull requests from forks are billed to your organization. See [Keep fork pull requests off your bill](/guides/public-repos#fork).
+
+When you change it:
+
+- **Move one job first,** in a pull request from a branch in the same repository. Choose a build or test job, not the release job.
+- **Set `timeout-minutes`,** such as 30, so that a stuck job does not run for 6 hours.
+- **Check required checks.** The check name stays the same when only `runs-on` changes. If the label is a `matrix` value, it is part of the default job name, so update the required check in your branch rules.
+- **Compare a run with the old runner:** the same tests ran, and the job time fits your budget at $0.03 per minute.
+- **Move the release job last,** after one signed build has passed.
+
+To go back, change `runs-on` to the old label and push.
+
+<span id="outbound-ip" />
+
+## No fixed outbound IP
+
+XenoBox jobs do not have a fixed outbound IP address, so there is no address to put on a firewall allowlist. A rule for the IP ranges that GitHub publishes does not cover XenoBox Macs. Do not add an address you saw in one job, because the next job can have a different one.
+
+This matters when a job connects to a private package registry, an internal API, or a signing server behind a firewall. Services that are open to the internet and use a token or key do not need a change.
+
+Keep the step that needs a listed address on a runner whose address you control, and give its result to the Mac job as an artifact:
+
+```yaml title=".github/workflows/ios.yml"
+name: iOS
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  fetch:
+    runs-on: [self-hosted, linux]
+    timeout-minutes: 10
+    steps:
+      - run: curl -fsSL https://files.example.com/sdk.zip -o sdk.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sdk
+          path: sdk.zip
+          retention-days: 1
+
+  build:
+    needs: fetch
+    runs-on: xenobox-macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: sdk
+      - run: unzip -q sdk.zip -d Vendor
+      - run: xcodebuild -scheme App -destination 'platform=iOS Simulator,name=iPhone 17' build
+```
+
+Replace the URL with your server and `App` with your scheme. Use this in a private repository. People who can read a repository can download its artifacts, so do not put keys or passwords in one. GitHub [advises against self-hosted runners in public repositories](https://docs.github.com/en/actions/reference/security/secure-use).
+
+If the Mac job itself must connect to the restricted server, keep that job on its current runner.
+
 [Get started with XenoBox](https://xenobox.dev/?ref=docs-move-macos-jobs)
 
 Apple, Mac, macOS, iPhone, and Xcode are trademarks of Apple Inc., registered in the U.S. and other countries and regions. XenoBox is an independent service and is not affiliated with, sponsored by, or endorsed by Apple Inc. or GitHub, Inc.

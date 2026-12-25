@@ -10,6 +10,84 @@ Uploading a signed IPA does not require the Xcode UI. Building and signing the I
 
 You need a signed IPA, an App Store Connect app record, a build number, and an API key or credentials.
 
+<span id="itms-91053" />
+
+## Fix ITMS-91053: Missing API declaration
+
+Apple sends `ITMS-91053` by email after an upload. Code in the app uses an API that Apple requires a reason for, and no privacy manifest gives that reason. App Store Connect [does not accept such apps](https://developer.apple.com/documentation/bundleresources/describing-use-of-required-reason-api). A new certificate or profile does not fix it.
+
+### 1. Read the file name and the category in the email
+
+The file name tells you whose code uses the API:
+
+- **Your app or extension:** add the category to the `PrivacyInfo.xcprivacy` file of that target.
+- **A third-party framework:** update the SDK to a version with its own privacy manifest. The SDK [cannot rely on the manifest of your app](https://developer.apple.com/documentation/bundleresources/describing-use-of-required-reason-api).
+
+An SDK that is linked statically becomes part of your app's file, so the email can name your app. If your own code does not use the API, check your SDKs.
+
+| Category in the email | APIs to look for |
+|---|---|
+| `NSPrivacyAccessedAPICategoryUserDefaults` | `UserDefaults` |
+| `NSPrivacyAccessedAPICategoryFileTimestamp` | `creationDate`, `modificationDate`, `stat` |
+| `NSPrivacyAccessedAPICategorySystemBootTime` | `systemUptime`, `mach_absolute_time()` |
+| `NSPrivacyAccessedAPICategoryDiskSpace` | `volumeAvailableCapacityKey`, `systemFreeSize`, `statfs` |
+| `NSPrivacyAccessedAPICategoryActiveKeyboards` | `activeInputModes` |
+
+These are examples. Apple has the [full list of APIs](https://developer.apple.com/documentation/bundleresources/app-privacy-configuration/nsprivacyaccessedapitypes/nsprivacyaccessedapitype).
+
+### 2. Declare the API and the reason
+
+This `PrivacyInfo.xcprivacy` is for an app that uses `UserDefaults` only for its own data:
+
+```xml title="PrivacyInfo.xcprivacy"
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>NSPrivacyAccessedAPITypes</key>
+  <array>
+    <dict>
+      <key>NSPrivacyAccessedAPIType</key>
+      <string>NSPrivacyAccessedAPICategoryUserDefaults</string>
+      <key>NSPrivacyAccessedAPITypeReasons</key>
+      <array>
+        <string>CA92.1</string>
+      </array>
+    </dict>
+  </array>
+</dict>
+</plist>
+```
+
+Add one `<dict>` for each category in the email. Choose the [reason code](https://developer.apple.com/documentation/bundleresources/app-privacy-configuration/nsprivacyaccessedapitypes/nsprivacyaccessedapitypereasons) that matches what your code does, and do not copy `CA92.1` without checking it. If the app collects data or tracks users, the manifest [needs more keys](https://developer.apple.com/documentation/bundleresources/privacy-manifest-files).
+
+### 3. Put the file in the right bundle
+
+- **Xcode project:** add the file to the target's **Copy Bundle Resources** build phase. An app extension or framework that uses the API needs its own file.
+- **Swift package:** put the file in the target's source folder and declare it. Xcode does not add it by itself:
+
+```swift title="Package.swift"
+.target(name: "SomeLibrary", resources: [.process("PrivacyInfo.xcprivacy")]),
+```
+
+### 4. Check the IPA before you upload it
+
+List every privacy manifest in the IPA. This works on macOS and Linux:
+
+```bash
+unzip -l build/App.ipa '*PrivacyInfo.xcprivacy'
+```
+
+The manifest of the app is `Payload/App.app/PrivacyInfo.xcprivacy`. In a Mac job, this step prints it, and fails if the file is missing or cannot be read:
+
+```yaml
+      - name: Check the privacy manifest
+        shell: bash
+        run: unzip -p build/App.ipa 'Payload/*.app/PrivacyInfo.xcprivacy' | plutil -p -
+```
+
+Compare the output with the categories in the email. The step does not know which APIs your code uses. Then raise the build number and upload again.
+
 ## Option 1: Transporter on the command line
 
 Apple's Transporter runs on macOS, on 64-bit Windows 11 or later, and on 64-bit Red Hat Enterprise Linux. If you work on Windows 11, you can upload the signed IPA from your own PC, without a Mac job.
@@ -56,14 +134,20 @@ jobs:
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
           ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
         run: |
-          trap 'rm -f "$RUNNER_TEMP/AuthKey.p8"' EXIT
-          printf '%s' "$ASC_KEY_P8" | base64 --decode > "$RUNNER_TEMP/AuthKey.p8"
+          fail() { echo "::error::$1"; exit 1; }
+          umask 077
+          key="$RUNNER_TEMP/AuthKey.p8"
+          trap 'rm -f "$key"' EXIT
+          printf '%s' "$ASC_KEY_P8" | base64 --decode > "$key" || fail "ASC_KEY_P8 is not valid Base64"
+          openssl pkey -in "$key" -noout -text_pub 2> /dev/null | grep prime256v1 > /dev/null || fail "ASC_KEY_P8 is not a readable App Store Connect key. Encode the .p8 file again and update the secret"
           xcrun altool --upload-app -f build/App.ipa \
             --api-key "$ASC_KEY_ID" --api-issuer "$ASC_ISSUER_ID" \
-            --p8-file-path "$RUNNER_TEMP/AuthKey.p8" 2>&1 | tee "$RUNNER_TEMP/upload.log"
+            --p8-file-path "$key" 2>&1 | tee "$RUNNER_TEMP/upload.log"
           grep -q "UPLOAD SUCCEEDED" "$RUNNER_TEMP/upload.log"
 ```
 
+- `umask 077` makes the key file readable only by the user that runs the job.
+- The `openssl pkey` line stops the step before the upload if the secret is empty, damaged or not an App Store Connect key. It does not ask Apple whether the key is active. This step needs the secret as Base64. To accept other formats, use the [key check script](/apple-signing#key-check).
 - The `trap` line deletes the key file when the step ends, including when the upload fails.
 - The step fails if `altool` reports an error, or if the log does not say `UPLOAD SUCCEEDED`. Some `altool` versions exit without an error after a failed upload, so the last line checks the log.
 - Some versions report an error after a successful upload. If the step fails but the log says `UPLOAD SUCCEEDED`, look for the build in App Store Connect before you upload it again. For other messages, see [TestFlight upload errors](/guides/signing-errors#upload).

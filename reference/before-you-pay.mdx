@@ -34,9 +34,19 @@ Jobs that end because of XenoBox are not billed. That includes VM setup failure,
 
 Every charge is in US dollars, in every country. Use a credit or debit card that accepts online payments in US dollars. If your bank blocks international payments, allow them before you add the card.
 
-Local payment methods that need another currency are not supported. In Brazil, for example, you cannot pay with Pix or Boleto.
+Local payment methods that need another currency are not supported. In Brazil, for example, you cannot pay with Pix or Boleto. In the United Kingdom, you cannot pay with RevolutPay, Faster Payments, or Bacs Direct Debit.
+
+In Germany and other eurozone countries, you cannot pay with SEPA Direct Debit, Giropay, or SOFORT.
 
 If your card uses another currency, your card issuer sets the exchange rate and any fee. Your country may also tax card payments in a foreign currency. These costs are not part of the XenoBox price or the Dodo Payments invoice.
+
+<span id="bank-authentication" />
+
+### If your bank asks for authentication
+
+Your bank may require 3D Secure (3DS) authentication for an automatic charge. You are not at a checkout to complete it, so the payment can fail. The subscription can then be put on hold (`on_hold`), and all jobs stop until the unpaid amount is paid.
+
+To recover, an owner or admin selects **Manage billing** in the [XenoBox console](https://console.xenobox.dev/), then adds the card again or switches to another payment method. The unpaid amount is charged to it. Once the payment succeeds, re-run your jobs. See [If a payment fails or is disputed](/reference/pricing#failed).
 
 <span id="receipt" />
 

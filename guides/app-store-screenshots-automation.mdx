@@ -53,7 +53,7 @@ PNGs go in the job artifact. Download the artifact and add files to the repo if 
 
 ## Pick a simulator and appearance
 
-Run `xcrun simctl list devices available` to see available simulators. The default Xcode 27.2 image includes iPhone 17, iPhone 17e, iPhone Air, iPhone 18 Pro, iPhone 18 Pro Max, and iPad (A16). A name that is not installed ends the step with exit code 70 and `Unable to find a device matching the provided destination specifier`. Match the device name in `xcodebuild -destination` and the `simctl` commands. Switch dark appearance or locale after the simulator boots and before the app starts.
+Run `xcrun simctl list devices available` to see available simulators. The default Xcode 27.2 image includes iPhone 17, iPhone 17e, iPhone Air, iPhone 18 Pro, iPhone 18 Pro Max, and iPad (A16). A name that is not installed ends the step with exit code 70 and `Unable to find a device matching the provided destination specifier`. Match the device name in `xcodebuild -destination` and the `simctl` commands. Switch dark appearance or locale after the simulator boots and before the app starts. [Boot the simulator after the build](/guides/boot-simulator-after-build) so both do not share the CPU.
 
 ```yaml title="Device, dark mode, and locale example"
       - run: |

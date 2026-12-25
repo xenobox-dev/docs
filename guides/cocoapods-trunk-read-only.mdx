@@ -46,6 +46,17 @@ flutter build ios --no-codesign
 
 Most `node_modules` pods are unrelated to trunk. Only check SwiftPM migration for SDKs under trunk.
 
+## Unity
+
+Unity plugins often bring pods through External Dependency Manager for Unity (EDM4U). It writes a `Podfile` next to `Unity-iPhone.xcodeproj` in the exported project, from the `*Dependencies.xml` files of your plugins. Pods that come from trunk stop getting new versions there too.
+
+- **Find the pods:** the commands above read `ios/Podfile.lock`. If your export has only a `Podfile`, run `pod install` first. It creates the lock file.
+- **Change a version:** edit the `*Dependencies.xml` file or update the plugin, then export again. Unity can overwrite changes you make in the exported `Podfile`.
+- **Move off trunk:** the same XML files can also list Swift packages. Check whether a newer version of the plugin does this.
+- **Update EDM4U:** Google [archived EDM4U](https://github.com/googlesamples/unity-jar-resolver) in October 2026 and recommends [Unity's own package](https://docs.unity3d.com/Packages/com.unity.external-dependency-manager@2.1/manual/index.html), which reads the same XML files.
+
+To build the exported project, use the workflow in [Unity for iOS and macOS](/guides/unity-ios-macos#ios-build).
+
 ## Verify on a Mac
 
 The checks above need an iOS build. Verify with `runs-on: xenobox-macos-latest` in GitHub Actions. In the workflows below, change `App` to your workspace and scheme names. If the `Podfile` reads files from `node_modules`, add `npm ci` before the `pod` command. For Flutter, add the Flutter SDK and `flutter pub get`.
@@ -68,6 +79,8 @@ jobs:
           (cd ios && pod install)
           xcodebuild -workspace ios/App.xcworkspace -scheme App -destination 'platform=iOS Simulator,name=iPhone 17' build
 ```
+
+With CocoaPods, pass the `.xcworkspace` file with `-workspace`, as above. With `-project`, the build leaves the pods out and can fail with missing headers or modules. Unity projects use `ios/Unity-iPhone.xcworkspace` and the scheme `Unity-iPhone`.
 
 ```yaml title=".github/workflows/pod-check.yml"
 name: Pod check

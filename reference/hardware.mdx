@@ -74,6 +74,23 @@ Xcode 26.6 comes with the iOS 26.5 simulator, so write `OS=26.5` in the destinat
 
 A job may also find other Xcode or iOS versions. Do not rely on them: only the versions in this table are there for every job. To use Xcode 26.6, see [Xcode selection](/guides/ios-toolchain-after-switching#xcode). It works for builds and archives, but simulator tests do not start with it.
 
+<span id="ios-26" />
+
+### Test on iOS 26
+
+Keep Xcode 27.2 and choose the iOS 26.5 simulator:
+
+```bash
+xcodebuild test -scheme App \
+  -destination 'platform=iOS Simulator,name=iPhone 17,OS=26.5'
+```
+
+iOS 18 and iOS 17 simulators are not installed. If a test needs one of them, leave that job on its current runner.
+
+### Other platforms
+
+There is no tvOS, watchOS or visionOS simulator runtime on these Macs. Xcode needs the runtime of a platform to build, archive or test for it, even when the build is for a device. XenoBox does not support these jobs now. This includes an iOS app that embeds a watch app. Leave them on their GitHub-hosted runner.
+
 <span id="simulators" />
 
 ### Simulator devices
