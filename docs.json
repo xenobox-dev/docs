@@ -106,6 +106,7 @@
               "guides/expo-build-queue",
               "guides/macos-job-not-acquired",
               "guides/github-macos-runner-queue",
+              "guides/github-actions-macos-queue-time",
               "guides/github-actions-ios-simulator",
               "guides/flutter-build-ios-github-actions",
               "guides/react-native-ios-github-actions",
@@ -121,10 +122,12 @@
               "guides/rotate-mobile-ci-secrets",
               "guides/ios-builds-github-actions",
               "guides/xcodebuild-not-found",
+              "guides/xcode-rebuilds-after-cache-hit",
               "guides/xcode-on-windows",
               "guides/xctest-without-a-mac",
               "guides/private-packages",
               "guides/macos-notarize",
+              "guides/macos-release-matrix",
               "guides/public-repos",
               "guides/signing-errors"
             ]
