@@ -32,7 +32,7 @@ Fastest option. Copy a failed run link from the GitHub **Actions** tab and send 
 
 ## Job failed on XenoBox's side
 
-For failures unrelated to your app code (runner issues, time limits, connectivity) or wrong billing, email [support@xenobox.dev](mailto:support@xenobox.dev) with your GitHub username, repository, workflow run link, and description. Jobs that fail because of us are not billed; if already charged, the amount is returned. Jobs that fail because of compile errors or tests are not eligible for billing adjustments. See [Failure causes](/mac-runner#test-diagnostics).
+For failures unrelated to your app code (runner issues, time limits, connectivity) or wrong billing, email [support@xenobox.dev](mailto:support@xenobox.dev) with your GitHub username, repository, workflow run link, and description. Jobs that fail because of us are not billed; if already charged, the amount is returned. Jobs that fail because of compile errors or tests are not eligible for billing adjustments. See [Failure, cancel, and time limits](/reference/pricing#outcomes) for what is charged in each case.
 
 <span id="mail" />
 
@@ -70,11 +70,12 @@ Nothing is charged for a job that was refused or is still waiting to start.
 
 | Code | Meaning | What to do |
 |---|---|---|
-| <span id="credit_used_up" />`credit_used_up`, <span id="insufficient_credit" />`insufficient_credit`, <span id="balance_exhausted" />`balance_exhausted`, <span id="payment_required" />`payment_required` | The organization's earlier credit is used up, or its jobs are stopped because of its payment status, such as a failed or unpaid payment | An owner or admin checks the card and any unpaid amount in the billing settings of the [console](https://console.xenobox.dev/). Then re-run the job on GitHub |
+| <span id="credit_used_up" />`credit_used_up`, <span id="insufficient_credit" />`insufficient_credit`, <span id="balance_exhausted" />`balance_exhausted` | Older codes from before XenoBox billed after use. The organization used up credit it added back then and has no card for paid use | An owner or admin selects **Add card** in the [console](https://console.xenobox.dev/). Then re-run the job on GitHub |
+| <span id="payment_required" />`payment_required` | A general code for a request refused because of billing. It does not say which reason | An owner or admin checks the billing state in the [console](https://console.xenobox.dev/), then adds a card or settles the unpaid amount. Then re-run the job on GitHub |
 | <span id="card_required" />`card_required`, <span id="plan_required" />`plan_required` | The organization has no working payment method | An owner or admin adds a card or checks the payment settings in the [console](https://console.xenobox.dev/). Then re-run the job on GitHub |
 | <span id="payment_failed" />`payment_failed` | A payment for the organization did not go through. Jobs that depend on this payment do not start until it succeeds | An owner or admin checks the card and pays again in the [console](https://console.xenobox.dev/). If a job was stopped or refused, re-run it on GitHub |
 | <span id="payment_disputed" />`payment_disputed`, <span id="disputed" />`disputed` | A payment for the organization is disputed. Jobs are stopped until this is settled | Email [support@xenobox.dev](mailto:support@xenobox.dev) |
-| <span id="concurrency_limit" />`concurrency_limit` | The job is waiting for an earlier job of the organization to end | Nothing. It starts by itself when the earlier job ends |
+| <span id="concurrency_limit" />`concurrency_limit` | An older code from before XenoBox billed after use. The job waited because an earlier job was using the last of the organization's credit. With a card added, there is no limit on jobs at once, and a job waits only when no Mac is free | Nothing. A waiting job starts by itself |
 
 ### Sign-in and access
 
