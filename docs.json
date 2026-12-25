@@ -86,6 +86,7 @@
               "guides/ways-to-get-a-mac",
               "guides/move-macos-jobs",
               "guides/personal-vs-org-start",
+              "guides/switch-mac-runner-without-commits",
               "guides/agent-simulator-screenshots",
               "guides/ai-agent-ci-guardrails",
               "guides/build-ios-from-linux",
