@@ -87,8 +87,8 @@ Keep the scheme, the destination and any `-configuration` or `-derivedDataPath` 
 The effect depends on the project and on how much CPU the build uses. If the build leaves CPU free, booting early can finish sooner. Run each order a few times and compare the times of the steps:
 
 ```bash
-gh run view <run-id> --json jobs \
-  --jq '.jobs[].steps[] | "\((.completedAt | fromdate) - (.startedAt | fromdate))s \(.name)"'
+gh api repos/<owner>/<repo>/actions/runs/<run-id>/jobs \
+  --jq '.jobs[].steps[] | select(.completed_at) | "\((.completed_at | fromdate) - (.started_at | fromdate))s \(.name)"'
 ```
 
 Compare the sum of **Build**, **Boot the simulator** and **Test**, not one step alone. The first run after a change can be slower, because it has less in the [cache](/mac-runner#cache).
