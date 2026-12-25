@@ -1,0 +1,18 @@
+guides/github-actions-macos-queue-time.mdx
+  h_e90f0321dd544b 1-168
+guides/macos-release-matrix.mdx
+  h_e90f0321dd544b 1-187
+guides/xcode-rebuilds-after-cache-hit.mdx
+  h_e90f0321dd544b 1-144
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "1534e397f4b9adb3310abe915464e46c96fe0e99",
+  "prompts": {},
+  "humans": {
+    "h_e90f0321dd544b": {
+      "author": "001005HS <99410048+001005HS@users.noreply.github.com>"
+    }
+  }
+}
