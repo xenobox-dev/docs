@@ -83,8 +83,8 @@
             "group": "Guides",
             "pages": [
               "guides/index",
-              "guides/compare",
-              "guides/github-actions-macos-cost-cut",
+              "guides/ways-to-get-a-mac",
+              "guides/move-macos-jobs",
               "guides/personal-vs-org-start",
               "guides/agent-simulator-screenshots",
               "guides/build-ios-from-linux",
@@ -180,6 +180,16 @@
     }
   },
   "redirects": [
+    {
+      "source": "/guides/compare",
+      "destination": "/guides/ways-to-get-a-mac",
+      "permanent": true
+    },
+    {
+      "source": "/guides/github-actions-macos-cost-cut",
+      "destination": "/guides/move-macos-jobs",
+      "permanent": true
+    },
     {
       "source": "/guides/eas-build-queue",
       "destination": "/guides/expo-build-queue",
