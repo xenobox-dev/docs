@@ -126,7 +126,7 @@ Cache is attached with no customer setup. Each GitHub organization gets 10GB sti
 | Branch | `actions/cache` entries are read on the branch (scope) that created them. If the same key exists only on another branch, this branch does not use it |
 | Pull requests from forks | Read cache only, no writes. Code outside the repo cannot change what the next job restores |
 | Cache entry unused for 7 days | Deleted automatically |
-| Sticky disk over 10GB | Not deleted for its size. The excess is billed at $0.50 per GB-month, prorated |
+| Sticky disk over 10GB | Not deleted for its size. The excess is billed at $0.50 per GB per month, in proportion to time stored, by the hour |
 | Sticky disk no job used for 7 days | Deleted. Each use starts the 7 days again. |
 | Paid use ended and no card added again | Kept free for 24 hours, then that org's cache and sticky disks are deleted |
 | Branch deleted, PR closed | Clean cache for that scope |
