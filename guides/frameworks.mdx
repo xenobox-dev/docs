@@ -23,12 +23,18 @@ on:
   push:
     branches: [main]
   pull_request:
+permissions:
+  contents: read
 jobs:
   ios:
     runs-on: xenobox-macos-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
       - run: |
           flutter pub get
           flutter precache --ios
@@ -37,7 +43,7 @@ jobs:
           flutter test
 ```
 
-Downloading the Flutter SDK and Dart packages can add 2-3 minutes to a job. Neither is kept on [repo disk](/mac-runner#cache-steps). Set `cache: true` on `flutter-action` to store both with `actions/cache` for later jobs. CocoaPods downloads and `DerivedData` stay on repo disk with no setup. Match the Flutter version in `.fvmrc`, `.flutter-version`, or `environment:` / `flutter:` in `pubspec.yaml` with `flutter-version` in `flutter-action`. If there is no `ios/`, run `flutter create --platforms=ios .` once in the job.
+Downloading the Flutter SDK and Dart packages can add 2-3 minutes to a job. Neither is kept on [repo disk](/mac-runner#cache-steps). The workflow above sets `cache: true` on `flutter-action`, which stores both with `actions/cache` for later jobs. CocoaPods downloads and `DerivedData` stay on repo disk with no setup. `channel: stable` installs the newest stable release. To stay on one version, match the Flutter version in `.fvmrc`, `.flutter-version`, or `environment:` / `flutter:` in `pubspec.yaml` with `flutter-version` in `flutter-action`. If there is no `ios/`, run `flutter create --platforms=ios .` once in the job.
 
 `flutter test` runs only `test/`. `integration_test/` needs a simulator; add `flutter test integration_test` and a booted simulator `udid` to the workflow above.
 
