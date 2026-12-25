@@ -35,10 +35,13 @@ on:
 jobs:
   build:
     runs-on: xenobox-macos-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - run: xcodebuild -scheme App -destination 'platform=iOS Simulator,name=iPhone 17' build
 ```
+
+Keep `timeout-minutes`: without it, a stuck job can run, and be billed, for up to 360 minutes. Raise it if your build needs longer than 30 minutes.
 
 ## Check the result
 
@@ -53,12 +56,15 @@ on:
 jobs:
   test:
     runs-on: xenobox-macos-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - run: xcodebuild -scheme App -destination 'platform=iOS Simulator,name=iPhone 17' test
 ```
 
 For screenshots, see a `workflow_dispatch` job and the [simulator screenshots guide](/guides/agent-simulator-screenshots). To store a certificate, profile or key as a GitHub secret, use the [PowerShell Base64 command](/apple-signing#windows).
+
+The Simulator workflows on this page do not need a paid Apple account. To upload to TestFlight or the App Store, you need an Apple Developer Program membership, which costs $99 a year and is paid to Apple.
 
 ## Troubleshooting
 
