@@ -31,6 +31,8 @@ on:
   push:
     branches: [main]
   pull_request:
+permissions:
+  contents: read
 jobs:
   test:
     runs-on: xenobox-macos-latest
@@ -47,7 +49,7 @@ A coding agent can write the workflow, open the pull request, and read the log. 
 
 ## Cost
 
-XenoBox has no monthly base fee. Mac time is $0.03 per minute, and waiting is not billed. See [Pricing](/reference/pricing).
+XenoBox has no monthly base fee. Mac time is $0.03 per minute, and waiting is not billed. See [Pricing](/reference/pricing). Before you add a card, read [Before you pay](/reference/before-you-pay) for failed jobs, receipts and tax, and the [Refund policy](/about/refund-policy).
 
 Related: [Build iOS from Linux](/guides/build-ios-from-linux), [Mac runner](/mac-runner), [Rotate mobile CI secrets](/guides/rotate-mobile-ci-secrets).
 

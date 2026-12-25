@@ -12,7 +12,15 @@ You need a signed IPA, an App Store Connect app record, a build number, and an A
 
 ## Option 1: Transporter on the command line
 
-See the [Transporter user guide](https://help.apple.com/itc/transporteruserguide/en.lproj/static.html).
+Apple's Transporter runs on macOS, on 64-bit Windows 11 or later, and on 64-bit Red Hat Enterprise Linux. If you work on Windows 11, you can upload the signed IPA from your own PC, without a Mac job.
+
+On Windows and Linux, Transporter also needs the `AppStoreInfo.plist` file that Xcode writes when it exports the IPA. Set `generateAppStoreInformation` to `true` in the `ExportOptions.plist` of the Mac job, and download that file together with the IPA. Then pass both files:
+
+```text
+iTMSTransporter -m upload -apiIssuer ISSUER_ID -apiKey KEY_ID -assetFile App.ipa -assetDescription AppStoreInfo.plist
+```
+
+Transporter looks for the key file `AuthKey_KEY_ID.p8` in a `private_keys` folder, in the current folder or in your home folder. For the download and all options, see the [Transporter user guide](https://help.apple.com/itc/transporteruserguide/en.lproj/static.html).
 
 ## Option 2: App Store Connect API
 
@@ -26,9 +34,21 @@ fastlane `upload_to_app_store` or `upload_to_testflight`, or the upload command 
 
 To build, sign and upload in one job, copy [Sign without fastlane](/apple-signing#xcodebuild). It ends with an IPA in TestFlight.
 
-If a job already has a signed IPA, upload it on `runs-on: xenobox-macos-latest` with `altool`, which comes with Xcode. This step uses the App Store Connect secrets from [Apple signing](/apple-signing#key). Change `build/App.ipa` to your file.
+If your workflow already makes a signed IPA, upload it on `runs-on: xenobox-macos-latest` with `altool`, which comes with Xcode. The `upload` job below runs after a job named `build` that saved `App.ipa` with `actions/upload-artifact` under the name `ipa`. Change these names to yours. To upload in the job that signs the IPA, copy only the last step. It uses the App Store Connect secrets from [Apple signing](/apple-signing#key).
 
 ```yaml
+permissions:
+  contents: read
+jobs:
+  upload:
+    needs: build
+    runs-on: xenobox-macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: ipa
+          path: build
       - name: Upload to TestFlight
         shell: bash
         env:
@@ -36,16 +56,21 @@ If a job already has a signed IPA, upload it on `runs-on: xenobox-macos-latest` 
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
           ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
         run: |
+          trap 'rm -f "$RUNNER_TEMP/AuthKey.p8"' EXIT
           printf '%s' "$ASC_KEY_P8" | base64 --decode > "$RUNNER_TEMP/AuthKey.p8"
           xcrun altool --upload-app -f build/App.ipa \
             --api-key "$ASC_KEY_ID" --api-issuer "$ASC_ISSUER_ID" \
-            --p8-file-path "$RUNNER_TEMP/AuthKey.p8" 2>&1 | tee "$RUNNER_TEMP/upload.log" || true
+            --p8-file-path "$RUNNER_TEMP/AuthKey.p8" 2>&1 | tee "$RUNNER_TEMP/upload.log"
           grep -q "UPLOAD SUCCEEDED" "$RUNNER_TEMP/upload.log"
 ```
 
-The last line decides the result: the step passes only if the log says `UPLOAD SUCCEEDED`. The exit code of some `altool` versions does not match the result. For error messages, see [TestFlight upload errors](/guides/signing-errors#upload).
+- The `trap` line deletes the key file when the step ends, including when the upload fails.
+- The step fails if `altool` reports an error, or if the log does not say `UPLOAD SUCCEEDED`. Some `altool` versions exit without an error after a failed upload, so the last line checks the log.
+- Some versions report an error after a successful upload. If the step fails but the log says `UPLOAD SUCCEEDED`, look for the build in App Store Connect before you upload it again. For other messages, see [TestFlight upload errors](/guides/signing-errors#upload).
 
-You can also upload a signed IPA from a Linux job with Transporter or the API.
+You can also upload a signed IPA from your own Windows 11 PC or from a Linux job, with [Transporter](#option-1-transporter-on-the-command-line) or the API.
+
+Mac time is $0.03 per minute, including the time the upload takes. For failed jobs, receipts and tax, see [Before you pay](/reference/before-you-pay). For refunds, see the [Refund policy](/about/refund-policy).
 
 Related: [Ship iOS from Linux](/guides/ship-ios-from-linux), [Mac runner](/mac-runner#migrate).
 
