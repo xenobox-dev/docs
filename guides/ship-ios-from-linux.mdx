@@ -31,10 +31,13 @@ on:
 jobs:
   ci:
     runs-on: xenobox-macos-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - run: xcodebuild -scheme App -destination 'platform=iOS Simulator,name=iPhone 17' build test
 ```
+
+`timeout-minutes: 30` ends a stuck job after 30 minutes. Without it, the job can run, and be billed, for up to 360 minutes. Raise it if your build needs longer.
 
 ## Device build and archive
 
@@ -46,6 +49,7 @@ on: workflow_dispatch
 jobs:
   archive:
     runs-on: xenobox-macos-latest
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - run: bash scripts/archive.sh
@@ -54,6 +58,8 @@ jobs:
           name: ipa
           path: build/*.ipa
 ```
+
+The archive job has a limit of 60 minutes because a Release build and export can take longer than a simulator build.
 
 ## TestFlight
 
