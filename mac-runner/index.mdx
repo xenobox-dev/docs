@@ -119,9 +119,11 @@ To give each matrix job its own repo disk, put the value in the name, as in `nam
 
 Cache is attached with no customer setup. Each GitHub organization gets 10GB sticky disk and 25GB cache (`actions/cache`) free. Prices above that are on [Pricing](/reference/pricing#sticky).
 
+An `actions/cache` step keeps only the paths it lists. Files that Xcode compiled come back from `DerivedData` on the repo disk, in later runs of the same job. See [Xcode compilation cache](#xcode-compilation-cache).
+
 | Rule | Behavior |
 |---|---|
-| Branch | `actions/cache` entries are read on the branch (scope) that created them. If the same key exists only on another branch, this branch does not use it |
+| Branch | A job reads `actions/cache` entries saved on its own branch or on the default branch. A pull request job also reads entries saved on its base branch. Entries saved on any other branch are not used. GitHub sets this rule: see [Restrictions for accessing a cache](https://docs.github.com/en/actions/reference/workflows-and-actions/dependency-caching#restrictions-for-accessing-a-cache) |
 | Pull requests from forks | Read cache only, no writes. Code outside the repo cannot change what the next job restores |
 | Cache entry unused for 7 days | Deleted automatically |
 | Sticky disk over 10GB | Not deleted for its size. The excess is billed at $0.50 per GB per month, in proportion to time stored, by the hour |
