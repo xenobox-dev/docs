@@ -1,0 +1,22 @@
+guides/cocoapods-to-spm.mdx
+  h_e90f0321dd544b 71,74-75,92
+start.mdx
+  h_e90f0321dd544b 82
+  h_e90f0321dd544b 87-88
+quickstart.mdx
+  h_e90f0321dd544b 78
+  h_e90f0321dd544b 90-91
+guides/ios-toolchain-after-switching.mdx
+  h_e90f0321dd544b 295,309
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "fd48b3fa032f9cf039b1c81d7cd554cfc68ef8bc",
+  "prompts": {},
+  "humans": {
+    "h_e90f0321dd544b": {
+      "author": "001005HS <99410048+001005HS@users.noreply.github.com>"
+    }
+  }
+}
