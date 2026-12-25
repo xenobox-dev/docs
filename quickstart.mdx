@@ -75,7 +75,7 @@ jobs:
     runs-on: xenobox-macos-latest
     steps:
       - uses: actions/checkout@v4
-      - run: xcodebuild -scheme App -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build
+      - run: xcodebuild -scheme App -destination 'generic/platform=iOS Simulator' ARCHS=arm64 CODE_SIGNING_ALLOWED=NO build
 ```
 
 <span id="scheme" />
@@ -86,6 +86,8 @@ To find your scheme, run `git ls-files "*.xcscheme"` in the repository. The file
 xcodebuild -list -project App.xcodeproj
 xcodebuild -list -workspace App.xcworkspace
 ```
+
+`ARCHS=arm64` builds the app for Apple silicon simulators only. Without it, this destination can compile the app a second time for Intel simulators. Remove it if you need an Intel simulator build, or if a dependency does not support arm64 simulators.
 
 <Note>
   Workflows can have multiple jobs, and matrices can list several `runs-on` values. Change all macOS values; leave `ubuntu-…` and `windows-…` jobs on GitHub runners.
