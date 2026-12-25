@@ -1,0 +1,70 @@
+---
+title: "Hosted CI, a rented Mac, or your own Mac"
+description: "Three ways to build and test an iOS app when Xcode does not run on your machine, what each one leaves to you, and where XenoBox fits."
+icon: "scale-balanced"
+sidebarTitle: "Ways to get a Mac for iOS builds"
+---
+
+iOS builds need Xcode, and Xcode runs only on a Mac. From Linux, Windows, or a cloud agent, there are three ways to get one. They differ in who looks after the Mac and in what you pay for.
+
+| | Hosted CI | Rented Mac | Your own Mac |
+|---|---|---|---|
+| What you get | A Mac for the length of one job | A whole Mac for as long as you rent it | A Mac you bought and keep running |
+| How work reaches it | A push, a pull request, or a manual run | You log in, or register it as a CI runner | You log in, or register it as a CI runner |
+| Who updates macOS and Xcode | The service | You, unless the provider says otherwise | You |
+| State between jobs | Usually a clean machine, with caches restored | Whatever the last job left | Whatever the last job left |
+| What you pay for | Job time | The rental period, busy or idle | The Mac, power, and your time |
+| Many jobs at once | More machines, up to the service's limit | One Mac's capacity, or rent more | One Mac's capacity, or buy more |
+
+XenoBox is hosted CI: it runs the macOS jobs of your GitHub Actions workflows.
+
+<span id="hosted-ci" />
+
+## Hosted CI
+
+Choose this when builds and tests should run on every push or pull request, or when a coding agent starts them. You keep a workflow file, and nobody has to look after a Mac.
+
+With GitHub Actions, the `runs-on` line decides which Mac a job gets. `runs-on: xenobox-macos-latest` sends the job to a XenoBox Mac. The rate is on [Pricing](/reference/pricing).
+
+- Already on GitHub Actions: [change one line](/guides/move-macos-jobs)
+- On a CI service outside GitHub: [move the build to GitHub Actions](/guides/hosted-ci-to-github-actions)
+- On Expo: [build an Expo iOS app](/guides/expo-ios-github-actions)
+- On Apple's hosted CI: [run the same builds in GitHub Actions](/guides/ios-builds-github-actions)
+
+<span id="rented-mac" />
+
+## Rented Mac
+
+Choose this when you need the same Mac all day: to open the Xcode window, debug by hand, or keep a long-running process alive. You log in with SSH or a remote desktop.
+
+Before you rent, check these with the provider:
+
+- The shortest rental period, and whether an idle Mac costs the same as a busy one
+- Who installs new macOS and Xcode versions, and how soon
+- What happens to your files and signing keys when the rental ends
+
+XenoBox does not rent Macs and gives no remote desktop. Its Macs exist only while a job runs.
+
+<span id="own-mac" />
+
+## Your own Mac
+
+Choose this when you already have a Mac that can stay on, or when builds must reach devices or a network in your office. GitHub calls it a [self-hosted runner](https://docs.github.com/en/actions/concepts/runners/self-hosted-runners).
+
+- GitHub does not charge for using it. You carry the cost of the machine, and you update macOS and all other software on it.
+- A job does not get a clean machine unless you set that up yourself.
+- GitHub advises against using one for public repositories, because a pull request from anyone could run code on it. See [Secure use](https://docs.github.com/en/actions/reference/security/secure-use).
+
+You can keep your Mac for the jobs that need it and send the rest elsewhere. Each job goes where its `runs-on` line points.
+
+## Which one fits
+
+| Your situation | Start with |
+|---|---|
+| A coding agent on Linux or Windows builds the app | Hosted CI: [Quickstart](/quickstart) |
+| Tests must pass before a pull request is merged | Hosted CI: [test before you merge](/guides/cut-macos-minutes) |
+| You need the Xcode window or a debugger | A rented Mac or your own Mac |
+| Tests need an iPhone connected by cable | Your own Mac |
+| You are leaving another Mac runner | [Move from another Mac runner](/mac-runner#other-mac-runners) |
+
+Apple, Mac, macOS, iPhone, Xcode, Swift, and SwiftUI are trademarks of Apple Inc., registered in the U.S. and other countries and regions. XenoBox is an independent service and is not affiliated with, sponsored by, or endorsed by Apple Inc.

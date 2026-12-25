@@ -18,7 +18,7 @@ Each XenoBox Mac runner job runs in a virtual machine on hardware we operate. Cu
 
 Each job uses one VM. vCPU, memory and free disk are what the job gets inside the VM, not the whole machine.
 
-You are billed the per-minute rate for each second the job runs. No 1-minute minimum. See [Pricing](/reference/pricing).
+You are billed the per-minute rate for the time the job runs. See [Pricing](/reference/pricing).
 
 <span id="disk" />
 
@@ -54,7 +54,7 @@ We plan to add Apple M6 VMs to `xenobox-macos-latest`, with 6 vCPU and 11 GB of 
 
 XenoBox has one label, [`xenobox-macos-latest`](/mac-runner#labels), and no labels to pick machine size.
 
-- iOS workflow steps like `xcodebuild`, `flutter`, and `npx expo` run on one of the Macs above. Any Mac can take a job, so one run might use 10 vCPUs and the next 7. An M5 Pro core is faster than an M4 core, so for most builds 7 vCPUs on M5 Pro is not slower than the alternative.
+- iOS workflow steps like `xcodebuild`, `flutter`, and `npx expo` run on one of the Macs above. Any Mac can take a job, so one run might use 10 vCPUs and the next 7.
 - The first lines of the job log show chip, vCPU, and memory for that job's machine.
 
 All iOS machines cost the same, so the Mac that runs the job does not change the rate. See [Pricing](/reference/pricing).

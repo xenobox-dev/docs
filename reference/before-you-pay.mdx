@@ -1,56 +1,63 @@
 ---
 title: "Before you pay"
-description: "Common questions before you add credit: what happens at $0, failed jobs, refunds, receipts, tax, concurrency, and cache and sticky disk"
+description: "Common questions before you add a card: when you are charged, failed jobs, refunds, receipts, tax, concurrency, and cache and sticky disk"
 icon: "circle-question"
 sidebarTitle: "Before you pay"
 ---
 
-Common questions before you add credit. Rates and rules are on [Pricing](/reference/pricing), and the binding terms are the [terms of service](/about/terms-of-service).
+Common questions before you add a card. Rates and rules are on [Pricing](/reference/pricing), and the binding terms are the [terms of service](/about/terms-of-service).
 
 <span id="refund-summary" />
 
 ## The short version
 
-- Add credit from $20, in any amount you enter on the Dodo Payments checkout. Mac time is $0.03 per minute, billed by the second. No monthly base fee and no month-end bill.
-- Credit never expires. An amount you have not used at all can be refunded; once any of it is used, it cannot.
-- At $0, running jobs stop immediately and new jobs do not start. Sticky disks and Actions cache are kept free for 24 hours, then deleted unless you add credit. You are never billed afterwards.
-- Adding credit does not save your card. Nothing is charged automatically unless you turn on [auto top-up](/reference/pricing#auto-top-up).
+- Add a card and pay for what you use. Mac time is $0.03 per minute. The monthly base fee is $0, and tax is added if any.
+- Your saved card is charged automatically after use ([When your card is charged](/reference/pricing#charges)).
+- There is no spending limit that stops jobs. See [Keep track of cost](/reference/pricing#limits).
 
 <span id="charge" />
 
 ## Am I charged when a job fails?
 
-You pay for the seconds the job ran on a Mac, so a job that fails because of your code still uses credit. Jobs that end because of XenoBox are not billed. See the table in [Failure, cancel, and time limits](/reference/pricing#outcomes).
+You pay for the time the job ran on a Mac, so a job that fails because of your code is still charged. Jobs that end because of XenoBox are not billed. See the table in [Failure, cancel, and time limits](/reference/pricing#outcomes).
 
 <span id="outage" />
 
 ## Jobs stopped by an outage?
 
-Jobs that end because of XenoBox are not billed. That includes VM setup failure, runner errors, disconnects, disk I/O errors, and network proxy outages. Credit already taken is returned. If it looks like our side, send the failed GitHub workflow run link and description to [support@xenobox.dev](mailto:support@xenobox.dev) and report a billing error via [Support](/support#refund).
+Jobs that end because of XenoBox are not billed. That includes VM setup failure, runner errors, disconnects, disk I/O errors, and network proxy outages. If already charged, the amount is returned. If it looks like our side, send the failed GitHub workflow run link and description to [support@xenobox.dev](mailto:support@xenobox.dev) and report a billing error via [Support](/support#refund).
 
 <span id="receipt" />
 
-## Receipts and tax invoices
+## Receipts and invoices
 
-Dodo Payments is the Merchant of Record and issues an invoice for every payment. Owners and admins find them in the Dodo Payments customer portal, opened from the [XenoBox console](https://console.xenobox.dev/). For cash receipts, email [support@xenobox.dev](mailto:support@xenobox.dev). XenoBox does not issue Korean tax invoices, because Dodo Payments is the seller. Basis: [terms of service Article 4(3)](/about/terms-of-service).
+Dodo Payments is the Merchant of Record and issues an invoice for every payment. Owners and admins see past payments and download receipts with **Manage billing** in the [XenoBox console](https://console.xenobox.dev/).
+
+### Customers in South Korea only
+
+For a Korean cash receipt, email [support@xenobox.dev](mailto:support@xenobox.dev). XenoBox does not issue Korean tax invoices, because Dodo Payments is the seller. Basis: [terms of service Article 4(3)](/about/terms-of-service).
 
 <span id="vat" />
 
-## VAT
+## VAT, GST, and sales tax
 
-Dodo Payments works out sales tax or VAT from your billing address and shows it at checkout before you pay. Tax is added to the payment and does not reduce your credit: $20 of credit is $20 to spend.
+Prices are in US dollars and do not include tax. Dodo Payments, the Merchant of Record, works out VAT, GST, or sales tax from the country and address you enter at checkout, adds it to each charge where it applies, and pays it to the tax authority. The invoice shows the tax. Tax does not count toward the usage amounts on this page.
+
+Buying for a company? On the Dodo Payments checkout, select **Purchasing as a business** and enter your business name and tax ID, such as a VAT or GST number. A valid tax ID is shown on the invoice, and the tax follows your country's rules for businesses.
+
+Charges are in US dollars. If your card uses another currency, your card issuer sets the exchange rate and any fee.
 
 <span id="concurrency" />
 
 ## How many jobs run at once?
 
-There is no limit. Jobs wait only when no Mac is free, and waiting is not billed. All running jobs draw on the same credit, so more jobs at once use it up faster. Repeated pushes on the same branch start separate runs and use one Mac each. For keeping only the latest run per branch with `concurrency`, see [One run per branch](/mac-runner#concurrency).
+There is no limit. Jobs wait only when no Mac is free. Waiting is not billed. Every running job adds to the same organization's usage. A new commit on a pull request cancels the older run of the same workflow, and its unfinished XenoBox jobs are not billed. Pushes outside a pull request start separate runs and use one Mac each. See [Older runs on a pull request](/mac-runner#concurrency).
 
 <span id="monthly" />
 
 ## Monthly cost examples
 
-$0.03 per minute, by the second. Figures below assume each job running exactly the minutes in the table.
+Mac time is $0.03 per minute. The figures below assume each job running exactly the minutes in the table.
 
 | Per month | Calculation | Amount |
 |---|---|---|
@@ -58,17 +65,18 @@ $0.03 per minute, by the second. Figures below assume each job running exactly t
 | 1,500 runs, 8 minutes each | 12,000 minutes x $0.03 | $360 |
 | 5,000 runs, 5 minutes each | 25,000 minutes x $0.03 | $750 |
 
-Compared with GitHub-hosted macOS ($0.062 per minute, jobs rounded up to minutes), XenoBox costs less. GitHub $0.062 per minute was checked on [GitHub Actions runner pricing](https://docs.github.com/en/billing/reference/actions-runner-pricing) on 2026-10-25.
-
 Public repositories use the same rate.
 
 <span id="caps" />
 
 ## Can I keep spending from running away?
 
-Yes. The credit you add is the limit: jobs stop at $0 and the balance never goes below $0. If you turn on auto top-up, set a monthly limit as well.
+Yes, in your workflows. XenoBox has no spending limit that stops jobs. Two things keep the cost down:
 
-To use less credit, add `concurrency` (`cancel-in-progress: true`) and `timeout-minutes` to your workflows. The [XenoBox console](https://console.xenobox.dev/) shows the charge for each job.
+- **Stuck jobs:** set `timeout-minutes` on each job, such as 30. Without it, a stuck job can run, and be billed, for up to 360 minutes.
+- **Old runs:** on pull requests, leave `concurrency` out. A new commit already cancels the older run, and its unfinished XenoBox jobs are not billed. Adding `concurrency` turns that off, and the time the older run used is billed. Use `concurrency` with `cancel-in-progress: true` only in workflows that run only on `push`. See [Older runs on a pull request](/mac-runner#concurrency) for the exceptions.
+
+To estimate cost from job run times, see [Keep track of cost](/reference/pricing#limits).
 
 <span id="reinstall" />
 
@@ -76,7 +84,7 @@ To use less credit, add `concurrency` (`cancel-in-progress: true`) and `timeout-
 
 | Item | After uninstalling the app |
 |---|---|
-| Credit and usage | Unchanged. They stay on the GitHub organization, separate from app installation |
+| Card and usage | Unchanged. They stay on the GitHub organization, separate from app installation. Usage that is still unpaid is charged later. To stop paid use, see [End paid use](/reference/pricing#leave) |
 | Cache and sticky disk | Org-scoped. Reinstall, pick the same org's repos, and existing data is still there. Cleanup rules match [Cache and sticky disk](#cache) below |
 
 <span id="runner-or-local" />

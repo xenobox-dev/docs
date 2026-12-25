@@ -11,7 +11,7 @@ icon: "book-open"
 owner/repo - https://docs.xenobox.dev/runner-setup
 ```
 
-Mac time is $0.03 per minute, billed by the second from credit you add. See [Pricing](/reference/pricing). See [Quickstart](/quickstart).
+Mac time is $0.03 per minute. See [Pricing](/reference/pricing). See [Quickstart](/quickstart).
 </Note>
 
 React Native iOS builds need a Mac. Instead of GitHub hosted macOS jobs, you can run app install, CocoaPods, and Xcode steps on Mac with a `runs-on: xenobox-macos-latest` workflow.
@@ -41,6 +41,8 @@ jobs:
 
 Adjust scheme and workspace paths for your repo. Use `npm ci`, `yarn install`, `pnpm install`, or `bun install` to match the lockfile in `package.json`. You do not need `node_modules` and Pods in git; install them in the job after checkout. If you defined steps yourself, call repo scripts from `run`. See [Cache](/mac-runner#cache) and [Build](/mac-runner#migrate).
 
+To sign the app and upload it to TestFlight, follow [Flutter, Expo and React Native](/apple-signing#frameworks) in Apple signing.
+
 ## Keep your GitHub Actions workflow
 
 If you already build in GitHub Actions, change only macOS jobs' `runs-on` to `xenobox-macos-latest`. Leave Linux and Windows jobs as they are.
@@ -51,12 +53,12 @@ jobs:
     runs-on: xenobox-macos-latest
 ```
 
-Install the [xenobox.dev app](https://github.com/apps/xenobox-dev/installations/new) on the repository (the name in GitHub Settings > GitHub Apps is xenobox.dev). For a personal repo, create a free GitHub organization, move the repo there, then install the app. Before running jobs, add credit in the [XenoBox console](https://console.xenobox.dev/) ([Pricing](/reference/pricing)). See [Mac runner setup](/runner-setup).
+Install the [xenobox.dev app](https://github.com/apps/xenobox-dev/installations/new) on the repository (the name in GitHub Settings > GitHub Apps is xenobox.dev). For a personal repo, create a free GitHub organization, move the repo there, then install the app. Before running jobs, add a card in the [XenoBox console](https://console.xenobox.dev/) ([Pricing](/reference/pricing)). See [Mac runner setup](/runner-setup).
 
 ## Check results
 
 Logs and test results stay on the GitHub Actions tab. If build or test fails, the job ends failed and errors appear in the log so the agent can fix code and push again. See [Test failure diagnostics](/mac-runner#test-diagnostics).
 
-iOS build and test time is $0.03 per minute by the second. See [Pricing](/reference/pricing).
+iOS build and test time is $0.03 per minute. See [Pricing](/reference/pricing).
 
 [Set up XenoBox](https://xenobox.dev/?ref=docs-react-native-ios-github-actions).

@@ -1,32 +1,23 @@
 ---
-title: "Move off GitHub Actions macos-latest in one minute and pay less than half"
-description: "Change one line from runs-on: macos-latest to xenobox-macos-latest on iOS, Flutter, and React Native workflows and pay less than half per minute, billed by the second. Comparison from GitHub's official pricing and migration steps."
+title: "Move macOS jobs to XenoBox by changing one line"
+description: "Change one line from runs-on: macos-latest to xenobox-macos-latest on iOS, Flutter, and React Native workflows. Mac time is $0.03 per minute."
 icon: "piggy-bank"
-sidebarTitle: "Cut macos-latest cost by half"
+sidebarTitle: "Move off macos-latest"
 ---
 
 On GitHub Actions macOS jobs you change one line: `runs-on`. Install the app and edit that line; the next push runs on XenoBox Mac. GitHub's price list uses billing SKU names: `macos_l` is the 12-core Intel runner (label `macos-15-large`) and `macos_xl` is the 5-core Apple silicon runner (label `macos-15-xlarge`). A SKU is not a `runs-on` label. See [Which labels to change](#labels).
 
-## Price comparison
+## What it costs
 
-Official GitHub pricing ([Actions runner pricing](https://docs.github.com/en/billing/reference/actions-runner-pricing), checked 2026-12-16) and XenoBox [Pricing](/reference/pricing).
+Mac time on `xenobox-macos-latest` is $0.03 per minute.
 
-| Runner | Per-minute rate | Billing unit | vs XenoBox |
-|---|---|---|---|
-| GitHub macOS 3-core or 4-core (`macos-latest`) | $0.062 | Per minute, partial minutes rounded up | XenoBox is ~52% cheaper |
-| GitHub macOS 12-core (`macos_l`) | $0.077 | Per minute, rounded up | XenoBox is ~61% cheaper |
-| GitHub macOS 5-core M2 Pro (`macos_xl`) | $0.102 | Per minute, rounded up | XenoBox is ~71% cheaper |
-| XenoBox `xenobox-macos-latest` | $0.03 | Per second | Baseline |
+| macOS minutes per month | Cost |
+|---|---|
+| 500 min | $15 |
+| 5,000 min | $150 |
+| 10,000 min | $300 |
 
-Math: $0.03 ÷ $0.062 = 0.484, so the unit rate is ~52% lower. GitHub bills each job in whole minutes; XenoBox bills only the seconds that run, so the gap grows when you have many short jobs. Example: a 70-second job is 2 minutes ($0.124) on GitHub `macos-latest` and 70 seconds ($0.035) on XenoBox.
-
-| macOS minutes per month | GitHub `macos-latest` | XenoBox |
-|---|---|---|
-| 1,000 min | $62 | $30 |
-| 5,000 min | $310 | $150 |
-| 10,000 min | $620 | $300 |
-
-This table does not include free allowances on your GitHub plan or rounding effects.
+The full rules are on [Pricing](/reference/pricing).
 
 ## Migration steps
 
@@ -36,8 +27,8 @@ This table does not include free allowances on your GitHub plan or rounding effe
 
   See [Personal repo vs org in one minute](/guides/personal-vs-org-start) to choose.
   </Step>
-  <Step title="Add credit">
-  Add credit in the [XenoBox console](https://console.xenobox.dev/), from $20. Jobs stop when it reaches $0, and waiting time is not billed. See [Pricing](/reference/pricing).
+  <Step title="Add a card">
+  Add a card in the [XenoBox console](https://console.xenobox.dev/). Waiting time is not billed. See [Pricing](/reference/pricing).
   </Step>
   <Step title="Change one runs-on line">
   Change only `runs-on` on macOS jobs; leave other steps as they are.
@@ -54,7 +45,7 @@ This table does not include free allowances on your GitHub plan or rounding effe
   `actions/checkout`, `actions/cache`, and `upload-artifact` keep working. Leave Linux and Windows jobs on their original runners.
   </Step>
   <Step title="Push and verify">
-  Push or open a PR and the macOS job starts on XenoBox Mac. The first lines of the job log show the machine received, and the [XenoBox console](https://console.xenobox.dev/) shows this month's usage and per-job charges.
+  Push or open a PR and the macOS job starts on XenoBox Mac. The first lines of the job log show the machine received.
   </Step>
 </Steps>
 
@@ -131,10 +122,10 @@ Replace `App` and `App.xcworkspace` with your project names. Longer framework gu
 | Apple signing | Your existing signing steps and GitHub secrets keep working. XenoBox does not store Apple keys. See [Apple signing and TestFlight](/apple-signing) |
 | Cache and sticky disk | Attached with no extra setup. Every org gets 25GB Actions cache and 10GB sticky disk free. Sticky disk overage is $0.50 per GB-month |
 | Max job runtime | 6 hours (360 minutes) |
-| Failed jobs | Your code fails: billed for seconds run. XenoBox fault: no charge. [Failures, cancel, timeout](/reference/pricing#outcomes) |
+| Failed jobs | Your code fails: billed for the time it ran. XenoBox fault: no charge. [Failures, cancel, timeout](/reference/pricing#outcomes) |
 
 Full compatibility table: [Mac runner](/mac-runner#migrate). Before paying: [Before you pay](/reference/before-you-pay). Refunds: [Refund policy](/about/refund-policy).
 
-[Get started with XenoBox](https://xenobox.dev/?ref=docs-github-actions-macos-cost-cut)
+[Get started with XenoBox](https://xenobox.dev/?ref=docs-move-macos-jobs)
 
 Apple, Mac, macOS, iPhone, and Xcode are trademarks of Apple Inc., registered in the U.S. and other countries and regions. XenoBox is an independent service and is not affiliated with, sponsored by, or endorsed by Apple Inc. or GitHub, Inc.

@@ -1,6 +1,6 @@
 ---
-title: "Build an Expo iOS app without waiting in the build queue"
-description: "Expo's free tier puts iOS apps in a low-priority queue. Build directly on XenoBox Mac runners in GitHub Actions to skip that queue."
+title: "Build an Expo iOS app in GitHub Actions"
+description: "Generate the iOS project from your Expo app and build it on a XenoBox Mac runner in GitHub Actions. No local Mac needed."
 icon: "book-open"
 ---
 
@@ -11,7 +11,7 @@ icon: "book-open"
 my-org - https://docs.xenobox.dev/runner-setup
 ```
 
-Or follow [Quickstart](/quickstart) to install the GitHub app and run macOS jobs with `runs-on: xenobox-macos-latest`. Mac time is $0.03 per minute, billed by the second from credit you add. See [Pricing](/reference/pricing).
+Or follow [Quickstart](/quickstart) to install the GitHub app and run macOS jobs with `runs-on: xenobox-macos-latest`. Mac time is $0.03 per minute. See [Pricing](/reference/pricing).
 </Note>
 
 ## Run it
@@ -29,7 +29,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '22'
       - run: |
           npm ci
           npx expo prebuild --platform ios
@@ -39,17 +39,19 @@ jobs:
 
 See the [simulator screenshots](/guides/agent-simulator-screenshots) workflow for screenshot jobs. If there is no `ios/`, the job runs `npx expo prebuild --platform ios` and `pod install`. If you have a setup script, add it to the workflow `run`, e.g. `bash scripts/setup-ios.sh`.
 
+To sign the app and upload it to TestFlight, follow [Flutter, Expo and React Native](/apple-signing#frameworks) in Apple signing.
+
 ## Cost
 
-iOS build and test time is $0.03 per minute, billed by the second.
+iOS build and test time is $0.03 per minute.
 
-## Alternatives
+## Other options
 
-Expo's free tier includes 15 iOS builds per month in a low-priority queue. The Starter plan is $19/month plus usage, and includes $45 of high-priority queue builds ([https://expo.dev/pricing](https://expo.dev/pricing)). Builds still need a Mac, which XenoBox Mac runners provide.
+A hosted build service for Expo apps keeps the build outside your repository's workflows. A rented Mac or your own Mac works too, if you keep Xcode and Node.js updated on it. See [Hosted CI, a rented Mac, or your own Mac](/guides/ways-to-get-a-mac).
 
 Set up via [Quickstart](/quickstart) or `owner/repo - https://docs.xenobox.dev/runner-setup`.
 
 Apple, Mac, macOS, iPhone, Xcode, Swift, and SwiftUI are trademarks of Apple Inc., registered in the U.S. and other countries and regions. XenoBox is an independent service and is not affiliated with, sponsored by, or endorsed by Apple Inc.
 
 
-[Set up XenoBox](https://xenobox.dev/?ref=docs-expo-ios-without-eas).
+[Set up XenoBox](https://xenobox.dev/?ref=docs-expo-ios-github-actions).

@@ -36,6 +36,7 @@ jobs:
         run: |
           KEYCHAIN="$RUNNER_TEMP/build.keychain"
           security create-keychain -p "" "$KEYCHAIN"
+          security set-keychain-settings -lut 21600 "$KEYCHAIN"
           security default-keychain -s "$KEYCHAIN"
           security unlock-keychain -p "" "$KEYCHAIN"
           echo "$P12" | base64 --decode > "$RUNNER_TEMP/cert.p12"
@@ -64,7 +65,7 @@ jobs:
 
 Create the keychain only under `$RUNNER_TEMP` and delete the `.p12` right after import. The VM is wiped when the job ends, but do not `echo` secret values or print them with `set -x`. See [Keep secrets out of logs](/guides/private-packages#logs).
 
-The notarization step waits while Apple processes the submission. Waiting time counts as Mac run time and is billed by the second. The maximum job length is 360 minutes. If rejected, find the cause with [Find why notarization was rejected](#why-rejected).
+The notarization step waits while Apple processes the submission. Waiting time counts as Mac run time and is billed. The maximum job length is 360 minutes. If rejected, find the cause with [Find why notarization was rejected](#why-rejected).
 
 <span id="api-key" />
 

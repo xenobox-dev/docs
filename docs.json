@@ -2,7 +2,7 @@
   "$schema": "https://mintlify.com/docs.json",
   "theme": "mint",
   "name": "XenoBox",
-  "description": "XenoBox runs the macOS jobs of your GitHub Actions workflows on Apple silicon Macs. Install the xenobox.dev app on your GitHub organization, add credit and change runs-on. $0.03 a minute billed by the second, with no month-end bill",
+  "description": "XenoBox runs the macOS jobs of your GitHub Actions workflows on Apple silicon Macs. Install the xenobox.dev app on your GitHub organization, add a card and change runs-on. $0.03 a minute, with no monthly base fee",
   "colors": {
     "primary": "#393C00",
     "light": "#393C00",
@@ -83,10 +83,11 @@
             "group": "Guides",
             "pages": [
               "guides/index",
-              "guides/compare",
-              "guides/github-actions-macos-cost-cut",
+              "guides/ways-to-get-a-mac",
+              "guides/move-macos-jobs",
               "guides/personal-vs-org-start",
               "guides/agent-simulator-screenshots",
+              "guides/ai-agent-ci-guardrails",
               "guides/build-ios-from-linux",
               "guides/build-ios-app-on-windows",
               "guides/capacitor-ios-without-mac",
@@ -95,13 +96,13 @@
               "guides/run-macos-jobs-when-needed",
               "guides/move-release-job-first",
               "guides/catch-ios-launch-crashes",
-              "guides/expo-ios-without-eas",
+              "guides/expo-ios-github-actions",
               "guides/flutter-ios-from-windows",
               "guides/frameworks",
               "guides/unity-ios-macos",
               "guides/app-store-screenshots-automation",
-              "guides/codemagic-bitrise-alternative",
-              "guides/eas-build-queue",
+              "guides/hosted-ci-to-github-actions",
+              "guides/expo-build-queue",
               "guides/macos-job-not-acquired",
               "guides/github-macos-runner-queue",
               "guides/github-actions-ios-simulator",
@@ -113,11 +114,11 @@
               "guides/ios-toolchain-after-switching",
               "guides/cocoapods-trunk-read-only",
               "guides/cocoapods-to-spm",
-              "guides/xcode-cloud-without-mac",
+              "guides/apple-hosted-ci-without-mac",
               "guides/maximum-number-of-certificates",
               "guides/provisioning-profile-missing-certificate",
               "guides/rotate-mobile-ci-secrets",
-              "guides/xcode-cloud-alternative",
+              "guides/ios-builds-github-actions",
               "guides/xcodebuild-not-found",
               "guides/xcode-on-windows",
               "guides/xctest-without-a-mac",
@@ -156,7 +157,7 @@
     }
   },
   "markdown": {
-    "instructions": "Install the xenobox.dev GitHub app (slug xenobox-dev, https://github.com/apps/xenobox-dev/installations/new) on the GitHub organization that owns the repository, and verify the target repository is included under Repository access (https://github.com/organizations/<org>/settings/installations). A personal-account repository must first move to a free GitHub organization. The only macOS runs-on label is xenobox-macos-latest (Apple M4 with 10 vCPU and 14-22GB RAM, or Apple M5 Pro with 7 vCPU and 11GB RAM, assigned automatically). Billing is per organization in USD, prepaid through Dodo Payments, the Merchant of Record. An owner or admin adds credit from the console at https://console.xenobox.dev/ before jobs run: a one-time payment, minimum $20, with the amount entered on the Dodo Payments checkout, which may limit how large one payment can be. A one-time payment does not save the card. Mac time is $0.03 a minute charged by the second from credit, with no monthly base fee and no concurrency limit. Credit never expires and is not refundable once any of it is used (a wholly unused amount is refunded by emailing support@xenobox.dev). Auto top-up is optional and off by default; an owner or admin sets the credit level that triggers it, an amount from $20 to $1,000 and an optional monthly limit. If no card is saved, turning it on opens the Dodo Payments checkout to save one for $0. When credit reaches $0, running jobs stop immediately, new jobs do not start and nothing is billed afterwards; that org's sticky disks and Actions cache are kept free of charge for 24 hours, then deleted unless it adds credit within that time. The sticky disk save of about 15 seconds after a job is not billed, and jobs that fail because of XenoBox are charged $0 automatically. 10GB of sticky disk is free per org; above that $0.50 per GB-month prorated. A sticky disk is deleted 7 days after a job last used it. 25GB of Actions cache per org is free; entries unused for 7 days are deleted. Full pricing: https://docs.xenobox.dev/reference/pricing. For an agent-driven setup follow https://docs.xenobox.dev/start.md; it needs only git and gh. Billing and storage are in the console. A job refused because credit is used up is cancelled and a pull request comment says XenoBox did not start this job; a run without a pull request has no comment, so check the console. It must be re-run after the user adds credit. XenoBox does not store Apple signing keys: sign in the workflow with your own GitHub secrets. Main site https://xenobox.dev; console https://console.xenobox.dev/; status https://status.xenobox.dev; contact support@xenobox.dev."
+    "instructions": "Install the xenobox.dev GitHub app (slug xenobox-dev, https://github.com/apps/xenobox-dev/installations/new) on the GitHub organization that owns the repository, and verify the target repository is included under Repository access (https://github.com/organizations/<org>/settings/installations). A personal-account repository must first move to a free GitHub organization. The only macOS runs-on label is xenobox-macos-latest (Apple silicon, 7 or 10 vCPU and 11-22GB RAM, assigned automatically; per-machine numbers are on https://docs.xenobox.dev/reference/hardware). When a job starts, its VM disk has at least 71GB free; this is separate from the sticky disk and the Actions cache. Billing is per organization in USD, after use, through Dodo Payments, the Merchant of Record. An owner or admin adds a card in the console at https://console.xenobox.dev/ before jobs run; adding it costs $0. Paid use starts when the card is added. Mac time on xenobox-macos-latest is $0.03 a minute, with no monthly base fee, and paid use has no concurrency limit; tax is added if any. The saved card is charged automatically after use. There is no spending limit that stops jobs. If a payment fails or is disputed, all jobs stop until it is settled; after a failed payment an owner or admin selects Manage billing in the console and updates the payment method, and the unpaid amount is charged to it. To end paid use, an owner or admin selects Cancel billing in the console or emails support@xenobox.dev (email only if the GitHub app is already uninstalled); jobs stop, unpaid usage is charged, and after that the card is not charged again. Sticky disks and Actions cache are deleted 24 hours after paid use ends, unless a card is added again. The sticky disk save of about 15 seconds after a job is not billed, and jobs that fail because of XenoBox are charged $0 automatically. 10GB of sticky disk is free per org; above that $0.50 per GB-month prorated. A sticky disk is deleted 7 days after a job last used it. 25GB of Actions cache per org is free; entries unused for 7 days are deleted. Full pricing: https://docs.xenobox.dev/reference/pricing. For an agent-driven setup follow https://docs.xenobox.dev/start.md; it needs only git and gh. Owners and admins change the card and get past payments and receipts with Manage billing in the console. A job refused for billing is cancelled and a pull request comment says XenoBox did not start this job; a run without a pull request has no comment, so check the console. It must be re-run after an owner or admin fixes billing in the console. XenoBox does not store Apple signing keys: sign in the workflow with your own GitHub secrets. Main site https://xenobox.dev; console https://console.xenobox.dev/; status https://status.xenobox.dev; contact support@xenobox.dev."
   },
   "search": {
     "prompt": "Search XenoBox docs"
@@ -175,14 +176,42 @@
       "claude"
     ]
   },
-  "footer": {
-    "socials": {
-      "x": "https://x.com/xenobox_dev",
-      "threads": "https://www.threads.com/@xenobox_dev",
-      "instagram": "https://www.instagram.com/xenobox_dev"
-    }
-  },
   "redirects": [
+    {
+      "source": "/guides/compare",
+      "destination": "/guides/ways-to-get-a-mac",
+      "permanent": true
+    },
+    {
+      "source": "/guides/github-actions-macos-cost-cut",
+      "destination": "/guides/move-macos-jobs",
+      "permanent": true
+    },
+    {
+      "source": "/guides/eas-build-queue",
+      "destination": "/guides/expo-build-queue",
+      "permanent": true
+    },
+    {
+      "source": "/guides/expo-ios-without-eas",
+      "destination": "/guides/expo-ios-github-actions",
+      "permanent": true
+    },
+    {
+      "source": "/guides/xcode-cloud-alternative",
+      "destination": "/guides/ios-builds-github-actions",
+      "permanent": true
+    },
+    {
+      "source": "/guides/xcode-cloud-without-mac",
+      "destination": "/guides/apple-hosted-ci-without-mac",
+      "permanent": true
+    },
+    {
+      "source": "/guides/codemagic-bitrise-alternative",
+      "destination": "/guides/hosted-ci-to-github-actions",
+      "permanent": true
+    },
     {
       "source": "/ko/ios/web",
       "destination": "/mac-runner",
