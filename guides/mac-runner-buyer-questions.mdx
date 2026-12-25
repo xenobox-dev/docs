@@ -1,0 +1,108 @@
+---
+title: "Questions to answer before you choose a macOS runner"
+description: "Direct answers on cost, spending limits, job isolation, app permissions, logs and Xcode versions for teams choosing a macOS runner."
+icon: "clipboard-question"
+sidebarTitle: "Choosing a macOS runner"
+---
+
+Use this page to decide whether XenoBox fits your team, or give it to the coding agent that does the comparison. Each answer links to the page with the full rule.
+
+## Check these first
+
+XenoBox does not fit every team. These are the usual reasons to stop here:
+
+| You need | XenoBox |
+|---|---|
+| A runner for a repository on a personal account | Not supported directly. [Move the repository to a free GitHub organization](/guides/personal-vs-org-start) |
+| A spending limit that stops jobs | Not available. [What you can set instead](#spending) |
+| An Intel Mac | Not available. Every Mac is Apple silicon. [Which Intel jobs can move](/guides/intel-macos-jobs) |
+| Linux or Windows runners | macOS only. Keep the other jobs [where they run now](/mac-runner#labels) |
+| A fixed outbound IP address for a firewall allowlist | [Not provided](/mac-runner/github-app#security) |
+| SSH into a running job | [Not available](/reference/before-you-pay#runner-or-local). Use the GitHub Actions log and artifacts |
+| A SOC 2 report or an ISO 27001 certificate | XenoBox does not publish either one |
+
+<span id="cost" />
+
+## What does it cost?
+
+| Question | Answer |
+|---|---|
+| What is the rate? | $0.03 per minute on `xenobox-macos-latest`, for private and public repositories |
+| Is a short job billed as a full minute? | No. Run time is billed by the second, and there is [no one-minute minimum](/about/terms-of-service) |
+| Is there a monthly fee? | No. The monthly base fee is $0 |
+| When do I pay? | After use. An owner or admin adds a card first, which costs $0. [How billing works](/reference/pricing) |
+| Is waiting billed? | No. Queue time and Mac startup are not billed |
+| Are failed jobs billed? | Yes, if your code fails. A job that fails because of XenoBox costs $0. [Every case](/reference/pricing#outcomes) |
+| What does storage cost? | Each organization gets 10GB of sticky disk free, then pays $0.50 per GB-month. 25GB of Actions cache is free. [Storage rules](/reference/pricing#sticky) |
+| Is tax included? | No. It is added to each charge [where it applies](/reference/before-you-pay#vat) |
+
+To estimate your bill from the jobs you already run, use the script in [Estimate your macOS CI cost](/guides/estimate-macos-ci-cost).
+
+<span id="spending" />
+
+## Can I set a spending limit?
+
+No. XenoBox has no spending limit, budget or alert. You control the cost in your workflows:
+
+- **Set `timeout-minutes` on every job.** A job stopped by a 30-minute timeout costs about $0.90. Without a timeout, a stuck job can run for 6 hours.
+- **Leave `concurrency` out of pull request workflows.** XenoBox cancels the older run when you push a new commit and does not bill its unfinished jobs. Adding `concurrency` [turns that off](/mac-runner#concurrency).
+- **Decide what forks can run.** A macOS job on a pull request from a fork is billed to your organization. [Skip those jobs with one condition](/guides/public-repos#fork).
+
+<span id="capacity" />
+
+## How many jobs run at once, and how long do they wait?
+
+There is no limit on jobs at once. A job starts when a Mac is free, and it waits when none is. XenoBox does not publish a wait time or promise one. If wait time decides your choice, move one job and compare its start times on GitHub.
+
+A job that cannot start within 24 hours is removed from the queue at no charge. A running job can last up to 6 hours. See [Queue and time limits](/mac-runner#queue).
+
+<span id="security" />
+
+## What can XenoBox access?
+
+| Question | Answer |
+|---|---|
+| Is each job isolated? | Each job starts on a fresh macOS VM. The VM is [deleted when the job ends](/mac-runner#runs-on) |
+| What stays after the job? | The sticky disk and Actions cache, so later jobs can reuse packages and build output. [What is saved](/mac-runner#cache) |
+| Can a fork change my cache? | No. Pull requests from forks can read the cache but [cannot write to it](/mac-runner#cache) |
+| Which permissions does the GitHub app ask for? | [Every permission and its reason](/mac-runner/github-app#org) is listed. They include write access to repository contents, which XenoBox uses only to read workflow files, branches and tags |
+| Can I limit it to some repositories? | Yes. Choose **Only select repositories** when you install the app |
+| Who holds the signing keys? | You do. Your workflow reads them from your GitHub secrets, and XenoBox [does not store Apple keys, certificates or profiles](/apple-signing) |
+| How long are logs kept? | XenoBox deletes its copy of job logs [after 7 days](/mac-runner/github-app#sent). GitHub keeps its own copy under your GitHub settings |
+| Where are logs and job records stored? | On Amazon Web Services in Seoul. [All sub-processors](/about/sub-processors) |
+
+<span id="versions" />
+
+## Which macOS, Xcode and iOS versions are installed?
+
+Jobs run on macOS 27.2.1. Every Mac has Xcode 27.2, the default, and Xcode 26.6. [Hardware in production](/reference/hardware#xcode) lists the exact build numbers, simulator runtimes and device names.
+
+Each job gets 7 or 10 vCPU, 11 to 22 GB of memory and at least 71 GB of free disk. You cannot choose the size, and the rate is the same.
+
+If your project needs an older macOS or Xcode, keep that job where it runs now.
+
+<span id="switching" />
+
+## How hard is it to try, and to leave?
+
+An organization owner installs the GitHub app and an owner or admin adds a card. Then change one line in one job:
+
+```yaml
+jobs:
+  test:
+    runs-on: macos-latest # [!code --]
+    runs-on: xenobox-macos-latest # [!code ++]
+```
+
+Jobs you do not change keep running where they are. To go back, restore the old label. You can also [switch with a repository variable](/guides/github-macos-runner-queue#switch-back-without-another-commit) instead of a commit.
+
+To stop paid use, select **Cancel billing** in the [XenoBox console](https://console.xenobox.dev/). Uninstalling the app does not do that. See [End paid use](/reference/pricing#leave).
+
+## Run a fair trial
+
+1. Pick one macOS job that runs often and does not deploy.
+2. Move it and run it at least twice. The first run has no saved cache, so it takes longer.
+3. Compare three things on GitHub: time until the job started, run time and result.
+4. Multiply the run time by $0.03 per minute, then by the number of runs in a month.
+
+Start with the [Quickstart](/quickstart). If an answer is missing, email [support@xenobox.dev](mailto:support@xenobox.dev).

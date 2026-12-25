@@ -1,0 +1,138 @@
+---
+title: "Move Intel macOS jobs to Apple silicon, and keep the ones that need Intel"
+description: "Decide which macos-15-intel and macos-26-intel jobs can run on Apple silicon, and split one GitHub Actions workflow between both."
+icon: "code-branch"
+sidebarTitle: "Intel macOS jobs"
+---
+
+Some teams changed `macos-latest` to `macos-15-intel` or `macos-26-intel` because no Apple silicon runner was free. If that is why your job is on Intel, it can move to `xenobox-macos-latest`. A job that has to run Intel code should stay on GitHub.
+
+XenoBox Macs are all Apple silicon. Mac time is $0.03 per minute. See [Pricing](/reference/pricing).
+
+## Decide job by job
+
+The label shows which Mac a job uses, not why. Look at what the job does:
+
+| The job | Where to run it |
+|---|---|
+| Moved to Intel only to avoid the queue | `xenobox-macos-latest` |
+| Builds an iOS app, tests it in the simulator or uploads it to TestFlight | `xenobox-macos-latest`, unless a dependency below stops it |
+| Builds a Mac app for both Intel and Apple silicon | `xenobox-macos-latest` can build it. [Test the Intel part on Intel](#mixed) |
+| Runs tests on an Intel Mac, or uses a tool or library that exists only for `x86_64` | Keep it on Intel |
+| Needs a macOS other than 27.2.1, or an Xcode other than 27.2 and 26.6 | Keep it where it is. [Versions on XenoBox Macs](/reference/hardware#xcode) |
+
+On GitHub, `-intel` and `-large` labels are Intel Macs. `-xlarge` labels are Apple silicon. See [Which labels to change](/guides/move-macos-jobs#labels).
+
+<Note>
+GitHub plans to [retire its macOS 15 runners on November 29, 2027](https://github.com/actions/runner-images/issues/15456), including `macos-15-intel` and `macos-15-large`. Jobs that must stay on Intel can use [`macos-26-intel`](https://github.com/actions/runner-images/issues/13739).
+</Note>
+
+## Look for Intel-only parts
+
+Run this in the repository:
+
+```bash
+git grep -nE 'x86_64|[-_]x64|EXCLUDED_ARCHS|/usr/local/(bin|opt|Cellar)|macos-[a-z0-9]+-(intel|large)'
+```
+
+| What you find | What to do |
+|---|---|
+| `/usr/local/bin`, `/usr/local/opt` or `/usr/local/Cellar` | Homebrew uses `/opt/homebrew` on Apple silicon. Use `$(brew --prefix)` or the command name instead of a fixed path |
+| `EXCLUDED_ARCHS` with `arm64` for the simulator | It was often added for a library without an Apple silicon simulator build. Update the library, then remove the setting |
+| A download with `x86_64` or `x64` in its name | Use the `arm64` or universal download |
+| `ARCHS` with `x86_64` in a Mac app build | This only builds for Intel. It can stay |
+
+The search does not look inside compiled files. To check a library or tool, run `lipo -archs <file>` on a Mac. If the output is only `x86_64`, replace it or keep the job on Intel. Do not plan on Rosetta to run it: the [versions we list for every Mac](/reference/hardware#xcode) do not include Rosetta.
+
+## Move one job
+
+<Steps>
+  <Step title="Install the app and add a card">
+  An organization owner installs the [xenobox.dev app](https://github.com/apps/xenobox-dev/installations/new) and selects the repository. An owner or admin adds a card in the [XenoBox console](https://console.xenobox.dev/).
+  </Step>
+
+  <Step title="Change the label">
+  ```yaml
+  jobs:
+    test:
+      runs-on: macos-15-intel # [!code --]
+      runs-on: xenobox-macos-latest # [!code ++]
+  ```
+  </Step>
+
+  <Step title="Check the architecture">
+  Add this step for the first run. It prints `arm64` on a XenoBox Mac:
+
+  ```yaml
+  - run: uname -m
+  ```
+  </Step>
+</Steps>
+
+If a coding agent makes the change, name the job in your prompt. Our [agent setup page](/runner-setup) tells agents to leave Intel labels alone, because an agent cannot tell from the label whether the job needs Intel.
+
+<span id="mixed" />
+
+## Use both in one workflow
+
+Each job runs where its own label points. This workflow builds a universal Mac app on XenoBox, then tests the same build on an Intel Mac at GitHub:
+
+```yaml title=".github/workflows/mac-app.yml"
+name: Mac app
+on:
+  pull_request:
+
+jobs:
+  build:
+    runs-on: xenobox-macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build for Apple silicon and Intel
+        run: |
+          xcodebuild build \
+            -project App.xcodeproj \
+            -scheme App \
+            -configuration Release \
+            -destination 'generic/platform=macOS' \
+            -derivedDataPath build \
+            ARCHS="arm64 x86_64" \
+            ONLY_ACTIVE_ARCH=NO \
+            CODE_SIGNING_ALLOWED=NO
+      - name: Check both architectures
+        run: lipo build/Build/Products/Release/App.app/Contents/MacOS/App -verify_arch arm64 x86_64
+      - name: Pack the app
+        run: ditto -c -k --keepParent build/Build/Products/Release/App.app App.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mac-app
+          path: App.zip
+
+  test-intel:
+    needs: build
+    runs-on: macos-26-intel
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: mac-app
+      - run: ditto -x -k App.zip .
+      - run: ./scripts/smoke-test.sh App.app
+```
+
+Replace `App` with your project, scheme and product name, and `scripts/smoke-test.sh` with your own test. The Intel job runs macOS 26, so the app's minimum macOS version must be 26 or lower.
+
+`ARCHS` is set because Xcode 27 no longer adds Intel by default when an app [targets macOS 27](https://developer.apple.com/documentation/apple-silicon/porting-your-macos-apps-to-apple-silicon). Every library the app links needs both architectures too. Apple explains the format in [Building a universal macOS binary](https://developer.apple.com/documentation/apple-silicon/building-a-universal-macos-binary).
+
+### What to expect in a mixed workflow
+
+- **Billing:** XenoBox bills only the `build` job. GitHub bills its own jobs under your GitHub plan.
+- **Files:** artifacts work between the two jobs because both use GitHub's artifact storage.
+- **Cache:** `actions/cache` does not cross over. XenoBox jobs use [your organization's cache on XenoBox](/mac-runner#gh-cache-list), and the Intel job uses GitHub's.
+- **New commits:** if the older run still has a XenoBox job waiting or running, a new commit on the pull request [cancels that whole run](/mac-runner#concurrency), including its Intel job.
+- **Waiting:** the Intel job can still wait for a GitHub runner. If it is a required check, the pull request waits too.
+
+To keep that wait out of pull requests, move the Intel test to a workflow that runs on a schedule or before a release. Then remove it from the required checks.
+
+Related: [GitHub macOS runner stuck in the queue](/guides/github-macos-runner-queue), [Move macOS jobs to XenoBox](/guides/move-macos-jobs), [Questions before you choose a macOS runner](/guides/mac-runner-buyer-questions).
