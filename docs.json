@@ -172,13 +172,6 @@
       "claude"
     ]
   },
-  "footer": {
-    "socials": {
-      "x": "https://x.com/xenobox_dev",
-      "threads": "https://www.threads.com/@xenobox_dev",
-      "instagram": "https://www.instagram.com/xenobox_dev"
-    }
-  },
   "redirects": [
     {
       "source": "/guides/compare",
