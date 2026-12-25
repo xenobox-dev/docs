@@ -1,0 +1,22 @@
+mac-runner/index.mdx
+  h_e90f0321dd544b 243,245-263,271
+quickstart.mdx
+  h_e90f0321dd544b 23,76,82-83,100-108,114,147
+reference/before-you-pay.mdx
+  h_e90f0321dd544b 32,34-38,54,74-77
+reference/pricing.mdx
+  h_e90f0321dd544b 55,115-116
+start.mdx
+  h_e90f0321dd544b 83,89-90
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "9c7f45e7eaf028384cd6c18bf206f291cac19367",
+  "prompts": {},
+  "humans": {
+    "h_e90f0321dd544b": {
+      "author": "001005HS <99410048+001005HS@users.noreply.github.com>"
+    }
+  }
+}
