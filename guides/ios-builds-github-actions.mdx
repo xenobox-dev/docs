@@ -19,10 +19,13 @@ on:
 jobs:
   build:
     runs-on: xenobox-macos-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - run: xcodebuild -scheme App -destination 'platform=iOS Simulator,name=iPhone 17' build
 ```
+
+`timeout-minutes: 30` ends a stuck job after 30 minutes. Without it, the job can run, and be billed, for up to 360 minutes. Raise it if your build needs longer.
 
 For tests and screenshots, see [XCTest](/guides/xctest-without-a-mac) and [Simulator screenshots](/guides/agent-simulator-screenshots) workflows.
 

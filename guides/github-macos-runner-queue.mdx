@@ -55,16 +55,19 @@ gh run view <run-id> --json jobs --jq '.jobs[] | "\(.name): \(.status) \(.conclu
         - run: ./scripts/lint.sh
     test:
       runs-on: xenobox-macos-latest
+      timeout-minutes: 30
       steps:
         - uses: actions/checkout@v4
         - run: xcodebuild test -scheme App -destination 'platform=iOS Simulator,name=iPhone 17'
   ```
 
+  `timeout-minutes: 30` ends a stuck job after 30 minutes. Without it, the job can run, and be billed, for up to 360 minutes. Raise it if your build needs longer.
+
   Keep jobs that need an Intel Mac on GitHub, because XenoBox Macs are Apple silicon. Labels that end in `-intel` or `-large` are Intel Macs.
 
   GitHub has retired every [macOS 13](https://github.com/actions/runner-images/issues/13046) and [macOS 14](https://github.com/actions/runner-images/issues/13518) label, including `macos-13-large` and `macos-14-large`. A job with one of those labels needs a new one: `macos-15-intel` on GitHub if it must run on an Intel Mac, or `xenobox-macos-latest` if it can run on Apple silicon.
 
-  If a step selects an Xcode version or a simulator, compare it with the [versions on XenoBox Macs](/quickstart#cache).
+  If a step selects an Xcode version or a simulator, compare it with the [versions on XenoBox Macs](/reference/hardware#simulators).
   </Step>
 
   <Step title="Cancel the stuck run and push">
@@ -115,6 +118,7 @@ jobs:
           - name: macos
             os: xenobox-macos-latest
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - run: swift test
@@ -130,6 +134,7 @@ To choose the runner from the repository settings, read the label from a [config
 jobs:
   test:
     runs-on: ${{ vars.MACOS_RUNNER || 'macos-latest' }}
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - run: swift test

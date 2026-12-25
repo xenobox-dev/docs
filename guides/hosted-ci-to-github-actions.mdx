@@ -34,10 +34,13 @@ on:
 jobs:
   test:
     runs-on: xenobox-macos-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - run: xcodebuild -scheme App -destination 'platform=iOS Simulator,name=iPhone 17' test
 ```
+
+`timeout-minutes: 30` ends a stuck job after 30 minutes. Without it, the job can run, and be billed, for up to 360 minutes. Raise it if your build needs longer.
 
 3. Replace `App` with your scheme and open a pull request. The log is on the GitHub job page.
 4. Once the test job passes, add signing and the release job. See [Ship an iOS app from Linux](/guides/ship-ios-from-linux).
