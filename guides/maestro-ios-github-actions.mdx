@@ -183,7 +183,7 @@ The `maestro-results` artifact is saved for passed and failed runs. It has `repo
 | You see | Cause and fix |
 |---|---|
 | `iOS driver not ready in time, consider increasing timeout by configuring MAESTRO_DRIVER_STARTUP_TIMEOUT env variable` | The helper app that Maestro starts on the simulator was not ready in time. Build before you boot, as above. If it still happens, raise `MAESTRO_DRIVER_STARTUP_TIMEOUT`. The value is in milliseconds. Without it, Maestro 2.14.0 waits 2 minutes on iOS |
-| `Failed to get app binary directory for bundle com.example.app` | No app with that `appId` is installed. Compare it with the bundle ID of the app you built. In our test Maestro printed this and did not exit, so keep `timeout-minutes` on the step |
+| Every flow shows `[Failed]` after a few seconds, with no reason next to it | No app with that `appId` may be installed. Compare it with the bundle ID of the app you built. If you run one flow file instead of the folder, Maestro 2.14.0 prints `Failed to get app binary directory for bundle ...` and did not exit in our test, so keep `timeout-minutes` on the step |
 | `Include / Exclude tags did not match any Flows` | No flow has the `smoke` tag. The step fails, so a pull request cannot pass without running a flow. Add the tag to at least one flow |
 | The app opens on a red error screen that says it has no script or bundle | A Debug build of React Native or Expo has no JavaScript inside. Build with `-configuration Release` |
 | `is not on this runner` | The simulator name or iOS version is not in the image. Pick a pair from [Simulator devices](/reference/hardware#simulators) |
