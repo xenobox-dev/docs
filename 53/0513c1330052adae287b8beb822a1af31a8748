@@ -1,0 +1,40 @@
+README.md
+  h_e90f0321dd544b 4
+docs.json
+  h_e90f0321dd544b 86-87,183-192
+guides/build-ios-from-linux.mdx
+  h_e90f0321dd544b 43
+guides/cut-macos-minutes.mdx
+  h_e90f0321dd544b 32
+guides/expo-ios-github-actions.mdx
+  h_e90f0321dd544b 48
+guides/flutter-ios-from-windows.mdx
+  h_e90f0321dd544b 52
+guides/hosted-ci-to-github-actions.mdx
+  h_e90f0321dd544b 9
+guides/index.mdx
+  h_e90f0321dd544b 8-9
+guides/move-macos-jobs.mdx
+  h_e90f0321dd544b 129
+guides/personal-vs-org-start.mdx
+  h_e90f0321dd544b 84
+guides/ways-to-get-a-mac.mdx
+  h_e90f0321dd544b 29
+guides/xcodebuild-not-found.mdx
+  h_e90f0321dd544b 57
+guides/xctest-without-a-mac.mdx
+  h_e90f0321dd544b 43
+mac-runner/index.mdx
+  h_e90f0321dd544b 87
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "530513c1330052adae287b8beb822a1af31a8748",
+  "prompts": {},
+  "humans": {
+    "h_e90f0321dd544b": {
+      "author": "001005HS <99410048+001005HS@users.noreply.github.com>"
+    }
+  }
+}
