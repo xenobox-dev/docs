@@ -143,14 +143,14 @@ If you send the output to another command, such as `xcodebuild test ... | xcbeau
 
 GitHub hides a secret in the log only when the printed text matches the stored value. A value that was encoded, split or changed can [appear in the log](https://docs.github.com/en/actions/reference/security/secure-use#use-secrets-for-sensitive-information). Go through this list before an agent works in a repository that has secrets:
 
-- [ ] **Give test jobs no secrets.** Most tests do not need them. Pass a secret with `env` only to the step that uses it.
-- [ ] **Set `permissions: contents: read`** in every workflow, and add more only to the job that needs it.
-- [ ] **Do not print secrets.** Remove `set -x`, `env`, `printenv` and `echo "$SECRET"` from steps that have secrets. Do not print an encoded copy either.
-- [ ] **Mask values you create in the job.** For a token made from a secret, run `echo "::add-mask::$TOKEN"` before any other command uses it.
-- [ ] **Keep release secrets away from pull requests.** A branch in your repository can change a workflow and use the repository's secrets. Store signing and upload keys in a [GitHub environment](https://docs.github.com/en/actions/reference/workflows-and-actions/deployments-and-environments) that only your release branch can use.
-- [ ] **Review every change under `.github/workflows`** yourself, even when the checks are green.
-- [ ] **Do not use `pull_request_target`** to build pull request code. It can give code from a fork your secrets. See [Public repositories and forks](/guides/public-repos#fork).
-- [ ] **Write secret files to `$RUNNER_TEMP`.** Do not put them in `DerivedData` or `.build`, which are [saved for your next job](/mac-runner#cache-steps).
+- **Give test jobs no secrets.** Most tests do not need them. Pass a secret with `env` only to the step that uses it.
+- **Set `permissions: contents: read`** in every workflow, and add more only to the job that needs it.
+- **Do not print secrets.** Remove `set -x`, `env`, `printenv` and `echo "$SECRET"` from steps that have secrets. Do not print an encoded copy either.
+- **Mask values you create in the job.** For a token made from a secret, run `echo "::add-mask::$TOKEN"` before any other command uses it.
+- **Keep release secrets away from pull requests.** A branch in your repository can change a workflow and use the repository's secrets. Store signing and upload keys in a [GitHub environment](https://docs.github.com/en/actions/reference/workflows-and-actions/deployments-and-environments) that only your release branch can use.
+- **Review every change under `.github/workflows`** yourself, even when the checks are green.
+- **Do not use `pull_request_target`** to build pull request code. It can give code from a fork your secrets. See [Public repositories and forks](/guides/public-repos#fork).
+- **Write secret files to `$RUNNER_TEMP`.** Do not put them in `DerivedData` or `.build`, which are [saved for your next job](/mac-runner#cache-steps).
 
 <span id="kept" />
 

@@ -1,6 +1,7 @@
 ---
 title: "Quickstart"
-description: "Run macOS GitHub Actions jobs on XenoBox Mac. Install the xenobox.dev app on your GitHub organization, add a card, change runs-on, and run"
+"og:title": "Quickstart: your first macOS job - XenoBox"
+description: "Run your first macOS GitHub Actions job on a XenoBox Mac: install the app on your organization, add a card, change runs-on."
 icon: "rocket"
 sidebarTitle: "Quickstart"
 ---
@@ -134,7 +135,7 @@ Each job is $0.03 per minute. The [XenoBox console](https://console.xenobox.dev/
 
 Each job starts on a fresh macOS VM; before the first step, repository disk (downloaded packages, `DerivedData`) is restored. `actions/cache` saves to the XenoBox cache server. Production Macs run macOS 27.2.1 with default Xcode 27.2. Xcode 27.2 and 26.6 are on every Mac. None of this needs extra steps; every organization gets 25GB Actions cache (entries unused for 7 days are cleaned) and 10GB sticky disk free. Storage above that and deletion rules are on [Pricing](/reference/pricing#sticky).
 
-See [Cache](/mac-runner#cache). Git LFS, submodules, and `fetch-depth` are [here](/mac-runner#lfs).
+See [Cache](/mac-runner#cache). For submodules and `fetch-depth`, see [Git LFS](/mac-runner#lfs).
 
 The VM disk is separate from this storage. It has at least 71 GB free when a job starts and is deleted with the VM. See [Disk space in a job](/reference/hardware#disk).
 </Step>
