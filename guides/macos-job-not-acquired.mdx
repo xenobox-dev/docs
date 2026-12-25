@@ -46,8 +46,7 @@ That is fine for an occasional glitch. It does not help when the queue is backed
 ```yaml
 jobs:
   build:
-    runs-on: macos-latest # [!code --]
-    runs-on: xenobox-macos-latest # [!code ++]
+    runs-on: xenobox-macos-latest
 ```
 
 **Use your own Mac.** A self-hosted runner on your Mac avoids the hosted queue, but on public repos fork pull request code can run on that machine, so be careful. You also need a plan for when the machine is offline.
