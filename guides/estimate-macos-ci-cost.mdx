@@ -123,6 +123,9 @@ If your macOS runners use a custom label without `macos` in it, add the label to
 - It assumes each job takes as long on XenoBox as it did on the Mac that ran it. Job time changes with the machine and the cache, so move one workflow and compare before you plan a budget.
 - It covers job time only. Sticky disk is separate and is listed in [Pricing](/reference/pricing#sticky).
 - Standard GitHub-hosted runners are [free for public repositories](https://docs.github.com/en/billing/concepts/product-billing/github-actions). For a public repository, read the total as the cost of moving, not as a saving.
+- Waiting inside a job is job time. If a release job runs `xcrun notarytool submit --wait`, the time Apple takes is billed too. The total includes that wait only if your past jobs waited on a Mac. See [Sign and notarize a macOS app](/guides/macos-notarize).
+- GitHub does not record sticky disk size, tax, or card fees, so the script cannot add them. Sticky disk above the free 10GB, tax, and any currency fee from your card issuer come on top of the total.
+- The script rounds `COST` to cents on each line it prints. XenoBox bills run time by the second and does not round each job to a cent, so the last cent can differ from your invoice.
 - The script makes at least one GitHub API request per workflow run, and GitHub allows [5,000 requests an hour](https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api) for most signed-in users. A run with about 70 jobs takes around 3 seconds to read, so a busy repository can take several minutes. If a request fails, the script stops without printing a total.
 - GitHub returns at most 1,000 workflow runs per search. When a period has more, the script splits it into shorter periods until each one fits, so you may see several `Reading` lines for one repository.
 - For a large organization, run it one repository at a time.
