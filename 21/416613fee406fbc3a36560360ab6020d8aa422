@@ -1,0 +1,30 @@
+apple-signing.mdx
+  h_e90f0321dd544b 135,343,351-423
+guides/expo-build-queue.mdx
+  h_e90f0321dd544b 40
+guides/expo-ios-github-actions.mdx
+  h_e90f0321dd544b 42-43
+guides/flutter-build-ios-github-actions.mdx
+  h_e90f0321dd544b 45-46
+guides/flutter-ios-from-windows.mdx
+  h_e90f0321dd544b 44-45
+guides/frameworks.mdx
+  h_e90f0321dd544b 44-45
+guides/react-native-ios-github-actions.mdx
+  h_e90f0321dd544b 44-45
+guides/react-native-ios-without-mac.mdx
+  h_e90f0321dd544b 51-52
+guides/signing-errors.mdx
+  h_e90f0321dd544b 46
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "21416613fee406fbc3a36560360ab6020d8aa422",
+  "prompts": {},
+  "humans": {
+    "h_e90f0321dd544b": {
+      "author": "001005HS <99410048+001005HS@users.noreply.github.com>"
+    }
+  }
+}
