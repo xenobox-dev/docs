@@ -411,7 +411,7 @@ If your app config has `"useCocoaPods": false`, leave out the `pod install` line
 
 The default project already reads `CURRENT_PROJECT_VERSION`, so the build number needs no other change.
 
-New apps from React Native 0.89 use Swift Package Manager. For them, replace the `pod install` line with `npx react-native spm update` and [build the project](#frameworks-spm). See [React Native 0.89 and Swift Package Manager](/guides/react-native-ios-github-actions#swift-package-manager).
+New React Native 0.89 apps created on a Mac use Swift Package Manager. Apps created on Windows or Linux use CocoaPods, so keep the `pod install` line for them. Only if `ios/MyApp.xcodeproj/.spm-injected.json` exists, replace the `pod install` line with `npx react-native spm update` and [build the project](#frameworks-spm). See [React Native 0.89 and Swift Package Manager](/guides/react-native-ios-github-actions#swift-package-manager).
 
 </Tab>
 </Tabs>
