@@ -1,0 +1,151 @@
+---
+title: "Catch an iOS app that crashes right after launch in CI"
+description: "A successful build does not prove that the app opens. Launch it in the iOS Simulator, fail the job if it stops, and keep the crash report, logs and a screenshot."
+icon: "bug"
+sidebarTitle: "Catch crashes at launch"
+---
+
+A build can pass while the app closes as soon as it opens, for example because a setting is missing from `Info.plist`. A screenshot alone does not show the problem: you get a picture of the home screen and a green job.
+
+This workflow opens the app in the iOS Simulator on a XenoBox Mac and checks that it is still running 10 seconds later. If it is not, the job fails and keeps the crash report. You do not need a Mac.
+
+Mac time is $0.03/min. See [Pricing](/reference/pricing). XenoBox works with repositories that belong to a [GitHub organization](/guides/personal-vs-org-start). To install the app first, see [Quickstart](/quickstart).
+
+<span id="workflow" />
+
+## Add the workflow
+
+Replace the four values under `env`:
+
+- `SCHEME`: the scheme that builds the app. See [Find the scheme](/quickstart#scheme).
+- `APP`: the product name, which is the file name of the built app without `.app`. It is often the same as the scheme.
+- `BUNDLE_ID`: the bundle ID of the app.
+- `SIMULATOR`: a [simulator on XenoBox Macs](/reference/hardware).
+
+```yaml title=".github/workflows/ios-launch.yml"
+name: iOS launch check
+on: pull_request
+permissions:
+  contents: read
+defaults:
+  run:
+    shell: bash
+env:
+  SCHEME: App
+  APP: App
+  BUNDLE_ID: com.example.App
+  SIMULATOR: iPhone 17
+jobs:
+  launch:
+    runs-on: xenobox-macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Find the simulator
+        run: |
+          udid=$(xcrun simctl list devices available -j | jq -r --arg name "$SIMULATOR" \
+            '[.devices | to_entries[] | select(.key | contains("iOS")) | .key as $os | .value[] | select(.name == $name) | {udid, os: ($os | [scan("[0-9]+") | tonumber])}] | sort_by(.os) | last | .udid // empty')
+          if [ -z "$udid" ]; then
+            echo "::error::No simulator is named $SIMULATOR"
+            xcrun simctl list devices available
+            exit 1
+          fi
+          echo "UDID=$udid" >> "$GITHUB_ENV"
+      - name: Build
+        run: |
+          xcodebuild build -scheme "$SCHEME" -configuration Debug \
+            -destination "platform=iOS Simulator,id=$UDID" \
+            -derivedDataPath build/DerivedData
+      - name: Launch the app and check it after 10 seconds
+        run: |
+          mkdir -p launch
+          xcrun simctl bootstatus "$UDID" -b
+          xcrun simctl install "$UDID" "build/DerivedData/Build/Products/Debug-iphonesimulator/$APP.app"
+          started=$(xcrun simctl launch --stdout="$PWD/launch/stdout.txt" --stderr="$PWD/launch/stderr.txt" \
+            "$UDID" "$BUNDLE_ID") || true
+          sleep 10
+          xcrun simctl io "$UDID" screenshot launch/screen.png
+          pid="${started##* }"
+          if [ -z "$pid" ] || ! kill -0 "$pid"; then
+            echo "::error::$BUNDLE_ID is not running 10 seconds after launch"
+            exit 1
+          fi
+      - name: Collect the crash report and logs
+        if: failure() && env.UDID != ''
+        run: |
+          mkdir -p launch
+          reports="$HOME/Library/Logs/DiagnosticReports"
+          for _ in {1..30}; do
+            compgen -G "$reports/$APP-*.ips" > /dev/null && break
+            sleep 1
+          done
+          cp "$reports/$APP"-*.ips launch/ || echo "No crash report for $APP"
+          xcrun simctl spawn "$UDID" log show --last 5m --style compact \
+            --predicate "process == \"$APP\"" > launch/app.log || true
+          for report in launch/*.ips; do
+            [ -f "$report" ] || continue
+            tail -n +2 "$report" | jq '{type: .exception.type, signal: .exception.signal, reason: .termination.indicator, details: .asi}'
+          done
+          tail -n 20 launch/stderr.txt || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: launch
+          path: launch
+          if-no-files-found: ignore
+```
+
+With CocoaPods, run `pod install` before **Build** and add `-workspace App.xcworkspace` to `xcodebuild`. If your debug configuration is not called `Debug`, change it in **Build** and in the path of the next step.
+
+<span id="result" />
+
+## Read the result
+
+| The app | The job | Artifact `launch` |
+|---|---|---|
+| Runs after 10 seconds | Passes | `screen.png`, `stdout.txt`, `stderr.txt` |
+| Crashed or closed | Fails with `is not running 10 seconds after launch` | The files above, `app.log` and the `.ips` crash report |
+
+The last step before the upload prints the reason in the job log. This app called `fatalError` because a value was missing:
+
+```text
+{
+  "type": "EXC_BREAKPOINT",
+  "signal": "SIGTRAP",
+  "reason": "Trace/BPT trap: 5",
+  "details": null
+}
+App/App.swift:7: Fatal error: API_URL is missing from Info.plist
+```
+
+Download the files on any computer:
+
+```bash
+gh run download <run-id> --name launch
+```
+
+- **`.ips`** is the crash report. The first line is a summary, and the rest is JSON. Look for `exception`, `termination` and the frames of the thread in `faultingThread`.
+- **`stderr.txt`** has the message of a Swift `fatalError`.
+- **`app.log`** has the system log of the app for the last 5 minutes.
+- **`screen.png`** shows the screen after 10 seconds. If the app is running but the screen is blank, start with `app.log`.
+
+These files can contain data that your app logs. Do not log tokens or personal data, and remember that anyone who can read the repository can download its artifacts.
+
+<span id="no-report" />
+
+## If there is no crash report
+
+| What you see | Likely reason |
+|---|---|
+| `No crash report for App` | The app ended without crashing, for example by calling `exit`, or it never started, or `APP` is not the name of the executable |
+| `simctl install` fails | The path of the built app is wrong. Check `APP` and the build configuration |
+| The launch step says that the app is unknown | `BUNDLE_ID` does not match the app |
+| The job passes, but the app crashes later | Raise `sleep 10`, or cover that screen with a UI test |
+
+The Simulator does not reproduce every crash. Code signing, entitlements and device-only features need a real device or TestFlight.
+
+## Run it on fewer pull requests
+
+To launch the app only when a pull request has a label or changes app files, see [Run macOS jobs only when needed](/guides/run-macos-jobs-when-needed).
+
+Related: [Capture iOS Simulator screenshots](/guides/agent-simulator-screenshots), [Test failure diagnostics](/mac-runner#test-diagnostics). Questions: [support@xenobox.dev](mailto:support@xenobox.dev).

@@ -1,0 +1,124 @@
+---
+title: "Run macOS CI only on the pull requests that need it"
+description: "Start iOS and macOS jobs from a pull request label or from the files that changed, and keep required checks from passing without a test."
+icon: "filter"
+sidebarTitle: "Run macOS jobs only when needed"
+---
+
+A documentation fix does not need an iOS test. You can start the Mac job when a pull request has a label, or when it changes app files. A job that GitHub skips never reaches a Mac, so XenoBox does not charge for it.
+
+Mac time on XenoBox is $0.03/min. See [Pricing](/reference/pricing). XenoBox works with repositories that belong to a [GitHub organization](/guides/personal-vs-org-start).
+
+| Use | When it fits |
+|---|---|
+| [A label](#label) | Someone decides which pull requests need a Mac, for example before a review |
+| [Changed files](#paths) | The app lives in known folders, and the choice should be automatic |
+
+<span id="label" />
+
+## Start the job from a label
+
+Create the label once:
+
+```bash
+gh label create ios --description "Run iOS tests on this pull request"
+```
+
+This workflow tests pull requests that have the `ios` label, and every push to `main`:
+
+```yaml title=".github/workflows/ios.yml"
+name: iOS
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, labeled]
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  test:
+    if: github.event_name == 'push' || contains(github.event.pull_request.labels.*.name, 'ios')
+    runs-on: xenobox-macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: xcodebuild test -scheme App -destination 'platform=iOS Simulator,name=iPhone 17'
+```
+
+Add the label to start the tests:
+
+```bash
+gh pr edit <number> --add-label ios
+```
+
+- **`labeled` must be in `types`.** Without it, adding the label does not start a run.
+- **The label stays on.** Each new commit on that pull request runs the tests again. Remove the label to stop that.
+- **Any new label starts a run.** While `ios` is on the pull request, adding another label runs the tests again on the same commit.
+- **Keep the `push` trigger.** It tests `main` after a pull request is merged without the label.
+
+<span id="paths" />
+
+## Start the job from changed files
+
+A small Linux job compares the pull request with its base branch. The Mac job runs only if app files changed. Replace the paths after `--` with yours:
+
+```yaml title=".github/workflows/ios.yml"
+name: iOS
+on: pull_request
+permissions:
+  contents: read
+jobs:
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      ios: ${{ steps.diff.outputs.ios }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - id: diff
+        run: |
+          if git diff --quiet HEAD^1 HEAD -- App AppTests App.xcodeproj .github/workflows/ios.yml; then
+            echo "ios=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ios=true" >> "$GITHUB_OUTPUT"
+          fi
+  test:
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.ios != 'false' }}
+    runs-on: xenobox-macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: xcodebuild test -scheme App -destination 'platform=iOS Simulator,name=iPhone 17'
+```
+
+On a `pull_request` run, `HEAD` is the merge commit and `HEAD^1` is the base branch, so two commits are enough. If the `changes` job fails, the tests run anyway.
+
+List every file that can break the app, such as `Package.resolved`, `Podfile.lock` and shared packages. For a repository with several apps, see [Build only the apps that changed](/guides/ios-toolchain-after-switching#monorepo).
+
+To let the label force a run when no app file changed, add `labeled` to `types` as in the first example and use this condition:
+
+```yaml
+    if: ${{ !cancelled() && (needs.changes.outputs.ios != 'false' || contains(github.event.pull_request.labels.*.name, 'ios')) }}
+```
+
+<span id="required" />
+
+## Before you make it a required check
+
+GitHub treats a skipped job and a skipped workflow differently ([GitHub documentation](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/collaborating-on-repositories-with-code-quality-features/troubleshooting-required-status-checks#handling-skipped-but-required-checks)):
+
+| What was skipped | What a required check shows | Result |
+|---|---|---|
+| One job, by `if` | Success | The pull request can merge without a test |
+| The whole workflow, by `paths` under `on: pull_request` | Pending | The pull request cannot merge |
+
+- **With a label**, do not make the test a required check on its own. It passes on every pull request that nobody labeled.
+- **With changed files**, you can require `test`. It passes without a Mac only when none of the listed files changed. Keep the `paths` filter out of `on: pull_request`.
+
+## Pull requests from forks
+
+Only people with triage or write access can add a label, but once it is on, new commits from the fork also run. Decide [whether forks may use your Macs](/guides/public-repos#fork) before you use this in a public repository.
+
+Related: [Estimate your monthly macOS CI cost](/guides/estimate-macos-ci-cost), [Move only the release job](/guides/move-release-job-first), [Quickstart](/quickstart). Questions: [support@xenobox.dev](mailto:support@xenobox.dev).

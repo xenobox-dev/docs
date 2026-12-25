@@ -1,0 +1,116 @@
+---
+title: "Move only your TestFlight release job to XenoBox"
+description: "Keep pull request checks where they are and run one release job on a XenoBox Mac by changing one runs-on line in GitHub Actions."
+icon: "rocket"
+sidebarTitle: "Move only the release job"
+---
+
+You do not have to move all of your CI. If releases wait for a Mac, change `runs-on` for the job that archives and uploads the app. Pull request checks and Linux jobs stay where they are.
+
+Mac time is $0.03/min. A 20-minute release, 10 times a month, is 200 minutes, or $6. See [Pricing](/reference/pricing).
+
+<span id="setup" />
+
+## Before you change the job
+
+1. The repository must belong to a GitHub organization. If it is on a personal account, [move it first](/guides/personal-vs-org-start).
+2. An owner of the organization installs the [xenobox.dev app](https://github.com/apps/xenobox-dev/installations/new) and selects the repository.
+3. An owner or admin adds a card in the [XenoBox console](https://console.xenobox.dev/).
+
+<span id="workflow" />
+
+## Change one line
+
+In this workflow, a tag such as `v1.4.0` runs the tests and then the release. Only the release job moves:
+
+```yaml title=".github/workflows/release.yml"
+name: Release
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: release
+  cancel-in-progress: false
+jobs:
+  test:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: xcodebuild test -scheme App -destination 'platform=iOS Simulator,name=iPhone 17'
+  testflight:
+    needs: test
+    runs-on: macos-latest # [!code --]
+    runs-on: xenobox-macos-latest # [!code ++]
+    timeout-minutes: 60
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+      - run: fastlane beta
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          MATCH_GIT_URL: ${{ secrets.MATCH_GIT_URL }}
+          MATCH_GIT_BASIC_AUTHORIZATION: ${{ secrets.MATCH_GIT_BASIC_AUTHORIZATION }}
+          MATCH_PASSWORD: ${{ secrets.MATCH_PASSWORD }}
+```
+
+Do not paste both `runs-on` lines. Delete the red one and keep the green one.
+
+Your steps, secrets, environments and approval rules do not change. If you have no release workflow yet, start with [Apple signing and TestFlight](/apple-signing#workflow).
+
+If `needs` points to a job that still waits for a Mac, the release waits too. Move that job as well, or run it on Linux if it does not need Xcode.
+
+<span id="check" />
+
+## What to check in the release job
+
+| Check | Why |
+|---|---|
+| The job imports its certificate and profile from secrets | Each job starts on a fresh macOS VM with an empty keychain. See [Apple signing](/apple-signing#match) |
+| The Xcode version | Compare it with the [versions on XenoBox Macs](/quickstart#cache), then [pin the one you ship with](/guides/ios-toolchain-after-switching#xcode) |
+| Tools you installed by hand on your own Mac | They are not on the VM. Install them in the workflow |
+| The job uses Apple silicon | XenoBox has no Intel Macs |
+| Free disk | Plan for [71 GB of free VM disk](/reference/hardware#disk) when the job starts |
+
+<span id="try" />
+
+## Try it before the next release
+
+If the workflow on your default branch already has `workflow_dispatch`, run your branch without a tag:
+
+```bash
+git switch -c xenobox-release
+git commit -am "Run the release job on XenoBox"
+git push -u origin xenobox-release
+gh workflow run release.yml --ref xenobox-release
+```
+
+**This is a real release run.** It uploads a build to TestFlight if your workflow does. If the job uses an environment, its branch rules must allow `xenobox-release`.
+
+When the build is in TestFlight, merge the branch. The first lines of the job log show the XenoBox Mac it ran on.
+
+<span id="waiting" />
+
+## If a release is already waiting
+
+A job that is waiting for `macos-latest` does not move by itself. Re-running it uses [the same commit](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/re-run-workflows-and-jobs), so it asks for the old label again.
+
+1. Cancel the waiting run: `gh run cancel <run-id>`.
+2. Merge the new label into the branch you release from.
+3. Push a new tag, for example `v1.4.1`, on that commit.
+
+<span id="refused" />
+
+## If the release does not start
+
+A tag push has no pull request, so XenoBox cannot leave a comment on one. If the run is cancelled before the first step, check the organization's billing in the [console](https://console.xenobox.dev/), then re-run the job on GitHub. If the job stays queued, check that the app can access the repository. See [Common blockers](/support#errors).
+
+## Go back
+
+Change the line back to `macos-latest`. Nothing else in the workflow depends on XenoBox.
+
+Related: [GitHub macOS runner stuck in the queue](/guides/github-macos-runner-queue), [Signing errors index](/guides/signing-errors), [Run macOS jobs only when needed](/guides/run-macos-jobs-when-needed). Questions: [support@xenobox.dev](mailto:support@xenobox.dev).
