@@ -346,7 +346,7 @@ jobs:
 - The upload step goes by the text `UPLOAD SUCCEEDED`, not the exit code. Some `altool` versions [exit with 0 after a failed upload](https://github.com/fastlane/fastlane/issues/29739), and some [report an error after a successful one](https://github.com/fastlane/fastlane/issues/30130).
 - Keys, certificates and the archive stay under `$RUNNER_TEMP`. Do not write them into the checkout, which stays on the [repo disk](/mac-runner#cache) for the next job.
 
-A build appears in TestFlight after Apple processes it. If App Store Connect says **Missing Compliance**, answer the encryption question there, or set `ITSAppUsesNonExemptEncryption` in `Info.plist`.
+A build appears in TestFlight after Apple processes it. If App Store Connect says **Missing Compliance**, answer the encryption question there, or set `ITSAppUsesNonExemptEncryption` in `Info.plist`. In an Expo app without a committed `ios/` folder, set `ios.config.usesNonExemptEncryption` in the app config instead, because `prebuild` writes `Info.plist`.
 
 <span id="frameworks" />
 
@@ -419,7 +419,7 @@ These are the Flutter values. For Expo and React Native, write `MyApp` instead o
 - **[With fastlane](#workflow):** in `update_code_signing_settings`, set `path: "ios/Runner.xcodeproj"` and `targets: ["Runner"]`. In `build_app`, set `scheme: "Runner"` and add `workspace: "ios/Runner.xcworkspace"`.
 - **[Without fastlane](#xcodebuild):** set `SCHEME: Runner`. In **Archive**, replace `-project "$PROJECT"` with `-workspace ios/Runner.xcworkspace`.
 
-To start a new version, raise `version` in `pubspec.yaml` for Flutter or in the app config for Expo. `MARKETING_VERSION` does not change it there.
+To start a new version, raise `version` in `pubspec.yaml` for Flutter or in the app config for Expo. `MARKETING_VERSION` does not change it there. If an Expo app has `ios/` in the repository and the workflow does not run `prebuild`, raise `CFBundleShortVersionString` in `ios/MyApp/Info.plist` instead.
 
 <span id="agent" />
 
