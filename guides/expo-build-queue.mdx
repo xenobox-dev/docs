@@ -10,7 +10,9 @@ Full Expo setup and workflow steps are in [Build an Expo iOS app in GitHub Actio
 
 ## Build from the project
 
-Install the GitHub app via [Quickstart](/quickstart), then push to `main` or open a pull request.
+Install the GitHub app via [Quickstart](/quickstart), then push to `main` or open a pull request. The job generates `ios/` only if it is not in the repository.
+
+`timeout-minutes: 30` ends a stuck job after 30 minutes. Without it, the job can run, and be billed, for up to 360 minutes. Raise it if your build needs longer.
 
 ```yaml title=".github/workflows/expo-ios.yml"
 name: Expo iOS
@@ -21,6 +23,7 @@ on:
 jobs:
   ios:
     runs-on: xenobox-macos-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -28,9 +31,9 @@ jobs:
           node-version: '22'
       - run: |
           npm ci
-          npx expo prebuild --platform ios
+          if [ ! -d ios ]; then npx expo prebuild --platform ios; fi
           (cd ios && pod install)
-          xcodebuild -workspace ios/*.xcworkspace -scheme $(basename ios/*.xcworkspace .xcworkspace) -destination 'platform=iOS Simulator,name=iPhone 17' build
+          xcodebuild -workspace ios/*.xcworkspace -scheme "$(basename ios/*.xcworkspace .xcworkspace)" -destination 'platform=iOS Simulator,name=iPhone 17' build
 ```
 
 Use the [simulator screenshots](/guides/agent-simulator-screenshots) workflow for screenshots. Logs stay in GitHub Actions.

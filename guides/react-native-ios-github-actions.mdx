@@ -20,6 +20,8 @@ React Native iOS builds need a Mac. Instead of GitHub hosted macOS jobs, you can
 
 Add the workflow to the repository, then push to `main` or open a pull request.
 
+`timeout-minutes: 30` ends a stuck job after 30 minutes. Without it, the job can run, and be billed, for up to 360 minutes. Raise it if your build needs longer.
+
 ```yaml title=".github/workflows/react-native-ios.yml"
 name: React Native iOS
 on:
@@ -29,9 +31,12 @@ on:
 jobs:
   ios:
     runs-on: xenobox-macos-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
       - run: |
           npm ci
           if [ ! -d ios ]; then npx expo prebuild --platform ios; fi
