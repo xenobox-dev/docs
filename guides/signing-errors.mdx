@@ -14,6 +14,7 @@ Signing is what your job steps do. The strings below come from Xcode, `security`
 | Log string | Meaning | Check |
 |---|---|---|
 | `errSecInternalComponent` | Could not extract the private key for that certificate from the keychain | Before that step, `security unlock-keychain` exists and `security set-key-partition-list` lets `codesign` use that keychain. See the keychain steps in the [notarization workflow](/guides/macos-notarize#workflow) |
+| `errSecInternalComponent` at the end of a long build, while short builds sign | The keychain locked itself. A new keychain locks after 5 minutes without use | Run `security set-keychain-settings -lut 21600 "$KEYCHAIN"` right after `security create-keychain`. This keeps it unlocked for 6 hours |
 | `The specified item could not be found in the keychain` | No certificate with that name in this job's keychain | The `.p12` was imported in that job, not a keychain from another job. Each job starts on a fresh VM |
 | `codesign: errSecInternalComponent` with a keychain password prompt | Keychain is locked and CI has no UI to enter a password | Put `security unlock-keychain -p` before signing and pass the password only via secrets |
 | `MAC verification failed during PKCS12 import (wrong password?)` | The password is wrong, or OpenSSL 3 or newer made the `.p12` and the import did not name the format | Add `-f pkcs12` to `security import`. If it still fails, check the password |
