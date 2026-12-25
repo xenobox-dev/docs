@@ -1,0 +1,168 @@
+---
+title: "Let a cloud coding agent fix failing iOS builds without a Mac"
+description: "Claude Code on the web and Codex Cloud run on Linux. Build and test the pull request on a Mac runner, then let the agent read the failure and push a fix."
+icon: "rotate"
+sidebarTitle: "Fix iOS builds from a cloud agent"
+---
+
+A coding agent in the cloud can edit Swift code, but it works on a Linux machine, so it cannot run `xcodebuild` or the iOS Simulator. Let the pull request do that part:
+
+1. The agent pushes a commit to a pull request.
+2. GitHub Actions builds the app and runs the simulator tests on a Mac with `runs-on: xenobox-macos-latest`.
+3. If the job fails, the agent reads the error and pushes a fix.
+4. The job runs again. When it passes, you review and merge.
+
+Nobody on the team needs a Mac for this.
+
+<span id="before" />
+
+## Before you start
+
+- The repository belongs to a GitHub organization. For a personal repository, see [Personal account or organization](/guides/personal-vs-org-start).
+- The xenobox.dev GitHub app is installed on the repository, and an owner or admin added a card. See [Quickstart](/quickstart).
+- Your coding agent can push to the repository.
+
+<span id="workflow" />
+
+## 1. Add the workflow
+
+Replace `App` with your scheme. The job needs no Apple certificate, because simulator tests run without one.
+
+```yaml title=".github/workflows/ios.yml"
+name: iOS
+on:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: xenobox-macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and test
+        shell: bash
+        run: |
+          xcodebuild test -scheme App \
+            -destination 'platform=iOS Simulator,name=iPhone 17' \
+            2>&1 | tee "$RUNNER_TEMP/xcodebuild.log"
+      - name: Show what failed
+        if: failure()
+        run: |
+          grep -E 'error:|recorded an issue' "$RUNNER_TEMP/xcodebuild.log" |
+            sed "s|$GITHUB_WORKSPACE/||g" | sort -u | head -10 | sed 's/^/::error::/'
+```
+
+- `shell: bash` keeps the exit code of `xcodebuild` when its output goes through `tee`. Without it, a failed test can look like a pass.
+- **Show what failed** copies up to 10 compile errors and failed tests into the check's annotations. The agent then gets the file, the line and the message without reading the full log.
+
+If the project needs packages or a generated Xcode project, add those steps before **Build and test**. See [Flutter, Capacitor, Kotlin Multiplatform](/guides/frameworks), [React Native](/guides/react-native-ios-github-actions) and [Expo](/guides/expo-ios-github-actions).
+
+Merge this workflow first, so that every new pull request has it.
+
+<span id="rules" />
+
+## 2. Tell the agent how to work
+
+Add this to `AGENTS.md`. Claude Code reads `CLAUDE.md`, so create that file too, with one line: `@AGENTS.md`.
+
+```text title="AGENTS.md" wrap
+iOS checks
+- This machine has no Xcode. The iOS workflow on the pull request builds and tests the app.
+- When the check fails, read its annotations first, then the job log.
+- Fix the cause in the app code. Do not delete, skip or weaken a test.
+- Do not change files under .github/workflows unless the task asks for it.
+- Put all fixes for one problem in one commit. Every push starts a Mac job.
+- After 3 failed fixes, stop and say what you tried.
+```
+
+These are instructions, not a limit. The agent can still make a mistake, so review the diff before you merge.
+
+<span id="claude" />
+
+## 3. Turn on the loop
+
+<Tabs>
+  <Tab title="Claude Code on the web">
+
+Auto-fix watches a pull request. When a check fails, Claude looks into it and pushes a fix if it is confident. If the right change is unclear, it asks you first.
+
+Install the [Claude GitHub App](https://github.com/apps/claude) on the repository. Auto-fix does not work without it. Then turn it on in one of these ways:
+
+| Where you are | What to do |
+|---|---|
+| A cloud session that opened the pull request | On the **Changes** card, open the **⋯** menu next to the pull request and turn on **Auto-fix** |
+| Any cloud session | Paste the pull request URL and ask Claude to auto-fix it |
+| A terminal, on the pull request's branch | Run `/autofix-pr` in Claude Code. It needs `gh` |
+
+You can add instructions to the command:
+
+```text wrap
+/autofix-pr Fix only what makes the iOS check fail. Do not edit tests or workflow files. Push at most 3 fixes, then stop and report.
+```
+
+To stop, turn off **Auto-fix** in the same menu, or tell Claude to stop watching the pull request.
+
+Claude can also answer review comments from your GitHub account. If a comment can start a deployment in your repository, read the [Auto-fix documentation](https://code.claude.com/docs/en/claude-code-on-the-web#auto-fix-pull-requests) before you turn it on.
+
+  </Tab>
+  <Tab title="Codex Cloud">
+
+The [Codex Cloud documentation](https://learn.chatgpt.com/docs/environments/cloud-environments) does not describe a setting that watches a pull request for failed checks. Continue the same task when the check fails:
+
+1. Start a task in an environment that includes the repository, and ask Codex to open a pull request.
+2. When the iOS check fails, return to that task and send the message below with your pull request URL.
+3. Repeat until the check passes.
+
+```text wrap
+The iOS check failed on <pull request URL>. Read its annotations and the job log, fix the cause in the app code, and push to the same branch. Do not edit tests or workflow files.
+```
+
+If Codex cannot read the check, copy the errors from the **Checks** tab of the pull request into the message.
+
+  </Tab>
+  <Tab title="Another agent">
+
+Any agent that can push to GitHub and call its API can do this. Give it the pull request URL and these commands. The first lists the jobs of a run with their ids. The second prints the errors of a failed job:
+
+```bash wrap
+gh run view <run-id> --json jobs --jq '.jobs[] | "\(.databaseId) \(.name) \(.conclusion)"'
+gh api repos/<owner>/<repo>/check-runs/<job-id>/annotations --jq '.[].message'
+```
+
+  </Tab>
+</Tabs>
+
+<span id="cost" />
+
+## What it costs
+
+Mac time is $0.03 per minute, charged after use. A job that fails because of your code is billed too, so each attempt costs the minutes it ran. For example, three attempts of 6 minutes are 18 minutes, or $0.54. Waiting for a Mac is not billed. See [Pricing](/reference/pricing).
+
+Your agent's own usage is separate and follows your plan with Anthropic or OpenAI.
+
+XenoBox has no spending limit that stops jobs. Keep `timeout-minutes` in the workflow and the attempt limit in your instructions.
+
+<span id="limits" />
+
+## What this loop cannot do
+
+- **Show the app live.** The agent sees build errors, test results and files that the job uploads. To give it pictures, [take simulator screenshots in the job](/guides/agent-simulator-screenshots).
+- **Find what no test covers.** A green check means that the app builds and the tests pass.
+- **Resolve merge conflicts by itself.** GitHub sends no event when the base branch moves and causes a conflict. Ask the agent to update the branch.
+- **Sign or upload a release.** Keep that in a separate workflow with its own secrets. See [Ship an iOS app from Linux](/guides/ship-ios-from-linux).
+
+<span id="trouble" />
+
+## If the loop stops
+
+| You see | What to do |
+|---|---|
+| The iOS job stays queued | Check that the xenobox.dev app covers this repository. See [GitHub app permissions](/mac-runner/github-app#security) |
+| The run is cancelled and a comment says **XenoBox did not start this job** | This is not a code error. The comment gives the reason, such as a missing card. Fix it, then re-run the job |
+| `/autofix-pr` says that the Claude GitHub app must be installed | Add this repository to the Claude app's repository list on GitHub |
+| The check fails, but there are no annotations | The job stopped outside the build, for example in a setup step. Ask the agent to read the job log |
+| The check failed, but the agent pushes nothing | The notice from GitHub can reach the agent late. Open its session and read the last message. If it has not started on the failure, send: `The iOS check failed on the latest commit. Read the error, fix the cause and push to the same branch.` |
+| The agent repeats the same fix | Turn off Auto-fix, read the error yourself, and give the agent a narrower instruction |
+
+Related: [Build iOS from Linux](/guides/build-ios-from-linux), [Run iOS Simulator tests](/guides/github-actions-ios-simulator), [Test failure diagnostics](/mac-runner#test-diagnostics). Questions: [support@xenobox.dev](mailto:support@xenobox.dev).
