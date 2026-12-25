@@ -31,7 +31,8 @@ const SENTENCE_END = /\n\s*\n|\n(?=\s*(?:[-*+|]|#+|\d+\.)\s)|(?<=[.!?])\s+/;
 const OUTSIDE = /(?<!\beach\s)\bothers?\b|\b(?:another|theirs?|similar|leading|leaders?|popular|biggest|best|fastest|cheapest|industry|market|vendors?|providers?|alternatives?|look(?!\s+(?:at|for|up)\b)|feel|design|branding)\b/i;
 const OUTSIDE_PRONOUN = /^(?:it|its|them|those|that|these|this)\b(?!\s+(?:page|guide|section|example|table))/i;
 const OWN_TEXT = /\b(examples|guides|pages|sections|workflows|settings|headings)\b(.*?)\btheir\s+(?:own\s+)?(?:page\s+)?(?:text|titles?|headings?|ids?)\b/gis;
-const PLATFORM_PRODUCT = /\b(?:github|aws|google|apple|cursor|claude)(?:['’]s)?(?:[- ]hosted\b(?!-)|\s+(?:runners?|tables?|pric\w+|rates?|speeds?|site|console|dashboard)\b(?!-))/i;
+const OUTSIDE_COMPANY = /\b(?:aws|amazon|google|microsoft|azure|cloudflare|cursor|claude|anthropic|codex|openai|gemini|tuist|mixpanel)\b(?!(?:\s+code)?\s+(?:guide|page|section|setup|example)s?\b)/i;
+const PLATFORM_PRODUCT = /\b(?:github|apple|expo)\b(?:['’]s)?(?:[- ]hosted\b(?!-)|\s+(?:charges|offers)\b|\s*(?:[,;:.!?]|$)|(?:\s+[\w-]+){0,2}?\s+(?:runners?|tables?|output|pric\w+|rates?|speeds?|site|console|dashboard|plans?|logs?|layout)\b(?!-))/i;
 const OTHER_SITE = /\b(?!(?:xenobox\.dev|github\.com|apple\.com)\b)[\w-]+\.(?:com|io|dev|ai|net|org)\b/i;
 const PRODUCT_NOUN = /^(?:runners?|tables?|output|pric(?:e|es|ing)|rates?|speeds?|site|console|dashboard|services?|products?|labels?|logs?)$/i;
 
@@ -61,7 +62,7 @@ function matchesOutside(text) {
     const target = text.slice(match.index + match[0].length).split(SENTENCE_END)[0];
     const sentence = (before + match[0] + target).replace(OWN_TEXT, '$1$2');
     return OTHER_PRODUCT.test(text) || OUTSIDE.test(sentence) || OUTSIDE_PRONOUN.test(target)
-      || PLATFORM_PRODUCT.test(target) || OTHER_SITE.test(target) || namesUnknownProduct(before, target);
+      || OUTSIDE_COMPANY.test(target) || PLATFORM_PRODUCT.test(target) || OTHER_SITE.test(target) || namesUnknownProduct(before, target);
   });
 }
 

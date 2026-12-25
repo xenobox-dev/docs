@@ -78,6 +78,8 @@ test('a sentence that says our own pages, code and facts agree passes', (t) => {
     'Three places did not match how billing and repo disks work.',
     'Both match a separate calculation from the raw job records.',
     'The guide covers a profile without push permission, and how match renews an invalid profile.',
+    'docs: match the GitHub app permission page to what the app can do',
+    'The steps match the Claude Code guide.',
     'The page no longer quotes other companies.',
   ]) assert.deepEqual(check(t, { body, commit: body }), { status: 0, places: [] }, body);
 });
@@ -85,7 +87,7 @@ test('a sentence that says our own pages, code and facts agree passes', (t) => {
 test('a match with anything outside our own pages is stopped', (t) => {
   for (const body of [
     'Columns match\n\n- the other table', 'Columns match their pricing page', 'Make the text match their text', 'The rows match those.',
-    'Match the reference look: icons and menu', 'match the leading runner', 'match what the market offers', 'match the GitHub-hosted runner price',
+    'Match the reference look: icons and menu', 'match the leading runner', 'match what the market offers', 'match the GitHub-hosted runner price', 'match the Cursor output', 'match GitHub', 'match what GitHub charges',
     'match Acmeci docs', 'match acmeci output', 'match the acmeci runner', 'match the page on acmeci.com',
     'Another company has five columns. The rows match the order.',
   ]) assert.deepEqual(check(t, { body }), { status: 1, places: ['PR body'] }, body);
