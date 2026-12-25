@@ -52,6 +52,56 @@ For `MATCH_GIT_BASIC_AUTHORIZATION`, encode the text instead of a file:
 [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes('username:token')) | Set-Clipboard
 ```
 
+<span id="key-check" />
+
+## Check the key before the Mac starts
+
+A `.p8` key often loses its line breaks when it is pasted into a secret, and the build then fails minutes later with `invalidPEMDocument`. The workflows on this page run the script below on Linux first, so a broken key stops the run before a Mac job starts.
+
+The script accepts `ASC_KEY_P8` as:
+
+- Base64 of the `.p8` file, on one line or wrapped
+- the original text of the file
+- the text on one line, with the line breaks lost or turned into spaces
+- the text with `\n` written out instead of line breaks
+
+It writes a normal `.p8` file, signs and verifies a test message with `openssl`, and never prints the key. Save it in your repository:
+
+```bash .github/scripts/app-store-key.sh
+#!/usr/bin/env bash
+set -euo pipefail
+umask 077
+
+output="$1"
+fail() { rm -f "$output"; echo "::error::$1"; exit 1; }
+compact() { LC_ALL=C sed 's/\\[nr]//g' | LC_ALL=C tr -d '[:space:]\000\\"'; }
+
+[ -n "${ASC_KEY_P8:-}" ] || fail "The secret ASC_KEY_P8 is not set"
+
+key="$(printf '%s' "$ASC_KEY_P8" | compact)"
+if [[ "$key" != *BEGINPRIVATEKEY* ]]; then
+  key="$(printf '%s' "$key" | base64 --decode 2> /dev/null | compact)" || key=""
+fi
+[[ "$key" == *-----BEGINPRIVATEKEY-----*-----ENDPRIVATEKEY-----* ]] || fail "ASC_KEY_P8 is not a complete .p8 file. Set the secret again from the file you downloaded"
+key="${key#*-----BEGINPRIVATEKEY-----}"
+key="${key%%-----ENDPRIVATEKEY-----*}"
+
+{
+  echo "-----BEGIN PRIVATE KEY-----"
+  printf '%s\n' "$key" | fold -w 64
+  echo "-----END PRIVATE KEY-----"
+} > "$output"
+
+usable() {
+  openssl pkey -in "$output" -noout -text_pub | grep prime256v1 &&
+    openssl dgst -sha256 -verify <(openssl pkey -in "$output" -pubout) -signature <(openssl dgst -sha256 -sign "$output" "$output") "$output"
+}
+usable > /dev/null 2>&1 || fail "ASC_KEY_P8 is damaged or is not an App Store Connect key. Set the secret again from the file you downloaded"
+echo "The App Store Connect key is readable"
+```
+
+The check reads only the key itself. It does not ask Apple whether the key is active or whether the Key ID and Issuer ID belong to it.
+
 <span id="workflow" />
 
 ## Add the workflow
@@ -67,8 +117,7 @@ platform :ios do
     app_store_connect_api_key(
       key_id: ENV["ASC_KEY_ID"],
       issuer_id: ENV["ASC_ISSUER_ID"],
-      key_content: ENV["ASC_KEY_P8"],
-      is_key_content_base64: true
+      key_filepath: "#{ENV['RUNNER_TEMP']}/AuthKey.p8"
     )
     match(
       type: "appstore",
@@ -111,15 +160,27 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  check-key:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash .github/scripts/app-store-key.sh "$RUNNER_TEMP/AuthKey.p8"
+        env:
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+
   testflight:
+    needs: check-key
     runs-on: xenobox-macos-latest
     steps:
       - uses: actions/checkout@v4
+      - run: bash .github/scripts/app-store-key.sh "$RUNNER_TEMP/AuthKey.p8"
+        env:
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
       - run: fastlane beta
         env:
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
-          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
           MATCH_GIT_URL: ${{ secrets.MATCH_GIT_URL }}
           MATCH_GIT_BASIC_AUTHORIZATION: ${{ secrets.MATCH_GIT_BASIC_AUTHORIZATION }}
           MATCH_PASSWORD: ${{ secrets.MATCH_PASSWORD }}
@@ -145,7 +206,7 @@ jobs:
       - run: xcodebuild test -scheme App -destination 'platform=iOS Simulator,name=iPhone 17'
 ```
 
-These jobs are billed like any other Mac runner job. See [Pricing](/reference/pricing).
+These jobs are billed like any other Mac runner job. See [Pricing](/reference/pricing). The Mac job ends when the upload ends. To do something after Apple has processed the build, [wait for it on Linux](#processing).
 
 <span id="xcodebuild" />
 
@@ -200,7 +261,7 @@ gh secret set ASC_ISSUER_ID
 
 ### Add the workflow file
 
-Change `PROJECT` and `SCHEME` to yours. The team, bundle IDs and profile names come from the profiles.
+This workflow uses the script from [Check the key before the Mac starts](#key-check). Change `PROJECT` and `SCHEME` to yours. The team, bundle IDs and profile names come from the profiles.
 
 ```yaml .github/workflows/testflight.yml
 name: TestFlight
@@ -225,7 +286,17 @@ env:
   SCHEME: App
 
 jobs:
+  check-key:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash .github/scripts/app-store-key.sh "$RUNNER_TEMP/AuthKey.p8"
+        env:
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+
   testflight:
+    needs: check-key
     runs-on: xenobox-macos-latest
     timeout-minutes: 60
     steps:
@@ -250,8 +321,7 @@ jobs:
           mkdir -p "$signing"
 
           key="$signing/AuthKey_$ASC_KEY_ID.p8"
-          printf '%s' "$ASC_KEY_P8" | base64 --decode > "$key" || true
-          openssl pkey -in "$key" -noout 2> /dev/null || fail "ASC_KEY_P8 is not a Base64 encoded .p8 file"
+          bash .github/scripts/app-store-key.sh "$key"
 
           keychain="$signing/build.keychain-db"
           password="$(uuidgen)"
@@ -438,6 +508,146 @@ To start a new version, raise `version` in `pubspec.yaml` for Flutter or in the 
 - Do not revoke certificates or profiles on the Apple Developer site. Other people or tools may use them.
 - Work on a branch and open a pull request. The user merges it and starts the first run.
 
+<span id="processing" />
+
+## Wait for Apple on Linux
+
+After an upload, Apple can take from a few minutes to more than an hour to process the build. A Mac job that waits is billed for that time: at $0.03 a minute, one hour of waiting adds $1.80. End the Mac job after the upload and let a Linux job wait. Linux minutes are counted by GitHub, not by XenoBox.
+
+1. **With fastlane:** keep `skip_waiting_for_build_processing: true` and do not pass `changelog` to `upload_to_testflight`. With a changelog, fastlane stays on the Mac until the build appears in App Store Connect. Then add this line at the start of the `build_app` arguments:
+
+   ```ruby
+      archive_path: "#{ENV['RUNNER_TEMP']}/App.xcarchive",
+   ```
+
+   The workflow without fastlane needs no change here.
+
+2. Save this script in your repository. It uses only Node.js, which is on `ubuntu-latest`:
+
+   ```js .github/scripts/wait-for-testflight.mjs
+   import { sign } from 'node:crypto'
+   import { readFileSync } from 'node:fs'
+
+   const [keyId, issuerId, bundle, version, build] =
+     ['ASC_KEY_ID', 'ASC_ISSUER_ID', 'BUNDLE_ID', 'VERSION', 'BUILD'].map((name) => {
+       const value = process.env[name]?.trim()
+       return value || stop(`${name} is empty`)
+     })
+   const key = readFileSync(process.argv[2])
+   const deadline = Date.now() + 90 * 60_000
+
+   function stop(message) {
+     console.log(`::error::${message}`)
+     process.exit(1)
+   }
+
+   function token() {
+     const now = Math.floor(Date.now() / 1000)
+     const body = [
+       { alg: 'ES256', kid: keyId, typ: 'JWT' },
+       { iss: issuerId, iat: now - 60, exp: now + 600, aud: 'appstoreconnect-v1' },
+     ].map((part) => Buffer.from(JSON.stringify(part)).toString('base64url')).join('.')
+     return `${body}.${sign('sha256', Buffer.from(body), { key, dsaEncoding: 'ieee-p1363' }).toString('base64url')}`
+   }
+
+   async function list(path, query) {
+     const url = `https://api.appstoreconnect.apple.com/v1/${path}?${new URLSearchParams(query)}`
+     let status
+     try {
+       const response = await fetch(url, {
+         headers: { authorization: `Bearer ${token()}` },
+         signal: AbortSignal.timeout(30_000),
+       })
+       if (response.ok) return (await response.json()).data
+       status = response.status
+     } catch (error) {
+       console.log(`Could not reach App Store Connect: ${error.message}`)
+       return
+     }
+     if (status === 401) stop('App Store Connect refused the key. Check ASC_KEY_ID, ASC_ISSUER_ID and ASC_KEY_P8')
+     if (status < 500 && status !== 429) stop(`App Store Connect answered ${status}`)
+     console.log(`App Store Connect answered ${status}`)
+   }
+
+   let app
+   while (Date.now() < deadline) {
+     if (!app) {
+       const apps = await list('apps', { 'filter[bundleId]': bundle })
+       app = apps?.find((item) => item.attributes.bundleId === bundle)
+       if (apps && !app) stop(`The key cannot see an app with the bundle ID ${bundle}`)
+     }
+     const builds = app && await list('builds', {
+       'filter[app]': app.id,
+       'filter[preReleaseVersion.version]': version,
+       'filter[preReleaseVersion.platform]': 'IOS',
+       'filter[version]': build,
+     })
+     const state = builds?.[0]?.attributes.processingState
+     if (state === 'VALID') {
+       console.log(`Apple has processed ${version} (${build})`)
+       process.exit(0)
+     }
+     if (state === 'FAILED' || state === 'INVALID') stop(`Apple could not process ${version} (${build}): ${state}`)
+     if (builds) console.log(state ? 'Apple is processing the build' : 'The build is not in App Store Connect yet')
+     await new Promise((resolve) => setTimeout(resolve, 30_000))
+   }
+   stop('Apple has not finished after 90 minutes. Re-run the failed jobs to keep waiting')
+   ```
+
+3. In `testflight.yml`, move the `concurrency` block from the top of the file into the `testflight` job, so the next release does not queue behind the wait. Add `outputs` too. The top of the job then looks like this:
+
+   ```yaml
+   jobs:
+     testflight:
+       needs: check-key
+       runs-on: xenobox-macos-latest
+       concurrency:
+         group: testflight
+         cancel-in-progress: false
+       outputs:
+         bundle: ${{ steps.uploaded.outputs.bundle }}
+         version: ${{ steps.uploaded.outputs.version }}
+         build: ${{ steps.uploaded.outputs.build }}
+   ```
+
+   Add this as the last step of the same job, after the upload:
+
+   ```yaml
+         - name: Record the uploaded build
+           id: uploaded
+           run: |
+             app="$RUNNER_TEMP/App.xcarchive/Info.plist"
+             bundle="$(plutil -extract ApplicationProperties.CFBundleIdentifier raw -o - "$app")"
+             version="$(plutil -extract ApplicationProperties.CFBundleShortVersionString raw -o - "$app")"
+             build="$(plutil -extract ApplicationProperties.CFBundleVersion raw -o - "$app")"
+             printf '%s\n' "bundle=$bundle" "version=$version" "build=$build" >> "$GITHUB_OUTPUT"
+   ```
+
+4. Add the Linux job under `jobs`:
+
+   ```yaml
+     processing:
+       needs: testflight
+       runs-on: ubuntu-latest
+       timeout-minutes: 100
+       steps:
+         - uses: actions/checkout@v4
+         - run: bash .github/scripts/app-store-key.sh "$RUNNER_TEMP/AuthKey.p8"
+           env:
+             ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+         - run: node .github/scripts/wait-for-testflight.mjs "$RUNNER_TEMP/AuthKey.p8"
+           env:
+             ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+             ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+             BUNDLE_ID: ${{ needs.testflight.outputs.bundle }}
+             VERSION: ${{ needs.testflight.outputs.version }}
+             BUILD: ${{ needs.testflight.outputs.build }}
+   ```
+
+Put steps that need the processed build, such as a message to testers, at the end of the `processing` job.
+
+If Apple takes longer than 90 minutes, choose **Re-run failed jobs**, not **Re-run all jobs**. GitHub then repeats only the Linux job with the same build number, so nothing is built or uploaded again.
+
 <span id="errors" />
 
 ## Common errors
@@ -449,5 +659,6 @@ To start a new version, raise `version` in `pubspec.yaml` for Flutter or in the 
 | Maximum number of certificates | [Certificate limit](/guides/maximum-number-of-certificates) |
 | match cannot clone the certificates repository | Check that the token can read and write that repository and that `MATCH_GIT_BASIC_AUTHORIZATION` is one line |
 | match finds no certificate or profile | Run the workflow once with **Create the certificate and profile** checked |
+| `invalidPEMDocument`, or `ASC_KEY_P8` is damaged or not complete | The `.p8` text in the secret is broken. Set `ASC_KEY_P8` again from the downloaded file and [check it on Linux](#key-check) |
 | App Store Connect refuses the key | Check the Key ID, Issuer ID and role. A key with the Developer role cannot create certificates |
 | Secrets are empty | Pull requests from forks do not receive secrets |
