@@ -87,6 +87,7 @@
               "guides/move-macos-jobs",
               "guides/personal-vs-org-start",
               "guides/agent-simulator-screenshots",
+              "guides/ai-agent-ci-guardrails",
               "guides/build-ios-from-linux",
               "guides/build-ios-app-on-windows",
               "guides/capacitor-ios-without-mac",
