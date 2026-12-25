@@ -4,7 +4,7 @@ title: "Privacy Policy"
 description: "What personal information IDEALAB processes to run XenoBox, why, how long it is kept, who receives it, and how to use your rights."
 ---
 
-IDEALAB (the company) processes only the personal information needed to provide XenoBox (xenobox.dev and console.xenobox.dev) and explains the following under the Personal Information Protection Act of Korea.
+IDEALAB (the company) processes only the personal information needed to provide XenoBox (xenobox.dev, console.xenobox.dev, and the XenoBox iOS app) and explains the following under the Personal Information Protection Act of Korea.
 
 ## 1. Information we collect
 
@@ -19,6 +19,8 @@ Job network connections: When our network protection blocks or limits a connecti
 Retired software: The software that ran XenoBox jobs from your own computer is retired. Copies already installed may still send an error report when a command fails: the command name, exit code, step timings, software version, operating system and CPU type, error code, error message with paths and secrets removed, and job ID. They can also send feedback you write, with a job ID. To stop error reports, remove the software, or set the environment variable BOX_TELEMETRY=0 or DO_NOT_TRACK=1.
 
 Install failure reports: If you run a saved copy of an installer for the retired software and it fails, it sends which installer ran, the step that failed, and the kind of failure. We record these with the time and a shortened hash of your IP address. To turn this off, set BOX_TELEMETRY=0 or DO_NOT_TRACK=1 before you run the installer.
+
+iOS app: When you sign in to the app we receive the same GitHub information as on console.xenobox.dev. If you allow notifications, we store the Apple push notification token of your iPhone and your notification language (Korean or English). If you ask to delete your account in the app, we store your GitHub login name, your GitHub account number, and the time of the request. Face ID and Touch ID run on your iPhone. We do not receive biometric data.
 
 IP address: Used in server memory to limit sign-in attempts and install failure reports. Install failure reports keep only the shortened hash described above, not the address itself. We store the IP address in sign-in and security records, job records, and service request logs. Section 3 states how long we keep it.
 
@@ -44,6 +46,8 @@ Incident response, fraud and crime prevention, and dispute handling.
 
 Notification email and customer support.
 
+iOS app: Send the notifications you allowed (failed builds, GitHub App changes, and, for organizations that still have credit, low or used-up credit) and carry out an account deletion request.
+
 We do not use information for other purposes.
 
 ## 3. Retention and deletion
@@ -58,11 +62,13 @@ When we block or limit a connection from a job, the recorded destination (host, 
 
 In the audit records of web sign-ins and Dodo Payments pages, the IP address is removed after 5 years, and the other details are kept while the account exists. IP addresses in other sign-in and security records are kept while the account exists. In job records and records of settings changes, the IP address is removed after 5 years. Service request logs, including the IP address, are kept for up to 400 days, then deleted.
 
-Job records, and error reports and feedback received from retired software, are kept while the account exists. To delete this information or the whole account, email support@xenobox.dev. We delete within 30 days of the request. Legal retention periods apply to payment records as stated above.
+Job records, and error reports and feedback received from retired software, are kept while the account exists. To delete the whole account, use **Delete account** in the iOS app or email support@xenobox.dev. To delete only some of this information, email support@xenobox.dev. We delete within 30 days of the request. Legal retention periods apply to payment records as stated above.
 
 GitHub primary email and profile name are kept while the account exists. Signing in from a live job page, a connected tool, or retired software refreshes them from GitHub.
 
 When you sign in from a live job page, a connected tool, or retired software, we store the GitHub access token, and the refresh token if GitHub issues one, in encrypted form. We use them to check your GitHub organizations, your role in them, and your access to repositories, and we renew them with GitHub. They are kept until a later sign-in or renewal replaces them or the account is deleted. An expired token can no longer be used, but the stored copy is not deleted at that time. You can revoke our access at any time in your GitHub settings. Signing in to the console does not store a GitHub token.
+
+iOS app: The push notification token is deleted when you sign out, delete the app data, or turn notifications off and open the app again. A sign-in not used for 60 days expires, and it is removed together with its token the next time someone signs in to the app.
 
 On your computer, retired software may have left sign-in credentials that only your user account can read, and up to 20 unsent error reports, in its settings folder. Delete that folder to remove them.
 
@@ -81,6 +87,8 @@ Information past its retention period is deleted from the database or made unide
 For payment processing we send billing email, organization identifier, the GitHub account number and IP address of the person who adds a card, usage amounts, and a billing reference for each usage record to Dodo Payments. Dodo Payments handles saved cards, usage charges, usage and credit records, invoices, payment history, and refunds.
 
 For notification email we send recipient email and message body to Resend (United States).
+
+iOS app notifications: We send the push notification token, the notification text, and the organization and job identifiers used to open the right screen to Apple Inc. (United States) to deliver notifications to your iPhone. The text can include the organization name and the repository name.
 
 Servers: We entrust storage and processing of accounts, job records and execution logs, billing records, and database backups, and delivery of the API (Amazon CloudFront), to Amazon Web Services (Seoul region).
 
@@ -116,6 +124,8 @@ Backup storage: Recipient is Cloudflare, Inc. (United States, 101 Townsend St, S
 
 Notification email: Recipient is Resend (Plus Five Five, Inc., United States, support@resend.com) and the transfer country is the United States. Items are recipient email and message body, transferred over encrypted connection (HTTPS) each time email is sent. Purpose is sending notification email. Resend keeps email only as long as needed to deliver and meet legal obligations ([Resend privacy policy](https://resend.com/legal/privacy-policy)). Transaction notices required for the service cannot be opted out. To refuse transfer, do not add a card or run jobs. No information is transferred in that case.
 
+iOS app notifications: Recipient is Apple Inc. (United States, [Apple privacy policy](https://www.apple.com/legal/privacy/)). Items are the push notification token, the notification text, which can include the organization name and the repository name, and the organization and job identifiers used to open the right screen. Transferred over encrypted connection (HTTPS) each time a notification is sent. Purpose is delivering notifications to your iPhone. Retention follows Apple's privacy policy. To refuse transfer, do not allow notifications, or turn them off in iPhone Settings and open the app again. The rest of the app keeps working.
+
 Sign-in: Recipient is GitHub, Inc. (United States, [GitHub general privacy statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement)). Items are the one-time authorization code for the sign-in request and the approved GitHub access token (used to read your login name, account number, primary email, profile name, and GitHub organizations). Transferred over encrypted connection (HTTPS) when you sign in with GitHub. Purpose is user identification. GitHub's retention follows its privacy notice. The company does not store the access token when you sign in to the console. When you sign in from a live job page, a connected tool, or retired software, the company stores it encrypted as described in Section 3. To refuse transfer, do not sign in. No information is transferred but you cannot use the service.
 
 Product analytics: Recipient is Mixpanel, Inc. (United States, [Mixpanel privacy policy](https://mixpanel.com/legal/privacy-policy)). Items are the numeric ID of the GitHub organization, payment amount, a hash of the payment ID, event timestamps, and an internal account flag (source code, repository content, logs, commands, environment variables, and personal email addresses are not sent). Transferred over encrypted connection (HTTPS) when company servers record a payment. Purpose is product analytics to improve the service. Retention follows the [Mixpanel privacy policy](https://mixpanel.com/legal/privacy-policy). To refuse, do not use the service. Events are not sent but you cannot use the service.
@@ -124,7 +134,7 @@ Product analytics: Recipient is Mixpanel, Inc. (United States, [Mixpanel privacy
 
 You may request access, correction, deletion, or suspension of processing of your personal information at any time. Email support@xenobox.dev and we process without delay and reply by email.
 
-Account deletion: There is no self-service deletion. Email support@xenobox.dev from your GitHub account email or with your GitHub username. We delete the account and personal information within 30 days of the request. Payment and contract records are kept for the period required by law as in Section 3. For billing errors, follow the [Refund Policy](/about/refund-policy).
+Account deletion: In the iOS app, open **Account** and choose **Delete account**. You can also email support@xenobox.dev from your GitHub account email or with your GitHub username. We delete the account and personal information within 30 days of the request. Payment and contract records are kept for the period required by law as in Section 3. For billing errors, follow the [Refund Policy](/about/refund-policy).
 
 ## 6-1. Children under 14
 
