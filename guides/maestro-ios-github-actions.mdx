@@ -1,0 +1,205 @@
+---
+title: "Run Maestro iOS tests in GitHub Actions for React Native, Expo and Flutter"
+description: "Build the app for the iOS Simulator, wait for the simulator, run Maestro flows on every pull request, and fix a driver that does not start in time."
+icon: "mobile-screen"
+sidebarTitle: "Maestro iOS tests"
+---
+
+[Maestro](https://docs.maestro.dev) taps through your app like a user, following steps in a YAML file. The same flow format works for React Native, Expo and Flutter. On iOS, Maestro runs on a simulator and does not support physical devices, so the job needs a Mac but no Apple certificate.
+
+The workflow below builds the app, starts the simulator, and only then starts Maestro. A build that shares the CPU with the simulator can keep the Maestro driver from starting in time.
+
+Mac time is $0.03 per minute. See [Pricing](/reference/pricing). To install the app first, see [Quickstart](/quickstart).
+
+<span id="flow" />
+
+## Write a flow
+
+```yaml title=".maestro/smoke.yaml"
+appId: com.example.app
+name: Add one item
+tags:
+  - smoke
+---
+- launchApp:
+    clearState: true
+- tapOn:
+    id: add
+- assertVisible:
+    id: count
+    text: "Count 1"
+```
+
+- `appId` is the bundle ID of the app you build in the job.
+- `clearState` removes the data of the app first, so the flow does not depend on the one before it.
+- `id` matches `testID` in React Native and Expo, and `Semantics(identifier: ...)` in Flutter. Text works too, such as `- tapOn: Increment`, but it breaks when the text changes.
+- The `smoke` tag marks the flows that run on pull requests.
+
+<span id="workflow" />
+
+## Add the workflow
+
+This is the complete file for Expo. For React Native and Flutter, change only the [build step](#build).
+
+```yaml title=".github/workflows/maestro.yml"
+name: Maestro iOS
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  maestro:
+    runs-on: xenobox-macos-latest
+    timeout-minutes: 45
+    env:
+      SCHEME: App
+      SIM_DEVICE: iPhone 17
+      SIM_OS: "27.2"
+      MAESTRO_VERSION: 2.14.0
+      MAESTRO_SHA256: 8ec4d45b57d8fe1cabac5063fba93fe8badd1b0768a01918be2c192b28b96500
+      MAESTRO_DRIVER_STARTUP_TIMEOUT: "300000"
+      MAESTRO_CLI_NO_ANALYTICS: "true"
+    steps:
+      - uses: actions/checkout@v4
+      - name: Find the simulator
+        run: |
+          udid=$(xcrun simctl list devices available -j | jq -r \
+            --arg os "SimRuntime.iOS-${SIM_OS/./-}" --arg name "$SIM_DEVICE" '
+            [.devices | to_entries[] | select(.key | endswith($os))
+              | .value[] | select(.name == $name) | .udid][0] // empty')
+          if [ -z "$udid" ]; then
+            echo "::error::$SIM_DEVICE with iOS $SIM_OS is not on this runner"
+            exit 1
+          fi
+          echo "SIM_UDID=$udid" >> "$GITHUB_ENV"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Build the app
+        run: |
+          npm ci
+          npx expo prebuild --platform ios
+          xcodebuild build -workspace ios/*.xcworkspace -scheme "$SCHEME" \
+            -configuration Release -destination "id=$SIM_UDID" \
+            -derivedDataPath build ARCHS=arm64
+          echo "APP_PATH=$(ls -d "$PWD"/build/Build/Products/Release-iphonesimulator/*.app)" >> "$GITHUB_ENV"
+      - name: Install Maestro
+        run: |
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/maestro.zip" \
+            "https://github.com/mobile-dev-inc/maestro/releases/download/cli-$MAESTRO_VERSION/maestro.zip"
+          echo "$MAESTRO_SHA256  $RUNNER_TEMP/maestro.zip" | shasum -a 256 -c
+          unzip -q "$RUNNER_TEMP/maestro.zip" -d "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/maestro/bin" >> "$GITHUB_PATH"
+      - name: Boot the simulator and install the app
+        timeout-minutes: 5
+        run: |
+          xcrun simctl bootstatus "$SIM_UDID" -b
+          xcrun simctl install "$SIM_UDID" "$APP_PATH"
+      - name: Run the flows
+        timeout-minutes: 20
+        run: |
+          maestro --device "$SIM_UDID" test \
+            --format junit --output maestro-results/report.xml \
+            --test-output-dir maestro-results \
+            ${{ github.event_name == 'pull_request' && '--include-tags smoke' || '' }} .maestro
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: maestro-results
+          path: maestro-results
+```
+
+| Step | Why |
+|---|---|
+| Find the simulator | A wrong name or iOS version stops the job here, before the build. Pick a pair from [Simulator devices](/reference/hardware#simulators) |
+| Build the app | Runs before the simulator starts, so they do not share the CPU |
+| Install Maestro | Downloads one version and checks its SHA-256, so an update cannot change your tests overnight |
+| Boot the simulator and install the app | `bootstatus -b` waits until the simulator is ready. `simctl boot` returns earlier |
+| Run the flows | Pull requests run the flows with the `smoke` tag. A push to `main` runs all of them |
+
+Java 17, which Maestro needs, is already on every XenoBox Mac. To update Maestro, change `MAESTRO_VERSION` and `MAESTRO_SHA256` together. The new value is in `checksums_sha256.txt` on the [release page](https://github.com/mobile-dev-inc/maestro/releases).
+
+<span id="build" />
+
+## Change the build step for your framework
+
+<Tabs>
+  <Tab title="React Native">
+    Set `SCHEME` to the name of your scheme and replace **Build the app**:
+
+    ```yaml
+          - name: Build the app
+            run: |
+              npm ci
+              (cd ios && pod install)
+              xcodebuild build -workspace ios/*.xcworkspace -scheme "$SCHEME" \
+                -configuration Release -destination "id=$SIM_UDID" \
+                -derivedDataPath build ARCHS=arm64
+              echo "APP_PATH=$(ls -d "$PWD"/build/Build/Products/Release-iphonesimulator/*.app)" >> "$GITHUB_ENV"
+    ```
+
+    Keep `Release`. A Debug build looks for a Metro server when it starts, and the job has none.
+  </Tab>
+  <Tab title="Flutter">
+    Remove `SCHEME` and the `actions/setup-node` step, and replace **Build the app**:
+
+    ```yaml
+          - uses: subosito/flutter-action@v2
+            with:
+              channel: stable
+              cache: true
+          - name: Build the app
+            run: |
+              flutter pub get
+              flutter build ios --simulator --debug
+              echo "APP_PATH=$PWD/build/ios/iphonesimulator/Runner.app" >> "$GITHUB_ENV"
+    ```
+
+    Keep `--debug`. Flutter does not build a release app for the simulator.
+  </Tab>
+</Tabs>
+
+<span id="results" />
+
+## Read the results
+
+A failed flow ends the step with exit code 1 and prints its name and the reason:
+
+```text
+[Failed] Count jumps to five (40s) (Assertion is false: "Count 5", id: count is visible)
+[Passed] Add one item (21s)
+
+1/2 Flow Failed
+```
+
+The `maestro-results` artifact is saved for passed and failed runs. It has `report.xml` in JUnit format and a folder per flow with the logs, and for a failed flow a screenshot of the step that failed.
+
+<span id="problems" />
+
+## Fix common failures
+
+| You see | Cause and fix |
+|---|---|
+| `iOS driver not ready in time, consider increasing timeout by configuring MAESTRO_DRIVER_STARTUP_TIMEOUT env variable` | The helper app that Maestro starts on the simulator was not ready in time. Build before you boot, as above. If it still happens, raise `MAESTRO_DRIVER_STARTUP_TIMEOUT`. The value is in milliseconds. Without it, Maestro 2.14.0 waits 2 minutes on iOS |
+| `Failed to get app binary directory for bundle com.example.app` | No app with that `appId` is installed. Compare it with the bundle ID of the app you built. In our test Maestro printed this and did not exit, so keep `timeout-minutes` on the step |
+| `Include / Exclude tags did not match any Flows` | No flow has the `smoke` tag. The step fails, so a pull request cannot pass without running a flow. Add the tag to at least one flow |
+| The app opens on a red error screen that says it has no script or bundle | A Debug build of React Native or Expo has no JavaScript inside. Build with `-configuration Release` |
+| `is not on this runner` | The simulator name or iOS version is not in the image. Pick a pair from [Simulator devices](/reference/hardware#simulators) |
+
+<span id="time" />
+
+## Keep pull requests fast
+
+Give the `smoke` tag only to the flows that must work in every version, such as sign-in and checkout. The rest run after the merge. On December 26, 2026, a new app with one short flow took this long in each step:
+
+| App | Build | Simulator and install | Flows |
+|---|---|---|---|
+| Expo SDK 58 | 134 s | 40 s | 49 s |
+| React Native 0.89 | 99 s | 20 s | 45 s |
+| Flutter 3.50 | 73 s | 54 s | 34 s |
+
+Your app takes longer to build. Do not add more simulators to make the flows faster: they share one Mac. [Measure it first](/guides/ios-ui-tests-fail-in-parallel#count).
+
+Related: [Expo iOS build](/guides/expo-ios-github-actions), [React Native iOS build](/guides/react-native-ios-github-actions), [Flutter iOS build](/guides/flutter-build-ios-github-actions), [UI tests that fail in parallel](/guides/ios-ui-tests-fail-in-parallel). Questions: [support@xenobox.dev](mailto:support@xenobox.dev).
