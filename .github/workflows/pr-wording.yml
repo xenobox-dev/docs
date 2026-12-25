@@ -1,0 +1,29 @@
+name: PR wording
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, edited, synchronize, reopened, ready_for_review]
+permissions:
+  contents: read
+  pull-requests: read
+concurrency:
+  group: pr-wording-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  wording:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Test the check
+        run: node --test .github/scripts/pr-wording.test.mjs
+      - name: Check the branch, PR text and new commit messages
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          curl -fsS --retry 5 --retry-all-errors -H "authorization: Bearer $GH_TOKEN" -H 'accept: application/vnd.github+json' "https://api.github.com/repos/$GITHUB_REPOSITORY/pulls/$NUMBER" > "$RUNNER_TEMP/pull.json"
+          node .github/scripts/pr-wording.mjs "$RUNNER_TEMP/pull.json" 'HEAD^2' --not 'HEAD^1'
