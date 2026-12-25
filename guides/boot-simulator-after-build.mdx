@@ -1,0 +1,103 @@
+---
+title: "Boot the iOS Simulator after the build in CI"
+description: "Compile first with build-for-testing, then boot the simulator, then run the tests with test-without-building, so the boot and the compiler do not share the CPU."
+icon: "layer-group"
+sidebarTitle: "Boot the simulator after the build"
+---
+
+A simulator that boots while Xcode compiles takes CPU time from the compiler, and the compiler takes it from the boot. On a busy Mac this can end in a slow build, a slow boot, or a first test that times out.
+
+This guide splits the job into three steps that run one after another: build, boot, test. Use it when a workflow boots the simulator early, or when tests are flaky right after the simulator starts.
+
+Mac time is $0.03/min. See [Pricing](/reference/pricing). To install the app first, see [Quickstart](/quickstart).
+
+<span id="workflow" />
+
+## Add the workflow
+
+Replace `SCHEME` with [your scheme](/quickstart#scheme). It must have a test target. For `SIM_DEVICE` and `SIM_OS`, pick a pair from [Simulator devices](/reference/hardware#simulators).
+
+```yaml title=".github/workflows/ios-test.yml"
+name: iOS test
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: xenobox-macos-latest
+    timeout-minutes: 30
+    env:
+      SCHEME: App
+      SIM_DEVICE: iPhone 17
+      SIM_OS: "27.2"
+    steps:
+      - uses: actions/checkout@v4
+      - name: Find the simulator
+        run: |
+          udid=$(xcrun simctl list devices available -j | jq -r \
+            --arg os "SimRuntime.iOS-${SIM_OS/./-}" --arg name "$SIM_DEVICE" '
+            [.devices | to_entries[] | select(.key | endswith($os))
+              | .value[] | select(.name == $name) | .udid][0] // empty')
+          if [ -z "$udid" ]; then
+            echo "::error::$SIM_DEVICE with iOS $SIM_OS is not on this runner"
+            xcrun simctl list devices available
+            exit 1
+          fi
+          echo "SIM_UDID=$udid" >> "$GITHUB_ENV"
+      - name: Build
+        run: |
+          xcodebuild build-for-testing -scheme "$SCHEME" \
+            -destination "platform=iOS Simulator,id=$SIM_UDID"
+      - name: Boot the simulator
+        timeout-minutes: 5
+        run: xcrun simctl bootstatus "$SIM_UDID" -b
+      - name: Test
+        run: |
+          xcodebuild test-without-building -scheme "$SCHEME" \
+            -destination "platform=iOS Simulator,id=$SIM_UDID"
+```
+
+With CocoaPods, run `pod install` before **Build** and add `-workspace App.xcworkspace` to both `xcodebuild` commands.
+
+| Step | What it does |
+|---|---|
+| Find the simulator | Looks up the device ID and does not boot it. A wrong name or iOS version stops the job here, before the build |
+| Build | Compiles the app and the tests. If the code does not compile, the job ends without booting a simulator |
+| Boot the simulator | `bootstatus -b` boots the device and waits until it is ready. `simctl boot` alone returns earlier |
+| Test | Runs the tests that **Build** compiled. It does not compile again |
+
+Keep the scheme, the destination and any `-configuration` or `-derivedDataPath` the same in **Build** and **Test**. Otherwise **Test** does not find the build.
+
+<span id="existing" />
+
+## Change a workflow you already have
+
+1. Find the steps that start a simulator. Look for `simctl boot`, `simctl bootstatus` and `open -a Simulator`, also in scripts and in fastlane.
+2. Move them below the build. If a step also looks up the device ID, keep the lookup above the build and move only the boot. The [simulator check](/reference/hardware#simulator-check) is one of these steps.
+3. Replace `xcodebuild test` with `build-for-testing` above the boot and `test-without-building` below it. `xcodebuild test` does both in one command, so there is no place for the boot in between.
+4. Move the steps that need a running simulator, such as `simctl ui`, `simctl privacy` and `simctl install`, below the boot.
+
+<span id="compare" />
+
+## Compare both orders
+
+The effect depends on the project and on how much CPU the build uses. If the build leaves CPU free, booting early can finish sooner. Run each order a few times and compare the times of the steps:
+
+```bash
+gh run view <run-id> --json jobs \
+  --jq '.jobs[].steps[] | "\((.completedAt | fromdate) - (.startedAt | fromdate))s \(.name)"'
+```
+
+Compare the sum of **Build**, **Boot the simulator** and **Test**, not one step alone. The first run after a change can be slower, because it has less in the [cache](/mac-runner#cache).
+
+<span id="skip" />
+
+## When you do not need this
+
+- **The job only builds.** It needs no simulator. Leave out the boot.
+- **Tests run in parallel on several simulators.** With `-parallel-testing-enabled YES`, Xcode boots its own copies of the device when the tests start. Keep the split between build and test, and leave out **Boot the simulator**.
+
+Related: [Run iOS Simulator tests](/guides/github-actions-ios-simulator), [Test failure diagnostics](/mac-runner#test-diagnostics). Questions: [support@xenobox.dev](mailto:support@xenobox.dev).
