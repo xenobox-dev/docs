@@ -20,7 +20,7 @@ For personal repositories, create a free GitHub organization, transfer the repo 
 Then an owner or admin adds a card in the [XenoBox console](https://console.xenobox.dev/). Mac time is $0.03 per minute. See [Pricing](/reference/pricing) and [Before you pay](/reference/before-you-pay). Permissions the app requests are in [GitHub app permissions](/mac-runner/github-app).
 
 <Note>
-  Personal repos work like org repos with the xenobox.dev app. Create a free GitHub organization, transfer the repo, and install the app. Usage and charges are per organization. See [Personal and organization accounts](/mac-runner#accounts).
+  XenoBox only runs jobs for GitHub organizations. Move the repository to a free GitHub organization first. Usage and charges are per organization. See [Personal and organization accounts](/mac-runner#accounts).
 </Note>
 
 <Accordion title="Organization not showing in the console?">
@@ -73,10 +73,13 @@ on:
 jobs:
   build:
     runs-on: xenobox-macos-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - run: xcodebuild -scheme App -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build
 ```
+
+`timeout-minutes: 30` ends a stuck job after 30 minutes. Without it, the job can run, and be billed, for up to 360 minutes. Raise it if your build needs longer.
 
 <span id="scheme" />
 
@@ -94,13 +97,21 @@ xcodebuild -list -workspace App.xcworkspace
 `xenobox-macos-latest` is the only label to use. See [Labels](/mac-runner#labels).
 
 <Accordion title="Hand off to a coding agent">
-  Paste organization name (or `owner/repo` for one repo), a dash, and this URL into Claude Code, Codex, or Cursor.
+  To move one repository, paste this line into Claude Code, Codex, Cursor or any coding agent that can run shell commands, from inside your repository folder:
+
+  ```text
+  Move this repository's macOS jobs to XenoBox and open a pull request. The steps are at https://docs.xenobox.dev/start.md
+  ```
+
+  You review and merge the pull request. See [Agent setup](/start).
+
+  To move every repository of an organization, paste its name and this address instead:
 
   ```text
   my-org - https://docs.xenobox.dev/runner-setup
   ```
 
-  The agent opens one PR per repository changing only macOS `runs-on` lines. You review and merge. See [Agent runner setup](/runner-setup).
+  The agent shows you a plan first, then opens one pull request per repository. See [Agent runner setup](/runner-setup).
 </Accordion>
 
 </Step>
@@ -133,7 +144,7 @@ The VM disk is separate from this storage. It has at least 71 GB free when a job
 
 <CardGroup cols={2}>
   <Card title="Mac runners" icon="github" href="/mac-runner">
-    Labels, cache, one run per branch
+    Labels, cache, older runs on a pull request
   </Card>
   <Card title="Pricing" icon="circle-dollar" href="/reference/pricing">
     Per-minute rate and what is not billed
