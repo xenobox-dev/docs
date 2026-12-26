@@ -35,7 +35,7 @@ XenoBox works with repositories that belong to a [GitHub organization](/guides/p
 
 ### Intel binaries
 
-XenoBox Macs are Apple silicon. They can **build** an `x86_64` binary, because Xcode includes the macOS SDK for both chips. To **test** that binary on an Intel Mac, keep a test job on GitHub's `macos-15-intel` label. GitHub plans to offer that label [until August 2027](https://github.com/actions/runner-images/issues/13045).
+XenoBox Macs are Apple silicon. They can **build** an `x86_64` binary, because Xcode includes the macOS SDK for both chips. To **test** that binary on an Intel Mac, keep a test job on GitHub's `macos-15-intel` label. GitHub plans to [retire that label on November 29, 2027](https://github.com/actions/runner-images/issues/15456). After that, use [`macos-26-intel`](https://github.com/actions/runner-images/issues/13739).
 
 If a dependency links to a library from Homebrew, the `x86_64` build fails on an Apple silicon Mac, because Homebrew installs the `arm64` version there. Build that library from source for both targets, or leave the Intel job where it is.
 

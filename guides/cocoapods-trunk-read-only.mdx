@@ -36,6 +36,8 @@ cd ios && pod outdated
 
 ## Flutter
 
+`flutter build ios` runs only on macOS. Run these commands on a Mac, or as steps of a job on `xenobox-macos-latest`:
+
 ```bash
 flutter --version
 flutter config --enable-swift-package-manager
@@ -82,7 +84,7 @@ jobs:
           xcodebuild -workspace ios/App.xcworkspace -scheme App -destination 'platform=iOS Simulator,name=iPhone 17' build
 ```
 
-With CocoaPods, pass the `.xcworkspace` file with `-workspace`, as above. With `-project`, the build leaves the pods out and can fail with missing headers or modules. Unity projects use `ios/Unity-iPhone.xcworkspace` and the scheme `Unity-iPhone`.
+With CocoaPods, pass the `.xcworkspace` file with `-workspace`, as above. With `-project`, the build leaves the pods out and can fail with missing headers or modules. Flutter projects use `ios/Runner.xcworkspace` and the scheme `Runner`. Unity projects use `ios/Unity-iPhone.xcworkspace` and the scheme `Unity-iPhone`.
 
 ```yaml title=".github/workflows/pod-check.yml"
 name: Pod check
