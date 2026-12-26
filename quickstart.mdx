@@ -97,7 +97,7 @@ xcodebuild -list -workspace App.xcworkspace
 `ARCHS=arm64` builds the app for Apple silicon simulators only. Without it, this destination can compile the app a second time for Intel simulators. Remove it if you need an Intel simulator build, or if a dependency does not support arm64 simulators.
 
 <Note>
-  Workflows can have multiple jobs, and matrices can list several `runs-on` values. Change the Apple silicon macOS values from the table; leave Intel macOS, `ubuntu-…` and `windows-…` values as they are.
+  Workflows can have multiple jobs, and matrices can list several `runs-on` values. Change the macOS values as the table says. Leave current Intel labels such as `macos-15-intel`, and `ubuntu-…` and `windows-…` values, as they are.
 </Note>
 
 `xenobox-macos-latest` is the only label to use. See [Labels](/mac-runner#labels).
