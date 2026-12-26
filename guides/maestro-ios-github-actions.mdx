@@ -39,7 +39,7 @@ tags:
 
 ## Add the workflow
 
-This is the complete file for Expo. For React Native and Flutter, change only the [build step](#build).
+This is the complete file for an Expo app that uses CocoaPods. Set `SCHEME` to the name of the `.xcodeproj` file that `prebuild` writes, without the extension. If your app config has `"useCocoaPods": false`, or for React Native and Flutter, also change the [build step](#build).
 
 ```yaml title=".github/workflows/maestro.yml"
 name: Maestro iOS
@@ -81,6 +81,7 @@ jobs:
         run: |
           npm ci
           npx expo prebuild --platform ios
+          (cd ios && pod install)
           xcodebuild build -workspace ios/*.xcworkspace -scheme "$SCHEME" \
             -configuration Release -destination "id=$SIM_UDID" \
             -derivedDataPath build ARCHS=arm64
@@ -126,6 +127,20 @@ Java 17, which Maestro needs, is already on every XenoBox Mac. To update Maestro
 ## Change the build step for your framework
 
 <Tabs>
+  <Tab title="Expo without CocoaPods">
+    New Expo SDK 59 apps have `"useCocoaPods": false` in the app config and use [Swift Package Manager](/guides/expo-ios-github-actions#swift-package-manager). Leave out `pod install` and build the project file. Replace **Build the app**:
+
+    ```yaml
+          - name: Build the app
+            run: |
+              npm ci
+              npx expo prebuild --platform ios
+              xcodebuild build -project "ios/$SCHEME.xcodeproj" -scheme "$SCHEME" \
+                -configuration Release -destination "id=$SIM_UDID" \
+                -derivedDataPath build ARCHS=arm64
+              echo "APP_PATH=$(ls -d "$PWD"/build/Build/Products/Release-iphonesimulator/*.app)" >> "$GITHUB_ENV"
+    ```
+  </Tab>
   <Tab title="React Native">
     Set `SCHEME` to the name of your scheme and replace **Build the app**:
 

@@ -73,8 +73,17 @@ jobs:
           node-version: "22"
       - run: npm ci
       - run: npx expo prebuild --platform ios
+      - run: cd ios && pod install
       - run: bash scripts/build-ios.sh
 ```
+
+If your app config has `"useCocoaPods": false`, the default for new Expo SDK 59 apps, leave out the `pod install` step and build the project file. In `scripts/build-ios.sh`, replace the `-workspace` and `-scheme` lines with this one. `MyApp` is the name of the `.xcodeproj` file that `prebuild` writes:
+
+```bash
+  xcodebuild -project ios/MyApp.xcodeproj -scheme MyApp \
+```
+
+See [Expo SDK 59 and Swift Package Manager](/guides/expo-ios-github-actions#swift-package-manager).
 
 A retry is not a sure fix. In the report above, the build failed on every retry. If yours does too, raise the limit.
 

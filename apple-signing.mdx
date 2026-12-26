@@ -197,6 +197,7 @@ Run it the first time from the **Actions** tab with **Create the certificate and
 - For a widget or another extension, pass every bundle ID to `app_identifier` as a list and repeat `update_code_signing_settings` for each target.
 - The build number is the workflow run number. If App Store Connect already has a higher number for this version, raise `MARKETING_VERSION`.
 - For Flutter, Expo and React Native, also make the changes in [Flutter, Expo and React Native](#frameworks).
+- For Unity, use the lane in [Sign iOS and upload to TestFlight](/guides/unity-ios-macos#ios-sign) instead. A Unity project does not read `CURRENT_PROJECT_VERSION`.
 
 Keep signing out of pull request jobs. Run simulator tests there, which need no certificate:
 
@@ -252,16 +253,33 @@ Keep `distribution.key` and the `.p12` somewhere safe and out of the repository.
 | `ASC_ISSUER_ID` | Issuer ID shown above the key list |
 | `ASC_KEY_P8` | The `.p8` file, Base64 encoded |
 
-Run this in the repository, in a folder that holds only these files. On macOS, write `base64 -i` instead of `base64 -w0`. The commands without a value ask for it.
+Run this in the repository, in a folder that holds only these files. The commands without a value ask for it.
 
-```bash
-base64 -w0 distribution.p12 | gh secret set APPLE_CERTIFICATE_P12_BASE64
-for file in *.mobileprovision; do base64 -w0 "$file"; echo; done | gh secret set APPLE_PROFILES_BASE64
-base64 -w0 AuthKey_*.p8 | gh secret set ASC_KEY_P8
-gh secret set APPLE_CERTIFICATE_PASSWORD
-gh secret set ASC_KEY_ID
-gh secret set ASC_ISSUER_ID
-```
+<Tabs>
+  <Tab title="Linux, macOS or Git Bash">
+    On macOS, write `base64 -i` instead of `base64 -w0`.
+
+    ```bash
+    base64 -w0 distribution.p12 | gh secret set APPLE_CERTIFICATE_P12_BASE64
+    for file in *.mobileprovision; do base64 -w0 "$file"; echo; done | gh secret set APPLE_PROFILES_BASE64
+    base64 -w0 AuthKey_*.p8 | gh secret set ASC_KEY_P8
+    gh secret set APPLE_CERTIFICATE_PASSWORD
+    gh secret set ASC_KEY_ID
+    gh secret set ASC_ISSUER_ID
+    ```
+  </Tab>
+  <Tab title="Windows PowerShell">
+    ```powershell
+    function b64($path) { [Convert]::ToBase64String([IO.File]::ReadAllBytes((Resolve-Path $path))) }
+    b64 distribution.p12 | gh secret set APPLE_CERTIFICATE_P12_BASE64
+    Get-ChildItem *.mobileprovision | ForEach-Object { b64 $_.FullName } | gh secret set APPLE_PROFILES_BASE64
+    b64 AuthKey_*.p8 | gh secret set ASC_KEY_P8
+    gh secret set APPLE_CERTIFICATE_PASSWORD
+    gh secret set ASC_KEY_ID
+    gh secret set ASC_ISSUER_ID
+    ```
+  </Tab>
+</Tabs>
 
 ### Add the workflow file
 
@@ -359,7 +377,7 @@ jobs:
 
           profiles="$HOME/Library/Developer/Xcode/UserData/Provisioning Profiles"
           mkdir -p "$profiles"
-          for encoded in $APPLE_PROFILES_BASE64; do
+          for encoded in $(printf '%s' "$APPLE_PROFILES_BASE64" | tr -d '\r'); do
             printf '%s' "$encoded" | base64 --decode > "$signing/profile" || true
             security cms -D -i "$signing/profile" -o "$signing/profile.plist" 2> /dev/null || fail "APPLE_PROFILES_BASE64 must hold each .mobileprovision file as one line of Base64"
             read_profile() { plutil -extract "$1" raw -o - "$signing/profile.plist"; }
@@ -414,7 +432,14 @@ jobs:
 
 - The first step stops the job before the build if a secret is missing, the `.p12` does not open, or a profile has expired, is not an App Store Connect profile or does not include the certificate.
 - Each target gets the profile for its own bundle ID. Swift packages get none, so they do not fail with "does not support provisioning profiles".
-- The build number is the workflow run number and attempt, for example `42.1`. It applies when the targets read `CURRENT_PROJECT_VERSION`, which is the Xcode default. Flutter and Expo projects do not: see [Flutter, Expo and React Native](#frameworks).
+- The build number is the workflow run number and attempt, for example `42.1`. It applies when the targets read `CURRENT_PROJECT_VERSION`, which is the Xcode default. Flutter, Expo and Unity projects do not. For Flutter and Expo, see [Flutter, Expo and React Native](#frameworks).
+- Unity writes a fixed build number into `Info.plist`. If your exported project is in `ios`, add this step before **Archive**:
+
+  ```yaml
+        - name: Set the Unity build number
+          run: /usr/libexec/PlistBuddy -c "Set :CFBundleVersion $GITHUB_RUN_NUMBER.$GITHUB_RUN_ATTEMPT" ios/Info.plist
+  ```
+
 - With CocoaPods, add a `pod install` step before **Archive** and replace `-project "$PROJECT"` with `-workspace App.xcworkspace`.
 - To use the other Xcode version, see [Xcode selection](/guides/ios-toolchain-after-switching#xcode).
 - The upload step goes by the text `UPLOAD SUCCEEDED`, not the exit code. Some `altool` versions [exit with 0 after a failed upload](https://github.com/fastlane/fastlane/issues/29739), and some [report an error after a successful one](https://github.com/fastlane/fastlane/issues/30130).

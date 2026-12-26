@@ -48,6 +48,14 @@ To see the free space in your own job, add this step:
 
 We plan to add Apple M6 VMs to `xenobox-macos-latest`, with 6 vCPU and 11 GB of memory per job. They are not available yet. You will not need to change `runs-on`.
 
+<span id="location" />
+
+## Where the Macs are
+
+The Macs that run your jobs are in South Korea. There are no Macs in another country, and you cannot choose a location. If your rules need builds to run in another country, keep those jobs where they run now.
+
+The XenoBox servers and database are on Amazon Web Services in Seoul. [All sub-processors](/about/sub-processors) lists the other companies that process data and their regions.
+
 <span id="assignment" />
 
 ## Which machine runs a job
@@ -172,3 +180,12 @@ These command line tools are on every Mac:
 Tool versions change when we update the image. If your build needs an exact version, install or pin it in the workflow.
 
 Install anything not in this table in a step, even if one job already had it. For example, `command -v gradle || brew install gradle`.
+
+<span id="vm-limits" />
+
+## Rosetta 2 and virtual machine limits
+
+Check these before you move a Mac app or a job that runs Intel programs:
+
+- **Rosetta 2:** it is installed on the current macOS 27.2.1 image, so a tool built only for `x86_64` can run. The Mac is still Apple silicon. To test the Intel part of your app on an Intel Mac, keep that job on GitHub's `macos-15-intel` label. See [Intel binaries](/guides/macos-release-matrix#intel).
+- **Text recognition with Vision:** on macOS 27, `VNRecognizeTextRequest` fails in a virtual machine at `.accurate`, its default level. The `.fast` level works. See [Text recognition with Vision](/reference/before-you-pay#vision-text-recognition).
