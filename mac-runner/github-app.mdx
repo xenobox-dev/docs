@@ -19,10 +19,10 @@ The app slug is `xenobox-dev` and the only subscription event is `workflow_job`.
 |---|---|---|
 | Actions | Write | Run jobs, cancel, re-run failed jobs, check runs |
 | Contents | Write | GitHub grants this for every file in the repos you select. XenoBox only reads [workflow files, branches and tags](#what-contents-allows-and-what-xenobox-uses) with it |
-| Emails | Read | Email addresses linked to the account |
+| Emails | Read | The verified primary email of the person who signs in. XenoBox sends payment receipts and transaction notices to it. You can sign in without it |
 | Members | Read | Organization members and roles |
 | Metadata | Read | Basic repo metadata |
-| Organization self-hosted runners | Write | Register and remove org runners |
+| Organization self-hosted runners | Write | Register and remove org runners. This is an organization permission, so **Only select repositories** does not limit it |
 | Pull requests | Write | Comment on a PR when a job is refused, a job fails, or its `runs-on` label looks mistyped |
 | Workflows | Write | Not used today. XenoBox does not change your workflow files |
 
@@ -68,7 +68,7 @@ We do not provide fixed egress IPs. There is no XenoBox address to put on a comp
 |---|---|
 | GitHub | Only APIs from the permission table above. For Contents, see [what XenoBox uses](#what-contents-allows-and-what-xenobox-uses) |
 | Job Mac | The checkout your workflow gets, and URLs that job calls itself |
-| XenoBox | Actions cache entries and sticky disks from your jobs. GitHub passes the secrets your workflow uses to the job Mac. XenoBox does not read the environment variables, keychain or `.env` files on your own computer |
+| XenoBox | Actions cache entries and sticky disks from your jobs, and the [destinations each job connected to](/about/privacy-policy): host, IP address, port and amount of data. GitHub passes the secrets your workflow uses to the job Mac. XenoBox does not read the environment variables, keychain or `.env` files on your own computer |
 | Dodo Payments | Billing email, organization identifier, GitHub account number and IP address of the person who adds a card, usage amounts, and a billing reference for each usage record. Dodo Payments processes card numbers and XenoBox does not store them |
 | Amazon Web Services | Runs the XenoBox servers, database and database backups in the Seoul region: GitHub login name, account number, email, profile name, job records, runner status lines, test results and failure details, and billing records |
 | Cloudflare | Delivers xenobox.dev and console.xenobox.dev and forwards requests to the XenoBox API: IP address, request headers, and request contents, including sign-in cookies and tokens |

@@ -44,10 +44,10 @@ jobs:
           security set-keychain-settings -lut 21600 "$KEYCHAIN"
           security default-keychain -s "$KEYCHAIN"
           security unlock-keychain -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN"
+          trap 'rm -f "$RUNNER_TEMP/cert.p12"' EXIT
           echo "$P12" | base64 --decode > "$RUNNER_TEMP/cert.p12"
           security import "$RUNNER_TEMP/cert.p12" -k "$KEYCHAIN" -f pkcs12 -P "$P12_PASSWORD" -T /usr/bin/codesign
           security set-key-partition-list -S apple-tool:,apple: -s -k "$KEYCHAIN_PASSWORD" "$KEYCHAIN"
-          rm -f "$RUNNER_TEMP/cert.p12"
       - name: Build and sign
         env:
           IDENTITY: "Developer ID Application: <Name> (<Team ID>)"
@@ -87,7 +87,7 @@ This workflow runs when you start it: open **Actions > Notarize > Run workflow**
 
 `notarytool wait` can exit with 0 when Apple rejects the app, so the step also checks for `Accepted` before it staples.
 
-Create the keychain only under `$RUNNER_TEMP` and delete the `.p12` right after import. The VM is wiped when the job ends, but do not `echo` secret values or print them with `set -x`. See [Keep secrets out of logs](/guides/private-packages#logs).
+Create the keychain only under `$RUNNER_TEMP`. The `trap` line deletes the `.p12` when the step ends, including when the import fails. The VM is wiped when the job ends, but do not `echo` secret values or print them with `set -x`. See [Keep secrets out of logs](/guides/private-packages#logs).
 
 The notarization step waits while Apple processes the submission. Waiting time counts as Mac run time and is billed. The maximum job length is 360 minutes. If rejected, find the cause with [Find why notarization was rejected](#why-rejected).
 
@@ -144,7 +144,7 @@ The result JSON includes `id` and `status`. If `status` is `Invalid`, download t
 xcrun notarytool log <ID> --apple-id "$APPLE_ID" --password "$APPLE_PASSWORD" --team-id "$APPLE_TEAM_ID" notary-log.json
 ```
 
-The log JSON `issues` array has one entry per rejection reason. `path` is the file, `message` is the reason, and `status` is `invalid`. Use the strings in the table below to find fixes.
+The log JSON `issues` array has one entry per rejection reason. `path` is the file, `message` is the reason, and `severity` is `error`. An entry with `severity` `warning` does not cause the rejection. Use the strings in the table below to find fixes.
 
 <span id="rejections" />
 
@@ -175,6 +175,11 @@ Stop submitting. The Account Holder should check for agreements to accept at [de
 
 ```bash
 codesign --verify --deep --strict --verbose=2 "$RUNNER_TEMP/app.xcarchive/Products/Applications/MyMacApp.app"
+```
+
+`spctl` also checks notarization. It rejects an app that is signed correctly but not notarized yet, so run it only after Apple has accepted the submission:
+
+```bash
 spctl --assess --type execute --verbose=4 "$RUNNER_TEMP/app.xcarchive/Products/Applications/MyMacApp.app"
 ```
 

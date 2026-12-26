@@ -57,7 +57,7 @@ Plan for 71 GB of free VM disk. The sticky disk and the Actions cache are separa
 
 | Current `runs-on` | Change it? |
 |---|---|
-| `macos-latest`, `macos-26`, `macos-15`, `macos-14`, and the same with `-xlarge` | Yes, to `xenobox-macos-latest` |
+| `macos-latest`, `macos-26`, `macos-15`, `macos-14`, `xcode-27`, and the same with `-xlarge` | Yes, to `xenobox-macos-latest` |
 | `macos-13`, and labels with `-intel` or `-large` | No. XenoBox has Apple silicon only |
 | `ubuntu-*`, `windows-*` | No. XenoBox runs macOS jobs only |
 | `self-hosted` lists or `group:` objects | No. Those are the organization's own machines |

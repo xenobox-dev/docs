@@ -94,15 +94,18 @@ jobs:
             CODE_SIGNING_ALLOWED=NO
 ```
 
-GitHub Actions does not run the files in `ci_scripts` by itself, so the workflow calls `ci_post_clone.sh`. Call `ci_pre_xcodebuild.sh` and `ci_post_xcodebuild.sh` the same way, before and after `xcodebuild`, if you have them. If `ci_scripts` is not at the top of the repository, change both paths.
+GitHub Actions does not run the files in `ci_scripts` by itself, so the workflow calls `ci_post_clone.sh`. Call `ci_pre_xcodebuild.sh` and `ci_post_xcodebuild.sh` the same way, before and after `xcodebuild`, if you have them. Apple's service runs `ci_post_xcodebuild.sh` even when `xcodebuild` fails. To keep that, add `if: ${{ !cancelled() }}` to its step. If `ci_scripts` is not at the top of the repository, change both paths.
+
+If a script stops with `Permission denied`, it is not marked as executable in git. Run `git update-index --chmod=+x ci_scripts/ci_post_clone.sh` and commit the change. Apple's service runs such a file with `zsh`, so also check that its first line names the right shell.
 
 Apple's `CI_` variables are not set here. Replace the ones your scripts read:
 
 | In your scripts | In GitHub Actions |
 |---|---|
 | `CI_PRIMARY_REPOSITORY_PATH` | `GITHUB_WORKSPACE` |
-| `CI_COMMIT` | `GITHUB_SHA` |
-| `CI_BRANCH` or `CI_TAG` | `GITHUB_REF_NAME` |
+| `CI_COMMIT` | `GITHUB_SHA`. On a pull request that is a test merge commit, so use `${{ github.event.pull_request.head.sha }}` there |
+| `CI_BRANCH` | `GITHUB_REF_NAME`. On a pull request, use `GITHUB_HEAD_REF` |
+| `CI_TAG` | `GITHUB_REF_NAME` in a run that a tag started |
 | `CI_BUILD_NUMBER` | `GITHUB_RUN_NUMBER` |
 
 ### 2. Add signing

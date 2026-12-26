@@ -56,12 +56,13 @@ You need `git` and `gh`. Reply in the user's language. Never ask for a password,
 
   | `runs-on` | Plan |
   |---|---|
-  | `macos-latest`, `macos-26`, `macos-15`, `macos-14`, with or without `-xlarge` | Move, unless one of the limits below applies |
+  | `macos-latest`, `macos-26`, `macos-15`, `macos-14`, `xcode-27`, with or without `-xlarge` | Move, unless one of the limits below applies |
   | A macOS label of another hosted runner service | Move |
   | A matrix value that is one of the above | Move that value, leave the other values |
   | `macos-13`, `macos-13-large`, `macos-14-large` | Needs a decision. [GitHub has retired these labels](/guides/github-macos-runner-queue#move-the-job), so the job cannot stay on them. Move it if it can run on Apple silicon. If it must run on an Intel Mac, tell the user to change the label to `macos-15-intel` on GitHub |
   | Any other label ending in `-intel` or `-large` | Leave. These are Intel Macs |
-  | `self-hosted` or a runner `group` | Leave. These are the organization's own machines |
+  | `self-hosted` | Leave. These are the organization's own machines |
+  | A runner `group` | Needs a decision. A group can hold the organization's own machines or GitHub's larger runners. Leave the job if the user says that the machines are their own |
   | An input, a variable, or a call to another workflow | Leave, and tell the user where the value is set |
   | `xenobox-macos-latest` | Already done |
 
@@ -161,12 +162,12 @@ You need `git` and `gh`. Reply in the user's language. Never ask for a password,
 
   Give a Mac job 3 minutes to start. If it is still queued, look at these in order:
 
-  1. **The repository is not in the app's list.** Go back to the four groups above. Once an owner has added it, run `gh run cancel <run-id>`, then `gh run rerun <run-id>`.
+  1. **The repository is not in the app's list.** Go back to the four groups above. Once an owner has added it, run `gh run cancel <run-id>`, wait until `gh run view <run-id>` shows that the run was cancelled, then run `gh run rerun <run-id>`.
   2. **The repository is in the list.** Every Mac may be busy, and waiting costs nothing. Check the [status page](https://status.xenobox.dev).
 
   If the run was cancelled, read `gh pr view <number> --repo <owner>/<repo> --comments`. If a comment says **XenoBox did not start this job**, billing needs attention; an owner or admin fixes it in the [XenoBox console](https://console.xenobox.dev/) and re-runs the job. A run without a pull request has no comment, so check the console.
 
-  If no run appears, the workflow does not start on pull requests. Tell the user which event starts it.
+  If no run appears, read the `on:` block. The workflow may not start on pull requests, or a `branches`, `paths` or `types` filter may leave this one out. A pull request that changes only the workflow file does not match a filter such as `paths: ['Sources/**']`. Tell the user what starts it.
   </Step>
 
   <Step title="Report, then check again after the merge">

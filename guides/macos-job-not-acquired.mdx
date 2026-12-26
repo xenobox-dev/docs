@@ -29,11 +29,13 @@ Either way the outcome is the same. A required check stays failed or missing, br
 
 ## What to do
 
-**Rerun only the failed job.** On the run page choose *Re-run failed jobs*, or from a terminal:
+**Rerun only the failed jobs.** On the run page choose *Re-run failed jobs*, or from a terminal:
 
 ```bash
 gh run rerun <run id> --failed
 ```
+
+This reruns every failed job in the run and the jobs that depend on them. For one job, use `gh run rerun --job <job id>`.
 
 That is fine for an occasional glitch. It does not help when the queue is backed up for hours.
 

@@ -65,6 +65,8 @@ The chip decides, not the size. XenoBox Macs are Apple silicon, so change labels
 | Ends in `-large`, such as `macos-15-large` | No | Intel | `macos_l` |
 | Ends in `-intel`, such as `macos-15-intel` | No | Intel | `actions_macos` |
 
+GitHub's `xcode-27` and `xcode-27-xlarge` labels are Apple silicon too, so change them as well.
+
 `-large` and `-xlarge` look like two sizes of one machine, but they are different chips: `-large` is Intel and `-xlarge` is Apple silicon. The labels are in GitHub's [larger runners reference](https://docs.github.com/en/actions/reference/runners/larger-runners), and the SKUs are in its [runner pricing](https://docs.github.com/en/billing/reference/actions-runner-pricing).
 
 ## Examples by framework
@@ -141,7 +143,7 @@ Full compatibility table: [Mac runner](/mac-runner#migrate). Before paying: [Bef
 
 Before you change `runs-on`:
 
-- **Find every macOS job.** Run `grep -rn "macos-" .github/workflows`. Look at `matrix` values too. If a job calls a reusable workflow in another repository, its `runs-on` line is in that repository.
+- **Find every macOS job.** Run `grep -rnE "macos-|xcode-[0-9]" .github/workflows`. Look at `matrix` values too. If a job calls a reusable workflow in another repository, its `runs-on` line is in that repository.
 - **Leave Intel jobs where they are.** See [Which labels to change](#labels).
 - **Check the Xcode version and simulator names** that each job selects. See [Pin the Xcode version](/guides/ios-toolchain-after-switching#xcode).
 - **Check for a firewall.** If a job connects to a server that accepts only listed IP addresses, read [No fixed outbound IP](#outbound-ip) first.
@@ -155,7 +157,7 @@ When you change it:
 - **Compare a run with the old runner:** the same tests ran, and the job time fits your budget at $0.03 per minute.
 - **Move the release job last,** after one signed build has passed.
 
-To go back, change `runs-on` to the old label and push. If the old label was `macos-14`, use a label GitHub still runs, such as `macos-15`. If you changed a required check name, change it back in the branch rules too, or pull requests wait for a check that no longer runs.
+To go back, change `runs-on` to the old label and push. If the old label was `macos-14`, use a label GitHub still runs, such as `macos-15`. If you changed a required check name, change it back in the branch rules too, or pull requests wait for a check that no longer runs. If you removed `concurrency`, put it back, because GitHub does not cancel older runs without it.
 
 <span id="outbound-ip" />
 

@@ -16,7 +16,7 @@ Sign in to the [XenoBox console](https://console.xenobox.dev/) with GitHub, then
 |---|---|
 | [xenobox.dev](https://github.com/apps/xenobox-dev/installations/new) (name in GitHub Settings > GitHub Apps is xenobox.dev) | Owner of that GitHub organization |
 
-For personal repositories, create a free GitHub organization, transfer the repo there, and install the app. Create a free org at [github.com/organizations/plan](https://github.com/organizations/plan) on the Free plan and transfer personal repos under Settings > General > Transfer ownership.
+For personal repositories, create a free GitHub organization, [transfer the repo there](/guides/personal-vs-org-start), and install the app. Create a free org at [github.com/organizations/plan](https://github.com/organizations/plan) on the Free plan and transfer personal repos under Settings > General > Transfer ownership.
 
 Then an owner or admin selects **Add card** in the [XenoBox console](https://console.xenobox.dev/). Do this before the first run: without a card, the run is cancelled and no Mac job starts. Mac time is $0.03 per minute. See [Pricing](/reference/pricing) and [Before you pay](/reference/before-you-pay). Permissions the app requests are in [GitHub app permissions](/mac-runner/github-app).
 
@@ -46,10 +46,12 @@ For each workflow under `.github/workflows/`, change `runs-on` of the macOS jobs
 | `macos-latest` | `xenobox-macos-latest` |
 | `macos-15` | `xenobox-macos-latest` (it runs macOS 27.2.1. A step that selects an older Xcode or simulator may need to change too) |
 | `macos-14` ([retired by GitHub](https://github.com/actions/runner-images/issues/13518)) | `xenobox-macos-latest`, with the same check for an older Xcode or simulator |
-| `macos-26` | `xenobox-macos-latest` |
+| `macos-26`, `xcode-27` | `xenobox-macos-latest` |
 | Other `macos-…` labels like `macos-15-xlarge` | `xenobox-macos-latest` |
 | `macos-13`, `macos-13-large`, `macos-14-large` | [Retired by GitHub](/guides/github-macos-runner-queue#move-the-job). Use `xenobox-macos-latest` if the job can run on Apple silicon, or `macos-15-intel` on GitHub if it must run on an Intel Mac |
 | Other `-intel`, `-large` labels like `macos-15-intel` | Leave unchanged (XenoBox Mac is Apple silicon) |
+
+Leave a job that builds or tests for tvOS, watchOS or visionOS on its current runner. XenoBox does not support these now.
 
 In a workflow you already have, edit only the `runs-on` line. The exception is a job that runs simulator tests with Xcode 26: also [select Xcode 27.2 for the tests](/guides/ios-toolchain-after-switching#xcode), or leave the job on its current runner. Do not paste this block: it shows both the old and the new line.
 
@@ -85,7 +87,7 @@ jobs:
 
 <span id="scheme" />
 
-To find your scheme, run `git ls-files "*.xcscheme"` in the repository. The file name without `.xcscheme` is the scheme. Put a name with spaces in quotes, such as `-scheme "My App"`. If nothing is listed, put one of these commands in the `run` line and read the names under **Schemes** in the job log. You do not need a Mac.
+To find your scheme, run `git ls-files "*/xcshareddata/*.xcscheme"` in the repository. The job sees only these shared schemes, not one under `xcuserdata`. The file name without `.xcscheme` is the scheme. Put a name with spaces in quotes, such as `-scheme "My App"`. If nothing is listed, put one of these commands in the `run` line and read the names under **Schemes** in the job log. You do not need a Mac.
 
 ```bash
 xcodebuild -list -project App.xcodeproj
@@ -124,7 +126,7 @@ xcodebuild -list -workspace App.xcworkspace
 <Step title="Run">
 <span id="run" />
 
-Push your changes or open a PR. macOS jobs start on XenoBox Mac and logs stay on GitHub as before. The first lines of the job log show which Mac the job got.
+Push your changes and open a PR. The new workflow above starts on pull requests, not on a push alone. macOS jobs start on XenoBox Mac and logs stay on GitHub as before. The first lines of the job log show which Mac the job got.
 
 Each job is $0.03 per minute. The [XenoBox console](https://console.xenobox.dev/) shows the billing state. See [Pricing](/reference/pricing#examples).
 

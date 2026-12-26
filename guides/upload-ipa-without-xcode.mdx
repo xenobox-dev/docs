@@ -106,7 +106,7 @@ See [Build uploads](https://developer.apple.com/documentation/appstoreconnectapi
 
 ## Option 3: Tools you already use
 
-fastlane `upload_to_app_store` or `upload_to_testflight`, or the upload command of the build tool you already use.
+fastlane `upload_to_app_store` or `upload_to_testflight`, or the upload command of the build tool you already use. On Linux, fastlane also needs Transporter and two environment variables. See [Upload from Linux](https://docs.fastlane.tools/actions/upload_to_testflight/#upload-from-linux).
 
 ## GitHub Actions and XenoBox Mac runners
 
@@ -147,7 +147,7 @@ jobs:
 ```
 
 - `umask 077` makes the key file readable only by the user that runs the job.
-- The `openssl pkey` line stops the step before the upload if the secret is empty, damaged or not an App Store Connect key. It does not ask Apple whether the key is active. This step needs the secret as Base64. To accept other formats, use the [key check script](/apple-signing#key-check).
+- The `openssl pkey` line stops the step before the upload if the secret is empty, damaged or not the type of key that App Store Connect uses. It does not ask Apple whether the key is active or was issued by Apple. This step needs the secret as Base64. To accept other formats, use the [key check script](/apple-signing#key-check).
 - The `trap` line deletes the key file when the step ends, including when the upload fails.
 - The step goes by the text `UPLOAD SUCCEEDED`, not the exit code. Some `altool` versions [exit with 0 after a failed upload](https://github.com/fastlane/fastlane/issues/29739), and some [report an error after a successful one](https://github.com/fastlane/fastlane/issues/30130).
 - If the step fails, see [TestFlight upload errors](/guides/signing-errors#upload).

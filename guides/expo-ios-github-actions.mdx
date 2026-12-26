@@ -62,7 +62,9 @@ If your app config has `"useCocoaPods": false`, leave out `pod install` and buil
           xcodebuild -project ios/MyApp.xcodeproj -scheme MyApp -destination 'platform=iOS Simulator,name=iPhone 17' build
 ```
 
-If `ios/` is in the repository, use `npx expo prebuild --platform ios --no-clean`. It updates the folder instead of recreating it, and writes the Swift packages that are not in git.
+If `ios/` is in the repository and already uses Swift Package Manager, use `npx expo prebuild --platform ios --no-clean`. It updates the folder instead of recreating it, and writes the Swift packages that are not in git.
+
+If the `ios/` in the repository still uses CocoaPods, `prebuild` [stops with an error](https://docs.expo.dev/more/expo-cli/) after you set `useCocoaPods` to `false`. Run `npx expo prebuild --platform ios --clean` once on macOS or Linux and commit the result. It deletes and recreates `ios/`, so save your own changes in that folder first.
 
 <span id="xcode-27-archive" />
 

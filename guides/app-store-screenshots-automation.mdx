@@ -71,7 +71,8 @@ Run `xcrun simctl list devices available` to see available simulators. The defau
           fi
           xcrun simctl bootstatus "iPhone 18 Pro" -b
           xcrun simctl ui "iPhone 18 Pro" appearance dark
-          xcrun simctl spawn "iPhone 18 Pro" defaults write -g AppleLanguages -array en_US
+          xcrun simctl spawn "iPhone 18 Pro" defaults write -g AppleLanguages -array en-US
+          xcrun simctl spawn "iPhone 18 Pro" defaults write -g AppleLocale -string en_US
           xcrun simctl install "iPhone 18 Pro" "$APP"
           xcrun simctl launch "iPhone 18 Pro" com.example.App
           sleep 2
@@ -83,7 +84,7 @@ See [Quickstart](/quickstart) and [Agent runner setup](/runner-setup).
 
 ## Test on multiple devices
 
-If you need simulator screenshots per device, use a matrix job or separate `run` steps per device. To repeat tests only across simulators, run `xcodebuild test` for each device.
+If you need simulator screenshots per device, use a matrix job or separate `run` steps per device. In a matrix job, give each artifact its own name, such as `name: screenshots-${{ matrix.device }}`, because two jobs in one run cannot upload the same name. To repeat tests only across simulators, run `xcodebuild test` for each device.
 
 ```yaml title=".github/workflows/ios-test-devices.yml"
 name: iOS test devices

@@ -47,6 +47,8 @@ jobs:
           xcodebuild -workspace ios/*.xcworkspace -scheme "$(basename ios/*.xcworkspace .xcworkspace)" -destination 'platform=iOS Simulator,name=iPhone 17,OS=27.2' build test
 ```
 
+If the repository has a `Gemfile`, as Community CLI apps do, run `bundle install` first and use `bundle exec pod install`, so that the job uses the CocoaPods version in that file.
+
 Some apps use Swift Package Manager, and `pod install` stops with an error in them:
 
 - **Expo app with `"useCocoaPods": false` in the app config**, the default for new Expo SDK 59 apps: use [the Expo steps](/guides/expo-ios-github-actions#swift-package-manager).

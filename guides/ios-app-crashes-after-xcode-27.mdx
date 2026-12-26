@@ -175,8 +175,12 @@ jobs:
           fi
           xcrun simctl bootstatus "$udid" -b
           xcrun simctl install "$udid" "build/DerivedData/Build/Products/Debug-iphonesimulator/$APP.app"
-          started=$(SIMCTL_CHILD_OS_ACTIVITY_DT_MODE=enable xcrun simctl launch \
-            --stderr="$PWD/launch.log" "$udid" "$BUNDLE_ID")
+          if ! started=$(SIMCTL_CHILD_OS_ACTIVITY_DT_MODE=enable xcrun simctl launch \
+            --stderr="$PWD/launch.log" "$udid" "$BUNDLE_ID"); then
+            echo "::error::$BUNDLE_ID did not launch"
+            tail -n 20 launch.log
+            exit 1
+          fi
           sleep 10
           if ! kill -0 "${started##* }"; then
             echo "::error::$BUNDLE_ID closed within 10 seconds"
