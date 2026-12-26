@@ -182,7 +182,7 @@ Then put that SHA in place of the tag, as in `uses: actions/checkout@<commit-sha
 ### If a secret appears in a log
 
 1. Revoke the secret at the service that issued it, then create a new one. Do this first: deleting the log does not make the old value safe.
-2. [Delete the log on GitHub](https://docs.github.com/en/actions/how-tos/monitor-workflows/use-workflow-run-logs#deleting-logs). XenoBox does not keep a copy of the full log. The console reads it from GitHub when you open it. If the secret was in a failed test message or a compile error, XenoBox can also hold that message for up to 7 days.
+2. [Delete the log on GitHub](https://docs.github.com/en/actions/how-tos/monitor-workflows/use-workflow-run-logs#deleting-logs). XenoBox does not keep a copy of the full log. If the secret was in a failed test message or a compile error, XenoBox can also hold that message for up to 7 days.
 3. Find the step that printed it and fix the step before you run the workflow again.
 
 <span id="agent-rules" />

@@ -68,14 +68,14 @@ We do not provide fixed egress IPs. There is no XenoBox address to put on a comp
 | Job Mac | The checkout your workflow gets, and URLs that job calls itself |
 | XenoBox | Actions cache entries and sticky disks from your jobs. GitHub passes the secrets your workflow uses to the job Mac. XenoBox does not read the environment variables, keychain or `.env` files on your own computer |
 | Dodo Payments | Billing email, organization identifier, GitHub account number and IP address of the person who adds a card, usage amounts, and a billing reference for each usage record. Dodo Payments processes card numbers and XenoBox does not store them |
-| Amazon Web Services | Runs the XenoBox servers, database and database backups in the Seoul region: GitHub login name, account number, email, profile name, job records, copies of job logs, and billing records |
+| Amazon Web Services | Runs the XenoBox servers, database and database backups in the Seoul region: GitHub login name, account number, email, profile name, job records, runner status lines, test results and failure details, and billing records |
 | Cloudflare | Delivers xenobox.dev and console.xenobox.dev and forwards requests to the XenoBox API: IP address, request headers, and request contents, including sign-in cookies and tokens |
 | Resend | Sends notification email: recipient email address and the message, which can include organization and repository names and job IDs |
 | Mixpanel | Only when XenoBox records a credit payment: numeric ID of the GitHub organization, payment amount, time, a hash of the payment ID, and an internal account flag. Jobs, logs and usage charges are not sent |
 
 Regions and company names are on [Sub-processors](/about/sub-processors).
 
-Job logs (XenoBox copies of logs kept on GitHub) are deleted after 7 days. Logs older than 7 days are not visible in the console or API.
+XenoBox does not keep a copy of the full job log. GitHub keeps it, under your GitHub retention settings. XenoBox deletes its own runner status lines, and the failed test messages, compile errors and crash details it reads from the log, after 7 days. See [What XenoBox keeps after a job](/guides/ai-agent-ci-guardrails#kept).
 
 <span id="uninstall" />
 
@@ -85,9 +85,9 @@ If you remove the GitHub app install, new jobs do not start from that point and 
 
 | Stage | What remains | When it is removed |
 |---|---|---|
-| Right after uninstall | Usage history, sticky disk, cache, job logs | Usage history stays. New jobs do not start |
+| Right after uninstall | Usage history, sticky disk, cache, runner status lines and failure details | Usage history stays. New jobs do not start |
 | Sticky and cache | Sticky disk and cache entries | Cache: entries unused for 7 days. Sticky disk: 7 days after a job last used it. When paid use ends, the 24-hour rule in [When cache and sticky disks are deleted](/reference/pricing#when-cache-and-sticky-disks-are-deleted) applies |
-| Job logs | XenoBox copy of GitHub job logs | 7 days |
+| Runner status lines and failure details | What XenoBox recorded about the job. The full job log is on GitHub | 7 days |
 | Billing | Card, usage, and payment records | They stay on the org. Usage that is still unpaid is charged later. For billing errors email support@xenobox.dev. [Refund policy](/about/refund-policy) |
 | Account deletion | Login and remaining data | Request account deletion at the same address. Payment and contract records are kept for the period required by law |
 
