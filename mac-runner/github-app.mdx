@@ -71,7 +71,7 @@ We do not provide fixed egress IPs. There is no XenoBox address to put on a comp
 | Amazon Web Services | Runs the XenoBox servers, database and database backups in the Seoul region: GitHub login name, account number, email, profile name, job records, runner status lines, test results and failure details, and billing records |
 | Cloudflare | Delivers xenobox.dev and console.xenobox.dev and forwards requests to the XenoBox API: IP address, request headers, and request contents, including sign-in cookies and tokens |
 | Resend | Sends notification email: recipient email address and the message, which can include organization and repository names and job IDs |
-| Mixpanel | Only when XenoBox records a credit payment: numeric ID of the GitHub organization, payment amount, time, a hash of the payment ID, and an internal account flag. Jobs, logs and usage charges are not sent |
+| Mixpanel | Up to five first steps of an organization, once each: sign-up, app install, card added, first job and first payment. Each event has the time, a hashed event or payment ID and an internal account flag. Sign-up has a hash of the person's XenoBox account number, and app install can have it too. App install and the later events have the number XenoBox gives the organization. The first payment also has its amount. Names, email addresses, job details, logs and later charges are not sent |
 
 Regions and company names are on [Sub-processors](/about/sub-processors).
 
