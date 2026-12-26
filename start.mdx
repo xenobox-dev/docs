@@ -62,7 +62,8 @@ git switch -c xenobox-setup
 |---|---|
 | `macos-latest`, `macos-26`, `macos-15`, `macos-14`, and the same with `-xlarge` | Yes |
 | macOS labels of another runner provider | Yes |
-| `macos-13`, and labels with `-intel` or `-large` | No. Those are Intel Macs, XenoBox has Apple silicon only |
+| `macos-13`, `macos-13-large`, `macos-14-large` | Ask the user. [GitHub has retired these labels](/guides/github-macos-runner-queue#move-the-job), so the job cannot stay on them. Use `xenobox-macos-latest` if the job can run on Apple silicon. If it must run on an Intel Mac, the label to use is `macos-15-intel` on GitHub |
+| Any other label with `-intel` or `-large` | No. Those are Intel Macs, XenoBox has Apple silicon only |
 | `self-hosted` lists or `group:` objects | No. Those are the organization's own machines |
 | Any macOS label on a job that runs iOS Simulator tests with Xcode 26 | Yes, and select Xcode 27.2 for the tests in the same commit. If the tests must run with Xcode 26, no. Leave the job on its current runner |
 | Any macOS label on a job that builds or tests for tvOS, visionOS or watchOS, including their simulators | No. XenoBox does not support these now. Leave the job on its GitHub-hosted runner. In a shared matrix, change only the other entries |
