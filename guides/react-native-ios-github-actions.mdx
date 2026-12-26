@@ -42,13 +42,15 @@ jobs:
           npm ci
           if [ ! -d ios ]; then npx expo prebuild --platform ios; fi
           (cd ios && pod install)
-          xcodebuild -workspace ios/*.xcworkspace -scheme "$(basename ios/*.xcworkspace .xcworkspace)" -destination 'platform=iOS Simulator,name=iPhone 17' build test
+          xcodebuild -workspace ios/*.xcworkspace -scheme "$(basename ios/*.xcworkspace .xcworkspace)" -destination 'platform=iOS Simulator,name=iPhone 17,OS=27.2' build test
 ```
 
 Some apps use Swift Package Manager, and `pod install` stops with an error in them:
 
 - **Expo app with `"useCocoaPods": false` in the app config**, the default for new Expo SDK 59 apps: use [the Expo steps](/guides/expo-ios-github-actions#swift-package-manager).
 - **Community CLI app**, where Swift Package Manager is the default for new React Native 0.89 apps created on a Mac: [check which one your app uses](#swift-package-manager).
+
+`OS=27.2` picks the iOS version that comes with the default Xcode. The other [simulator versions](/reference/hardware#simulators) are listed by device.
 
 Adjust scheme and workspace paths for your repo. Use `npm ci`, `yarn install`, `pnpm install`, or `bun install` to match the lockfile in `package.json`. You do not need `node_modules` and Pods in git; install them in the job after checkout. If you defined steps yourself, call repo scripts from `run`. See [Cache](/mac-runner#cache) and [Build](/mac-runner#migrate).
 
@@ -79,7 +81,7 @@ For a Community CLI app that uses Swift Package Manager, replace the `run` step 
       - run: |
           npm ci
           npx react-native spm update
-          xcodebuild -project ios/MyApp.xcodeproj -scheme MyApp -destination 'platform=iOS Simulator,name=iPhone 17' build
+          xcodebuild -project ios/MyApp.xcodeproj -scheme MyApp -destination 'platform=iOS Simulator,name=iPhone 17,OS=27.2' build
 ```
 
 - Keep the `spm update` line. The Swift packages it writes are not in git, and without them Xcode stops at `Resolve Package Graph`.
