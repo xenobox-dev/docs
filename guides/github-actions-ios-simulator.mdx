@@ -3,9 +3,10 @@ title: "Run iOS Simulator tests in GitHub Actions on a XenoBox Mac"
 "og:title": "Run iOS Simulator tests in GitHub Actions - XenoBox"
 description: "Run xcodebuild tests on the iOS Simulator with XenoBox Mac runners, so changes do not wait in the hosted macOS runner queue."
 icon: "book-open"
+keywords: ["iOS Simulator GitHub Actions", "iOS GitHub Actions runner", "xcodebuild test"]
 ---
 
-Simulator tests need a Mac, and GitHub Actions macOS jobs can wait in a queue before they start. Run the same tests on XenoBox Mac with `runs-on: xenobox-macos-latest`.
+To run iOS Simulator tests in GitHub Actions, use a macOS runner and call `xcodebuild test` with a simulator destination. The iOS Simulator comes with Xcode, so a Linux runner cannot start it. On XenoBox, set `runs-on: xenobox-macos-latest`, and the tests run on an Apple silicon Mac at $0.03 per minute, billed by the second.
 
 ## Run tests
 

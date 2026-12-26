@@ -84,6 +84,7 @@
             "group": "Guides",
             "pages": [
               "guides/index",
+              "guides/what-is-a-github-actions-runner",
               "guides/ways-to-get-a-mac",
               "guides/mac-runner-buyer-questions",
               "guides/move-macos-jobs",
