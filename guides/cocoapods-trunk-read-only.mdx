@@ -69,6 +69,8 @@ on:
   push:
     branches: [main]
   pull_request:
+permissions:
+  contents: read
 jobs:
   build:
     runs-on: xenobox-macos-latest
@@ -85,6 +87,8 @@ With CocoaPods, pass the `.xcworkspace` file with `-workspace`, as above. With `
 ```yaml title=".github/workflows/pod-check.yml"
 name: Pod check
 on: workflow_dispatch
+permissions:
+  contents: read
 jobs:
   check:
     runs-on: xenobox-macos-latest

@@ -54,9 +54,11 @@ project.save
 ```
 
 ```bash
-gem install xcodeproj
+gem install xcodeproj -v 1.28.1
 ruby add_package.rb
 ```
+
+Keep the version in the command. Without `-v`, each computer or CI job installs the newest release, and the result can change. If your project has a `Gemfile`, add `gem 'xcodeproj', '1.28.1'` to it, run `bundle install`, commit `Gemfile.lock` and run the script with `bundle exec ruby add_package.rb`.
 
 The first build in step 6 writes the exact versions to `YourApp.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved`. Commit that file. If the build runs in CI, save it from the job with [upload-artifact](https://github.com/actions/upload-artifact).
 
@@ -85,6 +87,8 @@ name: SPM migrate check
 on:
   push:
     branches: [spm-migrate]
+permissions:
+  contents: read
 jobs:
   build:
     runs-on: xenobox-macos-latest

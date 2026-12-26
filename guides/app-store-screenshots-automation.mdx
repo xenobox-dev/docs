@@ -16,6 +16,8 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+permissions:
+  contents: read
 jobs:
   screenshot:
     runs-on: xenobox-macos-latest
@@ -86,6 +88,8 @@ If you need simulator screenshots per device, use a matrix job or separate `run`
 ```yaml title=".github/workflows/ios-test-devices.yml"
 name: iOS test devices
 on: workflow_dispatch
+permissions:
+  contents: read
 jobs:
   test:
     runs-on: xenobox-macos-latest

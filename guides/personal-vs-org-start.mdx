@@ -71,7 +71,14 @@ For a personal repository, create a free GitHub organization and transfer the re
 
 ## Owners and members
 
-Only GitHub organization owners can install the app. Console roles are separate.
+Only GitHub organization owners can install the app. The console has its own three roles, and each one comes from the person's role in the GitHub organization:
+
+| Role in the GitHub organization | Console role |
+|---|---|
+| Owner | `owner` for the first GitHub owner who joins in the console, `admin` for the others |
+| Member | `developer` |
+
+There is no invitation and no role setting in the console. Change the role on GitHub instead.
 
 | Action | Organization owner | Member |
 |---|---|---|
@@ -80,7 +87,26 @@ Only GitHub organization owners can install the app. Console roles are separate.
 | See the organization's billing state in the console | Yes | Yes |
 | Add or change the card, open receipts, end paid use | Org owners and admins only | No. Ask an owner or admin |
 
-The console shows each organization's billing state. Jobs and logs stay on GitHub, where access to the repository decides who can see them. GitHub also shows how long each job ran. Role checks follow organization member roles from the console API (`owner`, `admin`, and others).
+The console shows each organization's billing state. Jobs and logs stay on GitHub, where access to the repository decides who can see them. GitHub also shows how long each job ran.
+
+<span id="offboarding" />
+
+## When someone leaves the GitHub organization
+
+Remove the person from the organization on GitHub. You do not need to remove them in the console too. While the GitHub app is installed, XenoBox checks each person's membership and role with GitHub:
+
+| What the person does in the console | When XenoBox checks with GitHub |
+|---|---|
+| Opens a page of your organization | A passed check is reused for up to 60 seconds. After that, access is refused |
+| Changes something, such as the card or paid use | Every time. The change is refused right after the removal |
+
+- **Sign-in session:** it is not ended. The person stays signed in to their own XenoBox account for up to 7 days after their last sign-in, but that session no longer opens your organization. The organization's name can stay in their list a little longer.
+- **Owner changed to member:** the same checks apply. The console role becomes `developer`, and the person can no longer manage billing.
+- **GitHub does not answer the check:** changes are refused. Pages can stay open for up to 60 seconds after the last passed check, then they are refused until GitHub answers.
+
+<Warning>
+If the GitHub app is uninstalled or suspended, XenoBox cannot check with GitHub. Earlier sign-ins then stop opening the organization. A person who signs in again can open it for up to one hour, if GitHub lists them in the organization at that sign-in. Someone you remove during that hour can keep access until it ends. To restore the checks, an organization owner reconnects the app.
+</Warning>
 
 Migration steps and framework examples are in [Move macOS jobs to XenoBox by changing one line](/guides/move-macos-jobs). Detailed runner guidance is in [Mac runner](/mac-runner).
 
