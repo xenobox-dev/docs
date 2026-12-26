@@ -73,8 +73,8 @@ A job that cannot start within 24 hours is removed from the queue at no charge. 
 | Which permissions does the GitHub app ask for? | [Every permission and its reason](/mac-runner/github-app#org) is listed. They include write access to repository contents, which XenoBox uses only to read workflow files, branches and tags |
 | Can I limit it to some repositories? | Yes. Choose **Only select repositories** when you install the app |
 | Who holds the signing keys? | You do. Your workflow reads them from your GitHub secrets, and XenoBox [does not store Apple keys, certificates or profiles](/apple-signing) |
-| How long are logs kept? | XenoBox deletes its copy of job logs [after 7 days](/mac-runner/github-app#sent). GitHub keeps its own copy under your GitHub settings |
-| Where are logs and job records stored? | On Amazon Web Services in Seoul. [All sub-processors](/about/sub-processors) |
+| Does XenoBox store job logs? | It does not keep a copy of the full log. GitHub keeps the log under your GitHub settings. XenoBox deletes its own runner status lines and failure details [after 7 days](/mac-runner/github-app#sent) |
+| Where are job records stored? | On Amazon Web Services in Seoul. [All sub-processors](/about/sub-processors) |
 
 <span id="versions" />
 

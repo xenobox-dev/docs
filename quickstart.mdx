@@ -18,7 +18,7 @@ Sign in to the [XenoBox console](https://console.xenobox.dev/) with GitHub, then
 
 For personal repositories, create a free GitHub organization, transfer the repo there, and install the app. Create a free org at [github.com/organizations/plan](https://github.com/organizations/plan) on the Free plan and transfer personal repos under Settings > General > Transfer ownership.
 
-Then an owner or admin adds a card in the [XenoBox console](https://console.xenobox.dev/). Mac time is $0.03 per minute. See [Pricing](/reference/pricing) and [Before you pay](/reference/before-you-pay). Permissions the app requests are in [GitHub app permissions](/mac-runner/github-app).
+Then an owner or admin selects **Add card** in the [XenoBox console](https://console.xenobox.dev/). Do this before the first run: without a card, the run is cancelled and no Mac job starts. Mac time is $0.03 per minute. See [Pricing](/reference/pricing) and [Before you pay](/reference/before-you-pay). Permissions the app requests are in [GitHub app permissions](/mac-runner/github-app).
 
 <Note>
   XenoBox only runs jobs for GitHub organizations. Move the repository to a free GitHub organization first. Usage and charges are per organization. See [Personal and organization accounts](/mac-runner#accounts).
@@ -131,7 +131,7 @@ Each job is $0.03 per minute. The [XenoBox console](https://console.xenobox.dev/
 <Accordion title="Job did not start?">
   If it stays queued, the XenoBox app may not be installed on that repo. Add the repo under your organization's GitHub App settings (`https://github.com/organizations/<org>/settings/installations`), then cancel and re-run the job. GitHub cancels jobs queued for 24 hours.
 
-  If the run was cancelled and a pull request comment says **XenoBox did not start this job**, billing needs attention, such as a missing card. The comment says why. Fix it in the [XenoBox console](https://console.xenobox.dev/), then re-run the job on GitHub. A run without a pull request has no comment, so check the console.
+  If the run was cancelled and a pull request comment says **XenoBox did not start this job**, billing needs attention, such as a missing card. The comment says why. Fix it in the [XenoBox console](https://console.xenobox.dev/), then re-run the job on GitHub. A run without a pull request, such as one from `push` or `workflow_dispatch`, is cancelled without a comment, so check in the console that the organization has a card and no failed payment.
 </Accordion>
 
 </Step>

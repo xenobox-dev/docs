@@ -87,20 +87,21 @@ These tools start no Mac job, so calling them uses no Mac time.
 | `job` | Shows one job with its failed step and the end of its log | `job` |
 | `logs` | Returns the last 30 KB of a job's log | `job` |
 | `why` | Explains why a failed job failed | `job` |
-| `usage` | Lists jobs in a date range with billed seconds and charge, and totals per organization | `from` and `to` as `YYYY-MM-DD`, `org` |
+| `usage` | Lists jobs in a date range, newest first, with billed seconds and charge, and totals per organization | `from` and `to` as `YYYY-MM-DD`, `org`, `limit` from 1 to 200 (default 25), `cursor` |
 | `storage` | Shows how much sticky disk and cache an organization uses | `org` |
-| `status` | Shows your account and its recent charges | `repo` or `org` |
+| `status` | Shows the organizations that can pay for your jobs, their billing state and recent charges | `repo` or `org` |
 | `runner_setup` | Returns the link that installs the GitHub app on an organization | `org` |
 | `runner_workflow` | Takes the text of a workflow file and returns it with its macOS jobs on `xenobox-macos-latest`. It does not write to GitHub | `workflow` |
 
 - **Job IDs:** `job`, `logs` and `why` take the `job_...` ID from `runner_status`.
 - **Which jobs `usage` lists:** an organization owner gets every job of the organization. Another member gets the jobs they started.
-- **Short date ranges:** `usage` returns one row for each job and can be too long for an agent to read. Without dates it covers 30 days, and one call covers 92 days at most. Days are in Korea time (UTC+9). For a busy organization, ask for one day at a time.
-- **Balance fields:** `status` can include a balance and the time left on it. Ignore them. XenoBox bills [after use](/reference/pricing).
+- **Dates in `usage`:** without dates it covers the last 30 days, and one call covers 92 days at most. Days are in Korea time (UTC+9).
+- **Pages in `usage`:** one call returns up to `limit` jobs in `data`. If `next_cursor` is not `null`, call `usage` again with that value as `cursor` and the same `from`, `to` and `org`. `totals` and `by_org` always count the whole date range.
+- **Credit in `status`:** `credit_left_usd_cents` is credit that an organization added before XenoBox billed [after use](/reference/pricing). Jobs use it first. It can be `0` or `null`, and jobs still run while a card is active.
 - **Cancel a job:** do it on GitHub, or run `gh run cancel <run-id> --repo <owner>/<repo>`.
 
 <Warning>
-The server lists more tools than this page. Some of them, such as `build`, `test` and `exec`, start Mac jobs outside your GitHub Actions workflow, and those are billed. Tell your agent to use only the tools in the table, and do not approve the others.
+The server can list more tools than this page. Some of them, such as `build`, `test` and `exec`, start Mac jobs outside your GitHub Actions workflow, and those are billed. Tell your agent to use only the tools in the table, and do not approve the others.
 </Warning>
 
 <span id="prompts" />
@@ -112,7 +113,7 @@ Use the xenobox MCP tools runner_status, why and logs. Find the last failed job 
 ```
 
 ```text
-Use the xenobox MCP tool usage for yesterday only. Which workflow used the most Mac time?
+Use the xenobox MCP tool usage for yesterday and read every page until next_cursor is null. Which workflow used the most Mac time?
 ```
 
 <span id="problems" />
