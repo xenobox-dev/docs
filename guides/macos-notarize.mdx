@@ -21,7 +21,9 @@ XenoBox does not Developer ID sign or notarize Mac apps. Unsigned `.app` bundles
 
 ## Workflow
 
-```yaml
+```yaml title=".github/workflows/notarize.yml"
+name: Notarize
+on: workflow_dispatch
 permissions:
   contents: read
 
@@ -77,6 +79,8 @@ jobs:
           name: MyMacApp-dmg
           path: ${{ runner.temp }}/MyMacApp.dmg
 ```
+
+This workflow runs when you start it: open **Actions > Notarize > Run workflow** on GitHub, or run `gh workflow run notarize.yml`. The file has to be on the default branch first.
 
 `timeout-minutes: 60` ends a stuck job after 60 minutes. Without it, the job can run, and be billed, for up to 360 minutes. Raise it if your build needs longer.
 
