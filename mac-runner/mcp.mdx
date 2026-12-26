@@ -85,24 +85,26 @@ These tools start no Mac job, so calling them uses no Mac time.
 |---|---|---|
 | `runner_status` | Lists connected GitHub organizations and the latest jobs, with status, result, wait reason, minutes, charge and GitHub link | `repo` as `owner/name`, `limit` from 1 to 50 (default 10) |
 | `job` | Shows one job with its failed step and the end of its log | `job` |
-| `logs` | Returns the last 30 KB of a job's log | `job` |
+| `logs` | Reads a job's log from GitHub and returns the last 30 KB | `job` |
 | `why` | Explains why a failed job failed | `job` |
 | `usage` | Lists jobs in a date range, newest first, with billed seconds and charge, and totals per organization | `from` and `to` as `YYYY-MM-DD`, `org`, `limit` from 1 to 200 (default 25), `cursor` |
 | `storage` | Shows how much sticky disk and cache an organization uses | `org` |
-| `status` | Shows the organizations that can pay for your jobs, their billing state and recent charges | `repo` or `org` |
+| `status` | Shows the organizations that can pay for your jobs and their billing state. Organization owners also see credit and recent charges | `repo` or `org` |
 | `runner_setup` | Returns the link that installs the GitHub app on an organization | `org` |
 | `runner_workflow` | Takes the text of a workflow file and returns it with its macOS jobs on `xenobox-macos-latest`. It does not write to GitHub | `workflow` |
 
 - **Job IDs:** `job`, `logs` and `why` take the `job_...` ID from `runner_status`.
-- **Which jobs `usage` lists:** an organization owner gets every job of the organization. Another member gets the jobs they started.
+- **Which jobs you can read:** an organization owner gets every job of the organization in `runner_status` and `usage`. Another member gets only the jobs they started, with the charge of each one.
+- **Who can use `logs` and `why`:** for a runner job, only an organization owner. Another member gets `Runner job not found` and can read the log on GitHub.
+- **Where `logs` come from:** XenoBox does not keep a copy of the full log. If GitHub has deleted it, `logs` cannot return it. The failure details that `why` uses are kept for [7 days](/mac-runner/github-app#sent).
 - **Dates in `usage`:** without dates it covers the last 30 days, and one call covers 92 days at most. Days are in Korea time (UTC+9).
 - **Pages in `usage`:** one call returns up to `limit` jobs in `data`. If `next_cursor` is not `null`, call `usage` again with that value as `cursor` and the same `from`, `to` and `org`. `totals` and `by_org` always count the whole date range.
 - **Credit in `status`:** `credit_left_usd_cents` is credit that an organization added before XenoBox billed [after use](/reference/pricing). Jobs use it first. It can be `0` or `null`, and jobs still run while a card is active.
 - **Cancel a job:** do it on GitHub, or run `gh run cancel <run-id> --repo <owner>/<repo>`.
 
-<Warning>
-The server can list more tools than this page. Some of them, such as `build`, `test` and `exec`, start Mac jobs outside your GitHub Actions workflow, and those are billed. Tell your agent to use only the tools in the table, and do not approve the others.
-</Warning>
+<Note>
+The server cannot build, test or run commands on a Mac. To do that, run a GitHub Actions job. It lists a few more tools than this table. `report_job` and `report_issue` send a request to XenoBox support, so approve them only when you want to contact us.
+</Note>
 
 <span id="prompts" />
 
@@ -127,4 +129,4 @@ Use the xenobox MCP tool usage for yesterday and read every page until next_curs
 | `No GitHub account is connected yet` | [Install the GitHub app](/mac-runner/github-app) on your organization |
 | Your organization or its jobs are missing | Check that you signed in with a GitHub account that belongs to it |
 
-Related: [Agent runner setup](/runner-setup), [Test failure diagnostics](/mac-runner#test-diagnostics), [Pricing](/reference/pricing). Questions: [support@xenobox.dev](mailto:support@xenobox.dev).
+Related: [Use XenoBox from the command line](/mac-runner/cli), [Agent runner setup](/runner-setup), [Test failure diagnostics](/mac-runner#test-diagnostics), [Pricing](/reference/pricing). Questions: [support@xenobox.dev](mailto:support@xenobox.dev).

@@ -85,9 +85,10 @@ There is no invitation and no role setting in the console. Change the role on Gi
 | Install app and select repos | Yes | No |
 | See jobs and logs | On GitHub | On GitHub |
 | See the billing status label in the console, such as whether a card is set up or jobs are stopped | Yes | Yes |
+| See minutes and cost for the organization with [`xenobox usage`](/mac-runner/cli#usage) | Yes | No. Ask an owner or admin |
 | Add or change the card, see payments, invoices and receipts, end paid use | Org owners and admins only | No. Ask an owner or admin |
 
-The console shows a billing status label for each organization and no usage or cost. A member sees the label only. Jobs and logs stay on GitHub, where access to the repository decides who can see them. GitHub also shows how long each job ran.
+The console shows a billing status label for each organization, not a list of jobs, minutes or costs. When an owner or admin selects **Cancel billing**, the dialog can show about how much is not paid yet. Owners and admins can read minutes and cost by day with [`xenobox usage`](/mac-runner/cli#usage) in a terminal. Jobs and logs stay on GitHub, where access to the repository decides who can see them. GitHub also shows how long each job ran.
 
 <span id="offboarding" />
 
