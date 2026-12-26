@@ -239,9 +239,9 @@ When the job ends, the log line that starts with `[xenobox] Xcode compilation ca
 
 ### Repo disk file timestamps
 
-On jobs with repo disk attached, the first `xcodebuild`, `xcrun`, or `swift` run may log a line like `[xenobox] Repo disk: aligned timestamps for 19 unchanged files from content (so only changed files recompile)`.
+On jobs with repo disk attached, the first `xcodebuild`, `xcrun`, or `swift` run may log a line like `[xenobox] Repository disk: kept the times of 284 files that match the last build, so the build recompiles only changed files`.
 
-A fresh checkout sets every file's mtime to now, so Xcode and SwiftPM rebuild everything. xenobox sets a content-derived timestamp on each tracked file with the same commit and content, so the same file has the same mtime in any job and builds reuse `DerivedData` on repo disk. File bytes are not changed, and files the job modifies keep their mtimes.
+A fresh checkout sets every file's mtime to now, so Xcode and SwiftPM rebuild everything. XenoBox saves the mtimes of your source files with the repo disk. In the next run of the same job, a file with the same content gets its earlier mtime back, so builds reuse `DerivedData` on the repo disk. A changed file gets a new mtime. File contents are never edited.
 
 <span id="concurrency" />
 
