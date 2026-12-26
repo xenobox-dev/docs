@@ -1,11 +1,11 @@
 ---
-title: "Move macOS jobs to XenoBox by changing one line"
+title: "Move GitHub Actions macOS jobs to XenoBox"
 description: "Change runs-on from macos-latest to xenobox-macos-latest in iOS, Flutter and React Native workflows. $0.03 a minute of Mac time."
 icon: "piggy-bank"
 sidebarTitle: "Move off macos-latest"
 ---
 
-On GitHub Actions macOS jobs you change one line: `runs-on`. Install the app and edit that line; the next push runs on XenoBox Mac. GitHub's price list uses billing SKU names: `macos_l` is the 12-core Intel runner (label `macos-15-large`) and `macos_xl` is the 5-core Apple silicon runner (label `macos-15-xlarge`). A SKU is not a `runs-on` label. See [Which labels to change](#labels).
+To move a GitHub Actions macOS job to XenoBox, install the app, add a card, and set `runs-on: xenobox-macos-latest` on that job. The next push runs on a XenoBox Mac. Some projects also need changes to signing, cache or Xcode steps. GitHub's price list uses billing SKU names: `macos_l` is the 12-core Intel runner (label `macos-15-large`) and `macos_xl` is the 5-core Apple silicon runner (label `macos-15-xlarge`). A SKU is not a `runs-on` label. See [Which labels to change](#labels).
 
 ## What it costs
 

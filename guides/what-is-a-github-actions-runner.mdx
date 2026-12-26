@@ -1,0 +1,132 @@
+---
+title: "What is a GitHub Actions runner? macOS, iOS and Xcode runners explained"
+"og:title": "What is a GitHub Actions runner? - XenoBox"
+description: "A GitHub Actions runner is the machine that runs a workflow job. See what git runner means and which runner iOS and Xcode builds need."
+icon: "circle-question"
+sidebarTitle: "What is a GitHub Actions runner?"
+keywords: ["GitHub Actions runner", "git runner", "git action", "GitHub Actions macOS runner", "iOS GitHub Actions runner", "Xcode runner", "runs-on"]
+structuredData:
+  "@type": FAQPage
+  mainEntity:
+    - "@type": Question
+      name: "What is a GitHub Actions runner?"
+      acceptedAnswer:
+        "@type": Answer
+        text: "A GitHub Actions runner is the machine that runs a job from a GitHub Actions workflow. An event such as a push or a pull request starts the workflow, and the runs-on line of each job picks its runner. The runner carries out the steps in order and sends the log to GitHub. It runs one job at a time."
+    - "@type": Question
+      name: "What do git action and git runner mean?"
+      acceptedAnswer:
+        "@type": Answer
+        text: "Git itself has no actions and no runners. People who write git action usually mean GitHub Actions, the CI/CD service built into GitHub that builds, tests and deploys code. People who write git runner usually mean the machine that runs those jobs. Other Git hosting services have runners too, with their own setup and workflow files."
+    - "@type": Question
+      name: "What is a GitHub Actions macOS runner?"
+      acceptedAnswer:
+        "@type": Answer
+        text: "A GitHub Actions macOS runner is a Mac that runs workflow jobs. Xcode works only on macOS, so jobs that build, test or sign iOS and Mac apps need one. You can use a Mac hosted by GitHub, connect a Mac you own, or use a hosted service such as XenoBox with runs-on: xenobox-macos-latest."
+    - "@type": Question
+      name: "Which GitHub Actions runner does an iOS app need?"
+      acceptedAnswer:
+        "@type": Answer
+        text: "An iOS app needs a macOS runner that has the Xcode version your project uses. Linux and Windows runners cannot run Xcode. Every XenoBox Mac has Xcode 27.2, the default, and Xcode 26.6. Set runs-on: xenobox-macos-latest on the iOS job, and keep lint and backend jobs on their Linux runner."
+    - "@type": Question
+      name: "What is an Xcode runner?"
+      acceptedAnswer:
+        "@type": Answer
+        text: "An Xcode runner is a macOS machine with Xcode installed that runs xcodebuild for a CI job. It compiles the app, runs tests in the iOS Simulator and creates archives, so you do not need a Mac of your own. In a Flutter project, Runner is also the name of the Xcode target, which is something else."
+    - "@type": Question
+      name: "What does a macOS runner cost on XenoBox?"
+      acceptedAnswer:
+        "@type": Answer
+        text: "A macOS job on XenoBox costs $0.03 per minute, billed by the second and paid after use. Waiting for a Mac is not billed, and there is no monthly base fee. Each GitHub organization gets 10GB of sticky disk and 25GB of Actions cache free. There is no free credit or trial, and no spending limit."
+    - "@type": Question
+      name: "Can a personal GitHub account use XenoBox?"
+      acceptedAnswer:
+        "@type": Answer
+        text: "Not directly. XenoBox runs jobs only for repositories that belong to a GitHub organization. If your repository is under a personal account, create a free GitHub organization and transfer the repository to it. Then an owner of the organization installs the xenobox.dev app, and an owner or admin adds a card before the first job runs."
+---
+
+<span id="runner" />
+
+## What is a GitHub Actions runner?
+
+A GitHub Actions runner is the machine that runs a job from a GitHub Actions workflow. An event such as a push or a pull request starts the workflow, and the `runs-on` line of each job picks its runner. The runner carries out the steps in order and sends the log to GitHub. It runs one job at a time.
+
+The label in `runs-on` decides the operating system and who provides the machine:
+
+| Runner | Who looks after it | Example label |
+|---|---|---|
+| GitHub-hosted | GitHub | `ubuntu-latest`, `windows-latest`, `macos-latest` |
+| Self-hosted | You. You install the runner application on your own machine | `self-hosted` |
+| XenoBox, macOS jobs only | XenoBox | `xenobox-macos-latest` |
+
+GitHub explains the terms in [Understanding GitHub Actions](https://docs.github.com/en/actions/get-started/understand-github-actions) and [GitHub-hosted runners](https://docs.github.com/en/actions/concepts/runners/github-hosted-runners).
+
+<span id="git-runner" />
+
+## What do git action and git runner mean?
+
+Git itself has no actions and no runners. People who write git action usually mean GitHub Actions, the CI/CD service built into GitHub that builds, tests and deploys code. People who write git runner usually mean the machine that runs those jobs. Other Git hosting services have runners too, with their own setup and workflow files.
+
+An action is also a smaller thing inside GitHub Actions: a reusable step, such as `actions/checkout@v4`, that a job calls with `uses`.
+
+<span id="macos-runner" />
+
+## What is a GitHub Actions macOS runner?
+
+A GitHub Actions macOS runner is a Mac that runs workflow jobs. Xcode works only on macOS, so jobs that build, test or sign iOS and Mac apps need one. You can use a Mac hosted by GitHub, connect a Mac you own, or use a hosted service such as XenoBox with `runs-on: xenobox-macos-latest`.
+
+[Hosted CI, a rented Mac, or your own Mac](/guides/ways-to-get-a-mac) compares the choices. On XenoBox, each job starts on a fresh macOS VM on an Apple silicon Mac, and the VM is deleted when the job ends.
+
+<span id="ios-runner" />
+
+## Which GitHub Actions runner does an iOS app need?
+
+An iOS app needs a macOS runner that has the Xcode version your project uses. Linux and Windows runners cannot run Xcode. Every XenoBox Mac has Xcode 27.2, the default, and Xcode 26.6. Set `runs-on: xenobox-macos-latest` on the iOS job, and keep lint and backend jobs on their Linux runner.
+
+This workflow runs the iOS job on a Mac and the backend job on Linux. Replace `App` with your scheme, and the backend commands with your own:
+
+```yaml title=".github/workflows/ios.yml"
+name: iOS
+on:
+  push:
+    branches: [main]
+  pull_request:
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm ci && npm test
+  ios:
+    runs-on: xenobox-macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: xcodebuild -scheme App -destination 'platform=iOS Simulator,name=iPhone 17' build
+```
+
+For tests, signing or another framework, see [iOS builds and tests](/guides/ios-builds-github-actions), [Simulator tests](/guides/github-actions-ios-simulator), [Flutter](/guides/flutter-build-ios-github-actions) and [React Native](/guides/react-native-ios-github-actions).
+
+<span id="xcode-runner" />
+
+## What is an Xcode runner?
+
+An Xcode runner is a macOS machine with Xcode installed that runs `xcodebuild` for a CI job. It compiles the app, runs tests in the iOS Simulator and creates archives, so you do not need a Mac of your own. In a Flutter project, Runner is also the name of the Xcode target, which is something else.
+
+If a Linux job stops with `xcodebuild: command not found`, it ran on a machine without Xcode. [Move that job to a Mac](/guides/xcodebuild-not-found).
+
+<span id="cost" />
+
+## What does a macOS runner cost on XenoBox?
+
+A macOS job on XenoBox costs $0.03 per minute, billed by the second and paid after use. Waiting for a Mac is not billed, and there is no monthly base fee. Each GitHub organization gets 10GB of sticky disk and 25GB of Actions cache free. There is no free credit or trial, and no spending limit.
+
+Set `timeout-minutes` on each job so that a stuck job ends. [Pricing](/reference/pricing) has every rule, and [Estimate your macOS CI cost](/guides/estimate-macos-ci-cost) adds up the minutes you already use.
+
+<span id="personal-account" />
+
+## Can a personal GitHub account use XenoBox?
+
+Not directly. XenoBox runs jobs only for repositories that belong to a GitHub organization. If your repository is under a personal account, create a free GitHub organization and transfer the repository to it. Then an owner of the organization installs the xenobox.dev app, and an owner or admin adds a card before the first job runs.
+
+[Start from a personal account or an organization](/guides/personal-vs-org-start) lists each step. To set up the first job, follow the [Quickstart](/quickstart).

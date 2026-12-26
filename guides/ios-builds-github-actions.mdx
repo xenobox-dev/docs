@@ -2,9 +2,10 @@
 title: "Run iOS builds and tests in GitHub Actions"
 description: "When builds wait in a queue, run iOS builds, tests and Simulator screenshots on XenoBox Mac runners inside GitHub Actions."
 icon: "book-open"
+keywords: ["iOS GitHub Actions runner", "GitHub Actions iOS build", "Xcode runner"]
 ---
 
-When your hosted CI has used all its compute time or builds are queued, you can run Xcode jobs on a Mac with a `runs-on: xenobox-macos-latest` workflow.
+To build an iOS app in GitHub Actions, run `xcodebuild` in a job on a macOS runner, because Xcode does not run on Linux or Windows. On XenoBox, set `runs-on: xenobox-macos-latest`. The job starts on an Apple silicon Mac with Xcode installed and costs $0.03 per minute, billed by the second. The repository must belong to a GitHub organization.
 
 ## Run builds from your project
 
