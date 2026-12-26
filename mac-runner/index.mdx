@@ -1,9 +1,11 @@
 ---
 title: "Mac runners for GitHub Actions"
-description: "Change one runs-on line and your macOS GitHub Actions job runs on an Apple silicon Mac at XenoBox. Mac time is $0.03 a minute."
+description: "XenoBox runs GitHub Actions macOS jobs on Apple silicon Macs with the label xenobox-macos-latest. Mac time is $0.03 a minute."
 icon: "github"
 sidebarTitle: "Mac runner"
 ---
+
+The XenoBox Mac runner is a hosted macOS runner for GitHub Actions. Each job with `runs-on: xenobox-macos-latest` gets a fresh macOS VM on an Apple silicon Mac, and the VM is deleted when the job ends. It works for repositories that belong to a GitHub organization.
 
 <span id="install" />
 
@@ -28,7 +30,7 @@ Usage and charges are separate per GitHub organization. Charges go to the org th
 
 ## Change runs-on
 
-Change one `runs-on` line on macOS jobs. The rest of the workflow stays the same.
+Set `runs-on` on each macOS job. Most steps stay as they are. A step that depends on an older Xcode, an Intel Mac or a tool installed by hand may need a change too. See [Move from GitHub-hosted macOS](#migrate).
 
 ```yaml
 jobs:

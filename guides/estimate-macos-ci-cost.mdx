@@ -6,7 +6,16 @@ icon: "calculator"
 sidebarTitle: "Estimate your macOS CI cost"
 ---
 
-This script reads your GitHub Actions history for the last 30 days, adds up how long each macOS job ran, and prices that time at the XenoBox rate. It also shows how long those jobs waited for a runner and how many ended without one. It runs on your computer, only reads from GitHub, and sends nothing to XenoBox. You do not need a XenoBox account.
+macOS CI on XenoBox costs the run time of your macOS jobs in minutes times $0.03. Waiting for a Mac is not billed, and there is no monthly base fee.
+
+| macOS minutes in a month | Cost before tax |
+|---|---|
+| 100 | $3 |
+| 500 | $15 |
+| 1,000 | $30 |
+| 5,000 | $150 |
+
+The script on this page finds your own number of minutes. It reads your GitHub Actions history for the last 30 days, adds up how long each macOS job ran, and prices that time at the XenoBox rate. It also shows how long those jobs waited for a runner and how many ended without one. It runs on your computer, only reads from GitHub, and sends nothing to XenoBox. You do not need a XenoBox account.
 
 ## Before you start
 
@@ -184,6 +193,23 @@ If your macOS runners use a custom label without `macos` in it, add the label to
 - The script makes at least one GitHub API request per workflow run, and GitHub allows [5,000 requests an hour](https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api) for most signed-in users. A run with about 70 jobs takes around 3 seconds to read, so a busy repository can take several minutes. If a request fails, the script stops without printing a total.
 - GitHub returns at most 1,000 workflow runs per search. When a period has more, the script splits it into shorter periods until each one fits, so you may see several `Reading` lines for one repository.
 - For a large organization, run it one repository at a time.
+
+<span id="measured" />
+
+## What does one iOS build cost?
+
+We copied the public code of three iOS apps and built each one twice on `xenobox-macos-latest` on December 25, 2026.
+
+| App | First build | Cost | Second build | Cost |
+|---|---|---|---|---|
+| Intent | [366 seconds](https://github.com/xenobox-bot-test/bench-intent-ios/actions/runs/51790292380) | $0.18 | [135 seconds](https://github.com/xenobox-bot-test/bench-intent-ios/actions/runs/51791849813) | $0.07 |
+| Enriched Markdown | [261 seconds](https://github.com/xenobox-bot-test/bench-enriched-markdown-ios-spm/actions/runs/51795918123) | $0.13 | [209 seconds](https://github.com/xenobox-bot-test/bench-enriched-markdown-ios-spm/actions/runs/51796720618) | $0.10 |
+| Maple | [1,067 seconds](https://github.com/xenobox-bot-test/bench-maple-ios/actions/runs/51797997655) | $0.53 | [515 seconds](https://github.com/xenobox-bot-test/bench-maple-ios/actions/runs/51800715189) | $0.26 |
+
+- Seconds are the billed time of the whole job. The first build had no sticky disk and no Actions cache. The second came after a change to one source line, with both restored.
+- These are unsigned debug builds for the simulator. Signing, archiving and tests were not measured.
+- Each build ran once, and the two builds of an app did not always run on the same size of machine. Do not read the difference as the effect of the sticky disk alone. Much of it comes from the `actions/cache` steps these projects already had.
+- The teams behind these apps did not take part, and this is not an endorsement by them.
 
 ## Try one job
 

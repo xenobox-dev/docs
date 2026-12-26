@@ -200,7 +200,8 @@
       "author": "XenoBox",
       "twitter:image:alt": "XenoBox docs: macOS runners for GitHub Actions",
       "og:image": "https://docs.xenobox.dev/og.png",
-      "canonical": "https://docs.xenobox.dev"
+      "canonical": "https://docs.xenobox.dev",
+      "msvalidate.01": "5924D854C4380369510B875B8859546C"
     },
     "indexing": "navigable"
   },

@@ -7,10 +7,11 @@ sidebarTitle: "Pricing"
 ---
 
 <span id="price" />
+<span id="how-billing-works" />
 
-## How billing works
+## How much does a macOS job cost?
 
-Add a card, run jobs, and pay for what you used. Mac time is $0.03 per minute. Run time is billed by the second with no one-minute minimum, so a 30-second job is charged as half a minute.
+A macOS job on XenoBox costs $0.03 per minute of run time, billed by the second and paid after use, with no monthly base fee. There is no one-minute minimum, so a 30-second job is charged as half a minute. Each GitHub organization also gets 10GB of sticky disk and 25GB of Actions cache at no charge.
 
 | Item | Details |
 |---|---|
@@ -37,8 +38,9 @@ The checkout is in US dollars and does not offer another currency. If your card 
 The saved card is charged later, when nobody is at the checkout. Use a credit or debit card on an international network, such as Visa or Mastercard. We have not confirmed that a debit card that works only on a national network, such as Interac in Canada, can be saved and charged this way. Dodo Payments lists the [card networks it accepts](https://docs.dodopayments.com/features/payment-methods/cards).
 
 <span id="charges" />
+<span id="when-your-card-is-charged" />
 
-## When your card is charged
+## When is my card charged?
 
 You never pay in advance. As usage adds up, Dodo Payments charges the saved card for what is still unpaid, plus any tax, and issues an invoice for each payment.
 
@@ -52,10 +54,11 @@ Past payments and receipts are behind **Manage billing** in the [XenoBox console
 
 <span id="limits" />
 <span id="auto-top-up" />
+<span id="keep-track-of-cost" />
 
-## Keep track of cost
+## Is there a spending limit?
 
-XenoBox has no spending limit that stops jobs, so check usage yourself. GitHub shows how long each job ran on its workflow run page. Multiply the minutes by $0.03 to estimate the cost.
+No. XenoBox has no spending limit that stops jobs, so check usage yourself. GitHub shows how long each job ran on its workflow run page. Multiply the minutes by $0.03 to estimate the cost.
 
 To use fewer minutes, set `timeout-minutes` on each job. On pull requests, leave `concurrency` out: XenoBox already cancels the older run when you push a new commit and does not bill its unfinished jobs, and `concurrency` turns that off. See [Older runs on a pull request](/mac-runner#concurrency).
 
