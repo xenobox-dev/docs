@@ -155,7 +155,7 @@ When you change it:
 - **Compare a run with the old runner:** the same tests ran, and the job time fits your budget at $0.03 per minute.
 - **Move the release job last,** after one signed build has passed.
 
-To go back, change `runs-on` to the old label and push.
+To go back, change `runs-on` to the old label and push. If the old label was `macos-14`, use a label GitHub still runs, such as `macos-15`. If you changed a required check name, change it back in the branch rules too, or pull requests wait for a check that no longer runs.
 
 <span id="outbound-ip" />
 

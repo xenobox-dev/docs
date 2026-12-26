@@ -29,6 +29,8 @@ on:
   push:
     branches: [main]
   pull_request:
+permissions:
+  contents: read
 jobs:
   ios:
     runs-on: xenobox-macos-latest
@@ -52,7 +54,7 @@ Some apps use Swift Package Manager, and `pod install` stops with an error in th
 
 `OS=27.2` picks the iOS version that comes with the default Xcode. The other [simulator versions](/reference/hardware#simulators) are listed by device.
 
-Adjust scheme and workspace paths for your repo. Use `npm ci`, `yarn install`, `pnpm install`, or `bun install` to match the lockfile in `package.json`. You do not need `node_modules` and Pods in git; install them in the job after checkout. If you defined steps yourself, call repo scripts from `run`. See [Cache](/mac-runner#cache) and [Build](/mac-runner#migrate).
+Adjust scheme and workspace paths for your repo. Use `npm ci`, `yarn install`, `pnpm install`, or `bun install` to match the lockfile in your repository, such as `package-lock.json` or `pnpm-lock.yaml`. You do not need `node_modules` and Pods in git; install them in the job after checkout. If you defined steps yourself, call repo scripts from `run`. See [Cache](/mac-runner#cache) and [Build](/mac-runner#migrate).
 
 To sign the app and upload it to TestFlight, follow [Flutter, Expo and React Native](/apple-signing#frameworks) in Apple signing.
 
@@ -81,7 +83,7 @@ For a Community CLI app that uses Swift Package Manager, replace the `run` step 
       - run: |
           npm ci
           npx react-native spm update
-          xcodebuild -project ios/MyApp.xcodeproj -scheme MyApp -destination 'platform=iOS Simulator,name=iPhone 17,OS=27.2' build
+          xcodebuild -project ios/MyApp.xcodeproj -scheme MyApp -destination 'platform=iOS Simulator,name=iPhone 17,OS=27.2' build test
 ```
 
 - Keep the `spm update` line. The Swift packages it writes are not in git, and without them Xcode stops at `Resolve Package Graph`.
@@ -109,7 +111,7 @@ Install the [xenobox.dev app](https://github.com/apps/xenobox-dev/installations/
 
 - **Already kept for you:** after a successful run, CocoaPods downloads and Xcode's default `DerivedData` folder stay on the [repo disk](/mac-runner#cache-steps), a sticky disk. The next run of the same job starts with them, so they need no cache step.
 - **npm and Yarn downloads:** public packages in the default cache folder under the home folder also stay on the repo disk, up to 2GB together with Homebrew and Ruby gem downloads. You do not need `cache: npm` or `cache: yarn` for them. `npm ci` still runs in every job.
-- **Private registry and pnpm:** npm packages from a private registry, and pnpm downloads, are not on the repo disk. For those, set `cache: npm` or `cache: pnpm` on `actions/setup-node`, and later runs read them from the Actions cache.
+- **Private registry and pnpm:** npm packages from a private registry, and pnpm downloads, are not on the repo disk. For those, set `cache: npm` or `cache: pnpm` on `actions/setup-node`, and later runs read them from the Actions cache. `cache: pnpm` needs `pnpm` first, so put a `pnpm/action-setup` step before `actions/setup-node`.
 - **Checks that do not need a Mac:** run lint, type checks and JavaScript tests in a Linux job, and add `needs` to the Mac job. A mistake found there uses no Mac time.
 - **Storage:** 25GB of Actions cache and 10GB of sticky disk are free for each organization. Sticky disk above that is billed. See [Sticky disk and Actions cache](/reference/pricing#sticky).
 

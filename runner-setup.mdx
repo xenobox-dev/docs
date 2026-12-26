@@ -50,11 +50,13 @@ You need `git` and `gh`. Reply in the user's language. Never ask for a password,
   gh repo list <owner> --no-archived --limit 1000 --json nameWithOwner,defaultBranchRef,viewerPermission
   ```
 
+  This lists up to 1,000 repositories. If you get exactly 1,000, run it again with a higher `--limit`.
+
   Clone each repository you can write to with `gh repo clone <owner>/<repo> -- --depth 1`, then read every file in `.github/workflows`. Sort the jobs by their `runs-on` value:
 
   | `runs-on` | Plan |
   |---|---|
-  | `macos-latest`, `macos-26`, `macos-15`, `macos-14`, with or without `-xlarge` | Move |
+  | `macos-latest`, `macos-26`, `macos-15`, `macos-14`, with or without `-xlarge` | Move, unless one of the limits below applies |
   | A macOS label of another hosted runner service | Move |
   | A matrix value that is one of the above | Move that value, leave the other values |
   | `macos-13`, `macos-13-large`, `macos-14-large` | Needs a decision. [GitHub has retired these labels](/guides/github-macos-runner-queue#move-the-job), so the job cannot stay on them. Move it if it can run on Apple silicon. If it must run on an Intel Mac, tell the user to change the label to `macos-15-intel` on GitHub |
@@ -62,6 +64,12 @@ You need `git` and `gh`. Reply in the user's language. Never ask for a password,
   | `self-hosted` or a runner `group` | Leave. These are the organization's own machines |
   | An input, a variable, or a call to another workflow | Leave, and tell the user where the value is set |
   | `xenobox-macos-latest` | Already done |
+
+  XenoBox Macs run macOS 27.2.1 with Xcode 27.2 and 26.6. Before you plan to move a job, read its steps for these limits:
+
+  - **It builds or tests for tvOS, watchOS or visionOS,** or an iOS app that contains a Watch app. Leave the job where it is.
+  - **It needs another macOS version, or a simulator that is not on the [simulator list](/reference/hardware#simulators),** such as iOS 18. Needs a decision: the user changes that step, or the job stays.
+  - **It runs simulator tests with Xcode 26.** Leave it, or select Xcode 27.2 for the tests if the user agrees.
 
   Look for two side effects before you count a job as ready:
 
@@ -86,14 +94,15 @@ You need `git` and `gh`. Reply in the user's language. Never ask for a password,
   Ask GitHub what the app covers:
 
   ```bash
-  gh api --paginate "orgs/<owner>/installations" --jq '.installations[] | select(.app_slug == "xenobox-dev") | .repository_selection'
+  gh api --paginate "orgs/<owner>/installations" --jq '.installations[] | select(.app_slug == "xenobox-dev") | if .suspended_at then "suspended" else .repository_selection end'
   ```
 
-  Put every repository in the plan into one of three groups:
+  Put every repository in the plan into one of four groups:
 
   | Group | How you know | Who does what |
   |---|---|---|
   | **Connected** | The answer is `all`, or the user sees the repository in the app's list | Nothing to do |
+  | **Suspended** | The answer is `suspended` | The app is installed but turned off, so no job starts. An organization owner opens the app's list below and unsuspends it |
   | **This repository is missing** | The command works but prints nothing, or the user does not see the repository in the app's list | An organization owner adds it |
   | **Cannot tell** | The answer is `selected`, or the command fails. GitHub shows this only to organization owners, and not to every sign-in | The user looks at the app's list, or asks an owner to |
 
@@ -109,12 +118,17 @@ You need `git` and `gh`. Reply in the user's language. Never ask for a password,
   </Step>
 
   <Step title="Change the label and open the pull requests">
-  Repeat for each repository. If a pull request from `xenobox-runners` is already open, update that one.
+  Repeat for each repository. First look for an earlier branch and pull request:
 
-  1. Create the branch: `git switch -c xenobox-runners`.
+  ```bash
+  git ls-remote --heads origin xenobox-runners
+  gh pr list --head xenobox-runners --state open
+  ```
+
+  1. If the branch does not exist, create it with `git switch -c xenobox-runners`. If it exists, continue on it: `git fetch origin xenobox-runners:xenobox-runners`, then `git switch xenobox-runners`.
   2. Replace the label of the jobs in the plan with `xenobox-macos-latest`.
   3. Read `git diff`. Every changed line should be a runner label. Undo anything else, including whitespace.
-  4. Commit and push, then open the pull request:
+  4. Commit and push, then open the pull request. If one is already open, the push updates it, so skip `gh pr create`:
 
   ```bash
   git commit -am "Run macOS jobs on XenoBox"
@@ -147,7 +161,7 @@ You need `git` and `gh`. Reply in the user's language. Never ask for a password,
 
   Give a Mac job 3 minutes to start. If it is still queued, look at these in order:
 
-  1. **The repository is not in the app's list.** Go back to the three groups above. Once an owner has added it, run `gh run cancel <run-id>`, then `gh run rerun <run-id>`.
+  1. **The repository is not in the app's list.** Go back to the four groups above. Once an owner has added it, run `gh run cancel <run-id>`, then `gh run rerun <run-id>`.
   2. **The repository is in the list.** Every Mac may be busy, and waiting costs nothing. Check the [status page](https://status.xenobox.dev).
 
   If the run was cancelled, read `gh pr view <number> --repo <owner>/<repo> --comments`. If a comment says **XenoBox did not start this job**, billing needs attention; an owner or admin fixes it in the [XenoBox console](https://console.xenobox.dev/) and re-runs the job. A run without a pull request has no comment, so check the console.

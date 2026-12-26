@@ -133,7 +133,7 @@ platform :ios do
     )
     build_app(
       scheme: "App",
-      xcargs: "CURRENT_PROJECT_VERSION=#{ENV['GITHUB_RUN_NUMBER']}"
+      xcargs: "CURRENT_PROJECT_VERSION=#{ENV['GITHUB_RUN_NUMBER']}.#{ENV['GITHUB_RUN_ATTEMPT']}"
     )
     upload_to_testflight(skip_waiting_for_build_processing: true)
   end
@@ -195,7 +195,7 @@ Run it the first time from the **Actions** tab with **Create the certificate and
 - If the repository has a `Gemfile`, run `bundle install` first and use `bundle exec fastlane beta`.
 - With CocoaPods, run `pod install` before `fastlane beta` and add `workspace: "App.xcworkspace"` to `build_app`.
 - For a widget or another extension, pass every bundle ID to `app_identifier` as a list and repeat `update_code_signing_settings` for each target.
-- The build number is the workflow run number. If App Store Connect already has a higher number for this version, raise `MARKETING_VERSION`.
+- The build number is the workflow run number and attempt, for example `42.1`, so a re-run gets a new number. If App Store Connect already has a higher number for this version, raise `MARKETING_VERSION`.
 - For Flutter, Expo and React Native, also make the changes in [Flutter, Expo and React Native](#frameworks).
 - For Unity, use the lane in [Sign iOS and upload to TestFlight](/guides/unity-ios-macos#ios-sign) instead. A Unity project does not read `CURRENT_PROJECT_VERSION`.
 

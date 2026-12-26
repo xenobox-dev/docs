@@ -94,8 +94,8 @@ These tools start no Mac job, so calling them uses no Mac time.
 | `runner_workflow` | Takes the text of a workflow file and returns it with its macOS jobs on `xenobox-macos-latest`. It does not write to GitHub | `workflow` |
 
 - **Job IDs:** `job`, `logs` and `why` take the `job_...` ID from `runner_status`.
-- **Which jobs you can read:** an organization owner gets every job of the organization in `runner_status` and `usage`. Another member gets only the jobs they started, with the charge of each one.
-- **Who can use `logs` and `why`:** for a runner job, only an organization owner. Another member gets `Runner job not found` and can read the log on GitHub.
+- **Which jobs you can read:** an organization owner gets every job of the organization in `runner_status` and `usage`. Another member gets only the jobs they started. In `usage`, the charge of a job that the organization pays for, and the totals that include it, are `null` for that member.
+- **Who can use `job`, `logs` and `why`:** for a runner job, only an organization owner. Another member gets `Runner job not found` and can read the log on GitHub.
 - **Where `logs` come from:** XenoBox does not keep a copy of the full log. If GitHub has deleted it, `logs` cannot return it. The failure details that `why` uses are kept for [7 days](/mac-runner/github-app#sent).
 - **Dates in `usage`:** without dates it covers the last 30 days, and one call covers 92 days at most. Days are in Korea time (UTC+9).
 - **Pages in `usage`:** one call returns up to `limit` jobs in `data`. If `next_cursor` is not `null`, call `usage` again with that value as `cursor` and the same `from`, `to` and `org`. `totals` and `by_org` always count the whole date range.
@@ -112,6 +112,12 @@ The server cannot build, test or run commands on a Mac. To do that, run a GitHub
 
 ```text
 Use the xenobox MCP tools runner_status, why and logs. Find the last failed job of owner/repo and tell me which step failed and what to change.
+```
+
+That one needs an organization owner. Another member can ask this instead, with `gh` signed in:
+
+```text
+Use the xenobox MCP tool runner_status to find my last failed job of owner/repo. Then read its log with gh run view <run-id> --repo owner/repo --log-failed and tell me what to change.
 ```
 
 ```text

@@ -80,7 +80,7 @@ By default, GitHub asks for approval only for first-time contributors. After one
 
 A run that waits for approval has not started a job, so it is not billed. Before you approve one, read its changes to `.github/workflows/` and to any script the job runs. From then on, its Mac jobs are billed to your organization.
 
-To test fork pull requests on a Mac after a review, use the approval setting and leave out the `if:` line. To never run them on a Mac, use both.
+To test fork pull requests on a Mac after a review, use the approval setting and leave out the `if:` line. To keep them off a Mac, use both, and do not approve a run whose pull request changes the `if:` line or moves another job to a Mac: once you approve it, the changed file runs.
 
 <span id="price" />
 

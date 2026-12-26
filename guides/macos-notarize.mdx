@@ -73,6 +73,7 @@ jobs:
           id=$(jq -er '.id' "$RUNNER_TEMP/notary.json")
           echo "Notary submission ID: $id" | tee -a "$GITHUB_STEP_SUMMARY"
           xcrun notarytool wait "$id" "${login[@]}" --timeout 15m
+          test "$(xcrun notarytool info "$id" "${login[@]}" --output-format json | jq -r '.status // empty')" = Accepted
           xcrun stapler staple "$RUNNER_TEMP/MyMacApp.dmg"
       - uses: actions/upload-artifact@v4
         with:
@@ -83,6 +84,8 @@ jobs:
 This workflow runs when you start it: open **Actions > Notarize > Run workflow** on GitHub, or run `gh workflow run notarize.yml`. The file has to be on the default branch first.
 
 `timeout-minutes: 60` ends a stuck job after 60 minutes. Without it, the job can run, and be billed, for up to 360 minutes. Raise it if your build needs longer.
+
+`notarytool wait` can exit with 0 when Apple rejects the app, so the step also checks for `Accepted` before it staples.
 
 Create the keychain only under `$RUNNER_TEMP` and delete the `.p12` right after import. The VM is wiped when the job ends, but do not `echo` secret values or print them with `set -x`. See [Keep secrets out of logs](/guides/private-packages#logs).
 
@@ -116,6 +119,7 @@ To finish later without a new build, use the two-job workflow in [Fix Mac notari
           id=$(jq -er '.id' "$RUNNER_TEMP/notary.json")
           echo "Notary submission ID: $id" | tee -a "$GITHUB_STEP_SUMMARY"
           xcrun notarytool wait "$id" "${login[@]}" --timeout 15m
+          test "$(xcrun notarytool info "$id" "${login[@]}" --output-format json | jq -r '.status // empty')" = Accepted
           xcrun stapler staple "$RUNNER_TEMP/MyMacApp.dmg"
 ```
 
@@ -277,7 +281,7 @@ import json, sys
 try:
     with open(sys.argv[1]) as f:
         data = json.load(f)
-    print(data.get(sys.argv[2], ""))
+    print(data.get(sys.argv[2]) or "")
 except (OSError, ValueError, AttributeError):
     print("")
 ' "$RUNNER_TEMP/notary.json" "$1"
@@ -288,4 +292,4 @@ Then replace the two `jq` lines with `id=$(notary_field id)` and `test "$(notary
 
 Log files do not contain secret values; only submission ID, paths, and reasons.
 
-Most rejections are fixable once you read that line and file path. After fixing, rerun the job on the same commit. Notarization wait time is billed too, so do not rerun repeatedly before you understand the cause.
+Most rejections are fixable once you read that line and file path. If you changed code or the workflow, push the change and start a new run: a re-run uses the old commit. Re-run the same commit only if the cause was outside the repository, such as a secret or an agreement on your Apple account. Notarization wait time is billed too, so do not rerun repeatedly before you understand the cause.

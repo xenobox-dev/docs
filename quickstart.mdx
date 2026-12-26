@@ -39,7 +39,7 @@ Then an owner or admin selects **Add card** in the [XenoBox console](https://con
 <Step title="Change runs-on">
 <span id="runs-on" />
 
-For each workflow under `.github/workflows/`, change every macOS job's `runs-on` to `xenobox-macos-latest`. Do not change other workflow parts, steps, or cache.
+For each workflow under `.github/workflows/`, change `runs-on` of the macOS jobs as this table says. Do not change other workflow parts, steps, or cache.
 
 | GitHub-hosted label | XenoBox label |
 |---|---|
@@ -51,7 +51,7 @@ For each workflow under `.github/workflows/`, change every macOS job's `runs-on`
 | `macos-13`, `macos-13-large`, `macos-14-large` | [Retired by GitHub](/guides/github-macos-runner-queue#move-the-job). Use `xenobox-macos-latest` if the job can run on Apple silicon, or `macos-15-intel` on GitHub if it must run on an Intel Mac |
 | Other `-intel`, `-large` labels like `macos-15-intel` | Leave unchanged (XenoBox Mac is Apple silicon) |
 
-In a workflow you already have, edit only the `runs-on` line. Do not paste this block: it shows both the old and the new line.
+In a workflow you already have, edit only the `runs-on` line. The exception is a job that runs simulator tests with Xcode 26: also [select Xcode 27.2 for the tests](/guides/ios-toolchain-after-switching#xcode), or leave the job on its current runner. Do not paste this block: it shows both the old and the new line.
 
 ```yaml .github/workflows/ci.yml
 jobs:
@@ -85,7 +85,7 @@ jobs:
 
 <span id="scheme" />
 
-To find your scheme, run `git ls-files "*.xcscheme"` in the repository. The file name without `.xcscheme` is the scheme. If nothing is listed, put one of these commands in the `run` line and read the names under **Schemes** in the job log. You do not need a Mac.
+To find your scheme, run `git ls-files "*.xcscheme"` in the repository. The file name without `.xcscheme` is the scheme. Put a name with spaces in quotes, such as `-scheme "My App"`. If nothing is listed, put one of these commands in the `run` line and read the names under **Schemes** in the job log. You do not need a Mac.
 
 ```bash
 xcodebuild -list -project App.xcodeproj
@@ -97,7 +97,7 @@ xcodebuild -list -workspace App.xcworkspace
 `ARCHS=arm64` builds the app for Apple silicon simulators only. Without it, this destination can compile the app a second time for Intel simulators. Remove it if you need an Intel simulator build, or if a dependency does not support arm64 simulators.
 
 <Note>
-  Workflows can have multiple jobs, and matrices can list several `runs-on` values. Change all macOS values; leave `ubuntu-…` and `windows-…` jobs on GitHub runners.
+  Workflows can have multiple jobs, and matrices can list several `runs-on` values. Change the macOS values as the table says. Leave current Intel labels such as `macos-15-intel`, and `ubuntu-…` and `windows-…` values, as they are.
 </Note>
 
 `xenobox-macos-latest` is the only label to use. See [Labels](/mac-runner#labels).

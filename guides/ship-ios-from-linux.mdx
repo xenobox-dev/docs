@@ -28,6 +28,8 @@ on:
   push:
     branches: [main]
   pull_request:
+permissions:
+  contents: read
 jobs:
   ci:
     runs-on: xenobox-macos-latest
@@ -154,6 +156,8 @@ The script is for an app with one bundle ID. For a widget or another extension, 
 ```yaml title=".github/workflows/ios-archive.yml"
 name: iOS archive
 on: workflow_dispatch
+permissions:
+  contents: read
 jobs:
   archive:
     runs-on: xenobox-macos-latest
@@ -170,6 +174,12 @@ jobs:
           name: ipa
           path: build/*.ipa
 ```
+
+To upload the `.ipa` yourself with [Transporter on Windows or Linux](/guides/upload-ipa-without-xcode#option-1-transporter-on-the-command-line), you also need `AppStoreInfo.plist`. Make three changes:
+
+1. In the `ExportOptions.plist` part of the script, add `<key>generateAppStoreInformation</key><true/>`.
+2. After the last `cp` line, add `cp "$work/export/AppStoreInfo.plist" build/`.
+3. In the workflow, change `path: build/*.ipa` to `path: build/`.
 
 The archive job has a limit of 60 minutes because a Release build and export can take longer than a simulator build.
 

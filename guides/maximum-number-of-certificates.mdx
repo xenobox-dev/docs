@@ -12,7 +12,7 @@ See Apple's [Certificates overview](https://developer.apple.com/help/account/cer
 
 ## Fix it now
 
-Revoke unused CI certificates in the Developer portal. Be careful revoking Distribution certificates.
+Find out who uses each certificate before you revoke one: other apps, teammates and CI services can share it. Revoke only a certificate that its owner confirms is no longer used. After you revoke one, nobody can sign with it, and the profiles made with it have to be made again. A coding agent should show you the list and leave the decision to you.
 
 ## Stop it from repeating
 

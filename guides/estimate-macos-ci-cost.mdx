@@ -187,6 +187,8 @@ If your macOS runners use a custom label without `macos` in it, add the label to
 - The wait table describes past jobs. It does not predict the wait on XenoBox, where a job also waits when every Mac is busy.
 - It covers job time only. Sticky disk is separate and is listed in [Pricing](/reference/pricing#sticky).
 - Standard GitHub-hosted runners are [free for public repositories](https://docs.github.com/en/billing/concepts/product-billing/github-actions). For a public repository, read the total as the cost of moving, not as a saving.
+- For a private repository, your GitHub plan may already include some macOS time. This script does not subtract it. See GitHub's [billing page](https://docs.github.com/en/billing/concepts/product-billing/github-actions) for what your plan includes.
+- GitHub lists workflow runs by the day they were first created. If you re-ran an older run in the last 30 days, that re-run is not in the total.
 - Waiting inside a job is job time. If a release job runs `xcrun notarytool submit --wait`, the time Apple takes is billed too. The total includes that wait only if your past jobs waited on a Mac. See [Sign and notarize a macOS app](/guides/macos-notarize).
 - GitHub does not record sticky disk size, tax, or card fees, so the script cannot add them. Sticky disk above the free 10GB, tax, and any currency fee from your card issuer come on top of the total.
 - The script rounds `COST` to cents on each line it prints. XenoBox bills run time by the second and does not round each job to a cent, so the last cent can differ from your invoice.

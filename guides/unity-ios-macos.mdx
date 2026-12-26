@@ -144,7 +144,7 @@ platform :ios do
     set_info_plist_value(
       path: "ios/Info.plist",
       key: "CFBundleVersion",
-      value: ENV["GITHUB_RUN_NUMBER"]
+      value: "#{ENV['GITHUB_RUN_NUMBER']}.#{ENV['GITHUB_RUN_ATTEMPT']}"
     )
     cocoapods(podfile: "ios/Podfile") if has_pods
     build_app(

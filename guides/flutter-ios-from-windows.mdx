@@ -1,6 +1,6 @@
 ---
 title: "Test a Flutter iOS app from Windows"
-description: "Flutter builds iOS apps only where Xcode is installed. From Windows, run `flutter build ios` on a Mac runner in GitHub Actions."
+description: "Flutter builds iOS apps only where Xcode is installed. From Windows, run your tests and `flutter build ios` on a Mac runner."
 icon: "book-open"
 ---
 
@@ -18,7 +18,7 @@ Mac time is $0.03 per minute. See [Pricing](/reference/pricing). Start with the 
 
 ## Run it
 
-A Flutter iOS job on `runs-on: xenobox-macos-latest` installs the SDK with `flutter-action`, then builds. Set `cache: true` on `flutter-action` to store the SDK and Dart packages with `actions/cache`, so the next job runs faster. See [Flutter, Capacitor, Kotlin Multiplatform](/guides/frameworks).
+A Flutter iOS job on `runs-on: xenobox-macos-latest` installs the SDK with `flutter-action`, runs your tests, then builds. `cache: true` on `flutter-action` stores the SDK and Dart packages with `actions/cache`, so the next job runs faster. See [Flutter, Capacitor, Kotlin Multiplatform](/guides/frameworks).
 
 ```yaml title=".github/workflows/flutter-ios.yml"
 name: Flutter iOS
@@ -26,6 +26,8 @@ on:
   push:
     branches: [main]
   pull_request:
+permissions:
+  contents: read
 jobs:
   ios:
     runs-on: xenobox-macos-latest
@@ -33,14 +35,19 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: subosito/flutter-action@v2
+        with:
+          cache: true
       - run: |
           flutter pub get
+          flutter test
           flutter precache --ios
           if [ -f ios/Podfile ]; then (cd ios && pod install); fi
           flutter build ios --simulator --no-codesign
 ```
 
 `timeout-minutes: 30` ends a stuck job after 30 minutes. Without it, the job can run, and be billed, for up to 360 minutes. Raise it if your build needs longer.
+
+`flutter test` runs the tests in the `test/` folder and fails if the folder does not exist, so leave the line out until you have one. It does not open the app in the simulator.
 
 Flutter is not preinstalled on the Mac image. Use `flutter-action` in workflow steps as above, or pin a version with `flutter-version`. For simulator builds, use `flutter build ios --simulator`.
 

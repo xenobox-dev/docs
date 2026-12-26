@@ -66,10 +66,12 @@ jobs:
           ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
           WORKFLOW_ID: ${{ github.event.workflow_run.workflow_id }}
           BRANCH: ${{ github.event.workflow_run.head_branch }}
+          HEAD_REPO: ${{ github.event.workflow_run.head_repository.id }}
           EVENT: ${{ github.event.workflow_run.event }}
         run: |
           newest=$(gh api -X GET "repos/$REPO/actions/workflows/$WORKFLOW_ID/runs" \
-            -f branch="$BRANCH" -f event="$EVENT" -F per_page=1 --jq '.workflow_runs[0].id')
+            -f branch="$BRANCH" -f event="$EVENT" -F per_page=100 \
+            --jq '[.workflow_runs[] | select((.head_repository.id | tostring) == env.HEAD_REPO)][0].id')
           if [ "$newest" != "$RUN_ID" ]; then
             echo "A newer run exists. Not rerunning."
             exit 0
@@ -81,9 +83,9 @@ jobs:
             exit 0
           fi
           for job in $jobs; do
-            lost=$(gh api "repos/$REPO/check-runs/$job/annotations?per_page=100" \
-              --jq 'any(.[]; .message | test("not acquired by Runner|lost communication with the server"))')
-            if [ "$lost" != "true" ]; then
+            lost=$(gh api --paginate "repos/$REPO/check-runs/$job/annotations?per_page=100" \
+              --jq '.[].message | select(test("not acquired by Runner|lost communication with the server"))')
+            if [ -z "$lost" ]; then
               echo "Job $job ended for another reason. Not rerunning."
               exit 0
             fi
@@ -128,7 +130,7 @@ jobs:
 
 **Move jobs that do not need a Mac.** Lint, format, Swift package resolution, and many unit tests for pure logic can run on `ubuntu-latest`. Fewer macOS jobs on every pull request means less time waiting.
 
-**Run only Mac-needed jobs on macOS.** Xcode builds, the iOS Simulator, and TestFlight signing and upload need a Mac. Running only on pushes to the main branch cuts queued macOS jobs but slows feedback.
+**Run only Mac-needed jobs on macOS.** Xcode builds, the iOS Simulator and signing need a Mac. [Uploading a signed IPA](/guides/upload-ipa-without-xcode) does not. Running only on pushes to the main branch cuts queued macOS jobs but slows feedback.
 
 **Run macOS jobs on XenoBox Mac.** Install the xenobox.dev app on the GitHub organization that owns the repository (for a personal repo, move it to a free GitHub organization first), then change macOS jobs' `runs-on` to `xenobox-macos-latest`. Jobs run on XenoBox Mac without the GitHub hosted queue. Workflow steps stay the same. See [Quickstart](/quickstart).
 
