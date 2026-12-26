@@ -76,11 +76,11 @@ Only GitHub organization owners can install the app. Console roles are separate.
 | Action | Organization owner | Member |
 |---|---|---|
 | Install app and select repos | Yes | No |
-| View jobs for that org | Yes | Only workspaces granted to them |
-| View usage, cost and bills | Org owners and admins only | No. Ask an owner or admin |
+| See jobs and logs | On GitHub | On GitHub |
+| See the organization's billing state in the console | Yes | Yes |
 | Add or change the card, open receipts, end paid use | Org owners and admins only | No. Ask an owner or admin |
 
-Admins see jobs, usage and bills for the whole organization like owners. Other members see only jobs in workspaces they belong to, without cost. Role checks follow organization member roles from the console API (`owner`, `admin`, and others).
+The console shows each organization's billing state. Jobs and logs stay on GitHub, where access to the repository decides who can see them. GitHub also shows how long each job ran. Role checks follow organization member roles from the console API (`owner`, `admin`, and others).
 
 Migration steps and framework examples are in [Move macOS jobs to XenoBox by changing one line](/guides/move-macos-jobs). Detailed runner guidance is in [Mac runner](/mac-runner).
 
