@@ -49,7 +49,7 @@ For failures unrelated to your app code (runner issues, time limits, connectivit
 |---|---|---|
 | Job stays queued | App not installed, or repository missing under Repository access | Repository access (`https://github.com/organizations/<org>/settings/installations`) |
 | Run cancelled, and a pull request comment says **XenoBox did not start this job** | No card, or a failed or disputed payment. The comment says which. Nothing charged | Fix it in the [console](https://console.xenobox.dev/), then re-run the job on GitHub |
-| Run cancelled before the job started, and there is no pull request | Billing may need attention. XenoBox gives the reason in a pull request comment, and this run has none | Look at billing and the job in the [console](https://console.xenobox.dev/) |
+| Run cancelled before the job started, and there is no pull request | Billing may need attention. XenoBox gives the reason in a pull request comment, and this run has none | Look at the billing state in the [console](https://console.xenobox.dev/). The job itself is in the GitHub **Actions** tab |
 | `runs-on` typo | XenoBox does not pick up the job | `xenobox-macos-latest` [labels](/mac-runner#labels) |
 | Max time exceeded | 360 minutes max per job | `timeout-minutes` 1–360 |
 | Payment failed | All jobs stop until the unpaid amount is paid | An owner or admin selects **Manage billing** in the [console](https://console.xenobox.dev/) and updates the payment method. The unpaid amount is charged to it. Then re-run the job |
