@@ -176,6 +176,12 @@ jobs:
           ./mytool --version
 ```
 
+The step reads binaries, not `Info.plist`. For an app, also check the version that macOS reads before it opens the app. It should print your value:
+
+```bash
+plutil -extract LSMinimumSystemVersion raw -o - build/MyApp.app/Contents/Info.plist
+```
+
 Write the version with one dot, such as `14.0`, so that it compares correctly with `minos`.
 
 **Why there are two checks.** The first finds a wrong setting in seconds, but it cannot see C code inside a Rust program or a function that is missing on older versions. The second runs the program. It proves only the macOS version of that runner, which is GitHub's `macos-15` here, so also try the oldest version you promise on a Mac that has it.

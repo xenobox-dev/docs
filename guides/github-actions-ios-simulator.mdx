@@ -18,6 +18,9 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
 jobs:
   test:
     runs-on: xenobox-macos-latest
@@ -54,7 +57,7 @@ Logs and test results stay on the GitHub Actions tab. If build or test fails, th
 
 ## Run before every push
 
-A workflow can replace a local git hook that blocks tests. Run the `ios-test` job on every pull request, or trigger it manually with `workflow_dispatch`. See [Cut macOS minutes](/guides/cut-macos-minutes).
+A workflow can replace a local git hook that blocks tests. The `test` job above runs on every pull request. To start it by hand, run `gh workflow run ios-test.yml --ref <branch>`. GitHub accepts that only after the workflow file is on the default branch. See [Cut macOS minutes](/guides/cut-macos-minutes).
 
 Mac time is $0.03 per minute. See [Pricing](/reference/pricing).
 

@@ -13,10 +13,17 @@ Profile not renewed after a new certificate, certificate and profile mismatch in
 
 ## Check which certificate the profile requires
 
+Print the SHA-1 of every certificate in the profile, then the SHA-1 of every signing identity in the keychain. Run this on a Mac or in a Mac job:
+
 ```bash
-security cms -D -i MyApp.mobileprovision > profile.plist
+security cms -D -i MyApp.mobileprovision -o profile.plist
+for ((i = 0; i < $(plutil -extract DeveloperCertificates raw -o - profile.plist); i++)); do
+  plutil -extract "DeveloperCertificates.$i" raw -o - profile.plist | base64 --decode | shasum | cut -c 1-40 | tr a-f A-F
+done
 security find-identity -v -p codesigning
 ```
+
+One value from the profile has to appear in the identity list. If none does, the profile was made for another certificate. If the identity list is empty, the certificate or its private key is not in the keychain.
 
 ## Fix it
 

@@ -114,11 +114,14 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
+          for target in x86_64-unknown-linux-gnu x86_64-pc-windows-msvc aarch64-apple-darwin x86_64-apple-darwin; do
+            test -s "dist/mytool-$target.tar.gz" || { echo "::error::No file for $target"; exit 1; }
+          done
           (cd dist && sha256sum -- *.tar.gz > SHA256SUMS)
           gh release create "$GITHUB_REF_NAME" --verify-tag --generate-notes dist/*
 ```
 
-- **One job publishes.** `publish` starts only when every build passed, so a release never goes out with a platform missing.
+- **One job publishes.** `publish` starts only when every build passed, and it stops if the file of a platform is missing. When you add a platform, add it to the list in that step too.
 - **Only `publish` can write to the repository.** The build jobs run code from your dependencies and have read access.
 - **`fail-fast: false`** lets the other platforms finish when one fails. You then re-run only the failed job.
 - **The job name has no runner label**, so it stays the same when you change the runner.
@@ -133,11 +136,11 @@ When this workflow is on your default branch, start it by hand on any branch. `p
 
 ```bash
 gh workflow run release.yml --ref <branch>
-gh run list --workflow release.yml --limit 1
+gh run list --workflow release.yml --branch <branch> --event workflow_dispatch --user <your-login> --limit 5
 gh run download <run-id> --dir release-test
 ```
 
-The first lines of the macOS job logs show the XenoBox Mac each one ran on. Unpack the macOS files and run them on a Mac if you have one. A build that finished does not prove that the program starts.
+The list can take a few seconds to show the new run. Use the ID of the one you just started. The first lines of the macOS job logs show the XenoBox Mac each one ran on. Unpack the macOS files and run them on a Mac if you have one. A build that finished does not prove that the program starts.
 
 <span id="stuck" />
 

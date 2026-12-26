@@ -6,7 +6,7 @@ icon: "user-group"
 sidebarTitle: "Personal vs org one-minute start"
 ---
 
-If the first part of the repository address is your GitHub username, it is a personal account. If it is a company or team name, it is an organization. For example, `github.com/octocat/app` is personal; `github.com/my-team/app` is an organization. In a terminal, `gh api users/<name> --jq .type` returns `User` for personal and `Organization` for an org.
+If the first part of the repository address is your GitHub username, it is a personal account. If it is a company or team name, it is an organization. For example, `github.com/octocat/app` is personal; `github.com/my-team/app` is an organization. In a terminal where `gh` is signed in, `gh api users/<name> --jq .type` returns `User` for personal and `Organization` for an org.
 
 ## At a glance
 
@@ -30,6 +30,8 @@ For a personal repository, create a free GitHub organization and transfer the re
   </Step>
   <Step title="Transfer the repository">
   In the personal repo Settings > General > Transfer ownership, choose the new organization.
+
+  If the repository is private and your account has a paid plan, check first: under a GitHub Free organization it [loses protected branches and GitHub Pages](https://docs.github.com/en/repositories/creating-and-managing-repositories/transferring-a-repository).
   </Step>
   <Step title="Sign in">
   Sign in to the [XenoBox console](https://console.xenobox.dev/) with GitHub.

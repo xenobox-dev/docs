@@ -57,6 +57,8 @@ Send them back:
 gh variable delete MACOS_RUNNER --repo owner/repo
 ```
 
+If your organization also has a variable named `MACOS_RUNNER`, deleting the repository variable makes the job use the organization's value. To go back in that case, set the repository variable to your old label instead of deleting it.
+
 You can also edit the variable in the repository under **Settings > Secrets and variables > Actions > Variables**.
 
 The switch is manual, and it applies to new runs. A job that is already waiting does not move. Cancel its run, then close and reopen the pull request to start a new run on the same commit:

@@ -34,6 +34,8 @@ Run the job twice on the same commit and compare the `SwiftCompile` line:
 | No `SwiftCompile` line, or only a few tasks | The build reused earlier work |
 | About as many tasks as the first run | Xcode started over. Continue with this guide |
 
+If your project has Objective-C, C or C++ files, compare the `CompileC` line in the same way. `SwiftCompile` does not count them.
+
 The seconds are added up across all processor cores, so they are higher than the time you waited. If the build is piped into `xcbeautify`, look at the raw log, because a formatter can leave the summary out.
 
 <span id="why" />

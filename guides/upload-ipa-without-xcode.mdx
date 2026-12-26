@@ -83,10 +83,10 @@ The manifest of the app is `Payload/App.app/PrivacyInfo.xcprivacy`. In a Mac job
 ```yaml
       - name: Check the privacy manifest
         shell: bash
-        run: unzip -p build/App.ipa 'Payload/*.app/PrivacyInfo.xcprivacy' | plutil -p -
+        run: unzip -p build/App.ipa 'Payload/App.app/PrivacyInfo.xcprivacy' | plutil -p -
 ```
 
-Compare the output with the categories in the email. The step does not know which APIs your code uses. Then raise the build number and upload again.
+Replace `App.app` with the name of your app. Do not use `*.app` here: it can also find the manifest of a Watch app inside your app. Compare the output with the categories in the email. The step does not know which APIs your code uses. Then raise the build number and upload again.
 
 ## Option 1: Transporter on the command line
 

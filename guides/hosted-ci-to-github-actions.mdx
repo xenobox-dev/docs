@@ -48,7 +48,7 @@ jobs:
 
 3. Replace `App` with your scheme and open a pull request. The log is on the GitHub job page.
 4. Once the test job passes, add signing and the release job. See [Ship an iOS app from Linux](/guides/ship-ios-from-linux).
-5. Run both services until one release has gone out from the new workflow. Then turn off the old triggers, so that a push does not build twice, and delete the secrets the old service holds.
+5. Run both services until one release has gone out from the new workflow. Then turn off the old triggers, so that a push does not build twice. Keep the old setup and its secrets until you no longer want to go back, then delete the secrets there. To go back before that, turn off the release trigger in GitHub Actions first, then turn on the old one.
 
 A coding agent can write the workflow, open the pull request, and read the log. Adding secrets and installing the app stay with you.
 

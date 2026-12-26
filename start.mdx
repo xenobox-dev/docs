@@ -28,7 +28,7 @@ You are finished when the user has a pull request link and the result of one run
 
 | Topic | What to do |
 |---|---|
-| Asking | The user asked for this change, so make the branch, the commit and the pull request without asking again. Stop only in step 3. |
+| Asking | The user asked for this change, so make the branch, the commit and the pull request without asking again. Stop only when step 1 says so and in step 3. |
 | Money | Never add a card or pay. Hand the user the link. |
 | Secrets | Never ask for passwords, tokens or one-time codes in the chat. Never commit them. |
 | Approvals | Installing the GitHub app and merging belong to the user. |
@@ -75,7 +75,7 @@ Simulator tests do not start with any Xcode 26 version on these Macs. Builds and
 
 If a job pins an Xcode version other than 27.2 or 26.6, or an exact simulator version, tell the user in the pull request that this line may need to change too. Do not hold the change back for it: the pull request runs on XenoBox before anything is merged, so its result is the answer.
 
-**The repository has no macOS job.** Write `.github/workflows/xenobox.yml` with one job that builds and tests the app the way its README or scripts do:
+**The repository has no macOS job.** Write `.github/workflows/xenobox.yml` with one job that builds the app the way its README or scripts do:
 
 ```yaml
 name: XenoBox
@@ -88,8 +88,10 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
-      - run: xcodebuild -scheme <scheme> -destination 'generic/platform=iOS Simulator' ARCHS=arm64 CODE_SIGNING_ALLOWED=NO build
+      - run: xcodebuild -scheme "<scheme>" -destination 'generic/platform=iOS Simulator' ARCHS=arm64 CODE_SIGNING_ALLOWED=NO build
 ```
+
+This example only builds. If the project has tests, add a step that runs them, such as `xcodebuild test` with [a simulator from the list](/reference/hardware#simulators).
 
 Keep `timeout-minutes`: without it, a stuck job can run, and be billed, for up to 360 minutes. Raise it if the build needs longer than 30 minutes. Do not add `concurrency`: XenoBox already cancels the older run on a pull request at no charge, and `concurrency` [turns that off](/mac-runner#concurrency).
 
@@ -105,9 +107,11 @@ Then commit. Do not push yet:
 
 ```bash
 git add .github/workflows
+git diff --cached --stat
 git commit -m "Run macOS jobs on XenoBox"
-git diff --stat HEAD~1
 ```
+
+The list before the commit should show only files in `.github/workflows`. Take anything else out with `git restore --staged <file>`.
 
 **Leave the cache steps as they are.** `actions/cache` keeps working on XenoBox. Some of these steps are no longer needed after the move, but removing them is a separate change for later. Step 4 says when to suggest it.
 
@@ -116,12 +120,13 @@ git diff --stat HEAD~1
 Ask GitHub what the app covers:
 
 ```bash
-gh api --paginate "orgs/<owner>/installations" --jq '.installations[] | select(.app_slug == "xenobox-dev") | .repository_selection'
+gh api --paginate "orgs/<owner>/installations" --jq '.installations[] | select(.app_slug == "xenobox-dev") | if .suspended_at then "suspended" else .repository_selection end'
 ```
 
 | Group | How you know | What to do |
 |---|---|---|
 | **Connected** | The answer is `all` | Tell the user that the organization needs a card in the [XenoBox console](https://console.xenobox.dev/) or the run is cancelled, then go to step 4 without waiting. If the run is then cancelled and a pull request comment says **XenoBox did not start this job**, billing needs attention: see Troubleshooting |
+| **Suspended** | The answer is `suspended` | The app is installed but turned off, so no job starts. An organization owner opens `https://github.com/organizations/<owner>/settings/installations`, selects **Configure** next to **xenobox.dev** and unsuspends it. Ask for this instead of the installation in the message below, and wait for the answer |
 | **This repository is missing** | The command works but prints nothing | Send the message below and wait for the answer |
 | **Cannot tell** | The answer is `selected`, or the command fails. GitHub shows this only to organization owners, and not to every sign-in | Send the message below and wait for the answer |
 
@@ -147,6 +152,7 @@ gh run watch <run-id> --exit-status
 ```
 
 - The push is refused with a message about the `workflow` scope: the user runs `gh auth refresh -h github.com -s workflow`, then push again.
+- `gh run watch` stops with a permission error: it does not work with a fine-grained token. Run `gh run view <run-id>` every 30 seconds until the run has ended.
 - The list is empty: GitHub can take a few seconds to create the run. Wait 5 seconds and run the same `gh run list` command again, for up to a minute. Keep `--commit`: without it, the list can show an older run from the same branch. Watch and report only runs of the current commit.
 - Still no run after a minute: the workflow does not start on pull requests. If it has `workflow_dispatch`, run `gh workflow run <file> --ref xenobox-setup`. Otherwise tell the user which event starts it.
 - The macOS job is still queued after 3 minutes: see Troubleshooting.

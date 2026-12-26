@@ -56,6 +56,8 @@ After install, change permissions here:
 1. In GitHub: Settings, GitHub Apps, xenobox.dev, Configure.
 2. If you limited repository access, add the repo under Repository access. macOS jobs in repos not on the list wait without an error.
 
+To stop using the app on one repository, open the same **Repository access** setting, choose **Only select repositories** and remove it from the list. First change `runs-on` in that repository back to another runner, because its jobs would wait without a Mac. To remove the app from the whole organization, an owner selects **Uninstall** on the same page. End paid use before that: see [When you uninstall the app](#when-you-uninstall-the-app).
+
 We do not provide fixed egress IPs. There is no XenoBox address to put on a company firewall allowlist. External calls from a job use that job's network and there is no fixed address to allow.
 
 <span id="sent" />

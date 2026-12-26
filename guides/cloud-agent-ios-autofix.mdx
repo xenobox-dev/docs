@@ -113,10 +113,10 @@ The [Codex Cloud documentation](https://learn.chatgpt.com/docs/environments/clou
 
 1. Start a task in an environment that includes the repository, and ask Codex to open a pull request.
 2. When the iOS check fails, return to that task and send the message below with your pull request URL.
-3. Repeat until the check passes.
+3. Repeat until the check passes. After 3 failed fixes, stop and read the error yourself.
 
 ```text wrap
-The iOS check failed on <pull request URL>. Read its annotations and the job log, fix the cause in the app code, and push to the same branch. Do not edit tests or workflow files.
+The iOS check failed on <pull request URL>. Read its annotations and the job log, fix the cause in the app code, and push to the same branch. Do not edit tests or workflow files. If 3 fixes have already failed, stop and say what you tried.
 ```
 
 If Codex cannot read the check, copy the errors from the **Checks** tab of the pull request into the message.
@@ -124,11 +124,12 @@ If Codex cannot read the check, copy the errors from the **Checks** tab of the p
   </Tab>
   <Tab title="Another agent">
 
-Any agent that can push to GitHub and call its API can do this. Give it the pull request URL and these commands. The first lists the jobs of a run with their ids. The second prints the errors of a failed job:
+Any agent that can push to GitHub and call its API can do this. Give it the pull request URL and these commands. The first prints the link of each failed check, which ends in `/actions/runs/<run-id>/job/<job-id>`. The second prints the errors of that job, and the third its log:
 
 ```bash wrap
-gh run view <run-id> --json jobs --jq '.jobs[] | "\(.databaseId) \(.name) \(.conclusion)"'
+gh pr view <pull-request-url> --json statusCheckRollup --jq '.statusCheckRollup[] | select(.conclusion == "FAILURE") | .detailsUrl'
 gh api repos/<owner>/<repo>/check-runs/<job-id>/annotations --jq '.[].message'
+gh run view <run-id> --repo <owner>/<repo> --log-failed
 ```
 
   </Tab>
@@ -149,7 +150,7 @@ XenoBox has no spending limit that stops jobs. Keep `timeout-minutes` in the wor
 ## What this loop cannot do
 
 - **Show the app live.** The agent sees build errors, test results and files that the job uploads. To give it pictures, [take simulator screenshots in the job](/guides/agent-simulator-screenshots).
-- **Find what no test covers.** A green check means that the app builds and the tests pass.
+- **Find what no test covers.** A green check means that the app builds and no test failed. It can also be green when no test ran, so [fail the job when no tests ran](/guides/ai-agent-ci-guardrails#tests).
 - **Resolve merge conflicts by itself.** GitHub sends no event when the base branch moves and causes a conflict. Ask the agent to update the branch.
 - **Sign or upload a release.** Keep that in a separate workflow with its own secrets. See [Ship an iOS app from Linux](/guides/ship-ios-from-linux).
 
@@ -162,7 +163,7 @@ XenoBox has no spending limit that stops jobs. Keep `timeout-minutes` in the wor
 | The iOS job stays queued | Check that the xenobox.dev app covers this repository. See [GitHub app permissions](/mac-runner/github-app#security) |
 | The run is cancelled and a comment says **XenoBox did not start this job** | This is not a code error. The comment gives the reason, such as a missing card. Fix it, then re-run the job |
 | `/autofix-pr` says that the Claude GitHub app must be installed | Add this repository to the Claude app's repository list on GitHub |
-| The check fails, but there are no annotations | The job stopped outside the build, for example in a setup step. Ask the agent to read the job log |
+| The check fails, but there are no annotations | The job can stop in a setup step, or the test runner can crash without a line that the step looks for. Ask the agent to read the job log |
 | The check failed, but the agent pushes nothing | The notice from GitHub can reach the agent late. Open its session and read the last message. If it has not started on the failure, send: `The iOS check failed on the latest commit. Read the error, fix the cause and push to the same branch.` |
 | The agent repeats the same fix | Turn off Auto-fix, read the error yourself, and give the agent a narrower instruction |
 

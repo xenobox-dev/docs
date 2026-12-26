@@ -7,7 +7,7 @@ icon: "book-open"
 
 ## Run it
 
-Put a `workflow_dispatch` job in the repo and have the agent start it with `gh workflow run ios-screenshot`.
+Put a `workflow_dispatch` job in the repo and have the agent start it with `gh workflow run ios-screenshot.yml --ref <branch>`. GitHub accepts that only after the workflow file is on the default branch.
 
 ```yaml title=".github/workflows/ios-screenshot.yml"
 name: iOS screenshot

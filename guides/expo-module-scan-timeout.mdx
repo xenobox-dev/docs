@@ -47,12 +47,16 @@ build() {
     -configuration Release -destination 'generic/platform=iOS' \
     CODE_SIGNING_ALLOWED=NO build 2>&1 | tee build.log
 }
-build || { grep -q 'scan-modules.*timed out' build.log && build; }
+only_timed_out() {
+  grep -q 'scan-modules.*timed out' build.log &&
+    ! grep -qE ':[0-9]+:[0-9]+: (fatal )?error:' build.log
+}
+build || { only_timed_out && build; }
 ```
 
-Any other error still fails the job at once. The second build keeps the files that the first one compiled.
+The job fails at once if the log has no such timeout, or if it also has a compile error with a file and line number. The second build keeps the files that the first one compiled.
 
-If you sign the app, put your own `xcodebuild archive` command inside `build()`.
+This command builds for a device without signing. If your job builds for the simulator, as in [the Expo guide](/guides/expo-ios-github-actions), put that `xcodebuild` command inside `build()` and keep `2>&1 | tee build.log`. If you sign the app, put your own `xcodebuild archive` command inside `build()`.
 
 ```yaml title=".github/workflows/expo-ios.yml"
 name: Expo iOS
@@ -64,6 +68,7 @@ permissions:
   contents: read
 jobs:
   ios:
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: xenobox-macos-latest
     timeout-minutes: 45
     steps:
@@ -72,10 +77,12 @@ jobs:
         with:
           node-version: "22"
       - run: npm ci
-      - run: npx expo prebuild --platform ios
+      - run: if [ ! -d ios ]; then npx expo prebuild --platform ios; fi
       - run: cd ios && pod install
       - run: bash scripts/build-ios.sh
 ```
+
+The `if:` line skips pull requests from forks, so they do not add to your bill. The job generates `ios/` only if it is not in the repository.
 
 If your app config has `"useCocoaPods": false`, the default for new Expo SDK 59 apps, leave out the `pod install` step and build the project file. In `scripts/build-ios.sh`, replace the `-workspace` and `-scheme` lines with this one. `MyApp` is the name of the `.xcodeproj` file that `prebuild` writes:
 
@@ -101,6 +108,8 @@ A retry is not a sure fix. In the report above, the build failed on every retry.
      | xargs perl -pi -e 's/timeout: 5000/timeout: 60000/'
    npx patch-package expo-modules-autolinking
    ```
+
+   If `patch-package` says that there are no changes, your version has the limit in another place or a different number. Do not continue with step 2. Look for `scan-modules` in the package first.
 
 2. Apply it after every install:
 

@@ -4,11 +4,11 @@ title: "Cookies"
 description: "The first-party cookies xenobox.dev and console.xenobox.dev set, what each one is for, and how long your browser keeps it."
 ---
 
-Last updated: December 25, 2026
+Last updated: December 26, 2026
 
 ## Cookies
 
-xenobox.dev and console.xenobox.dev set only the first-party cookies below. They are used only for sign-in and for approving access. All of them have the HttpOnly and Secure attributes. SameSite is Lax, except for `box_live`, where it is Strict.
+xenobox.dev and console.xenobox.dev set only the first-party cookies below. They are used only for sign-in, for approving access, and to keep what the console remembers apart for each sign-in. All of them have the Secure attribute. All except `__Host-xb-session-mark` also have HttpOnly, which keeps scripts on the page from reading them. The console page has to read `__Host-xb-session-mark`, so that one does not. SameSite is Lax, except for `box_live`, where it is Strict.
 
 | Name | Site | Path | Purpose | Kept for |
 |---|---|---|---|---|
@@ -16,6 +16,7 @@ xenobox.dev and console.xenobox.dev set only the first-party cookies below. They
 | `xci_hub_req` | xenobox.dev | `/login` | Remembers which page asked for sign-in while you are on GitHub | 10 minutes, or until sign-in completes |
 | `xci_hub_login` | xenobox.dev | `/login` | Checks that the browser that comes back from GitHub is the one that started sign-in | 10 minutes |
 | `__Host-xci_hub_bind` | console.xenobox.dev | `/` | Checks that sign-in passed from xenobox.dev to the console stays in the same browser | 5 minutes |
+| `__Host-xb-session-mark` | console.xenobox.dev | `/` | A hash of your sign-in session. The console uses it to check that the organization names saved in this browser belong to the current sign-in. It cannot be used to sign in | Until you sign out or close the browser |
 | `box_login_state` | xenobox.dev | `/api/v1/auth/github` | State value used during GitHub sign-in for live job pages, connected tools, and retired software | 15 minutes, or until sign-in completes |
 | `box_live` | xenobox.dev | `/live` | Keeps you signed in on live job pages | 24 hours |
 | `box_oauth_consent` | xenobox.dev | `/api/v1/oauth` | Checks that the person who approves a connected tool's access request is the one who signed in | 10 minutes, or until you answer |
@@ -42,10 +43,9 @@ These values stay in your browser and are not cookies. Values in sessionStorage 
 
 | Name | Location | Purpose |
 |---|---|---|
-| `xb-last-amounts` | localStorage (console.xenobox.dev) | Last billing state and any credit shown for each organization, without card details, so the page opens faster |
-| `xb-favorite-orgs` | localStorage (console.xenobox.dev) | Organizations you pinned to the top of the list |
-| `xb-picked-org`, `xb-linked-org` | sessionStorage (console.xenobox.dev) | Organization you opened last or arrived with from a link |
-| `xb-topup-link`, `xb-payg-start` | sessionStorage (console.xenobox.dev) | Billing link you opened, and a one-time value that matches your return from checkout |
+| `xb-remembered-orgs` | localStorage (console.xenobox.dev) | Names of your organizations, so the page opens faster. Used only with the matching `__Host-xb-session-mark` cookie |
+| `xb-picked-org` | sessionStorage (console.xenobox.dev) | Organization you opened last |
+| `xb-install-return`, `xb-installation` | sessionStorage (console.xenobox.dev) | Result and number of the GitHub app installation when you come back from GitHub |
 | `xb-sign-in-bounce` | sessionStorage (xenobox.dev, console.xenobox.dev) | Stops repeated redirects to the sign-in page |
 | `xenobox-asset-reload` | sessionStorage (xenobox.dev, console.xenobox.dev) | Limits automatic reload to once when part of a page does not load |
 | `place` | sessionStorage (xenobox.dev) | Scroll position on the home page |
