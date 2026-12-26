@@ -167,7 +167,12 @@ jobs:
       - name: Open the app on iOS 27.2
         run: |
           udid=$(xcrun simctl list devices available -j | jq -r \
-            '[.devices | to_entries[] | select(.key | endswith("iOS-27-2")) | .value[] | select(.name == "iPhone 17") | .udid][0]')
+            '[.devices | to_entries[] | select(.key | endswith("iOS-27-2")) | .value[] | select(.name == "iPhone 17") | .udid][0] // empty')
+          if [ -z "$udid" ]; then
+            echo "::error::iPhone 17 with iOS 27.2 is not on this runner"
+            xcrun simctl list devices available
+            exit 1
+          fi
           xcrun simctl bootstatus "$udid" -b
           xcrun simctl install "$udid" "build/DerivedData/Build/Products/Debug-iphonesimulator/$APP.app"
           started=$(SIMCTL_CHILD_OS_ACTIVITY_DT_MODE=enable xcrun simctl launch \
@@ -179,6 +184,8 @@ jobs:
             exit 1
           fi
 ```
+
+The workflow sets `-derivedDataPath build/DerivedData` so that the next step knows where the app is. Keep that folder inside the checkout and add `build/` to `.gitignore`. After a successful run, XenoBox keeps it on the sticky disk for the next run if it fits. A folder outside the checkout, such as one under `$RUNNER_TEMP`, is not kept, and every job then compiles from scratch. Without the option, Xcode uses its default `DerivedData` folder, which is kept too. See [Custom derivedDataPath](/mac-runner#derived-data-path).
 
 With CocoaPods, run `pod install` before **Build** and add `-workspace App.xcworkspace` to `xcodebuild`.
 

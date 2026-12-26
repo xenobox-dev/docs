@@ -53,6 +53,10 @@ Installing the Flutter SDK can add 2-3 minutes to a job. Set `cache: true` on `f
 
 The workflow above already sets `cache: true`, which stores both the Flutter SDK and the Dart packages. `channel: stable` installs the newest stable release. To stay on one version, add `flutter-version` with the version your project uses.
 
+CocoaPods downloads and Xcode's default `DerivedData` folder need no cache step. After a successful run, they stay on the [repo disk](/mac-runner#cache-steps), a sticky disk, for the next run of the same job. The Flutter SDK and Dart packages are not on it, so keep `cache: true`.
+
+25GB of Actions cache and 10GB of sticky disk are free for each organization. Sticky disk above that is billed. See [Sticky disk and Actions cache](/reference/pricing#sticky).
+
 To sign the app and upload it to TestFlight, follow [Flutter, Expo and React Native](/apple-signing#frameworks) in Apple signing.
 
 ## Keep your GitHub Actions workflow

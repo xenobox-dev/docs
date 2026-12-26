@@ -120,6 +120,12 @@ for count in 1 2; do
     xcodebuild test-without-building -scheme "$SCHEME" -destination "$DESTINATION" \
       "${mode[@]}" -resultBundlePath "$result" > "$results/$count-$run.log" 2>&1 || true
     seconds=$((SECONDS - started))
+    if [ ! -d "$result" ]; then
+      echo "::warning::No test result with $count simulator(s), run $run"
+      tail -n 20 "$results/$count-$run.log"
+      echo "| $count | $run | $seconds | no result | no result | see the job log |" | tee -a "$GITHUB_STEP_SUMMARY"
+      continue
+    fi
     xcrun xcresulttool get test-results summary --path "$result" | jq -r \
       --arg count "$count" --arg run "$run" --arg seconds "$seconds" '
       "| \($count) | \($run) | \($seconds) | \(.passedTests) | \(.failedTests) | \([.testFailures[]?.testIdentifierString] | unique | join(", ")) |"' \
@@ -150,7 +156,7 @@ jobs:
         run: bash scripts/compare-ui-tests.sh
 ```
 
-Commit both files to the default branch, then start **Compare UI test runs** on the **Actions** tab. The job runs your whole suite six times. For a long suite, add `-only-testing` with a few classes to the `xcodebuild` command in the script.
+Commit both files to the default branch, then start **Compare UI test runs** on the **Actions** tab. The job runs your whole suite six times. If `xcodebuild` stops before it writes a result, that row says `no result`, the job log shows the last lines of its output, and the script goes on with the next run. For a long suite, add `-only-testing` with a few classes to the `xcodebuild` command in the script.
 
 If two simulators are faster and never fail, turn them on in your test job:
 
