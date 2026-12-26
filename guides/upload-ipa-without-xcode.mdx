@@ -142,15 +142,15 @@ jobs:
           openssl pkey -in "$key" -noout -text_pub 2> /dev/null | grep prime256v1 > /dev/null || fail "ASC_KEY_P8 is not a readable App Store Connect key. Encode the .p8 file again and update the secret"
           xcrun altool --upload-app -f build/App.ipa \
             --api-key "$ASC_KEY_ID" --api-issuer "$ASC_ISSUER_ID" \
-            --p8-file-path "$key" 2>&1 | tee "$RUNNER_TEMP/upload.log"
-          grep -q "UPLOAD SUCCEEDED" "$RUNNER_TEMP/upload.log"
+            --p8-file-path "$key" 2>&1 | tee "$RUNNER_TEMP/upload.log" || true
+          grep -q "UPLOAD SUCCEEDED" "$RUNNER_TEMP/upload.log" || fail "App Store Connect did not accept the build"
 ```
 
 - `umask 077` makes the key file readable only by the user that runs the job.
 - The `openssl pkey` line stops the step before the upload if the secret is empty, damaged or not an App Store Connect key. It does not ask Apple whether the key is active. This step needs the secret as Base64. To accept other formats, use the [key check script](/apple-signing#key-check).
 - The `trap` line deletes the key file when the step ends, including when the upload fails.
-- The step fails if `altool` reports an error, or if the log does not say `UPLOAD SUCCEEDED`. Some `altool` versions exit without an error after a failed upload, so the last line checks the log.
-- Some versions report an error after a successful upload. If the step fails but the log says `UPLOAD SUCCEEDED`, look for the build in App Store Connect before you upload it again. For other messages, see [TestFlight upload errors](/guides/signing-errors#upload).
+- The step goes by the text `UPLOAD SUCCEEDED`, not the exit code. Some `altool` versions [exit with 0 after a failed upload](https://github.com/fastlane/fastlane/issues/29739), and some [report an error after a successful one](https://github.com/fastlane/fastlane/issues/30130).
+- If the step fails, see [TestFlight upload errors](/guides/signing-errors#upload).
 
 You can also upload a signed IPA from your own Windows 11 PC or from a Linux job, with [Transporter](#option-1-transporter-on-the-command-line) or the API.
 
