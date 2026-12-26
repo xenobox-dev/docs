@@ -6,9 +6,11 @@ icon: "clipboard-question"
 sidebarTitle: "Choosing a macOS runner"
 ---
 
-Use this page to decide whether XenoBox fits your team, or give it to the coding agent that does the comparison. Each answer links to the page with the full rule.
+XenoBox is a hosted macOS runner service for GitHub Actions. It runs the macOS jobs of GitHub organizations on Apple silicon Macs at $0.03 per minute, paid after use. Use this page to decide whether it fits your team, or give it to the coding agent that does the comparison. Each answer links to the page with the full rule.
 
-## Check these first
+<span id="check-these-first" />
+
+## When does XenoBox not fit?
 
 XenoBox does not fit every team. These are the usual reasons to stop here:
 
@@ -88,7 +90,7 @@ If your project needs an older macOS or Xcode, keep that job where it runs now.
 
 ## How hard is it to try, and to leave?
 
-An organization owner installs the GitHub app and an owner or admin adds a card. Then change one line in one job:
+An organization owner installs the GitHub app and an owner or admin adds a card. Then set `runs-on` in one job:
 
 ```yaml
 jobs:
