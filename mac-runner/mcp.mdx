@@ -1,0 +1,129 @@
+---
+title: "Connect a coding agent to XenoBox over MCP"
+"og:title": "XenoBox MCP server for GitHub Actions Mac runners"
+sidebarTitle: "MCP server"
+description: "Add the XenoBox MCP server to Claude Code, Codex or Cursor, sign in with GitHub, and let your agent read Mac runner jobs, logs and usage."
+icon: "plug"
+---
+
+The XenoBox MCP server lets a coding agent look up your GitHub Actions jobs on XenoBox Mac runners: which jobs ran, why one failed, and what they cost.
+
+| Setting | Value |
+|---|---|
+| Server URL | `https://xenobox.dev/api/v1/mcp` |
+| Transport | Streamable HTTP |
+| Sign-in | OAuth in your browser, with your GitHub account. No API key |
+
+You do not need MCP to run jobs. To move a workflow to XenoBox first, follow [Quickstart](/quickstart), or give your agent the [Agent runner setup](/runner-setup) page.
+
+<span id="connect" />
+
+## Connect your agent
+
+<Tabs>
+  <Tab title="Claude Code">
+  Add the server for all your projects, then sign in:
+
+  ```bash
+  claude mcp add --transport http --scope user xenobox https://xenobox.dev/api/v1/mcp
+  claude mcp login xenobox
+  ```
+
+  If your version has no `login` command, start `claude`, enter `/mcp`, select **xenobox** and authenticate there. `claude mcp list` shows whether the server is connected.
+  </Tab>
+  <Tab title="Codex">
+  Add the server. Codex finds the sign-in by itself and opens your browser:
+
+  ```bash
+  codex mcp add xenobox --url https://xenobox.dev/api/v1/mcp
+  ```
+
+  To sign in again later, run `codex mcp login xenobox`. To give Codex only the tools on this page, add `enabled_tools` in `~/.codex/config.toml`:
+
+  ```toml title="~/.codex/config.toml"
+  [mcp_servers.xenobox]
+  url = "https://xenobox.dev/api/v1/mcp"
+  enabled_tools = ["runner_status", "job", "logs", "why", "usage", "storage", "status", "runner_setup", "runner_workflow"]
+  ```
+  </Tab>
+  <Tab title="Cursor">
+  Add the server to `~/.cursor/mcp.json`, or to `.cursor/mcp.json` in one project:
+
+  ```json title="~/.cursor/mcp.json"
+  {
+    "mcpServers": {
+      "xenobox": {
+        "url": "https://xenobox.dev/api/v1/mcp"
+      }
+    }
+  }
+  ```
+
+  Then open the MCP servers list in the app, find **xenobox** and sign in.
+  </Tab>
+</Tabs>
+
+For another agent, add a remote MCP server with the URL above. It has to support OAuth with dynamic client registration and receive the sign-in on `localhost` or `127.0.0.1`.
+
+<span id="sign-in" />
+
+## Sign in
+
+1. Your browser opens GitHub. Sign in with the account that belongs to your organization.
+2. XenoBox asks whether to connect the app to your XenoBox account. Select **Allow** only if you started this yourself just now.
+3. Go back to your agent and ask: `Show my latest XenoBox runner jobs.`
+
+The sign-in lasts 90 days. After that, sign in again.
+
+<span id="tools" />
+
+## Tools for Mac runner jobs
+
+These tools start no Mac job, so calling them uses no Mac time.
+
+| Tool | What it does | Arguments |
+|---|---|---|
+| `runner_status` | Lists connected GitHub organizations and the latest jobs, with status, result, wait reason, minutes, charge and GitHub link | `repo` as `owner/name`, `limit` from 1 to 50 (default 10) |
+| `job` | Shows one job with its failed step and the end of its log | `job` |
+| `logs` | Returns the last 30 KB of a job's log | `job` |
+| `why` | Explains why a failed job failed | `job` |
+| `usage` | Lists jobs in a date range with billed seconds and charge, and totals per organization | `from` and `to` as `YYYY-MM-DD`, `org` |
+| `storage` | Shows how much sticky disk and cache an organization uses | `org` |
+| `status` | Shows your account and its recent charges | `repo` or `org` |
+| `runner_setup` | Returns the link that installs the GitHub app on an organization | `org` |
+| `runner_workflow` | Takes the text of a workflow file and returns it with its macOS jobs on `xenobox-macos-latest`. It does not write to GitHub | `workflow` |
+
+- **Job IDs:** `job`, `logs` and `why` take the `job_...` ID from `runner_status`.
+- **Which jobs `usage` lists:** an organization owner gets every job of the organization. Another member gets the jobs they started.
+- **Short date ranges:** `usage` returns one row for each job and can be too long for an agent to read. Without dates it covers 30 days, and one call covers 92 days at most. Days are in Korea time (UTC+9). For a busy organization, ask for one day at a time.
+- **Balance fields:** `status` can include a balance and the time left on it. Ignore them. XenoBox bills [after use](/reference/pricing).
+- **Cancel a job:** do it on GitHub, or run `gh run cancel <run-id> --repo <owner>/<repo>`.
+
+<Warning>
+The server lists more tools than this page. Some of them, such as `build`, `test` and `exec`, start Mac jobs outside your GitHub Actions workflow, and those are billed. Tell your agent to use only the tools in the table, and do not approve the others.
+</Warning>
+
+<span id="prompts" />
+
+## What to ask
+
+```text
+Use the xenobox MCP tools runner_status, why and logs. Find the last failed job of owner/repo and tell me which step failed and what to change.
+```
+
+```text
+Use the xenobox MCP tool usage for yesterday only. Which workflow used the most Mac time?
+```
+
+<span id="problems" />
+
+## If it does not connect
+
+| You see | Next step |
+|---|---|
+| `Needs authentication`, `Not logged in` or `401` | Sign in with the command for your agent above |
+| `405` when you open the URL in a browser | This is expected. The server answers only MCP clients |
+| `No GitHub account is connected yet` | [Install the GitHub app](/mac-runner/github-app) on your organization |
+| Your organization or its jobs are missing | Check that you signed in with a GitHub account that belongs to it |
+
+Related: [Agent runner setup](/runner-setup), [Test failure diagnostics](/mac-runner#test-diagnostics), [Pricing](/reference/pricing). Questions: [support@xenobox.dev](mailto:support@xenobox.dev).

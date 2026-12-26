@@ -27,6 +27,7 @@ Read the page that fits the request and follow its steps in order.
 | Move every repository of an organization | https://docs.xenobox.dev/runner-setup.md |
 | Labels, Xcode versions, cache and job limits | https://docs.xenobox.dev/mac-runner/index.md |
 | Certificates, profiles and TestFlight | https://docs.xenobox.dev/apple-signing.md |
+| Read jobs, logs and usage through MCP tools | https://docs.xenobox.dev/mac-runner/mcp.md |
 | Prices, billing and what happens when an organization cannot pay for a job | https://docs.xenobox.dev/reference/pricing |
 | Anything else | https://docs.xenobox.dev/llms.txt |
 
