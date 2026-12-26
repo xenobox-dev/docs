@@ -121,7 +121,7 @@ gh api --paginate "orgs/<owner>/installations" --jq '.installations[] | select(.
 
 | Group | How you know | What to do |
 |---|---|---|
-| **Connected** | The answer is `all` | Go to step 4. If the run is then cancelled and a pull request comment says **XenoBox did not start this job**, billing needs attention: see Troubleshooting |
+| **Connected** | The answer is `all` | Tell the user that the organization needs a card in the [XenoBox console](https://console.xenobox.dev/) or the run is cancelled, then go to step 4 without waiting. If the run is then cancelled and a pull request comment says **XenoBox did not start this job**, billing needs attention: see Troubleshooting |
 | **This repository is missing** | The command works but prints nothing | Send the message below and wait for the answer |
 | **Cannot tell** | The answer is `selected`, or the command fails. GitHub shows this only to organization owners, and not to every sign-in | Send the message below and wait for the answer |
 
@@ -129,7 +129,7 @@ Fill in the ids from step 1:
 
 > Two things only you can do, about a minute each:
 > 1. Install the GitHub app. The organization and this repository are already selected: `https://github.com/apps/xenobox-dev/installations/new/permissions?suggested_target_id=<owner_id>&repository_ids[]=<repo_id>`
-> 2. Add a card in the [XenoBox console](https://console.xenobox.dev/). Adding it costs nothing. The card pays for what you use: $0.03 per minute.
+> 2. Add a card in the [XenoBox console](https://console.xenobox.dev/) with **Add card**. Adding it costs nothing, and without a card the first run is cancelled. The card pays for what you use: $0.03 per minute.
 >
 > Tell me when both are done, or if they already were.
 
@@ -150,7 +150,7 @@ gh run watch <run-id> --exit-status
 - The list is empty: GitHub can take a few seconds to create the run. Wait 5 seconds and run the same `gh run list` command again, for up to a minute. Keep `--commit`: without it, the list can show an older run from the same branch. Watch and report only runs of the current commit.
 - Still no run after a minute: the workflow does not start on pull requests. If it has `workflow_dispatch`, run `gh workflow run <file> --ref xenobox-setup`. Otherwise tell the user which event starts it.
 - The macOS job is still queued after 3 minutes: see Troubleshooting.
-- The run is cancelled before the macOS job starts: run `gh pr view --comments`. XenoBox writes the reason in a pull request comment, not in the run log. A run started with `gh workflow run` may have no comment. Then ask the user to look at the [XenoBox console](https://console.xenobox.dev/).
+- The run is cancelled before the macOS job starts: run `gh pr view --comments`. XenoBox writes the reason in a pull request comment, not in the run log. A run without a pull request, such as one from `push` or `gh workflow run`, has no comment. Then ask the user to check in the [XenoBox console](https://console.xenobox.dev/) that the organization has a card and no failed payment.
 
 When it ends, tell the user the pull request link, which jobs ran on XenoBox, how long they took and whether they passed, and which jobs you left on their old runner and why. For a failure, read `gh run view <run-id> --log-failed` and say what to fix. Compile errors, failing tests and missing secrets belong to the project. To go back, the user closes the pull request or restores the old `runs-on` value.
 
