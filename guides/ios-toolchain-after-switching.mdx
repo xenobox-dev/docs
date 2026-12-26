@@ -247,6 +247,27 @@ Three rules avoid most cache surprises:
 - **Let a job pass once.** The repo disk is saved only when the job succeeds.
 - **Put the Xcode version in the key** if you cache compiled files, for example with `hashFiles('.xcode-version')`. Files compiled by one Xcode version may not work with another.
 
+<span id="duplicate-builds" />
+
+## Check for the same build in two jobs
+
+A workflow can have one job that builds the app and another that tests it. `xcodebuild test` also builds the app, so the same code is compiled twice, and both jobs are billed. Jobs with different names cannot share `DerivedData`, because each has [its own repo disk](/mac-runner#cache).
+
+List the build commands in your workflows and Fastfile. Also look in the scripts they call:
+
+```bash
+git grep -nE 'xcodebuild|build_app|run_tests|flutter build' -- .github '*Fastfile'
+```
+
+| What you find | What to do |
+|---|---|
+| A simulator build and a simulator test with the same scheme, configuration, build settings and Xcode version | Remove the build job and keep the test job. If the build job is a required check, change your branch rules first |
+| Two test jobs that build with the same settings | Run both test plans or targets in one job, after one `xcodebuild build-for-testing`. Use `xcodebuild test-without-building` for each |
+| One test job for each simulator | [Build once and test on all of them](/guides/github-actions-macos-queue-time#fewer-jobs) |
+| A simulator test and an `archive` for release | Keep both. They are different builds, and one cannot replace the other |
+
+Combine jobs only when the settings are the same. One job uses less Mac time in total, but its tests run one after another, so the result can come later than from two jobs.
+
 <span id="monorepo" />
 
 ## Build only the apps that changed
@@ -387,7 +408,8 @@ Keep these details when you adapt it:
 5. Pin XcodeGen, Tuist, CocoaPods and fastlane in files in the repository.
 6. Set `shell: bash` if a step pipes `xcodebuild` into another command.
 7. Remove the `DerivedData` cache step. Keep the steps for folders inside the checkout.
-8. Run the job twice. The second run shows whether your caches are restored.
+8. Look for [two jobs that make the same build](#duplicate-builds).
+9. Run the job twice. The second run shows whether your caches are restored.
 
 If the job still fails, see [Common blockers](/support#errors) or email support@xenobox.dev with the link to the run.
 

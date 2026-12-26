@@ -197,6 +197,7 @@ Run it the first time from the **Actions** tab with **Create the certificate and
 - For a widget or another extension, pass every bundle ID to `app_identifier` as a list and repeat `update_code_signing_settings` for each target.
 - The build number is the workflow run number. If App Store Connect already has a higher number for this version, raise `MARKETING_VERSION`.
 - For Flutter, Expo and React Native, also make the changes in [Flutter, Expo and React Native](#frameworks).
+- For Unity, use the lane in [Sign iOS and upload to TestFlight](/guides/unity-ios-macos#ios-sign) instead. A Unity project does not read `CURRENT_PROJECT_VERSION`.
 
 Keep signing out of pull request jobs. Run simulator tests there, which need no certificate:
 
@@ -431,7 +432,14 @@ jobs:
 
 - The first step stops the job before the build if a secret is missing, the `.p12` does not open, or a profile has expired, is not an App Store Connect profile or does not include the certificate.
 - Each target gets the profile for its own bundle ID. Swift packages get none, so they do not fail with "does not support provisioning profiles".
-- The build number is the workflow run number and attempt, for example `42.1`. It applies when the targets read `CURRENT_PROJECT_VERSION`, which is the Xcode default. Flutter and Expo projects do not: see [Flutter, Expo and React Native](#frameworks).
+- The build number is the workflow run number and attempt, for example `42.1`. It applies when the targets read `CURRENT_PROJECT_VERSION`, which is the Xcode default. Flutter, Expo and Unity projects do not. For Flutter and Expo, see [Flutter, Expo and React Native](#frameworks).
+- Unity writes a fixed build number into `Info.plist`. If your exported project is in `ios`, add this step before **Archive**:
+
+  ```yaml
+        - name: Set the Unity build number
+          run: /usr/libexec/PlistBuddy -c "Set :CFBundleVersion $GITHUB_RUN_NUMBER.$GITHUB_RUN_ATTEMPT" ios/Info.plist
+  ```
+
 - With CocoaPods, add a `pod install` step before **Archive** and replace `-project "$PROJECT"` with `-workspace App.xcworkspace`.
 - To use the other Xcode version, see [Xcode selection](/guides/ios-toolchain-after-switching#xcode).
 - The upload step goes by the text `UPLOAD SUCCEEDED`, not the exit code. Some `altool` versions [exit with 0 after a failed upload](https://github.com/fastlane/fastlane/issues/29739), and some [report an error after a successful one](https://github.com/fastlane/fastlane/issues/30130).
