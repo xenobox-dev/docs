@@ -66,7 +66,7 @@ A job that cannot start within 24 hours is removed from the queue at no charge. 
 |---|---|
 | Is each job isolated? | Each job starts on a fresh macOS VM. The VM is [deleted when the job ends](/mac-runner#runs-on) |
 | Which country are the Macs in? | [South Korea](/reference/hardware#location) |
-| What stays after the job? | The sticky disk and Actions cache, so later jobs can reuse packages and build output. [What is saved](/mac-runner#cache) |
+| What stays after the job? | The sticky disk and Actions cache, so later jobs can reuse packages and build output. Both are stored on our Mac runner infrastructure. [What is saved](/mac-runner#cache) |
 | Can a fork change my cache? | No. Pull requests from forks can read the cache but [cannot write to it](/mac-runner#cache) |
 | Which permissions does the GitHub app ask for? | [Every permission and its reason](/mac-runner/github-app#org) is listed. They include write access to repository contents, which XenoBox uses only to read workflow files, branches and tags |
 | Can I limit it to some repositories? | Yes. Choose **Only select repositories** when you install the app |
