@@ -84,7 +84,7 @@ jobs:
 
 The `if:` line skips pull requests from forks, so they do not add to your bill. The job generates `ios/` only if it is not in the repository.
 
-If your app config has `"useCocoaPods": false`, the default for new Expo SDK 59 apps, leave out the `pod install` step and build the project file. In `scripts/build-ios.sh`, replace the `-workspace` and `-scheme` lines with this one. `MyApp` is the name of the `.xcodeproj` file that `prebuild` writes:
+If your app config has `"useCocoaPods": false`, the default for new Expo SDK 59 apps, leave out the `pod install` step and build the project file. If `ios/` is in the repository, also change the `prebuild` step to `npx expo prebuild --platform ios --no-clean`, because the Swift packages it writes are not in git. In `scripts/build-ios.sh`, replace the `-workspace` and `-scheme` lines with this one. `MyApp` is the name of the `.xcodeproj` file that `prebuild` writes:
 
 ```bash
   xcodebuild -project ios/MyApp.xcodeproj -scheme MyApp \

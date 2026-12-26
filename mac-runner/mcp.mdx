@@ -100,7 +100,7 @@ These tools start no Mac job, so calling them uses no Mac time.
 - **Dates in `usage`:** without dates it covers the last 30 days, and one call covers 92 days at most. Days are in Korea time (UTC+9).
 - **Pages in `usage`:** one call returns up to `limit` jobs in `data`. If `next_cursor` is not `null`, call `usage` again with that value as `cursor` and the same `from`, `to` and `org`. `totals` and `by_org` always count the whole date range.
 - **Credit in `status`:** `credit_left_usd_cents` is credit that an organization added before XenoBox billed [after use](/reference/pricing). Jobs use it first. It can be `0` or `null`, and jobs still run while a card is active.
-- **Cancel a job:** do it on GitHub, or run `gh run cancel <run-id> --repo <owner>/<repo>`.
+- **Cancel a run:** do it on GitHub, or run `gh run cancel <run-id> --repo <owner>/<repo>`. It stops every job in that workflow run, including Linux and Windows jobs.
 
 <Note>
 The server cannot build, test or run commands on a Mac. To do that, run a GitHub Actions job. It lists a few more tools than this table. `report_job` and `report_issue` send a request to XenoBox support, so approve them only when you want to contact us.

@@ -51,6 +51,8 @@ jobs:
           xcodebuild -workspace ios/*.xcworkspace -scheme "$(basename ios/*.xcworkspace .xcworkspace)" -destination 'platform=iOS Simulator,name=iPhone 17' build test
 ```
 
+If the repository has a `Gemfile`, as Community CLI apps do, run `bundle install` first and use `bundle exec pod install`, so that the job uses the CocoaPods version in that file.
+
 Whether to keep the `pod install` line depends on how you created the app:
 
 - **Community CLI:** apps you create on Windows or Linux use CocoaPods, also with React Native 0.89, so keep the line. New React Native 0.89 apps created on a Mac use Swift Package Manager. If the repository has `ios/MyApp.xcodeproj/.spm-injected.json`, where `MyApp` is your app name, `pod install` stops with an error. Use [the React Native steps](/guides/react-native-ios-github-actions#swift-package-manager) instead.

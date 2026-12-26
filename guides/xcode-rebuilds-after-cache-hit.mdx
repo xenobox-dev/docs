@@ -130,7 +130,7 @@ If one step caches build output together with packages, split it. A step that ca
 
 You can still fix two common mistakes in an `actions/cache` step:
 
-- **The key never changes.** GitHub does not update a cache entry after it is saved. With a key made from `Package.resolved` alone, every run restores the build files of the first run. Put `${{ github.sha }}` at the end of the key and the rest in `restore-keys`, so that each run saves a new entry and starts from the latest one.
+- **The key never changes.** GitHub does not update a cache entry after it is saved. With a key made from `Package.resolved` alone, every run restores the build files of the first run. Put `${{ github.sha }}` at the end of the key and the rest in `restore-keys`, so that each new commit saves a new entry and each run starts from the latest one.
 - **The entry was removed.** GitHub keeps 10 GB of cache for each repository by default and [removes entries when it is full](https://docs.github.com/en/actions/reference/workflows-and-actions/dependency-caching#usage-limits-and-eviction-policy). A new `DerivedData` entry on every commit fills that quickly. Save it only on `main`.
 
 Neither one brings the file times back. For that, a step has to record the time and a checksum of each source file after the build, and restore the time after the next checkout when the checksum is the same. Until a step does that, the restored `DerivedData` saves little or no compile time.

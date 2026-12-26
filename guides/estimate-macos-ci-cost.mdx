@@ -45,7 +45,7 @@ The script on this page finds your own number of minutes. It reads your GitHub A
 
   macos_jobs='.jobs[]
     | select(.runner_id != null and .completed_at != null)
-    | select(any(.labels[]; test("macos"; "i")))
+    | select(any(.labels[]; test("macos|xcode-[0-9]"; "i")))
     | (.created_at | fromdateiso8601) as $created
     | (.completed_at | fromdateiso8601) as $completed
     | [(.html_url | split("/")[3:5] | join("/")), .workflow_name, .run_id, .name]
@@ -165,7 +165,7 @@ If all three numbers are low, waiting is not what slows your macOS CI down.
 
 | Job | In the job time and cost? | In the wait table? |
 |---|---|---|
-| Finished job with a label that contains `macos`, such as `macos-latest`, or `macOS` on a self-hosted runner | Yes, from the time the runner started it until it finished | Yes, from when GitHub created it until a runner started it |
+| Finished job with a label that contains `macos`, such as `macos-latest`, or `macOS` on a self-hosted runner, or with GitHub's `xcode-27` label | Yes, from the time the runner started it until it finished | Yes, from when GitHub created it until a runner started it |
 | Failed or cancelled job that ran on a Mac | Yes, for the time it ran | Yes, for the time it waited |
 | Re-run job | Yes, each time it ran. A job that GitHub copies unchanged into the new attempt counts once | Yes, each attempt. A copied job counts once |
 | Job that ended while it waited for a runner | No | Yes, in `NO RUNNER` only |
@@ -179,7 +179,7 @@ This table is about the script, which counts every cancelled job for the time it
 
 When XenoBox cancels older runs for you, the bill can be lower than this estimate. See [Older runs on a pull request](/mac-runner#concurrency) for when that applies.
 
-If your macOS runners use a custom label without `macos` in it, add the label to the pattern, for example `test("macos|my-mac-label"; "i")`.
+If your macOS runners use a custom label without `macos` in it, add the label to the pattern, for example `test("macos|xcode-[0-9]|my-mac-label"; "i")`. The script looks only at labels, so a Linux runner with `macos` in a custom label is counted too.
 
 ## Limits of the estimate
 

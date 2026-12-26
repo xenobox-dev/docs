@@ -22,7 +22,7 @@ Each job starts on a fresh macOS VM with an empty keychain, and the VM is delete
 This setup uses [fastlane](https://docs.fastlane.tools), which is installed on the Macs. fastlane match creates the distribution certificate and profile once, encrypts them and keeps them in a private repository that you own. To use your own `.p12` and profile with `xcodebuild` instead, go to [Sign without fastlane](#xcodebuild).
 
 1. In App Store Connect, open [Users and Access > Integrations](https://appstoreconnect.apple.com/access/integrations/api) and create a **team key** with the **App Manager** or **Admin** role. Download the `.p8` file. Apple lets you download it only once.
-2. Create the app record in App Store Connect if it does not exist yet. Its bundle ID must match the project.
+2. Create the app record in App Store Connect if it does not exist yet. Its bundle ID must match the project. If the bundle ID is not in the list there, register it first in [Identifiers](https://developer.apple.com/account/resources/identifiers/list).
 3. Create an empty private repository for the encrypted certificates, for example `my-org/certificates`.
 4. Create a GitHub token that can read and write that repository.
 5. Add these under **Settings > Secrets and variables > Actions** in the app's repository.
@@ -36,7 +36,12 @@ This setup uses [fastlane](https://docs.fastlane.tools), which is installed on t
 | `MATCH_GIT_BASIC_AUTHORIZATION` | `<GitHub username>:<token>`, Base64 encoded |
 | `MATCH_PASSWORD` | A long password you choose. It encrypts the certificates |
 
-Base64 output must be one line. On Linux use `base64 -w0 AuthKey_XXXXXXXXXX.p8` and `printf '%s' 'username:token' | base64 -w0`.
+Base64 output must be one line. On Linux use `base64 -w0 AuthKey_XXXXXXXXXX.p8` for the key. For `MATCH_GIT_BASIC_AUTHORIZATION`, replace `username` with your GitHub username, run these lines in Bash and paste the token when asked, so that it is not stored in your shell history:
+
+```bash
+read -rsp 'Token: ' token
+printf '%s' "username:$token" | base64 -w0
+```
 
 <span id="windows" />
 
@@ -49,7 +54,8 @@ On Windows, use PowerShell. This command copies a file to the clipboard as one l
 For `MATCH_GIT_BASIC_AUTHORIZATION`, encode the text instead of a file:
 
 ```powershell
-[Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes('username:token')) | Set-Clipboard
+$token = Read-Host 'Token'
+[Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes("username:$token")) | Set-Clipboard
 ```
 
 <span id="key-check" />
@@ -237,7 +243,7 @@ You can do this on Linux, macOS or Windows (Git Bash). You need an account that 
    openssl pkcs12 -export -inkey distribution.key -in distribution.pem -out distribution.p12
    ```
 
-4. In [Profiles](https://developer.apple.com/account/resources/profiles/add), create an **App Store Connect** profile for the app's bundle ID with that certificate and download it. Create one more for each widget or other extension.
+4. In [Profiles](https://developer.apple.com/account/resources/profiles/add), create an **App Store Connect** profile for the app's bundle ID with that certificate and download it. If the bundle ID is not in the list, register it first in [Identifiers](https://developer.apple.com/account/resources/identifiers/list). Create one more for each widget or other extension.
 5. Create the app record and a team API key as in steps 1 and 2 of [Start from nothing](#key).
 
 Keep `distribution.key` and the `.p12` somewhere safe and out of the repository. Apple cannot give you the private key again.
@@ -253,13 +259,14 @@ Keep `distribution.key` and the `.p12` somewhere safe and out of the repository.
 | `ASC_ISSUER_ID` | Issuer ID shown above the key list |
 | `ASC_KEY_P8` | The `.p8` file, Base64 encoded |
 
-Run this in the repository, in a folder that holds only these files. The commands without a value ask for it.
+Run this in a folder outside the repository that holds only these files. Replace `my-org/my-app` with the app's repository, so that `gh` knows where to put the secrets. The commands without a value ask for it.
 
 <Tabs>
   <Tab title="Linux, macOS or Git Bash">
     On macOS, write `base64 -i` instead of `base64 -w0`.
 
     ```bash
+    export GH_REPO=my-org/my-app
     base64 -w0 distribution.p12 | gh secret set APPLE_CERTIFICATE_P12_BASE64
     for file in *.mobileprovision; do base64 -w0 "$file"; echo; done | gh secret set APPLE_PROFILES_BASE64
     base64 -w0 AuthKey_*.p8 | gh secret set ASC_KEY_P8
@@ -270,6 +277,7 @@ Run this in the repository, in a folder that holds only these files. The command
   </Tab>
   <Tab title="Windows PowerShell">
     ```powershell
+    $env:GH_REPO = 'my-org/my-app'
     function b64($path) { [Convert]::ToBase64String([IO.File]::ReadAllBytes((Resolve-Path $path))) }
     b64 distribution.p12 | gh secret set APPLE_CERTIFICATE_P12_BASE64
     Get-ChildItem *.mobileprovision | ForEach-Object { b64 $_.FullName } | gh secret set APPLE_PROFILES_BASE64
@@ -387,7 +395,9 @@ jobs:
             bundle="$(read_profile Entitlements.application-identifier)"
             bundle="${bundle#*.}"
             [[ "$(read_profile ExpirationDate)" > "$(date -u +%Y-%m-%dT%H:%M:%SZ)" ]] || fail "The profile $name has expired"
-            ! read_profile ProvisionedDevices > /dev/null 2>&1 || fail "The profile $name is not an App Store Connect profile"
+            for key in ProvisionedDevices ProvisionsAllDevices; do
+              ! read_profile "$key" > /dev/null 2>&1 || fail "The profile $name is not an App Store Connect profile"
+            done
             matches=no
             for ((i = 0; i < $(read_profile DeveloperCertificates); i++)); do
               sha1="$(read_profile "DeveloperCertificates.$i" | base64 --decode | shasum | cut -c 1-40 | tr a-f A-F)"

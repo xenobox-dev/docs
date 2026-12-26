@@ -33,14 +33,15 @@ GitHub plans to [retire its macOS 15 runners on November 29, 2027](https://githu
 Run this in the repository:
 
 ```bash
-git grep -nE 'x86_64|[-_]x64|EXCLUDED_ARCHS|/usr/local/(bin|opt|Cellar)|macos-[a-z0-9]+-(intel|large)'
+git grep -nE 'x86_64|amd64|(^|[^[:alnum:]])x64|EXCLUDED_ARCHS|/usr/local/(bin|opt|Cellar)|macos-[a-z0-9]+-(intel|large)'
 ```
 
 | What you find | What to do |
 |---|---|
 | `/usr/local/bin`, `/usr/local/opt` or `/usr/local/Cellar` | Homebrew uses `/opt/homebrew` on Apple silicon. Use `$(brew --prefix)` or the command name instead of a fixed path |
 | `EXCLUDED_ARCHS` with `arm64` for the simulator | It was often added for a library without an Apple silicon simulator build. Update the library, then remove the setting |
-| A download with `x86_64` or `x64` in its name | Use the `arm64` or universal download |
+| A download with `x86_64`, `amd64` or `x64` in its address | Use the `arm64` or universal download |
+| `architecture: x64` in a setup action | Remove the line or use `arm64` |
 | `ARCHS` with `x86_64` in a Mac app build | This only builds for Intel. It can stay |
 
 The search does not look inside compiled files. To check a library or tool, run `lipo -archs <file>` on a Mac. If the output is only `x86_64`, replace it or keep the job on Intel. [Rosetta 2 is installed](/reference/hardware#vm-limits) and can run such a tool for now, but Apple offers it for general use [only through macOS 27](https://developer.apple.com/documentation/apple-silicon/about-the-rosetta-translation-environment).

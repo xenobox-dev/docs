@@ -72,7 +72,7 @@ Charges are in US dollars. See [Which cards and payment methods work?](#payment-
 
 ## How many jobs run at once?
 
-There is no limit. Jobs wait only when no Mac is free. Waiting is not billed. Every running job adds to the same organization's usage. When a new commit on a pull request makes XenoBox cancel the older run of the same workflow, XenoBox jobs still waiting or running in that run are not billed, including the time they had already run. Jobs that had already ended are billed. A run cancelled by you or by `concurrency` is billed for the time its jobs ran. Pushes outside a pull request start separate runs and use one Mac each. See [Older runs on a pull request](/mac-runner#concurrency).
+There is no limit. Jobs wait only when no Mac is free. Waiting is not billed. Every running job adds to the same organization's usage. When a new commit on a pull request makes XenoBox cancel the older run of the same workflow, XenoBox jobs still waiting or running in that run are not billed, including the time they had already run. Jobs that had already ended are billed. A run cancelled by you or by `concurrency` is billed for the time its jobs ran. Pushes outside a pull request start separate runs, and each Mac job in a run uses its own Mac. See [Older runs on a pull request](/mac-runner#concurrency).
 
 The `concurrency_limit` code is from before XenoBox billed after use. It does not limit an organization that has added a card. See [Billing error codes](/support#concurrency_limit).
 

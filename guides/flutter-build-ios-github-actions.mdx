@@ -41,13 +41,15 @@ jobs:
           cache: true
       - run: |
           flutter pub get
+          flutter test
           flutter precache --ios
           if [ -f ios/Podfile ]; then (cd ios && pod install); fi
           flutter build ios --no-codesign
-          flutter test
 ```
 
 `timeout-minutes: 30` ends a stuck job after 30 minutes. Without it, the job can run, and be billed, for up to 360 minutes. Raise it if your build needs longer.
+
+`flutter test` runs the tests in the `test/` folder and fails if the folder does not exist, so leave the line out until you have one. If the repository has no `ios/` folder, add `flutter create --platforms=ios .` before `flutter build ios`.
 
 Installing the Flutter SDK can add 2-3 minutes to a job. Set `cache: true` on `flutter-action` to store it with `actions/cache` for later runs. See [Flutter, Capacitor, KMP](/guides/frameworks).
 
