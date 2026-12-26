@@ -20,6 +20,7 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
@@ -44,7 +45,7 @@ Use the [simulator screenshots](/guides/agent-simulator-screenshots) workflow fo
 
 ## Let the agent run it
 
-A coding agent can open a PR or run the job above with `gh workflow run`. For an IPA, run an archive script on the Mac job and upload with `actions/upload-artifact`. For TestFlight, follow [Flutter, Expo and React Native](/apple-signing#frameworks) in Apple signing. See [Ship an iOS app from Linux](/guides/ship-ios-from-linux).
+A coding agent can open a PR or run the job above with `gh workflow run expo-ios.yml`. GitHub accepts a manual run only after the workflow file is on the default branch. For an IPA, run an archive script on the Mac job and upload with `actions/upload-artifact`. For TestFlight, follow [Flutter, Expo and React Native](/apple-signing#frameworks) in Apple signing. See [Ship an iOS app from Linux](/guides/ship-ios-from-linux).
 
 ## Check pricing before you run
 

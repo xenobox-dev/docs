@@ -37,7 +37,7 @@ XenoBox does not fit every team. These are the usual reasons to stop here:
 | When do I pay? | After use. An owner or admin adds a card first, which costs $0. [How billing works](/reference/pricing) |
 | Is waiting billed? | No. Queue time and Mac startup are not billed |
 | Are failed jobs billed? | Yes, if your code fails. A job that fails because of XenoBox costs $0. [Every case](/reference/pricing#outcomes) |
-| What does storage cost? | Each organization gets 10GB of sticky disk free, then pays $0.50 per GB-month. 25GB of Actions cache is free. [Storage rules](/reference/pricing#sticky) |
+| What does storage cost? | Each organization gets 10GB of sticky disk free. Above that it is $0.50 per GB per month, in proportion to time stored, by the hour. 25GB of Actions cache is free. 1GB is 1,000,000,000 bytes. [Storage rules](/reference/pricing#sticky) |
 | Is tax included? | No. It is added to each charge [where it applies](/reference/before-you-pay#vat) |
 
 To estimate your bill from the jobs you already run, use the script in [Estimate your macOS CI cost](/guides/estimate-macos-ci-cost).
@@ -74,7 +74,7 @@ A job that cannot start within 24 hours is removed from the queue at no charge. 
 | Can I limit it to some repositories? | Yes. Choose **Only select repositories** when you install the app |
 | Who holds the signing keys? | You do. Your workflow reads them from your GitHub secrets, and XenoBox [does not store Apple keys, certificates or profiles](/apple-signing) |
 | Does XenoBox store job logs? | It does not keep a copy of the full log. GitHub keeps the log under your GitHub settings. XenoBox deletes its own runner status lines and failure details [after 7 days](/mac-runner/github-app#sent) |
-| Where are job records stored? | On Amazon Web Services in Seoul. [All sub-processors](/about/sub-processors) |
+| Where are job records stored? | On Amazon Web Services in Seoul, with the database backups. [All sub-processors](/about/sub-processors) |
 
 <span id="versions" />
 

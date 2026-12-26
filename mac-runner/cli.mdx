@@ -1,0 +1,123 @@
+---
+title: "Use XenoBox from the command line"
+"og:title": "Install the xenobox command - XenoBox"
+sidebarTitle: "Command line"
+description: "Install the xenobox command with npm or a script, move macOS jobs to XenoBox, and read failed jobs, timing and usage in a terminal."
+icon: "terminal"
+---
+
+The `xenobox` command moves the macOS jobs of a repository to XenoBox and shows why a job failed, where its time went and what it cost. It runs on Linux, macOS and Windows, on x64 and arm64. You do not need a Mac.
+
+The command is optional. You can also [change `runs-on` by hand](/quickstart) and read jobs on GitHub.
+
+<span id="install" />
+
+## Install
+
+<Tabs>
+  <Tab title="npm">
+  Needs Node.js 18 or newer.
+
+  ```bash
+  npm install -g xenobox
+  ```
+  </Tab>
+  <Tab title="Linux or macOS">
+  The script checks the download against its checksum and puts `xenobox` in `~/.local/bin`. It does not need Node.js.
+
+  ```bash
+  curl -fsSL https://xenobox.dev/install.sh | sh
+  ```
+
+  If it says so, add that folder to your `PATH`. To use another folder, set `XENOBOX_INSTALL_DIR` for `sh`.
+  </Tab>
+  <Tab title="Windows">
+  Run this in PowerShell. It does not need Node.js.
+
+  ```powershell
+  irm https://xenobox.dev/install.ps1 | iex
+  ```
+  </Tab>
+</Tabs>
+
+Check it with `xenobox --version`. This page describes version 0.3.0. To update, run the same install command again.
+
+<span id="start" />
+
+## Move a repository
+
+Run this in a clone of a repository that belongs to a GitHub organization:
+
+```bash
+xenobox init
+```
+
+1. Your browser opens. Sign in with GitHub and approve the sign-in.
+2. The command changes `macos-*` jobs in `.github/workflows` to `xenobox-macos-latest`. It does not commit or push.
+3. It checks whether the [GitHub app](/mac-runner/github-app) can see the repository.
+4. Review the change, then commit and push it. An owner or admin has to [add a card](/reference/pricing) before jobs start.
+
+To see the change first, run `xenobox migrate --dry-run`. It writes nothing and works before you sign in. If a job does not start, run `xenobox doctor`.
+
+On a computer without a browser, run `xenobox login --no-browser` and open the link it prints.
+
+<span id="commands" />
+
+## Commands
+
+| Command | What it does |
+|---|---|
+| `xenobox login`, `xenobox logout` | Sign in with GitHub, or end the sign-in on this computer |
+| `xenobox whoami` | Shows who is signed in and the current organization |
+| `xenobox init` | Signs you in if needed, then does what `migrate` does |
+| `xenobox migrate` | Changes `macos-*` jobs to `xenobox-macos-latest`, then checks the GitHub app and the first job |
+| `xenobox doctor` | Checks the sign-in, the GitHub app, billing and the workflows, and says what to do next |
+| `xenobox jobs` | Lists recent jobs of the repository. `--commit <SHA> --wait` or `--pr <N> --wait` waits until they finish |
+| `xenobox runs` | Lists workflow runs, or shows every attempt of one run |
+| `xenobox logs` | Shows why the last failed job failed, with its log. Add a job ID to choose another job |
+| `xenobox timing` | Shows which job and step held a run up, or how long jobs usually take |
+| `xenobox open` | Opens the console, or the GitHub page of a job |
+| `xenobox status` | Shows your role and whether jobs can start |
+| `xenobox usage` | Shows jobs, minutes and cost by day |
+| `xenobox bill` | Shows what one month cost. `xenobox bill payments` lists card payments |
+| `xenobox storage list` | Lists sticky disks and cache entries, biggest first |
+| `xenobox storage delete <ID>` | Deletes one sticky disk or cache entry. It cannot be restored |
+
+- **Repository and organization:** commands use the repository of the current folder and its owner. Use `--repo <owner>/<name>` or `--org <login>` where the command has it.
+- **Options:** `xenobox <command> --help` lists every option.
+- **Scripts and agents:** add `--json` to print one JSON object.
+
+`xenobox sandbox` is not covered here. It keeps a GitHub Actions job open on a Mac, and that job is billed for as long as it runs.
+
+<span id="usage" />
+
+## Read minutes and cost
+
+Only organization owners and admins can run `usage`, `bill` and `storage delete`.
+
+```bash
+xenobox usage --days 7
+xenobox usage --month 2026-12 --by workflow
+```
+
+`--month` takes this month or one of the two before it. `--by` splits it by `repo`, `workflow` or `job`. Dates are in UTC-8, as on the bill. The MCP server counts days in Korea time, so [its daily totals](/mac-runner/mcp#tools) can differ.
+
+<span id="exit-codes" />
+
+## Exit codes
+
+| Code | Meaning |
+|---|---|
+| 0 | The command worked |
+| 1 | A workflow file could not be read, `doctor` found a problem, or a job did not pass with `--wait` |
+| 2 | Wrong usage, or a problem on this computer |
+| 3 | A server problem, or the wait ran out of time |
+| 4 | Not signed in. Run `xenobox login` |
+
+<span id="remove" />
+
+## Remove the command
+
+Run `xenobox logout` first. Then run `npm uninstall -g xenobox`, or delete the `xenobox` file that the script installed. This does not change your workflows, the GitHub app or billing.
+
+Related: [MCP server](/mac-runner/mcp), [Agent runner setup](/runner-setup), [Pricing](/reference/pricing). Questions: [support@xenobox.dev](mailto:support@xenobox.dev).

@@ -88,7 +88,7 @@ The script on this page finds your own number of minutes. It reads your GitHub A
       wait[key, ++jobs[key]] = $8
     }
     function cost_row(key) {
-      return sprintf("%10.1f %7d %10s  %s", seconds[key] / 60, jobs[key], sprintf("$%.2f", seconds[key] / 60 * 0.03), key)
+      return sprintf("%10.1f %7d %10s  %s", seconds[key] / 60, jobs[key], sprintf("$%.2f", int((seconds[key] + 10) / 20) / 100), key)
     }
     function wait_row(key,    n, median, longest) {
       n = jobs[key]
@@ -134,15 +134,15 @@ The script on this page finds your own number of minutes. It reads your GitHub A
 
 The numbers below are an example.
 
-`COST` is calculated from seconds and rounded to cents only when it is printed. An amount that falls exactly on half a cent can print one cent lower, because `awk` stores it as a binary number slightly below the half. Here, 1.5 minutes is $0.045 and prints as $0.04, and 171.5 minutes is $5.145 and prints as $5.14.
+`COST` is calculated from seconds and rounded to the nearest cent only when it is printed. Half a cent rounds up. At $0.03 a minute, 20 seconds cost one cent, so 1.5 minutes is 4.5 cents and prints as $0.05.
 
 ```text
 macOS job time, 2026-11-25..2026-12-24 (UTC)
    MINUTES    JOBS       COST  WORKFLOW
      150.0     150      $4.50  my-org/my-app  Release
       20.0       3      $0.60  my-org/my-app  iOS tests
-       1.5       1      $0.04  my-org/design-kit  Snapshot
-     171.5     154      $5.14  TOTAL
+       1.5       1      $0.05  my-org/design-kit  Snapshot
+     171.5     154      $5.15  TOTAL
 
 Minutes macOS jobs waited for a runner, 2026-11-25..2026-12-24 (UTC)
  NO RUNNER  MEDIAN    LONGEST  WORKFLOW
